@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RESTful API in ASP.NET Core — Part 3: Internals of AddControllers, Output Formatters & IActionResult</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;500;700&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f7f4ee;
+    --bg-2: #efeae0;
+    --ink: #1a1a1a;
+    --ink-soft: #3a3a3a;
+    --muted: #6b6b6b;
+    --accent: #c0392b;
+    --accent-2: #1e3a5f;
+    --accent-3: #d4a017;
+    --green: #2d5a3d;
+    --line: #1a1a1a;
+    --paper: #fffdf7;
+    --code-bg: #1c1c1c;
+    --code-ink: #f2e9d8;
+    --code-keyword: #ff8a65;
+    --code-string: #b5e48c;
+    --code-comment: #7d7d7d;
+    --code-type: #82b1ff;
+    --code-method: #ffd166;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 17px;
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(192,57,43,0.04), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(30,58,95,0.05), transparent 40%);
+  }
+  .hero {
+    border-bottom: 2px solid var(--line);
+    padding: 60px 8% 50px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "PART 03";
+    position: absolute;
+    top: -30px;
+    right: -10px;
+    font-family: 'Fraunces', serif;
+    font-size: 320px;
+    font-weight: 800;
+    color: var(--ink);
+    opacity: 0.04;
+    letter-spacing: -0.05em;
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    background: var(--accent-2);
+    color: var(--bg);
+    padding: 6px 14px;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(38px, 5.5vw, 72px);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+    max-width: 1000px;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 300;
+  }
+  .hero-sub {
+    font-size: 19px;
+    color: var(--ink-soft);
+    max-width: 780px;
+    margin-bottom: 32px;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding-top: 24px;
+    border-top: 1px solid rgba(0,0,0,0.1);
+  }
+  .hero-meta span strong {
+    color: var(--ink);
+    display: block;
+    font-size: 16px;
+    font-family: 'Fraunces', serif;
+    text-transform: none;
+    letter-spacing: 0;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  .toc {
+    background: var(--paper);
+    border-bottom: 2px solid var(--line);
+    padding: 50px 8%;
+  }
+  .toc-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .toc-item {
+    padding: 20px 24px 20px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    border-right: 1px solid rgba(0,0,0,0.08);
+    text-decoration: none;
+    color: var(--ink);
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    transition: all 0.25s ease;
+  }
+  .toc-item:hover { background: var(--bg-2); padding-left: 16px; }
+  .toc-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 700;
+    min-width: 30px;
+  }
+  .toc-text {
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 500;
+  }
+  main { padding: 0 8%; }
+  section {
+    padding: 80px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    font-weight: 700;
+  }
+  .section-label::before {
+    content: "";
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+  }
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin-bottom: 28px;
+    max-width: 900px;
+  }
+  h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 25px;
+    font-weight: 600;
+    margin: 40px 0 16px;
+    color: var(--accent-2);
+  }
+  h4 {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 24px 0 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+  }
+  p {
+    margin-bottom: 18px;
+    max-width: 820px;
+    color: var(--ink-soft);
+  }
+  p strong { color: var(--ink); font-weight: 600; }
+  .lead {
+    font-family: 'Fraunces', serif;
+    font-size: 21px;
+    line-height: 1.5;
+    color: var(--ink);
+    font-weight: 400;
+    margin-bottom: 32px;
+    max-width: 820px;
+    border-left: 3px solid var(--accent);
+    padding-left: 22px;
+  }
+  ul, ol {
+    margin: 0 0 24px 22px;
+    max-width: 820px;
+    color: var(--ink-soft);
+  }
+  li { margin-bottom: 8px; }
+  ul li::marker { color: var(--accent); }
+
+  .code-wrap {
+    margin: 24px 0 32px;
+    background: var(--code-bg);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+  }
+  .code-header {
+    background: #2a2a2a;
+    color: #aaa;
+    padding: 10px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    border-bottom: 1px solid #111;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .code-header .lang { color: var(--code-method); font-weight: 600; }
+  pre { margin: 0; padding: 22px 24px; overflow-x: auto; background: var(--code-bg); }
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--code-ink);
+  }
+  p code, li code, td code {
+    background: rgba(192, 57, 43, 0.08);
+    color: var(--accent);
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 0.88em;
+    font-weight: 500;
+  }
+  .tok-k { color: var(--code-keyword); font-weight: 500; }
+  .tok-s { color: var(--code-string); }
+  .tok-c { color: var(--code-comment); font-style: italic; }
+  .tok-t { color: var(--code-type); }
+  .tok-m { color: var(--code-method); }
+  .tok-n { color: #c8d3ff; }
+  .tok-num { color: #f3a0bc; }
+
+  .analogy {
+    background: var(--bg-2);
+    border-left: 4px solid var(--accent-3);
+    padding: 22px 26px;
+    margin: 28px 0;
+    max-width: 820px;
+  }
+  .analogy-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-3);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .analogy p { color: var(--ink); margin: 0; }
+
+  .callout {
+    margin: 28px 0;
+    padding: 22px 26px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    max-width: 820px;
+  }
+  .callout.tip { border-left: 5px solid var(--green); }
+  .callout.warn { border-left: 5px solid var(--accent); }
+  .callout.note { border-left: 5px solid var(--accent-2); }
+  .callout-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .callout.tip .callout-label { color: var(--green); }
+  .callout.warn .callout-label { color: var(--accent); }
+  .callout.note .callout-label { color: var(--accent-2); }
+  .callout p { margin: 0; color: var(--ink); }
+
+  .flow {
+    margin: 32px 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0;
+    border: 1px solid var(--line);
+  }
+  .flow-step {
+    padding: 20px;
+    border-right: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .flow-step:last-child { border-right: none; }
+  .flow-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .flow-title {
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .flow-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .table-wrap {
+    margin: 24px 0 32px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    background: var(--paper);
+  }
+  th {
+    background: var(--ink);
+    color: var(--bg);
+    text-align: left;
+    padding: 14px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  td {
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg-2); }
+
+  .status {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+  .s2 { background: #d4ead4; color: #1e4620; }
+  .s4 { background: #fce4cc; color: #8a4a1c; }
+  .s5 { background: #f5c4c4; color: #6e1e1e; }
+  .s3 { background: #cce0f5; color: #1e3a5f; }
+
+  /* Pipeline diagram */
+  .pipeline {
+    margin: 32px 0;
+    padding: 24px;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+  }
+  .pipeline-stage {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px dashed rgba(0,0,0,0.15);
+  }
+  .pipeline-stage:last-child { border-bottom: none; }
+  .pipeline-stage .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 14px;
+    min-width: 40px;
+  }
+  .pipeline-stage .body {
+    flex: 1;
+  }
+  .pipeline-stage .title {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .pipeline-stage .desc {
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+
+  footer {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 60px 8%;
+    text-align: center;
+  }
+  footer h3 {
+    font-family: 'Fraunces', serif;
+    color: var(--bg);
+    font-size: 28px;
+    margin-bottom: 12px;
+  }
+  footer p {
+    color: rgba(255,255,255,0.7);
+    margin: 0 auto;
+    max-width: 600px;
+  }
+  footer .signature {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-top: 30px;
+  }
+  @media (max-width: 768px) {
+    .hero { padding: 40px 6% 36px; }
+    .hero::before { font-size: 180px; }
+    main { padding: 0 6%; }
+    section { padding: 50px 0; }
+    pre { padding: 16px 14px; }
+    code { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <span class="hero-tag">Part 03 · Under the Hood</span>
+  <h1>What <em>AddControllers</em> actually does, how the output formatter converts your object to JSON, and the IActionResult family explained.</h1>
+  <p class="hero-sub">
+    You've been using <code>Ok()</code>, <code>NotFound()</code>, and watching your objects
+    magically turn into JSON. Now let's open the hood: trace every step of what ASP.NET Core
+    really does, see the exact internal code, and learn how to do it all manually so the magic
+    disappears.
+  </p>
+  <div class="hero-meta">
+    <span>Focus<strong>Framework Internals</strong></span>
+    <span>Level<strong>Intermediate → Advanced</strong></span>
+    <span>Style<strong>Code-Heavy, Trace-Through</strong></span>
+    <span>Sections<strong>9 Chapters</strong></span>
+  </div>
+</header>
+
+<!-- TOC -->
+<nav class="toc">
+  <div class="toc-title">In This Part</div>
+  <div class="toc-grid">
+    <a class="toc-item" href="#addcontrollers"><span class="toc-num">01</span><span class="toc-text">What AddControllers() really does</span></a>
+    <a class="toc-item" href="#variants"><span class="toc-num">02</span><span class="toc-text">AddControllers vs AddMvc vs AddControllersWithViews</span></a>
+    <a class="toc-item" href="#output-formatter"><span class="toc-num">03</span><span class="toc-text">Output formatter: how it converts C# → JSON</span></a>
+    <a class="toc-item" href="#manual-json"><span class="toc-num">04</span><span class="toc-text">Manual conversion — without the framework</span></a>
+    <a class="toc-item" href="#iactionresult"><span class="toc-num">05</span><span class="toc-text">IActionResult — the result family explained</span></a>
+    <a class="toc-item" href="#ok-objectresult"><span class="toc-num">06</span><span class="toc-text">Ok() = OkObjectResult — inside the helper methods</span></a>
+    <a class="toc-item" href="#all-status"><span class="toc-num">07</span><span class="toc-text">Complete map of all status-code helpers</span></a>
+    <a class="toc-item" href="#objectresult"><span class="toc-num">08</span><span class="toc-text">ObjectResult vs ContentResult — the envelope</span></a>
+    <a class="toc-item" href="#full-trace"><span class="toc-num">09</span><span class="toc-text">Full trace: from Ok(product) to bytes on the wire</span></a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============ 01. ADDCONTROLLERS ============ -->
+<section id="addcontrollers">
+  <div class="section-label">Chapter 01</div>
+  <h2>What does services.AddControllers() actually do?</h2>
+
+  <p class="lead">
+    <code>AddControllers()</code> is the one line that turns an empty ASP.NET Core app into a
+    fully functional Web API. It registers — in one shot — dozens of services that handle
+    routing, model binding, validation, JSON serialization, action filters, and result execution.
+  </p>
+
+  <h3>The short answer</h3>
+  <p>
+    When you write <code>builder.Services.AddControllers();</code>, you're telling the Dependency
+    Injection container: <em>"Please register everything I need to use Controller classes in this
+    application."</em> Without this line, your controllers exist as plain C# classes but ASP.NET
+    Core has no idea how to find them, route to them, bind their parameters, or convert their
+    return values to HTTP responses.
+  </p>
+
+  <h3>The longer answer — what gets registered</h3>
+
+  <div class="pipeline">
+    <div class="pipeline-stage">
+      <div class="num">01</div>
+      <div class="body">
+        <div class="title">Controller discovery & activation</div>
+        <div class="desc">Scans assemblies for classes ending in "Controller" or marked with [Controller], and registers them so DI can build them with dependencies injected.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">02</div>
+      <div class="body">
+        <div class="title">Routing system</div>
+        <div class="desc">Wires up the attribute-routing engine that reads [Route], [HttpGet], [HttpPost] and matches incoming URLs to your actions.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">03</div>
+      <div class="body">
+        <div class="title">Model binding</div>
+        <div class="desc">Registers the binders that read values from route, query string, headers, body, and form, then convert them to your action's parameter types.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">04</div>
+      <div class="body">
+        <div class="title">Model validation</div>
+        <div class="desc">Hooks up DataAnnotations validation ([Required], [Range], etc.) so ModelState gets populated automatically.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">05</div>
+      <div class="body">
+        <div class="title">Input formatters</div>
+        <div class="desc">Registers JSON input formatter (System.Text.Json) — converts incoming JSON body into C# objects for your [FromBody] parameters.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">06</div>
+      <div class="body">
+        <div class="title">Output formatters</div>
+        <div class="desc">Registers the JSON output formatter — converts your return values back to JSON. <strong>This is the one you're asking about.</strong></div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">07</div>
+      <div class="body">
+        <div class="title">Action filters & result filters</div>
+        <div class="desc">Registers the filter pipeline that lets you run code before/after every action — this is where automatic 400-on-invalid-model lives.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">08</div>
+      <div class="body">
+        <div class="title">ProblemDetails &amp; ApiBehaviorOptions</div>
+        <div class="desc">Registers configuration objects that control how validation errors and exceptions become structured JSON responses.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">09</div>
+      <div class="body">
+        <div class="title">Endpoint metadata</div>
+        <div class="desc">Wires up the bridge between your controllers and the endpoint routing system (the thing UseRouting/MapControllers turn on).</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>What it does NOT include</h3>
+  <p>
+    <code>AddControllers()</code> is the "API-only" flavor. It deliberately leaves out things
+    you don't need for an API:
+  </p>
+  <ul>
+    <li><strong>Razor views</strong> (.cshtml rendering) — these are for MVC web apps</li>
+    <li><strong>Razor Pages</strong></li>
+    <li><strong>Tag helpers</strong></li>
+    <li><strong>View components</strong></li>
+  </ul>
+  <p>
+    Skipping these makes a Web API project leaner and faster to start. If you accidentally use
+    <code>AddMvc()</code> in an API project, everything still works — you just paid for features
+    you don't use.
+  </p>
+
+  <h3>What the source actually looks like</h3>
+  <p>
+    Here's a simplified version of what's inside the framework (you can see the real code on
+    GitHub in the <code>dotnet/aspnetcore</code> repository):
+  </p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Inside the framework (simplified)</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">public static</span> <span class="tok-t">IMvcBuilder</span> <span class="tok-m">AddControllers</span>(<span class="tok-k">this</span> <span class="tok-t">IServiceCollection</span> services)
+{
+    <span class="tok-c">// 1. Add the core MVC services (controllers, action invokers, etc.)</span>
+    <span class="tok-k">var</span> builder = services.AddMvcCore();
+
+    <span class="tok-c">// 2. Authorization integration</span>
+    builder.AddAuthorization();
+
+    <span class="tok-c">// 3. JSON formatters (input + output) — uses System.Text.Json</span>
+    builder.AddJsonFormatters();
+
+    <span class="tok-c">// 4. CORS support</span>
+    builder.AddCors();
+
+    <span class="tok-c">// 5. DataAnnotations validation</span>
+    builder.AddDataAnnotations();
+
+    <span class="tok-c">// 6. API Explorer (used by Swagger/OpenAPI)</span>
+    builder.AddApiExplorer();
+
+    <span class="tok-c">// 7. Formatter mappings (URL extensions → content types)</span>
+    builder.AddFormatterMappings();
+
+    <span class="tok-k">return</span> builder;
+}</code></pre>
+  </div>
+
+  <div class="callout note">
+    <div class="callout-label">The chain reaction</div>
+    <p>
+      Each of those <code>Add...</code> methods registers ten to fifty more services internally.
+      One single <code>AddControllers()</code> call ends up registering well over a hundred services
+      in the DI container. This is why you can write <code>return Ok(product);</code> and it just works
+      — a hundred objects are silently cooperating behind the scenes.
+    </p>
+  </div>
+
+  <h3>Common ways to customize it</h3>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Customizing AddControllers</span><span class="lang">C#</span></div>
+<pre><code>builder.Services.AddControllers(options =&gt;
+{
+    <span class="tok-c">// Return 406 if the client asks for a content type we don't support</span>
+    options.ReturnHttpNotAcceptable = <span class="tok-k">true</span>;
+
+    <span class="tok-c">// Add a global filter that runs on every action</span>
+    options.Filters.Add&lt;<span class="tok-t">MyGlobalAuditFilter</span>&gt;();
+})
+.AddJsonOptions(options =&gt;
+{
+    options.JsonSerializerOptions.PropertyNamingPolicy = <span class="tok-t">JsonNamingPolicy</span>.CamelCase;
+    options.JsonSerializerOptions.WriteIndented = <span class="tok-k">true</span>;
+});</code></pre>
+  </div>
+</section>
+
+<!-- ============ 02. VARIANTS ============ -->
+<section id="variants">
+  <div class="section-label">Chapter 02</div>
+  <h2>AddControllers vs AddMvc vs AddControllersWithViews vs AddRazorPages</h2>
+
+  <p>
+    You'll see different "Add..." methods in old tutorials and templates. Here's the cheat sheet:
+  </p>
+
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Method</th><th>What it includes</th><th>Use it when</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>AddMvcCore()</code></td>
+        <td>Bare minimum — controllers + routing. No JSON, no validation, no CORS.</td>
+        <td>You want absolute control and minimal overhead (rare).</td>
+      </tr>
+      <tr>
+        <td><strong><code>AddControllers()</code></strong></td>
+        <td>MvcCore + JSON + CORS + DataAnnotations + ApiExplorer. <strong>No views.</strong></td>
+        <td>You're building a pure REST/Web API. <strong>This is the default for APIs.</strong></td>
+      </tr>
+      <tr>
+        <td><code>AddControllersWithViews()</code></td>
+        <td>Everything in AddControllers + Razor views + view components + tag helpers.</td>
+        <td>You're building a traditional MVC web app that serves HTML pages.</td>
+      </tr>
+      <tr>
+        <td><code>AddRazorPages()</code></td>
+        <td>Razor Pages support (the .cshtml + .cshtml.cs pair model).</td>
+        <td>You're building a page-based web app (often combined with AddControllers).</td>
+      </tr>
+      <tr>
+        <td><code>AddMvc()</code></td>
+        <td>Everything — controllers, views, Razor pages. The "kitchen sink."</td>
+        <td>Legacy projects. Avoid in new code; pick the specific one you need.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-label">Rule of thumb</div>
+    <p>
+      Building a Web API? Use <code>AddControllers()</code>. Building a website with HTML pages?
+      Use <code>AddControllersWithViews()</code> or <code>AddRazorPages()</code>. Don't use
+      <code>AddMvc()</code> unless you're maintaining old code.
+    </p>
+  </div>
+</section>
+
+<!-- ============ 03. OUTPUT FORMATTER ============ -->
+<section id="output-formatter">
+  <div class="section-label">Chapter 03</div>
+  <h2>How the output formatter converts your C# object to JSON</h2>
+
+  <p class="lead">
+    Now the big question. You return a <code>Product</code> object. The client receives JSON.
+    Between those two moments, an output formatter does the work. Let's open it up.
+  </p>
+
+  <h3>The conceptual flow</h3>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-num">STEP 01</div>
+      <div class="flow-title">Action runs</div>
+      <div class="flow-desc">Your controller method executes and returns something — Product, IActionResult, etc.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">STEP 02</div>
+      <div class="flow-title">Wrap into a result</div>
+      <div class="flow-desc">Framework wraps your return value into an IActionResult (e.g., OkObjectResult).</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">STEP 03</div>
+      <div class="flow-title">Content negotiation</div>
+      <div class="flow-desc">Look at the request's Accept header. Pick the best output formatter.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">STEP 04</div>
+      <div class="flow-title">Formatter chosen</div>
+      <div class="flow-desc">For "application/json", SystemTextJsonOutputFormatter is selected.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">STEP 05</div>
+      <div class="flow-title">Serialize</div>
+      <div class="flow-desc">Formatter calls JsonSerializer.SerializeAsync(stream, object).</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">STEP 06</div>
+      <div class="flow-title">Bytes written</div>
+      <div class="flow-desc">JSON bytes are written directly to HttpResponse.Body. Content-Type header is set.</div>
+    </div>
+  </div>
+
+  <h3>The two key classes</h3>
+
+  <h4>OutputFormatterSelector</h4>
+  <p>
+    This is the "judge." It compares the request's <code>Accept</code> header (e.g.,
+    <code>Accept: application/json</code>) against the list of registered output formatters,
+    and picks the best one. The result is the chosen formatter for this request.
+  </p>
+
+  <h4>SystemTextJsonOutputFormatter</h4>
+  <p>
+    This is the "worker" — the actual class that knows how to turn objects into JSON bytes.
+    Below is roughly what its core method looks like, simplified from the real framework code:
+  </p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Simplified version of the framework code</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">public class</span> <span class="tok-t">SystemTextJsonOutputFormatter</span> : <span class="tok-t">TextOutputFormatter</span>
+{
+    <span class="tok-k">private readonly</span> <span class="tok-t">JsonSerializerOptions</span> _options;
+
+    <span class="tok-k">public</span> <span class="tok-m">SystemTextJsonOutputFormatter</span>(<span class="tok-t">JsonSerializerOptions</span> options)
+    {
+        _options = options;
+
+        <span class="tok-c">// "I can produce these content types"</span>
+        SupportedMediaTypes.Add(<span class="tok-s">"application/json"</span>);
+        SupportedMediaTypes.Add(<span class="tok-s">"text/json"</span>);
+        SupportedEncodings.Add(<span class="tok-t">Encoding</span>.UTF8);
+    }
+
+    <span class="tok-k">public override async</span> <span class="tok-t">Task</span> <span class="tok-m">WriteResponseBodyAsync</span>(
+        <span class="tok-t">OutputFormatterWriteContext</span> context,
+        <span class="tok-t">Encoding</span> selectedEncoding)
+    {
+        <span class="tok-k">var</span> response = context.HttpContext.Response;
+        <span class="tok-k">var</span> objectToSerialize = context.Object;          <span class="tok-c">// your Product</span>
+        <span class="tok-k">var</span> objectType = context.ObjectType;             <span class="tok-c">// typeof(Product)</span>
+
+        <span class="tok-c">// THIS is the actual serialization call.</span>
+        <span class="tok-c">// The same JsonSerializer you would call manually.</span>
+        <span class="tok-k">await</span> <span class="tok-t">JsonSerializer</span>.SerializeAsync(
+            utf8Json: response.Body,
+            value: objectToSerialize,
+            inputType: objectType,
+            options: _options);
+
+        <span class="tok-k">await</span> response.Body.FlushAsync();
+    }
+}</code></pre>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-label">The "magic" demystified</div>
+    <p>
+      That's it. There's no special trick. The output formatter just calls
+      <code>JsonSerializer.SerializeAsync()</code> — the exact same method you can call yourself
+      in any C# file. The framework's only "magic" is wiring everything together so you don't have
+      to remember to call it.
+    </p>
+  </div>
+
+  <h3>How content negotiation picks JSON</h3>
+  <p>The decision tree, when a request arrives:</p>
+
+  <ol>
+    <li>Read the <code>Accept</code> header from the request (e.g., <code>application/json</code> or <code>*/*</code>).</li>
+    <li>Look at the result your action returned. If it's an <code>ObjectResult</code>, it carries a list of acceptable content types (none by default).</li>
+    <li>Walk through every registered output formatter and ask: "Can you produce a content type that matches the Accept header?"</li>
+    <li>Pick the first matching formatter.</li>
+    <li>If no match and <code>ReturnHttpNotAcceptable = true</code>, return <code>406 Not Acceptable</code>. Otherwise, fall back to the first formatter that can handle the object (usually JSON).</li>
+  </ol>
+
+  <p>
+    That's why, with default settings, an API client that doesn't even send an Accept header
+    still receives JSON. JSON is the fallback, and the only registered formatter in a default
+    Web API setup.
+  </p>
+</section>
+
+<!-- ============ 04. MANUAL JSON ============ -->
+<section id="manual-json">
+  <div class="section-label">Chapter 04</div>
+  <h2>Manual JSON conversion — without using the formatter</h2>
+
+  <p>
+    Let's prove the formatter isn't magic by doing everything ourselves. We'll skip
+    <code>AddControllers()</code>'s JSON support and write a controller action that produces
+    JSON entirely by hand.
+  </p>
+
+  <h3>Approach 1 — Manual JsonSerializer call</h3>
+  <p>Build the JSON string yourself, then write it to the response.</p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Fully manual JSON response</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">using</span> <span class="tok-t">System.Text</span>;
+<span class="tok-k">using</span> <span class="tok-t">System.Text.Json</span>;
+<span class="tok-k">using</span> <span class="tok-t">Microsoft.AspNetCore.Mvc</span>;
+
+[<span class="tok-t">ApiController</span>]
+[<span class="tok-t">Route</span>(<span class="tok-s">"api/manual"</span>)]
+<span class="tok-k">public class</span> <span class="tok-t">ManualController</span> : <span class="tok-t">ControllerBase</span>
+{
+    [<span class="tok-t">HttpGet</span>(<span class="tok-s">"product/{id}"</span>)]
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span> <span class="tok-m">GetProduct</span>(<span class="tok-k">int</span> id)
+    {
+        <span class="tok-c">// 1. Build the object</span>
+        <span class="tok-k">var</span> product = <span class="tok-k">new</span>
+        {
+            Id = id,
+            Name = <span class="tok-s">"Headphones"</span>,
+            Price = <span class="tok-num">79.99m</span>,
+            InStock = <span class="tok-k">true</span>
+        };
+
+        <span class="tok-c">// 2. Serialize to JSON string (the conversion step)</span>
+        <span class="tok-k">string</span> json = <span class="tok-t">JsonSerializer</span>.Serialize(product,
+            <span class="tok-k">new</span> <span class="tok-t">JsonSerializerOptions</span>
+            {
+                PropertyNamingPolicy = <span class="tok-t">JsonNamingPolicy</span>.CamelCase,
+                WriteIndented = <span class="tok-k">true</span>
+            });
+
+        <span class="tok-c">// 3. Set the response status code &amp; content type</span>
+        Response.StatusCode = <span class="tok-num">200</span>;
+        Response.ContentType = <span class="tok-s">"application/json; charset=utf-8"</span>;
+
+        <span class="tok-c">// 4. Convert string to UTF-8 bytes</span>
+        <span class="tok-k">byte</span>[] bytes = <span class="tok-t">Encoding</span>.UTF8.GetBytes(json);
+
+        <span class="tok-c">// 5. Write the bytes to the response body</span>
+        <span class="tok-k">await</span> Response.Body.WriteAsync(bytes, <span class="tok-num">0</span>, bytes.Length);
+        <span class="tok-k">await</span> Response.Body.FlushAsync();
+    }
+}</code></pre>
+  </div>
+
+  <p>
+    Notice the return type is just <code>Task</code> — there's no <code>IActionResult</code>,
+    no <code>Ok()</code>, no automatic content negotiation. We did all five steps by hand:
+    build the object, serialize, set status, set content type, write bytes.
+  </p>
+
+  <div class="callout note">
+    <div class="callout-label">This is exactly what the framework does</div>
+    <p>
+      Steps 2 through 5 are what the output formatter does for you when you return
+      <code>Ok(product)</code>. The serialization call, the status code, the content-type
+      header, the byte writing — all five happen inside the framework's plumbing. Above, we just
+      did them ourselves.
+    </p>
+  </div>
+
+  <h3>Approach 2 — Using ContentResult</h3>
+  <p>
+    There's a middle ground: let the framework write the bytes, but supply the JSON string
+    yourself. The <code>ContentResult</code> class accepts a raw string and a content type.
+  </p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Middle-ground: ContentResult</span><span class="lang">C#</span></div>
+<pre><code>[<span class="tok-t">HttpGet</span>(<span class="tok-s">"product-content/{id}"</span>)]
+<span class="tok-k">public</span> <span class="tok-t">IActionResult</span> <span class="tok-m">GetProductAsContent</span>(<span class="tok-k">int</span> id)
+{
+    <span class="tok-k">var</span> product = <span class="tok-k">new</span> { Id = id, Name = <span class="tok-s">"Headphones"</span>, Price = <span class="tok-num">79.99m</span> };
+
+    <span class="tok-c">// Serialize manually</span>
+    <span class="tok-k">string</span> json = <span class="tok-t">JsonSerializer</span>.Serialize(product);
+
+    <span class="tok-c">// Return a ContentResult — framework writes the bytes</span>
+    <span class="tok-k">return new</span> <span class="tok-t">ContentResult</span>
+    {
+        Content = json,
+        ContentType = <span class="tok-s">"application/json"</span>,
+        StatusCode = <span class="tok-num">200</span>
+    };
+
+    <span class="tok-c">// Equivalent shorter form:</span>
+    <span class="tok-c">// return Content(json, "application/json");</span>
+}</code></pre>
+  </div>
+
+  <p>
+    <code>ContentResult</code> is useful when you've already got a JSON string from somewhere
+    (cache, file, another API) and don't want the framework to re-serialize it.
+  </p>
+
+  <h3>Approach 3 — Newtonsoft.Json instead of System.Text.Json</h3>
+  <p>If you ever need it, here's the same serialization with the older library:</p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Newtonsoft alternative</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">using</span> <span class="tok-t">Newtonsoft.Json</span>;     <span class="tok-c">// NuGet: Newtonsoft.Json</span>
+
+<span class="tok-k">string</span> json = <span class="tok-t">JsonConvert</span>.SerializeObject(product, <span class="tok-t">Formatting</span>.Indented);
+<span class="tok-t">Product</span>? back = <span class="tok-t">JsonConvert</span>.DeserializeObject&lt;<span class="tok-t">Product</span>&gt;(json);</code></pre>
+  </div>
+
+  <h3>Approach 4 — Hand-rolled JSON (educational only)</h3>
+  <p>
+    To really understand what <code>JsonSerializer</code> does, here's a tiny manual builder.
+    <strong>Never ship this</strong> — it doesn't handle escaping, nested objects, or edge cases
+    — but it shows there's no magic, just string concatenation that follows JSON rules.
+  </p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>For learning only — don't use in production</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">public static class</span> <span class="tok-t">TinyJson</span>
+{
+    <span class="tok-k">public static string</span> <span class="tok-m">ToJson</span>(<span class="tok-k">object</span> obj)
+    {
+        <span class="tok-k">var</span> sb = <span class="tok-k">new</span> <span class="tok-t">StringBuilder</span>();
+        sb.Append(<span class="tok-s">"{"</span>);
+
+        <span class="tok-k">var</span> props = obj.GetType().GetProperties();
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-num">0</span>; i &lt; props.Length; i++)
+        {
+            <span class="tok-k">var</span> p = props[i];
+            <span class="tok-k">var</span> value = p.GetValue(obj);
+
+            sb.Append($<span class="tok-s">"\"{p.Name}\":"</span>);
+
+            <span class="tok-k">if</span> (value is <span class="tok-k">null</span>)         sb.Append(<span class="tok-s">"null"</span>);
+            <span class="tok-k">else if</span> (value is <span class="tok-k">string</span> s) sb.Append($<span class="tok-s">"\"{s}\""</span>);
+            <span class="tok-k">else if</span> (value is <span class="tok-k">bool</span> b)   sb.Append(b ? <span class="tok-s">"true"</span> : <span class="tok-s">"false"</span>);
+            <span class="tok-k">else</span>                          sb.Append(value);
+
+            <span class="tok-k">if</span> (i &lt; props.Length - <span class="tok-num">1</span>) sb.Append(<span class="tok-s">","</span>);
+        }
+
+        sb.Append(<span class="tok-s">"}"</span>);
+        <span class="tok-k">return</span> sb.ToString();
+    }
+}
+
+<span class="tok-c">// Usage:</span>
+<span class="tok-k">string</span> json = <span class="tok-t">TinyJson</span>.ToJson(<span class="tok-k">new</span> { Id = <span class="tok-num">1</span>, Name = <span class="tok-s">"Headphones"</span>, InStock = <span class="tok-k">true</span> });
+<span class="tok-c">// Result: {"Id":1,"Name":"Headphones","InStock":true}</span></code></pre>
+  </div>
+
+  <p>
+    That's the essence of any JSON serializer: walk the properties, format each value according
+    to JSON rules, glue them together. <code>System.Text.Json</code> just does it correctly, fast,
+    safely, and with a hundred edge cases handled.
+  </p>
+</section>
+
+<!-- ============ 05. IACTIONRESULT ============ -->
+<section id="iactionresult">
+  <div class="section-label">Chapter 05</div>
+  <h2>IActionResult — the family explained</h2>
+
+  <p class="lead">
+    When you write <code>return Ok(product);</code>, what does <code>Ok</code> actually return?
+    Spoiler: an instance of <code>OkObjectResult</code>. That's a class. And it lives in a whole
+    family tree.
+  </p>
+
+  <h3>The hierarchy</h3>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>The IActionResult inheritance tree</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-t">IActionResult</span>                                  <span class="tok-c">// interface — anything returnable</span>
+  └─ <span class="tok-t">ActionResult</span>                                <span class="tok-c">// abstract base class</span>
+       ├─ <span class="tok-t">StatusCodeResult</span>                       <span class="tok-c">// status only, no body</span>
+       │    ├─ <span class="tok-t">NotFoundResult</span>      (<span class="tok-num">404</span>)
+       │    ├─ <span class="tok-t">UnauthorizedResult</span>  (<span class="tok-num">401</span>)
+       │    ├─ <span class="tok-t">ForbidResult</span>        (<span class="tok-num">403</span>)
+       │    ├─ <span class="tok-t">NoContentResult</span>     (<span class="tok-num">204</span>)
+       │    └─ <span class="tok-t">EmptyResult</span>         (<span class="tok-num">200</span> with no body)
+       │
+       ├─ <span class="tok-t">ObjectResult</span>                           <span class="tok-c">// status + body (object → JSON)</span>
+       │    ├─ <span class="tok-t">OkObjectResult</span>           (<span class="tok-num">200</span> + body)
+       │    ├─ <span class="tok-t">CreatedResult</span>            (<span class="tok-num">201</span> + body + Location)
+       │    ├─ <span class="tok-t">CreatedAtActionResult</span>    (<span class="tok-num">201</span> + body + computed Location)
+       │    ├─ <span class="tok-t">CreatedAtRouteResult</span>     (<span class="tok-num">201</span> + body + route-based Location)
+       │    ├─ <span class="tok-t">AcceptedResult</span>           (<span class="tok-num">202</span> + body + Location)
+       │    ├─ <span class="tok-t">AcceptedAtActionResult</span>   (<span class="tok-num">202</span> + body + computed Location)
+       │    ├─ <span class="tok-t">AcceptedAtRouteResult</span>    (<span class="tok-num">202</span> + body + route-based Location)
+       │    ├─ <span class="tok-t">NotFoundObjectResult</span>     (<span class="tok-num">404</span> + body)
+       │    ├─ <span class="tok-t">BadRequestObjectResult</span>   (<span class="tok-num">400</span> + body)
+       │    ├─ <span class="tok-t">UnprocessableEntityObjectResult</span> (<span class="tok-num">422</span> + body)
+       │    ├─ <span class="tok-t">ConflictObjectResult</span>     (<span class="tok-num">409</span> + body)
+       │    └─ <span class="tok-t">UnauthorizedObjectResult</span> (<span class="tok-num">401</span> + body)
+       │
+       ├─ <span class="tok-t">ContentResult</span>                          <span class="tok-c">// raw string + content-type</span>
+       ├─ <span class="tok-t">FileResult</span>                             <span class="tok-c">// download a file</span>
+       ├─ <span class="tok-t">RedirectResult</span>                         <span class="tok-c">// 302 / 301</span>
+       └─ <span class="tok-t">JsonResult</span>                             <span class="tok-c">// pre-serialized JSON output</span></code></pre>
+  </div>
+
+  <h3>Two big families to understand</h3>
+
+  <h4>Family 1: StatusCodeResult — just a status, no body</h4>
+  <p>
+    Used when you only need to signal an outcome. The HTTP response will have the status code
+    set, but the response body will be empty.
+  </p>
+
+  <h4>Family 2: ObjectResult — status + body (the JSON family)</h4>
+  <p>
+    Used when you want to send data back. The body (your object) will be serialized to JSON by
+    the output formatter. This is the family used 90% of the time in a REST API.
+  </p>
+
+  <div class="callout tip">
+    <div class="callout-label">Key insight</div>
+    <p>
+      <strong>ObjectResult is the bridge between your C# objects and the JSON output formatter.</strong>
+      When the result executor sees an <code>ObjectResult</code>, it hands the contained object
+      to the output formatter pipeline. When it sees a <code>StatusCodeResult</code> (no object),
+      it just sets the status and writes nothing. That's the entire distinction.
+    </p>
+  </div>
+</section>
+
+<!-- ============ 06. OK = OKOBJECTRESULT ============ -->
+<section id="ok-objectresult">
+  <div class="section-label">Chapter 06</div>
+  <h2>Ok() = new OkObjectResult() — what's inside the helper methods</h2>
+
+  <p>
+    <code>Ok()</code>, <code>NotFound()</code>, <code>BadRequest()</code> — these are convenience
+    methods defined on <code>ControllerBase</code>. They do nothing more than construct and return
+    the corresponding result class. Let's prove it.
+  </p>
+
+  <h3>Inside ControllerBase</h3>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Simplified from ControllerBase source</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">public abstract class</span> <span class="tok-t">ControllerBase</span>
+{
+    <span class="tok-c">// Ok() helpers — wrap a value in OkObjectResult</span>
+    [<span class="tok-t">NonAction</span>]
+    <span class="tok-k">public virtual</span> <span class="tok-t">OkResult</span> <span class="tok-m">Ok</span>()
+        =&gt; <span class="tok-k">new</span> <span class="tok-t">OkResult</span>();             <span class="tok-c">// 200, no body</span>
+
+    [<span class="tok-t">NonAction</span>]
+    <span class="tok-k">public virtual</span> <span class="tok-t">OkObjectResult</span> <span class="tok-m">Ok</span>([<span class="tok-t">ActionResultObjectValue</span>] <span class="tok-k">object</span>? value)
+        =&gt; <span class="tok-k">new</span> <span class="tok-t">OkObjectResult</span>(value);   <span class="tok-c">// 200 + JSON body</span>
+
+    <span class="tok-c">// NotFound() helpers</span>
+    [<span class="tok-t">NonAction</span>]
+    <span class="tok-k">public virtual</span> <span class="tok-t">NotFoundResult</span> <span class="tok-m">NotFound</span>()
+        =&gt; <span class="tok-k">new</span> <span class="tok-t">NotFoundResult</span>();
+
+    [<span class="tok-t">NonAction</span>]
+    <span class="tok-k">public virtual</span> <span class="tok-t">NotFoundObjectResult</span> <span class="tok-m">NotFound</span>([<span class="tok-t">ActionResultObjectValue</span>] <span class="tok-k">object</span>? value)
+        =&gt; <span class="tok-k">new</span> <span class="tok-t">NotFoundObjectResult</span>(value);
+
+    <span class="tok-c">// BadRequest()</span>
+    [<span class="tok-t">NonAction</span>]
+    <span class="tok-k">public virtual</span> <span class="tok-t">BadRequestResult</span> <span class="tok-m">BadRequest</span>()
+        =&gt; <span class="tok-k">new</span> <span class="tok-t">BadRequestResult</span>();
+
+    [<span class="tok-t">NonAction</span>]
+    <span class="tok-k">public virtual</span> <span class="tok-t">BadRequestObjectResult</span> <span class="tok-m">BadRequest</span>([<span class="tok-t">ActionResultObjectValue</span>] <span class="tok-k">object</span>? error)
+        =&gt; <span class="tok-k">new</span> <span class="tok-t">BadRequestObjectResult</span>(error);
+
+    <span class="tok-c">// Generic — any status code</span>
+    [<span class="tok-t">NonAction</span>]
+    <span class="tok-k">public virtual</span> <span class="tok-t">StatusCodeResult</span> <span class="tok-m">StatusCode</span>(<span class="tok-k">int</span> statusCode)
+        =&gt; <span class="tok-k">new</span> <span class="tok-t">StatusCodeResult</span>(statusCode);
+
+    [<span class="tok-t">NonAction</span>]
+    <span class="tok-k">public virtual</span> <span class="tok-t">ObjectResult</span> <span class="tok-m">StatusCode</span>(<span class="tok-k">int</span> statusCode, [<span class="tok-t">ActionResultObjectValue</span>] <span class="tok-k">object</span>? value)
+        =&gt; <span class="tok-k">new</span> <span class="tok-t">ObjectResult</span>(value) { StatusCode = statusCode };
+}</code></pre>
+  </div>
+
+  <p>
+    Each helper is literally one line: <code>new XxxResult(value)</code>. There's no logic, no
+    branching, no hidden behavior. They exist purely for readability.
+  </p>
+
+  <h3>These are equivalent</h3>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Three ways to say the same thing</span><span class="lang">C#</span></div>
+<pre><code>[<span class="tok-t">HttpGet</span>(<span class="tok-s">"{id}"</span>)]
+<span class="tok-k">public</span> <span class="tok-t">IActionResult</span> <span class="tok-m">Way1</span>(<span class="tok-k">int</span> id)
+{
+    <span class="tok-k">var</span> product = _service.GetById(id);
+    <span class="tok-k">return</span> Ok(product);                                <span class="tok-c">// the friendly way</span>
+}
+
+[<span class="tok-t">HttpGet</span>(<span class="tok-s">"{id}"</span>)]
+<span class="tok-k">public</span> <span class="tok-t">IActionResult</span> <span class="tok-m">Way2</span>(<span class="tok-k">int</span> id)
+{
+    <span class="tok-k">var</span> product = _service.GetById(id);
+    <span class="tok-k">return new</span> <span class="tok-t">OkObjectResult</span>(product);              <span class="tok-c">// what Ok() actually does</span>
+}
+
+[<span class="tok-t">HttpGet</span>(<span class="tok-s">"{id}"</span>)]
+<span class="tok-k">public</span> <span class="tok-t">IActionResult</span> <span class="tok-m">Way3</span>(<span class="tok-k">int</span> id)
+{
+    <span class="tok-k">var</span> product = _service.GetById(id);
+    <span class="tok-k">return new</span> <span class="tok-t">ObjectResult</span>(product) { StatusCode = <span class="tok-num">200</span> };  <span class="tok-c">// the long form</span>
+}</code></pre>
+  </div>
+
+  <p>All three produce the exact same HTTP response.</p>
+
+  <h3>What's inside OkObjectResult itself?</h3>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>OkObjectResult source (simplified)</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">public class</span> <span class="tok-t">OkObjectResult</span> : <span class="tok-t">ObjectResult</span>
+{
+    <span class="tok-k">private const int</span> DefaultStatusCode = <span class="tok-t">StatusCodes</span>.Status200OK;
+
+    <span class="tok-k">public</span> <span class="tok-m">OkObjectResult</span>(<span class="tok-k">object</span>? value) : <span class="tok-k">base</span>(value)
+    {
+        StatusCode = DefaultStatusCode;
+    }
+}</code></pre>
+  </div>
+
+  <p>
+    A two-line class. All the heavy lifting lives in the parent — <code>ObjectResult</code> —
+    which is what actually triggers the JSON serialization (we'll cover that in chapter 8).
+  </p>
+</section>
+
+<!-- ============ 07. ALL STATUS HELPERS ============ -->
+<section id="all-status">
+  <div class="section-label">Chapter 07</div>
+  <h2>Complete map — every status-code helper in ControllerBase</h2>
+
+  <p>Here's the master reference. Each row shows the helper, the result class it produces, and the status code that lands in the HTTP response.</p>
+
+  <h3>2xx Success</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Status</th><th>Helper method</th><th>Returns (class)</th><th>Has body?</th></tr></thead>
+    <tbody>
+      <tr><td><span class="status s2">200</span></td><td><code>Ok()</code></td><td><code>OkResult</code></td><td>No</td></tr>
+      <tr><td><span class="status s2">200</span></td><td><code>Ok(value)</code></td><td><code>OkObjectResult</code></td><td>Yes (JSON)</td></tr>
+      <tr><td><span class="status s2">201</span></td><td><code>Created(uri, value)</code></td><td><code>CreatedResult</code></td><td>Yes (JSON)</td></tr>
+      <tr><td><span class="status s2">201</span></td><td><code>CreatedAtAction("GetById", new {id}, value)</code></td><td><code>CreatedAtActionResult</code></td><td>Yes (JSON)</td></tr>
+      <tr><td><span class="status s2">201</span></td><td><code>CreatedAtRoute("routeName", new {id}, value)</code></td><td><code>CreatedAtRouteResult</code></td><td>Yes (JSON)</td></tr>
+      <tr><td><span class="status s2">202</span></td><td><code>Accepted(value)</code></td><td><code>AcceptedResult</code></td><td>Yes (JSON)</td></tr>
+      <tr><td><span class="status s2">202</span></td><td><code>AcceptedAtAction(...)</code></td><td><code>AcceptedAtActionResult</code></td><td>Yes (JSON)</td></tr>
+      <tr><td><span class="status s2">202</span></td><td><code>AcceptedAtRoute(...)</code></td><td><code>AcceptedAtRouteResult</code></td><td>Yes (JSON)</td></tr>
+      <tr><td><span class="status s2">204</span></td><td><code>NoContent()</code></td><td><code>NoContentResult</code></td><td>No</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>3xx Redirection</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Status</th><th>Helper method</th><th>Returns (class)</th></tr></thead>
+    <tbody>
+      <tr><td><span class="status s3">301</span></td><td><code>RedirectPermanent(url)</code></td><td><code>RedirectResult</code></td></tr>
+      <tr><td><span class="status s3">302</span></td><td><code>Redirect(url)</code></td><td><code>RedirectResult</code></td></tr>
+      <tr><td><span class="status s3">307</span></td><td><code>RedirectPreserveMethod(url)</code></td><td><code>RedirectResult</code></td></tr>
+      <tr><td><span class="status s3">308</span></td><td><code>RedirectPermanentPreserveMethod(url)</code></td><td><code>RedirectResult</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>4xx Client errors</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Status</th><th>Helper method</th><th>Returns (class)</th><th>Has body?</th></tr></thead>
+    <tbody>
+      <tr><td><span class="status s4">400</span></td><td><code>BadRequest()</code></td><td><code>BadRequestResult</code></td><td>No</td></tr>
+      <tr><td><span class="status s4">400</span></td><td><code>BadRequest(error)</code></td><td><code>BadRequestObjectResult</code></td><td>Yes (JSON)</td></tr>
+      <tr><td><span class="status s4">400</span></td><td><code>ValidationProblem()</code></td><td><code>ObjectResult</code> (ValidationProblemDetails)</td><td>Yes (JSON)</td></tr>
+      <tr><td><span class="status s4">401</span></td><td><code>Unauthorized()</code></td><td><code>UnauthorizedResult</code></td><td>No</td></tr>
+      <tr><td><span class="status s4">401</span></td><td><code>Unauthorized(value)</code></td><td><code>UnauthorizedObjectResult</code></td><td>Yes (JSON)</td></tr>
+      <tr><td><span class="status s4">403</span></td><td><code>Forbid()</code></td><td><code>ForbidResult</code></td><td>No</td></tr>
+      <tr><td><span class="status s4">404</span></td><td><code>NotFound()</code></td><td><code>NotFoundResult</code></td><td>No</td></tr>
+      <tr><td><span class="status s4">404</span></td><td><code>NotFound(value)</code></td><td><code>NotFoundObjectResult</code></td><td>Yes (JSON)</td></tr>
+      <tr><td><span class="status s4">409</span></td><td><code>Conflict()</code></td><td><code>ConflictResult</code></td><td>No</td></tr>
+      <tr><td><span class="status s4">409</span></td><td><code>Conflict(value)</code></td><td><code>ConflictObjectResult</code></td><td>Yes (JSON)</td></tr>
+      <tr><td><span class="status s4">422</span></td><td><code>UnprocessableEntity()</code></td><td><code>UnprocessableEntityResult</code></td><td>No</td></tr>
+      <tr><td><span class="status s4">422</span></td><td><code>UnprocessableEntity(value)</code></td><td><code>UnprocessableEntityObjectResult</code></td><td>Yes (JSON)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>5xx Server errors + any custom code</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Status</th><th>Helper method</th><th>Returns (class)</th><th>Has body?</th></tr></thead>
+    <tbody>
+      <tr><td>any</td><td><code>StatusCode(503)</code></td><td><code>StatusCodeResult</code></td><td>No</td></tr>
+      <tr><td>any</td><td><code>StatusCode(503, value)</code></td><td><code>ObjectResult</code></td><td>Yes (JSON)</td></tr>
+      <tr><td><span class="status s5">500</span></td><td><code>Problem(detail, statusCode: 500)</code></td><td><code>ObjectResult</code> (ProblemDetails)</td><td>Yes (JSON, RFC 7807)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>The pattern, in plain English</h3>
+  <ul>
+    <li><strong>Method without an argument</strong> → returns a <code>...Result</code> (no body).</li>
+    <li><strong>Method with an argument</strong> → returns a <code>...ObjectResult</code> (body gets serialized to JSON).</li>
+    <li>The status code is hard-coded inside each result class.</li>
+    <li>For status codes that don't have a helper (like 451 or 418), use <code>StatusCode(451)</code> or <code>StatusCode(418, value)</code>.</li>
+  </ul>
+
+  <h3>Practical examples</h3>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Real-world controller using many of these</span><span class="lang">C#</span></div>
+<pre><code>[<span class="tok-t">ApiController</span>]
+[<span class="tok-t">Route</span>(<span class="tok-s">"api/[controller]"</span>)]
+<span class="tok-k">public class</span> <span class="tok-t">OrdersController</span> : <span class="tok-t">ControllerBase</span>
+{
+    [<span class="tok-t">HttpGet</span>(<span class="tok-s">"{id}"</span>)]
+    <span class="tok-k">public</span> <span class="tok-t">IActionResult</span> <span class="tok-m">GetById</span>(<span class="tok-k">int</span> id)
+    {
+        <span class="tok-k">var</span> order = _service.GetById(id);
+        <span class="tok-k">if</span> (order is <span class="tok-k">null</span>)
+            <span class="tok-k">return</span> NotFound(<span class="tok-k">new</span> { error = $<span class="tok-s">"Order {id} not found"</span> }); <span class="tok-c">// 404 + body</span>
+
+        <span class="tok-k">return</span> Ok(order);                                                <span class="tok-c">// 200 + body</span>
+    }
+
+    [<span class="tok-t">HttpPost</span>]
+    <span class="tok-k">public</span> <span class="tok-t">IActionResult</span> <span class="tok-m">Create</span>([<span class="tok-t">FromBody</span>] <span class="tok-t">OrderDto</span> dto)
+    {
+        <span class="tok-k">if</span> (dto.Amount &lt; <span class="tok-num">0</span>)
+            <span class="tok-k">return</span> BadRequest(<span class="tok-k">new</span> { error = <span class="tok-s">"Amount cannot be negative"</span> });   <span class="tok-c">// 400 + body</span>
+
+        <span class="tok-k">if</span> (!User.Identity.IsAuthenticated)
+            <span class="tok-k">return</span> Unauthorized();                                       <span class="tok-c">// 401</span>
+
+        <span class="tok-k">var</span> existing = _service.FindByExternalId(dto.ExternalId);
+        <span class="tok-k">if</span> (existing != <span class="tok-k">null</span>)
+            <span class="tok-k">return</span> Conflict(<span class="tok-k">new</span> { error = <span class="tok-s">"Duplicate order"</span> });            <span class="tok-c">// 409 + body</span>
+
+        <span class="tok-k">var</span> created = _service.Create(dto);
+
+        <span class="tok-c">// 201 Created + Location header pointing at GetById</span>
+        <span class="tok-k">return</span> CreatedAtAction(<span class="tok-k">nameof</span>(GetById), <span class="tok-k">new</span> { id = created.Id }, created);
+    }
+
+    [<span class="tok-t">HttpDelete</span>(<span class="tok-s">"{id}"</span>)]
+    <span class="tok-k">public</span> <span class="tok-t">IActionResult</span> <span class="tok-m">Delete</span>(<span class="tok-k">int</span> id)
+    {
+        <span class="tok-k">var</span> removed = _service.Remove(id);
+        <span class="tok-k">return</span> removed ? NoContent() : NotFound();                          <span class="tok-c">// 204 or 404</span>
+    }
+
+    [<span class="tok-t">HttpGet</span>(<span class="tok-s">"down"</span>)]
+    <span class="tok-k">public</span> <span class="tok-t">IActionResult</span> <span class="tok-m">SimulateOutage</span>()
+    {
+        <span class="tok-k">return</span> StatusCode(<span class="tok-num">503</span>, <span class="tok-k">new</span> { message = <span class="tok-s">"Try again in 30 seconds"</span> }); <span class="tok-c">// 503 + body</span>
+    }
+}</code></pre>
+  </div>
+</section>
+
+<!-- ============ 08. OBJECTRESULT ============ -->
+<section id="objectresult">
+  <div class="section-label">Chapter 08</div>
+  <h2>ObjectResult vs ContentResult — the envelope explained</h2>
+
+  <p class="lead">
+    You mentioned "we will place that data inside one envelope." That's a beautiful way to put
+    it. Let's open both envelopes — <code>ObjectResult</code> and <code>ContentResult</code> —
+    and see what each one really does.
+  </p>
+
+  <h3>The big idea — "result" is the envelope, "executor" is the postal worker</h3>
+
+  <p>
+    When you <code>return Ok(product)</code>, you're not sending an HTTP response. You're handing
+    the framework an <strong>envelope</strong> — a small object that says "200 + this data,
+    please." The framework then finds the right <strong>executor</strong> for that envelope and
+    the executor does the actual work of writing bytes to the network.
+  </p>
+
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Envelope (Result class)</th><th>Postal worker (Executor)</th><th>What gets written</th></tr></thead>
+    <tbody>
+      <tr><td><code>ObjectResult</code></td><td><code>ObjectResultExecutor</code></td><td>Object → JSON via output formatter</td></tr>
+      <tr><td><code>ContentResult</code></td><td><code>ContentResultExecutor</code></td><td>Raw string written as-is</td></tr>
+      <tr><td><code>FileResult</code></td><td><code>FileResultExecutor</code></td><td>File bytes / stream</td></tr>
+      <tr><td><code>StatusCodeResult</code></td><td><code>StatusCodeResultExecutor</code></td><td>Just sets status, no body</td></tr>
+      <tr><td><code>RedirectResult</code></td><td><code>RedirectResultExecutor</code></td><td>Sets Location header + 302</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>ObjectResult — the JSON envelope</h3>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>ObjectResult (simplified from source)</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">public class</span> <span class="tok-t">ObjectResult</span> : <span class="tok-t">ActionResult</span>, <span class="tok-t">IStatusCodeActionResult</span>
+{
+    <span class="tok-k">public</span> <span class="tok-k">object</span>? Value { <span class="tok-k">get</span>; <span class="tok-k">set</span>; }
+    <span class="tok-k">public int</span>? StatusCode { <span class="tok-k">get</span>; <span class="tok-k">set</span>; }
+    <span class="tok-k">public</span> <span class="tok-t">MediaTypeCollection</span> ContentTypes { <span class="tok-k">get</span>; <span class="tok-k">set</span>; } = <span class="tok-k">new</span>();
+    <span class="tok-k">public</span> <span class="tok-t">Type</span>? DeclaredType { <span class="tok-k">get</span>; <span class="tok-k">set</span>; }
+
+    <span class="tok-k">public</span> <span class="tok-m">ObjectResult</span>(<span class="tok-k">object</span>? value)
+    {
+        Value = value;
+    }
+
+    <span class="tok-c">// THE moment the framework wakes this envelope up</span>
+    <span class="tok-k">public override</span> <span class="tok-t">Task</span> <span class="tok-m">ExecuteResultAsync</span>(<span class="tok-t">ActionContext</span> context)
+    {
+        <span class="tok-c">// Get the executor from DI</span>
+        <span class="tok-k">var</span> services = context.HttpContext.RequestServices;
+        <span class="tok-k">var</span> executor = services.GetRequiredService&lt;<span class="tok-t">IActionResultExecutor</span>&lt;<span class="tok-t">ObjectResult</span>&gt;&gt;();
+
+        <span class="tok-c">// Hand the envelope to the postal worker</span>
+        <span class="tok-k">return</span> executor.ExecuteAsync(context, <span class="tok-k">this</span>);
+    }
+}</code></pre>
+  </div>
+
+  <p>
+    See what just happened? <code>ObjectResult</code> doesn't do the work itself. It just hands
+    itself off to an <code>IActionResultExecutor&lt;ObjectResult&gt;</code>, which is the
+    <code>ObjectResultExecutor</code> class.
+  </p>
+
+  <h3>ObjectResultExecutor — where JSON serialization actually happens</h3>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>ObjectResultExecutor (heavily simplified)</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">public class</span> <span class="tok-t">ObjectResultExecutor</span> : <span class="tok-t">IActionResultExecutor</span>&lt;<span class="tok-t">ObjectResult</span>&gt;
+{
+    <span class="tok-k">private readonly</span> <span class="tok-t">OutputFormatterSelector</span> _selector;
+
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span> <span class="tok-m">ExecuteAsync</span>(<span class="tok-t">ActionContext</span> context, <span class="tok-t">ObjectResult</span> result)
+    {
+        <span class="tok-k">var</span> response = context.HttpContext.Response;
+
+        <span class="tok-c">// 1. Set the status code on the HTTP response</span>
+        <span class="tok-k">if</span> (result.StatusCode.HasValue)
+            response.StatusCode = result.StatusCode.Value;
+
+        <span class="tok-c">// 2. Build a write-context with all the info needed</span>
+        <span class="tok-k">var</span> formatterContext = <span class="tok-k">new</span> <span class="tok-t">OutputFormatterWriteContext</span>(
+            httpContext: context.HttpContext,
+            writerFactory: (s, e) =&gt; <span class="tok-k">new</span> <span class="tok-t">StreamWriter</span>(s, e),
+            objectType: result.DeclaredType ?? result.Value?.GetType(),
+            <span class="tok-k">object</span>: result.Value);
+
+        <span class="tok-c">// 3. Pick the best output formatter based on Accept header</span>
+        <span class="tok-k">var</span> formatter = _selector.SelectFormatter(
+            formatterContext,
+            result.ContentTypes,
+            <span class="tok-c">/* the registered list */</span>);
+
+        <span class="tok-k">if</span> (formatter is <span class="tok-k">null</span>)
+        {
+            response.StatusCode = <span class="tok-num">406</span>;   <span class="tok-c">// Not Acceptable</span>
+            <span class="tok-k">return</span>;
+        }
+
+        <span class="tok-c">// 4. Let the formatter (e.g. SystemTextJsonOutputFormatter) do the work</span>
+        <span class="tok-k">await</span> formatter.WriteAsync(formatterContext);
+        <span class="tok-c">// ↑ This is where JsonSerializer.SerializeAsync is finally called</span>
+    }
+}</code></pre>
+  </div>
+
+  <p>Here, finally, we see the full chain in one place:</p>
+
+  <ol>
+    <li>Your controller returns <code>Ok(product)</code>.</li>
+    <li>The framework gets back an <code>OkObjectResult</code> (which is just an <code>ObjectResult</code> with <code>StatusCode = 200</code>).</li>
+    <li>The framework calls <code>ExecuteResultAsync</code> on it.</li>
+    <li>That asks DI for the <code>ObjectResultExecutor</code>.</li>
+    <li>The executor sets the status code, picks the JSON formatter via content negotiation, and tells it to write.</li>
+    <li>The formatter calls <code>JsonSerializer.SerializeAsync</code>, which writes JSON bytes to <code>Response.Body</code>.</li>
+    <li>The HTTP response is flushed; the client receives JSON.</li>
+  </ol>
+
+  <h3>ContentResult — the raw-string envelope</h3>
+
+  <p>
+    <code>ContentResult</code> is simpler. It holds a string and a content-type. It does
+    <strong>not</strong> serialize anything — it assumes you've already done that. Its executor
+    just writes the string as bytes.
+  </p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>ContentResult (simplified)</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">public class</span> <span class="tok-t">ContentResult</span> : <span class="tok-t">ActionResult</span>, <span class="tok-t">IStatusCodeActionResult</span>
+{
+    <span class="tok-k">public string</span>? Content { <span class="tok-k">get</span>; <span class="tok-k">set</span>; }
+    <span class="tok-k">public string</span>? ContentType { <span class="tok-k">get</span>; <span class="tok-k">set</span>; }
+    <span class="tok-k">public int</span>? StatusCode { <span class="tok-k">get</span>; <span class="tok-k">set</span>; }
+}
+
+<span class="tok-c">// And its executor (simplified)</span>
+<span class="tok-k">public class</span> <span class="tok-t">ContentResultExecutor</span> : <span class="tok-t">IActionResultExecutor</span>&lt;<span class="tok-t">ContentResult</span>&gt;
+{
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span> <span class="tok-m">ExecuteAsync</span>(<span class="tok-t">ActionContext</span> context, <span class="tok-t">ContentResult</span> result)
+    {
+        <span class="tok-k">var</span> response = context.HttpContext.Response;
+
+        response.ContentType = result.ContentType ?? <span class="tok-s">"text/plain; charset=utf-8"</span>;
+        <span class="tok-k">if</span> (result.StatusCode.HasValue)
+            response.StatusCode = result.StatusCode.Value;
+
+        <span class="tok-k">if</span> (result.Content != <span class="tok-k">null</span>)
+        {
+            <span class="tok-k">var</span> bytes = <span class="tok-t">Encoding</span>.UTF8.GetBytes(result.Content);
+            <span class="tok-k">await</span> response.Body.WriteAsync(bytes);
+        }
+    }
+}</code></pre>
+  </div>
+
+  <h3>Side-by-side comparison</h3>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Same JSON output — three different envelopes</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">var</span> product = <span class="tok-k">new</span> { Id = <span class="tok-num">1</span>, Name = <span class="tok-s">"Headphones"</span>, Price = <span class="tok-num">79.99m</span> };
+
+<span class="tok-c">// ========== Envelope A: ObjectResult ==========</span>
+<span class="tok-c">// Framework serializes the object via JSON formatter.</span>
+<span class="tok-k">return</span> Ok(product);
+
+<span class="tok-c">// ========== Envelope B: ContentResult ==========</span>
+<span class="tok-c">// You serialize manually, framework writes string as-is.</span>
+<span class="tok-k">string</span> json = <span class="tok-t">JsonSerializer</span>.Serialize(product);
+<span class="tok-k">return new</span> <span class="tok-t">ContentResult</span>
+{
+    Content = json,
+    ContentType = <span class="tok-s">"application/json"</span>,
+    StatusCode = <span class="tok-num">200</span>
+};
+
+<span class="tok-c">// ========== Envelope C: JsonResult ==========</span>
+<span class="tok-c">// Like ObjectResult but locked to JSON, ignores content negotiation.</span>
+<span class="tok-k">return new</span> <span class="tok-t">JsonResult</span>(product);</code></pre>
+  </div>
+
+  <div class="callout note">
+    <div class="callout-label">When to use which</div>
+    <p>
+      <strong>ObjectResult / Ok(value)</strong> — 99% of REST APIs. Lets the framework handle
+      JSON, content negotiation, and configuration globally. <strong>ContentResult</strong> —
+      when you already have a JSON string (from cache, file, another API) and don't want to
+      deserialize + re-serialize. <strong>JsonResult</strong> — rare; use when you want to force
+      JSON regardless of the client's Accept header.
+    </p>
+  </div>
+</section>
+
+<!-- ============ 09. FULL TRACE ============ -->
+<section id="full-trace">
+  <div class="section-label">Chapter 09</div>
+  <h2>Full trace — from Ok(product) to bytes on the wire</h2>
+
+  <p>
+    Here's the entire journey, with every class, method, and decision laid out in order.
+    Memorize this picture and you'll never feel confused about the "magic" again.
+  </p>
+
+  <div class="pipeline">
+    <div class="pipeline-stage">
+      <div class="num">01</div>
+      <div class="body">
+        <div class="title">HTTP request arrives</div>
+        <div class="desc">Kestrel (the web server) accepts the TCP connection and parses the raw HTTP bytes into an HttpRequest object.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">02</div>
+      <div class="body">
+        <div class="title">Middleware pipeline runs</div>
+        <div class="desc">UseRouting matches the URL to an endpoint. UseAuthentication, UseAuthorization, custom middleware all run in order.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">03</div>
+      <div class="body">
+        <div class="title">Endpoint = your action</div>
+        <div class="desc">The routing system identifies ProductsController.GetById as the target. The ControllerActionEndpointDataSource provides the metadata.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">04</div>
+      <div class="body">
+        <div class="title">Controller instantiated</div>
+        <div class="desc">ControllerActivator asks DI for a ProductsController, injecting the IProductService and any other dependencies.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">05</div>
+      <div class="body">
+        <div class="title">Model binding & validation</div>
+        <div class="desc">Route values (the {id}), query params, headers, body all get parsed into your action's parameters. Validation runs, ModelState populated.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">06</div>
+      <div class="body">
+        <div class="title">Action filter pipeline</div>
+        <div class="desc">OnActionExecuting filters run (e.g., the [ApiController] filter that auto-returns 400 on invalid ModelState).</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">07</div>
+      <div class="body">
+        <div class="title">Your action runs</div>
+        <div class="desc">GetById(5) executes. Your service is called. The product is fetched. You write <code>return Ok(product);</code>.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">08</div>
+      <div class="body">
+        <div class="title">OkObjectResult created</div>
+        <div class="desc">Ok(product) returns <code>new OkObjectResult(product) { StatusCode = 200 }</code>. This is the "envelope."</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">09</div>
+      <div class="body">
+        <div class="title">Result filter pipeline</div>
+        <div class="desc">OnResultExecuting filters run. This is where you can intercept the result and modify it before it's executed.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">10</div>
+      <div class="body">
+        <div class="title">Result execution begins</div>
+        <div class="desc">Framework calls <code>OkObjectResult.ExecuteResultAsync(context)</code>, inherited from ObjectResult.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">11</div>
+      <div class="body">
+        <div class="title">Executor located via DI</div>
+        <div class="desc">ObjectResult asks the DI container for IActionResultExecutor&lt;ObjectResult&gt; → resolves to ObjectResultExecutor.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">12</div>
+      <div class="body">
+        <div class="title">Status code set on response</div>
+        <div class="desc">response.StatusCode = 200. The status line of the HTTP response is now ready.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">13</div>
+      <div class="body">
+        <div class="title">Content negotiation</div>
+        <div class="desc">OutputFormatterSelector reads the Accept header, walks through registered formatters, picks SystemTextJsonOutputFormatter.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">14</div>
+      <div class="body">
+        <div class="title">Content-Type header set</div>
+        <div class="desc">response.ContentType = "application/json; charset=utf-8".</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">15</div>
+      <div class="body">
+        <div class="title">Formatter writes the body</div>
+        <div class="desc"><code>JsonSerializer.SerializeAsync(response.Body, product, options)</code> — the actual conversion. Reflection reads each property and writes the JSON byte by byte.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">16</div>
+      <div class="body">
+        <div class="title">Response flushed</div>
+        <div class="desc">Bytes are flushed to the underlying TCP socket. Kestrel sends them to the client.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">17</div>
+      <div class="body">
+        <div class="title">Result filters complete</div>
+        <div class="desc">OnResultExecuted filters run. Logging, telemetry, anything that needs post-result handling.</div>
+      </div>
+    </div>
+    <div class="pipeline-stage">
+      <div class="num">18</div>
+      <div class="body">
+        <div class="title">Request complete</div>
+        <div class="desc">The pipeline unwinds. Scoped services (DbContext, etc.) are disposed. The client now sees the JSON response.</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Tying it all together — your three questions, answered</h3>
+
+  <div class="callout tip">
+    <div class="callout-label">Q1 — What does AddControllers() do?</div>
+    <p>
+      It registers, in one call, all the services needed for controller-based APIs: action
+      invokers, model binders, validators, input/output JSON formatters, the result executors
+      (ObjectResultExecutor, ContentResultExecutor, ...), action and result filter infrastructure,
+      ProblemDetails, ApiBehaviorOptions, and the bridge to endpoint routing. Without it, your
+      controllers exist as classes but the framework wouldn't know how to use them.
+    </p>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-label">Q2 — How does the output formatter convert C# → JSON?</div>
+    <p>
+      The <code>SystemTextJsonOutputFormatter</code> calls
+      <code>JsonSerializer.SerializeAsync(response.Body, object, options)</code>. That's it.
+      That same method is available to you anywhere — see Chapter 4. To do it manually without
+      the framework: serialize with <code>JsonSerializer.Serialize</code>, set
+      <code>Response.StatusCode</code> and <code>Response.ContentType</code>, convert the string
+      to UTF-8 bytes, write to <code>Response.Body</code>, flush.
+    </p>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-label">Q3 — Ok() = OkObjectResult, what about other status codes?</div>
+    <p>
+      Every helper on <code>ControllerBase</code> is a one-liner that returns
+      <code>new XxxResult(value)</code>. The complete list is in Chapter 7. Behind every helper
+      with a body is an <code>ObjectResult</code> subclass; behind every helper without a body is
+      a <code>StatusCodeResult</code> subclass. The result is "the envelope." The
+      <strong>result executor</strong> opens the envelope and writes it to the response — using
+      the output formatter for JSON when the envelope is an <code>ObjectResult</code>, or writing
+      a raw string directly when it's a <code>ContentResult</code>.
+    </p>
+  </div>
+
+  <p style="margin-top: 40px;">
+    The framework is large, but it's not magical. Every step is plain C# code you could read,
+    write, or replace. Once you've seen the chain — Result → ResultExecutor → OutputFormatter →
+    JsonSerializer → Response.Body — the whole pipeline becomes transparent, and you'll feel
+    completely at home in any ASP.NET Core Web API codebase.
+  </p>
+</section>
+
+</main>
+
+<footer>
+  <h3>The magic is gone — and that's a good thing.</h3>
+  <p>
+    You now understand exactly what <code>AddControllers()</code> registers, how
+    <code>Ok(product)</code> becomes JSON bytes on the wire, every status-code helper available,
+    and the result-executor pattern that powers it all. The framework will never surprise you again.
+  </p>
+  <div class="signature">End of Part 03 · You've Earned This</div>
+</footer>
+
+</body>
+</html>

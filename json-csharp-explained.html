@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JSON in C# — A Friendly Beginner's Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf7f2;
+    --ink: #1a1a1a;
+    --muted: #6b6258;
+    --accent: #d2452a;
+    --accent-soft: #f4d9d1;
+    --code-bg: #1d1f24;
+    --code-ink: #f0e9df;
+    --code-keyword: #ff9d6b;
+    --code-string: #b8e08f;
+    --code-comment: #7a8290;
+    --code-type: #7eb6ff;
+    --paper: #ffffff;
+    --line: #e6dfd4;
+    --highlight: #fff3a8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter Tight', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 17px;
+    padding: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 60px 40px 100px;
+  }
+
+  /* Header */
+  .header {
+    text-align: left;
+    margin-bottom: 70px;
+    padding-bottom: 40px;
+    border-bottom: 2px solid var(--ink);
+    position: relative;
+  }
+
+  .header::before {
+    content: "// guide";
+    position: absolute;
+    top: 0;
+    right: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: clamp(42px, 6vw, 68px);
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+  }
+
+  .subtitle {
+    font-size: 19px;
+    color: var(--muted);
+    max-width: 620px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+  }
+
+  /* Section styling */
+  section {
+    margin-bottom: 70px;
+  }
+
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 36px;
+    letter-spacing: -0.01em;
+    margin-bottom: 24px;
+    margin-top: 20px;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  h2 .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--accent);
+    font-weight: 400;
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 4px;
+    align-self: center;
+  }
+
+  h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 24px;
+    margin-top: 32px;
+    margin-bottom: 14px;
+    color: var(--ink);
+  }
+
+  p {
+    margin-bottom: 16px;
+    color: #2a2a2a;
+  }
+
+  strong {
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--highlight);
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+
+  em {
+    color: var(--accent);
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  /* Code blocks */
+  pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    padding: 24px 28px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 20px 0;
+    position: relative;
+    border-left: 4px solid var(--accent);
+  }
+
+  pre::before {
+    content: attr(data-lang);
+    position: absolute;
+    top: 8px;
+    right: 14px;
+    font-size: 11px;
+    color: var(--code-comment);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.92em;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    font-size: inherit;
+  }
+
+  .kw { color: var(--code-keyword); }
+  .str { color: var(--code-string); }
+  .cmt { color: var(--code-comment); font-style: italic; }
+  .typ { color: var(--code-type); }
+
+  /* Callout boxes */
+  .callout {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    padding: 22px 26px;
+    margin: 24px 0;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+
+  .callout-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+  .callout p:last-child { margin-bottom: 0; }
+
+  .analogy {
+    background: linear-gradient(135deg, #fef6e8 0%, #fef0d8 100%);
+    border-left: 4px solid #d49530;
+  }
+
+  .analogy .callout-title { color: #a86c0e; }
+
+  .warn {
+    background: #fef0ee;
+    border-left: 4px solid var(--accent);
+  }
+
+  /* Comparison table */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 24px 0;
+  }
+
+  .compare-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 20px 24px;
+    border-radius: 8px;
+  }
+
+  .compare-card h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* Line-by-line breakdown */
+  .breakdown {
+    margin: 24px 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--paper);
+  }
+
+  .breakdown-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .breakdown-row:last-child { border-bottom: none; }
+
+  .breakdown-code {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    padding: 16px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .breakdown-explain {
+    padding: 16px 20px;
+    font-size: 15px;
+    background: #fcfaf6;
+  }
+
+  .breakdown-explain strong {
+    background: transparent;
+    color: var(--accent);
+    padding: 0;
+  }
+
+  /* List */
+  ul, ol {
+    padding-left: 26px;
+    margin: 14px 0;
+  }
+
+  li {
+    margin-bottom: 10px;
+  }
+
+  /* TOC */
+  .toc {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin-bottom: 60px;
+  }
+
+  .toc-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .toc ol {
+    list-style: none;
+    padding-left: 0;
+    counter-reset: toc-counter;
+  }
+
+  .toc li {
+    counter-increment: toc-counter;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--line);
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .toc li:last-child { border-bottom: none; }
+
+  .toc li::before {
+    content: counter(toc-counter, decimal-leading-zero);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    min-width: 24px;
+  }
+
+  .toc a {
+    color: var(--ink);
+    text-decoration: none;
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    flex: 1;
+    transition: color 0.2s;
+  }
+
+  .toc a:hover { color: var(--accent); }
+
+  /* Diagram */
+  .flow {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 30px;
+    margin: 24px 0;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+
+  .flow-step {
+    display: inline-block;
+    padding: 12px 18px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    margin: 6px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .arrow {
+    display: inline-block;
+    margin: 0 4px;
+    color: var(--muted);
+    font-size: 18px;
+  }
+
+  /* Output sample */
+  .output {
+    background: #0d0e10;
+    color: #b8e08f;
+    padding: 20px 24px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 16px 0;
+    border-left: 4px solid #4a9d34;
+    position: relative;
+    overflow-x: auto;
+  }
+
+  .output::before {
+    content: "▸ console output";
+    position: absolute;
+    top: 6px;
+    right: 12px;
+    font-size: 10px;
+    color: #4a9d34;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* Footer */
+  footer {
+    margin-top: 80px;
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  @media (max-width: 700px) {
+    .container { padding: 40px 22px 60px; }
+    .compare { grid-template-columns: 1fr; }
+    .breakdown-row { grid-template-columns: 1fr; }
+    h1 { font-size: 42px; }
+    h2 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header class="header">
+    <div class="eyebrow">C# · HTTP · JSON</div>
+    <h1>JSON in C#,<br>explained <em>simply</em>.</h1>
+    <p class="subtitle">A friendly, line-by-line walkthrough of HttpClient, JSON strings, JsonDocument, and JsonSerializer — for absolute beginners.</p>
+  </header>
+
+  <nav class="toc">
+    <div class="toc-title">What's inside</div>
+    <ol>
+      <li><a href="#q1">What HttpClient gives you when you call GET</a></li>
+      <li><a href="#q2">JSON vs JSON string — what's the difference?</a></li>
+      <li><a href="#q3">What Serialize and Deserialize actually do</a></li>
+      <li><a href="#q4">JsonDocument.Parse — what is this for?</a></li>
+      <li><a href="#q5">Why do we need them if Console.WriteLine already works?</a></li>
+      <li><a href="#q6">Real-world scenarios</a></li>
+      <li><a href="#q7">Your code — explained line by line</a></li>
+      <li><a href="#q8">What each Console.WriteLine prints</a></li>
+    </ol>
+  </nav>
+
+  <!-- =================== Q1 =================== -->
+  <section id="q1">
+    <h2><span class="num">01</span> When you GET with HttpClient, what do you receive?</h2>
+
+    <p>When you write <code>client.GetAsync(url)</code>, you are sending an <em>HTTP request</em> to a web server and waiting for its reply. The reply is called an <strong>HttpResponseMessage</strong>.</p>
+
+    <p>Think of <code>HttpResponseMessage</code> as an <strong>envelope</strong> from the server. It contains:</p>
+    <ul>
+      <li>A <strong>status code</strong> (200 OK, 404 Not Found, 500 Server Error…)</li>
+      <li><strong>Headers</strong> (metadata — content type, date, server info)</li>
+      <li>The <strong>body</strong> (the actual data you wanted)</li>
+    </ul>
+
+    <div class="callout analogy">
+      <div class="callout-title">Analogy — the courier delivery</div>
+      <p>HttpClient is like ordering a package online. <code>GetAsync</code> sends the order. The courier brings back a <strong>sealed box</strong> (HttpResponseMessage). Inside the box there's a delivery slip (status code + headers) and the actual item you ordered (the body).</p>
+      <p>To <em>read</em> what's inside, you call <code>response.Content.ReadAsStringAsync()</code> — that's like unwrapping the box and reading what's printed on the item.</p>
+    </div>
+
+    <p>The body can be <em>any</em> format — HTML, plain text, an image, a PDF, or in our case <strong>JSON text</strong>. The server tells you which one through the <code>Content-Type</code> header.</p>
+
+    <p>So the answer is: <code>GetAsync</code> gives you an <strong>HttpResponseMessage object</strong>, not raw data. You then ask <em>that</em> object for its content — and you can ask in different shapes:</p>
+
+    <pre data-lang="C#"><span class="cmt">// Three common ways to read the response body:</span>
+<span class="kw">string</span>  text  = <span class="kw">await</span> response.Content.ReadAsStringAsync();   <span class="cmt">// as text</span>
+<span class="kw">byte</span>[]  bytes = <span class="kw">await</span> response.Content.ReadAsByteArrayAsync(); <span class="cmt">// as raw bytes (images, PDFs)</span>
+Stream  stream= <span class="kw">await</span> response.Content.ReadAsStreamAsync();   <span class="cmt">// as a stream (large files)</span></pre>
+
+    <p>In your code you chose <code>ReadAsStringAsync()</code> — perfect for JSON, because JSON is just <em>text</em>.</p>
+  </section>
+
+  <!-- =================== Q2 =================== -->
+  <section id="q2">
+    <h2><span class="num">02</span> JSON vs JSON string — what's actually the difference?</h2>
+
+    <p>This trips up almost every beginner, so let's clear it up.</p>
+
+    <h3>JSON (the format / data structure)</h3>
+    <p>JSON stands for <strong>JavaScript Object Notation</strong>. It is a <em>way of writing data</em> using curly braces, square brackets, keys, and values. It looks like this:</p>
+
+    <pre data-lang="JSON">{
+  <span class="str">"name"</span>: <span class="str">"Dell PowerEdge R740"</span>,
+  <span class="str">"manufacturer"</span>: <span class="str">"Dell Inc."</span>,
+  <span class="str">"powerState"</span>: <span class="str">"On"</span>,
+  <span class="str">"memoryGB"</span>: 64,
+  <span class="str">"processors"</span>: [<span class="str">"Intel Xeon"</span>, <span class="str">"Intel Xeon"</span>],
+  <span class="str">"status"</span>: {
+    <span class="str">"health"</span>: <span class="str">"OK"</span>,
+    <span class="str">"state"</span>: <span class="str">"Enabled"</span>
+  }
+}</pre>
+
+    <p>When we say <em>"JSON data"</em>, we mean this structured shape — objects (<code>{ }</code>), arrays (<code>[ ]</code>), and key/value pairs.</p>
+
+    <h3>JSON string (text in your C# variable)</h3>
+    <p>When the server sends JSON over the network, it sends it as <strong>plain text characters</strong> — just letters, brackets, commas. To C#, it's nothing more than a long <code>string</code>. Curly braces, line breaks, quotes — all of it is just characters in a <code>string</code> variable.</p>
+
+    <p>So the same data as a C# string literal looks like this:</p>
+
+    <pre data-lang="C#"><span class="kw">string</span> jsonString = <span class="str">"{\"name\":\"Dell PowerEdge R740\",\"manufacturer\":\"Dell Inc.\",\"powerState\":\"On\",\"memoryGB\":64}"</span>;</pre>
+
+    <p>Notice — C# doesn't <em>understand</em> what's inside. To C#, it's just text. You can't write <code>jsonString.name</code> to get the name. It would be like asking a printed book what page 5 means — the book is just paper and ink until <em>you</em> read it.</p>
+
+    <div class="compare">
+      <div class="compare-card">
+        <h4>JSON (concept)</h4>
+        <p>A <em>format</em> — a set of rules for writing structured data. Lives in documentation and your head.</p>
+      </div>
+      <div class="compare-card">
+        <h4>JSON string</h4>
+        <p>An actual C# <code>string</code> variable holding text that follows those rules. Lives in your program's memory.</p>
+      </div>
+    </div>
+
+    <div class="callout analogy">
+      <div class="callout-title">Analogy — recipe vs cooked dish</div>
+      <p>A <strong>recipe written on paper</strong> is the JSON string — text you can read but can't eat. The <strong>actual cooked dish</strong> (objects you can manipulate in code) is what you get <em>after</em> parsing or deserializing. You'll see how next.</p>
+    </div>
+  </section>
+
+  <!-- =================== Q3 =================== -->
+  <section id="q3">
+    <h2><span class="num">03</span> Serialize vs Deserialize — what each does</h2>
+
+    <p>These two are <strong>opposites</strong>. Memorise this and you'll never be confused again:</p>
+
+    <div class="flow">
+      <span class="flow-step">C# Object</span>
+      <span class="arrow">— Serialize →</span>
+      <span class="flow-step">JSON string</span>
+      <br><br>
+      <span class="flow-step">JSON string</span>
+      <span class="arrow">— Deserialize →</span>
+      <span class="flow-step">C# Object</span>
+    </div>
+
+    <h3>Serialize = Object → String</h3>
+    <p>You have a C# object (a class instance, a list, a dictionary…). You want to <em>send it somewhere</em> — over the network, save it to a file, log it. Computers and networks speak text, not C# objects. So you <strong>convert it to a JSON string</strong>.</p>
+
+    <pre data-lang="C#"><span class="kw">var</span> server = <span class="kw">new</span> { name = <span class="str">"R740"</span>, memory = 64 };
+<span class="kw">string</span> json = JsonSerializer.Serialize(server);
+<span class="cmt">// Result: {"name":"R740","memory":64}     ← a string</span></pre>
+
+    <h3>Deserialize = String → Object</h3>
+    <p>You <em>received</em> a JSON string (from an API, file, message queue). You want to <strong>use the data in C# code</strong> — read properties, run logic, calculate things. You convert the string back to a usable C# object.</p>
+
+    <pre data-lang="C#"><span class="kw">string</span> jsonString = <span class="str">"{\"name\":\"R740\",\"memory\":64}"</span>;
+Server s = JsonSerializer.Deserialize&lt;Server&gt;(jsonString);
+Console.WriteLine(s.name);    <span class="cmt">// R740   ← now you can use it like any C# object</span>
+Console.WriteLine(s.memory);  <span class="cmt">// 64</span></pre>
+
+    <div class="callout">
+      <div class="callout-title">Quick memory hook</div>
+      <p><strong>Serialize</strong> → "make it <em>serial</em>" → flatten into text you can send/save.<br>
+      <strong>Deserialize</strong> → undo that → bring the object back to life.</p>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-title">Subtle point about your code</div>
+      <p>In your code you wrote <code>JsonSerializer.Serialize(jsonDoc, ...)</code>. That looks like serialize, but the <em>input</em> is already a <code>JsonDocument</code> (parsed from JSON), and you're serialising it back to a string — but this time with <code>WriteIndented = true</code>, which pretty-prints it. So you used Serialize as a <em>formatter</em>, not really to convert from a C# object. That's a common little trick to pretty-print JSON.</p>
+    </div>
+  </section>
+
+  <!-- =================== Q4 =================== -->
+  <section id="q4">
+    <h2><span class="num">04</span> JsonDocument.Parse — what is this for?</h2>
+
+    <p><code>JsonDocument.Parse(jsonString)</code> takes that flat JSON <em>string</em> and builds a <strong>tree structure in memory</strong> that represents it. You can then walk the tree and pluck out specific values.</p>
+
+    <p>It's like turning the printed recipe into an <em>indexed table of contents</em> you can navigate.</p>
+
+    <pre data-lang="C#"><span class="kw">string</span> json = <span class="str">"{\"name\":\"R740\",\"status\":{\"health\":\"OK\"}}"</span>;
+
+JsonDocument doc = JsonDocument.Parse(json);
+JsonElement root = doc.RootElement;
+
+<span class="kw">string</span> name   = root.GetProperty(<span class="str">"name"</span>).GetString();              <span class="cmt">// "R740"</span>
+<span class="kw">string</span> health = root.GetProperty(<span class="str">"status"</span>).GetProperty(<span class="str">"health"</span>).GetString();
+<span class="cmt">// "OK"</span></pre>
+
+    <h3>When to use JsonDocument vs Deserialize</h3>
+
+    <div class="compare">
+      <div class="compare-card">
+        <h4>Use JsonDocument when…</h4>
+        <ul>
+          <li>You don't have (or don't want to write) a matching C# class.</li>
+          <li>The JSON shape is unknown, huge, or changes a lot.</li>
+          <li>You only need <em>a few fields</em> out of a giant document.</li>
+          <li>You want to pretty-print or inspect JSON.</li>
+        </ul>
+      </div>
+      <div class="compare-card">
+        <h4>Use Deserialize&lt;T&gt; when…</h4>
+        <ul>
+          <li>You <em>have</em> a C# class that matches the JSON.</li>
+          <li>You'll use the data in many places in your code.</li>
+          <li>You want compile-time safety (typos caught by the compiler).</li>
+          <li>You'll loop, filter, or pass it around as objects.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout analogy">
+      <div class="callout-title">Analogy — peek vs unpack</div>
+      <p>Imagine a delivery truck full of boxes. <code>JsonDocument</code> is like <em>opening the truck and reading the labels</em> without unpacking — quick, cheap, flexible. <code>Deserialize&lt;T&gt;</code> is like <em>unloading every box into your warehouse shelves</em> — more work upfront, but now everything is organised and easy to use repeatedly.</p>
+    </div>
+  </section>
+
+  <!-- =================== Q5 =================== -->
+  <section id="q5">
+    <h2><span class="num">05</span> If <code>Console.WriteLine(jsonString)</code> already prints it, why bother with Parse/Serialize?</h2>
+
+    <p>Excellent question — and the honest answer is: <strong>for just <em>printing</em>, you don't need them.</strong> The raw string works fine.</p>
+
+    <p>You need <code>JsonDocument.Parse</code> and <code>JsonSerializer</code> when you want to do <em>more</em> than display text. Here are the real reasons:</p>
+
+    <ol>
+      <li><strong>Pretty-printing.</strong> The raw string from a server often comes as one giant unreadable line. Parsing + serialising with <code>WriteIndented = true</code> turns it into nicely indented JSON. That's exactly what your second <code>Console.WriteLine</code> does.</li>
+      <li><strong>Extracting specific values.</strong> A string can't answer "what is the powerState?". A parsed document can.</li>
+      <li><strong>Validation.</strong> If the JSON is malformed, <code>JsonDocument.Parse</code> throws an exception immediately. <code>Console.WriteLine</code> would happily print broken garbage.</li>
+      <li><strong>Transforming.</strong> Want to filter, modify, or combine JSON from multiple APIs? You need it as objects, not text.</li>
+      <li><strong>Type safety.</strong> Deserialising into a class catches mistakes at compile time. Strings don't.</li>
+    </ol>
+
+    <p>So: if your goal really is just to dump the response on screen, <code>Console.WriteLine(jsonString)</code> alone is enough. The moment you want to <em>do something</em> with the data, you need parsing.</p>
+  </section>
+
+  <!-- =================== Q6 =================== -->
+  <section id="q6">
+    <h2><span class="num">06</span> Real-world scenarios</h2>
+
+    <h3>Scenario A — Reading server health (BMC / Redfish, like your URL)</h3>
+    <p>You hit a Redfish endpoint on a server's BMC. You get a huge JSON response describing the system. You only care about <code>PowerState</code> and <code>Status.Health</code> to decide if the machine is healthy.</p>
+    <p>→ Use <strong>JsonDocument</strong>. You don't want to model the entire Redfish schema; you just need two fields.</p>
+
+    <h3>Scenario B — A weather app showing many fields</h3>
+    <p>You call a weather API and display temperature, humidity, wind, forecast on a UI screen — and bind those values to controls.</p>
+    <p>→ Use <strong>Deserialize&lt;WeatherReport&gt;</strong>. A typed object is far easier to work with across your app.</p>
+
+    <h3>Scenario C — A logging tool that saves API responses to disk</h3>
+    <p>You want logs to be human-readable, not minified.</p>
+    <p>→ Parse with <strong>JsonDocument</strong>, then <strong>Serialize with <code>WriteIndented = true</code></strong> and write to a file. Exactly the pretty-printing pattern in your code.</p>
+
+    <h3>Scenario D — Sending data to an API (POST)</h3>
+    <p>You have a C# object representing a new user. You need to send it as the request body.</p>
+    <p>→ Use <strong>Serialize</strong> to turn the object into a JSON string, wrap it in <code>StringContent</code>, and POST it.</p>
+
+    <h3>Scenario E — Validating a config file before app starts</h3>
+    <p>The app reads a JSON config. If the file is broken, you want to fail fast with a clear error.</p>
+    <p>→ <strong>JsonDocument.Parse</strong> throws immediately on invalid JSON; raw <code>Console.WriteLine</code> would silently print the garbage.</p>
+  </section>
+
+  <!-- =================== Q7 =================== -->
+  <section id="q7">
+    <h2><span class="num">07</span> Your code — line by line</h2>
+
+    <p>Now let's walk through your exact code. Each row shows the line, and what it does in plain language.</p>
+
+    <div class="breakdown">
+
+      <div class="breakdown-row">
+        <div class="breakdown-code">using System.Text.Json;</div>
+        <div class="breakdown-explain">Imports the built-in JSON namespace so you can use <strong>JsonDocument</strong> and <strong>JsonSerializer</strong> without writing their full names.</div>
+      </div>
+
+      <div class="breakdown-row">
+        <div class="breakdown-code">string apiUrl = "https://redfish.dmtf.org/schemas/v1/ComputerSystem.json";</div>
+        <div class="breakdown-explain">Just stores the URL you want to call as a string. Nothing happens yet — it's a label.</div>
+      </div>
+
+      <div class="breakdown-row">
+        <div class="breakdown-code">using HttpClient client = new HttpClient();</div>
+        <div class="breakdown-explain">Creates an <strong>HttpClient</strong> — your phone for calling websites. The <code>using</code> keyword guarantees it gets disposed (cleaned up) when the block ends.</div>
+      </div>
+
+      <div class="breakdown-row">
+        <div class="breakdown-code">Console.WriteLine($"Fetching data from: {apiUrl}\n");</div>
+        <div class="breakdown-explain">Prints a friendly message to the console. Pure UX, no network activity.</div>
+      </div>
+
+      <div class="breakdown-row">
+        <div class="breakdown-code">HttpResponseMessage response = await client.GetAsync(apiUrl);</div>
+        <div class="breakdown-explain">The real network call. <strong>GetAsync</strong> sends an HTTP GET request. <code>await</code> waits for the reply. You receive an <strong>HttpResponseMessage</strong> — the sealed envelope with status, headers, and body.</div>
+      </div>
+
+      <div class="breakdown-row">
+        <div class="breakdown-code">// response.EnsureSuccessStatusCode();</div>
+        <div class="breakdown-explain">Commented out. If active, it would throw an exception when the status is not 2xx (e.g. 404 or 500). Useful safety check, currently disabled.</div>
+      </div>
+
+      <div class="breakdown-row">
+        <div class="breakdown-code">string jsonString = await response.Content.ReadAsStringAsync();</div>
+        <div class="breakdown-explain">Unwraps the envelope and reads the body as <strong>text</strong>. Now <code>jsonString</code> holds the entire JSON response as a plain C# string.</div>
+      </div>
+
+      <div class="breakdown-row">
+        <div class="breakdown-code">Console.WriteLine(jsonString);</div>
+        <div class="breakdown-explain">Prints the JSON exactly as the server sent it — usually unformatted, possibly one giant line. Works, but ugly.</div>
+      </div>
+
+      <div class="breakdown-row">
+        <div class="breakdown-code">JsonDocument jsonDoc = JsonDocument.Parse(jsonString);</div>
+        <div class="breakdown-explain">Parses the string into a navigable <strong>tree</strong>. If the JSON is broken, this throws. Now you can query it (<code>root.GetProperty("...")</code>) — though you don't here.</div>
+      </div>
+
+      <div class="breakdown-row">
+        <div class="breakdown-code">string formattedJson = JsonSerializer.Serialize(jsonDoc, new JsonSerializerOptions { WriteIndented = true });</div>
+        <div class="breakdown-explain">Converts the tree <strong>back into a string</strong>, but with indentation and line breaks (<code>WriteIndented = true</code>). The result is a beautifully formatted version of the same JSON.</div>
+      </div>
+
+      <div class="breakdown-row">
+        <div class="breakdown-code">Console.WriteLine(formattedJson);</div>
+        <div class="breakdown-explain">Prints the pretty version. Easy to read, easy to debug.</div>
+      </div>
+
+      <div class="breakdown-row">
+        <div class="breakdown-code">catch (HttpRequestException ex) { ... }</div>
+        <div class="breakdown-explain">Safety net for network failures (no internet, DNS errors, server unreachable). Prints a friendly error instead of crashing.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =================== Q8 =================== -->
+  <section id="q8">
+    <h2><span class="num">08</span> What the two prints actually look like</h2>
+
+    <p>The same data, two presentations. Here's what each line shows on your console.</p>
+
+    <h3>① <code>Console.WriteLine(jsonString)</code> — raw, unformatted</h3>
+    <div class="output">{"$ref":"http://redfish.dmtf.org/schemas/v1/ComputerSystem.v1_22_0.json#/definitions/ComputerSystem","$schema":"http://redfish.dmtf.org/schemas/v1/redfish-schema-v1.json","copyright":"Copyright 2014-2024 DMTF...","definitions":{"ComputerSystem":{"anyOf":[...]}}}</div>
+    <p>One giant line. Technically correct, practically painful to read.</p>
+
+    <h3>② <code>Console.WriteLine(formattedJson)</code> — pretty-printed</h3>
+    <div class="output">{
+  "$ref": "http://redfish.dmtf.org/schemas/v1/ComputerSystem.v1_22_0.json#/definitions/ComputerSystem",
+  "$schema": "http://redfish.dmtf.org/schemas/v1/redfish-schema-v1.json",
+  "copyright": "Copyright 2014-2024 DMTF...",
+  "definitions": {
+    "ComputerSystem": {
+      "anyOf": [
+        ...
+      ]
+    }
+  }
+}</div>
+    <p>Same data, indented and structured. <em>That's</em> the value <code>JsonDocument.Parse</code> + <code>JsonSerializer.Serialize</code> gives you when all you wanted was readability.</p>
+
+    <div class="callout">
+      <div class="callout-title">The big takeaway</div>
+      <p><code>Console.WriteLine(jsonString)</code> = <em>show me what the server sent</em>.<br>
+      <code>JsonDocument.Parse</code> + <code>Serialize(... WriteIndented)</code> = <em>show me a clean version, or let me dig into it</em>.<br>
+      <code>Deserialize&lt;T&gt;</code> = <em>turn it into real C# objects I can use in my code</em>.<br><br>
+      Use the lightest tool that solves your actual problem.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>// end of guide — happy coding</p>
+  </footer>
+
+</div>
+
+</body>
+</html>

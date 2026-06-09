@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swagger, OpenAPI, Endpoint Explorer & .http Files</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0e0f14;--surface:#161821;--surface2:#1c1e2b;--surface3:#232636;--border:#2c2f42;--text:#e4e6f0;--muted:#8890a8;--teal:#34d1a0;--teal-dim:rgba(52,209,160,0.07);--teal-border:rgba(52,209,160,0.2);--purple:#a78bfa;--purple-dim:rgba(167,139,250,0.07);--purple-border:rgba(167,139,250,0.2);--amber:#fbbf24;--amber-dim:rgba(251,191,36,0.06);--amber-border:rgba(251,191,36,0.18);--coral:#fb7185;--coral-dim:rgba(251,113,133,0.06);--coral-border:rgba(251,113,133,0.18);--blue:#60a5fa;--blue-dim:rgba(96,165,250,0.06);--blue-border:rgba(96,165,250,0.18);--green:#4ade80;--green-dim:rgba(74,222,128,0.06);--green-border:rgba(74,222,128,0.18);--pink:#f472b6;--pink-dim:rgba(244,114,182,0.06);--pink-border:rgba(244,114,182,0.18);--kw:#c792ea;--tp:#82aaff;--st:#c3e88d;--cm:#5c6380;--mt:#ecc48d;--nb:#f78c6c;--cr:#ff5370}
+  *{margin:0;padding:0;box-sizing:border-box}body{background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;font-weight:400;line-height:1.75;padding:2.5rem 1.5rem 4rem}.container{max-width:920px;margin:0 auto}
+  .hero{text-align:center;padding:2rem 0 2.5rem;border-bottom:1px solid var(--border);margin-bottom:3rem}.hero h1{font-size:1.9rem;font-weight:700;margin-bottom:.3rem}.hero h1 .g1{color:var(--teal)}.hero h1 .g2{color:var(--purple)}.hero p{color:var(--muted);font-size:1rem}
+  .scenario{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden}.scenario::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}.scenario.teal::before{background:var(--teal)}.scenario.purple::before{background:var(--purple)}.scenario.amber::before{background:var(--amber)}.scenario.coral::before{background:var(--coral)}.scenario.blue::before{background:var(--blue)}.scenario.green::before{background:var(--green)}.scenario.pink::before{background:var(--pink)}
+  .tag{display:inline-block;font-size:.63rem;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;padding:4px 12px;border-radius:6px;margin-bottom:.8rem}.tag-teal{color:var(--teal);background:var(--teal-dim);border:1px solid var(--teal-border)}.tag-purple{color:var(--purple);background:var(--purple-dim);border:1px solid var(--purple-border)}.tag-amber{color:var(--amber);background:var(--amber-dim);border:1px solid var(--amber-border)}.tag-coral{color:var(--coral);background:var(--coral-dim);border:1px solid var(--coral-border)}.tag-blue{color:var(--blue);background:var(--blue-dim);border:1px solid var(--blue-border)}.tag-green{color:var(--green);background:var(--green-dim);border:1px solid var(--green-border)}.tag-pink{color:var(--pink);background:var(--pink-dim);border:1px solid var(--pink-border)}
+  .scenario h2{font-size:1.25rem;font-weight:600;margin-bottom:.3rem}.scenario .sub{color:var(--muted);font-size:.86rem;margin-bottom:1.2rem}.scenario h3{font-size:1rem;font-weight:600;margin:1.5rem 0 .5rem}.scenario p,.scenario li{color:var(--muted);font-size:.86rem;margin-bottom:.5rem}.scenario strong{color:var(--text);font-weight:600}
+  .code-block{background:var(--surface2);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:.8rem 0 1.2rem}.code-head{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:var(--surface3);border-bottom:1px solid var(--border)}.code-fname{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted)}.code-badge{font-size:.56rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;padding:2px 9px;border-radius:6px}
+  .cb-svc{color:var(--teal);background:var(--teal-dim)}.cb-mid{color:var(--purple);background:var(--purple-dim)}.cb-http{color:var(--amber);background:var(--amber-dim)}.cb-exp{color:var(--blue);background:var(--blue-dim)}.cb-new{color:var(--green);background:var(--green-dim)}.cb-old{color:var(--cr);background:rgba(255,83,112,0.1)}.cb-step{color:var(--mt);background:rgba(236,196,141,0.1)}.cb-int{color:var(--pink);background:var(--pink-dim)}
+  .code-body{padding:1rem 1.2rem;overflow-x:auto}.code-body pre{font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.85;color:var(--text);white-space:pre}
+  .kw{color:var(--kw)}.tp{color:var(--tp)}.st{color:var(--st)}.cm{color:var(--cm)}.mt{color:var(--mt)}.nb{color:var(--nb)}.cr{color:var(--cr)}
+  .callout{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0;font-size:.84rem;color:var(--muted)}.callout.teal{border-left:3px solid var(--teal)}.callout.teal strong{color:var(--teal)}.callout.purple{border-left:3px solid var(--purple)}.callout.purple strong{color:var(--purple)}.callout.amber{border-left:3px solid var(--amber)}.callout.amber strong{color:var(--amber)}.callout.coral{border-left:3px solid var(--coral)}.callout.coral strong{color:var(--coral)}.callout.blue{border-left:3px solid var(--blue)}.callout.blue strong{color:var(--blue)}.callout.green{border-left:3px solid var(--green)}.callout.green strong{color:var(--green)}.callout.pink{border-left:3px solid var(--pink)}.callout.pink strong{color:var(--pink)}
+  .divider{border:none;border-top:1px solid var(--border);margin:2.5rem 0}
+  .term-box{display:inline-flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 14px;margin:.3rem 0;font-size:.83rem}.term-box .label{font-weight:600;color:var(--text)}.term-box .meaning{color:var(--muted)}
+  .level-header{text-align:center;margin:3.5rem 0 2rem}.level-header h2{font-size:.9rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:3px}.level-header .line{width:60px;height:2px;margin:8px auto 0;border-radius:2px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}@media(max-width:650px){.grid2{grid-template-columns:1fr}}
+  .card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.1rem}.card h4{font-size:.86rem;font-weight:600;margin-bottom:.4rem}.card p{color:var(--muted);font-size:.8rem}.card ul{padding-left:0;list-style:none}.card li{color:var(--muted);font-size:.8rem;padding:3px 0;padding-left:16px;position:relative}.card li::before{content:'→';position:absolute;left:0;color:var(--border)}
+  table.compare{width:100%;border-collapse:collapse;font-size:.78rem;margin:1rem 0}table.compare th{text-align:left;padding:8px 12px;font-weight:600;border-bottom:2px solid var(--border);color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:1px}table.compare td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--muted)}table.compare td:first-child{color:var(--text);font-weight:500}.yes{color:var(--green);font-weight:600}.no{color:var(--coral);font-weight:600}
+  .toc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem 2rem;margin-bottom:3rem}.toc h3{font-size:.95rem;font-weight:600;margin-bottom:.8rem;color:var(--teal)}.toc ol{padding-left:1.2rem}.toc li{color:var(--muted);font-size:.83rem;padding:3px 0}.toc li strong{color:var(--text);font-weight:500}
+  .qa{margin:1rem 0}.qa-q{color:var(--text);font-weight:600;font-size:.88rem;margin-bottom:.3rem;padding-left:1.2rem;position:relative}.qa-q::before{content:'Q:';position:absolute;left:0;color:var(--coral);font-weight:700}.qa-a{color:var(--muted);font-size:.84rem;margin-bottom:1.2rem;padding-left:1.2rem;position:relative}.qa-a::before{content:'A:';position:absolute;left:0;color:var(--green);font-weight:700}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="hero">
+  <h1><span class="g1">Swagger / OpenAPI</span> & <span class="g2">API Testing Tools</span></h1>
+  <p>Complete guide — middlewares, Endpoint Explorer, .http files, and interview questions</p>
+</div>
+
+<div class="toc">
+  <h3>What's inside</h3>
+  <ol>
+    <li><strong>Swagger vs OpenAPI</strong> — Same or different?</li>
+    <li><strong>3 pieces explained</strong> — AddSwaggerGen, UseSwagger, UseSwaggerUI</li>
+    <li><strong>How SwaggerUI generates a web page</strong> — The middleware magic</li>
+    <li><strong>.NET 9+ changes</strong> — Swagger removed, AddOpenApi replaces it</li>
+    <li><strong>Endpoint Explorer</strong> — What, how to use, step-by-step</li>
+    <li><strong>.http files</strong> — What, how to configure, full syntax</li>
+    <li><strong>Comparison table</strong> — Swagger vs Endpoint Explorer vs .http vs Postman</li>
+    <li><strong>Interview Q&A</strong> — 15 questions with answers</li>
+  </ol>
+</div>
+
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 1: SWAGGER VS OPENAPI -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scenario teal">
+  <span class="tag tag-teal">Same or different?</span>
+  <h2>Swagger and OpenAPI — related but NOT the same</h2>
+
+  <div class="term-box"><span class="label">OpenAPI</span><span class="meaning">= A SPECIFICATION (a standard document format) that describes your entire API — what endpoints exist, what parameters they take, what data types they accept, what responses they return, what status codes they give, and what authentication they need. All written in a single JSON or YAML file.</span></div><br>
+  <div class="term-box"><span class="label">Swagger</span><span class="meaning">= A set of TOOLS that read OpenAPI documents and display them — includes Swagger UI (interactive web page to test APIs), Swagger Editor (edit OpenAPI documents), and Swagger Codegen (auto-generate client code from the document). Swagger is NOT the specification — it's the tooling that USES the specification.</span></div><br>
+  <div class="term-box"><span class="label">Swashbuckle</span><span class="meaning">= A specific NuGet package (Swashbuckle.AspNetCore) that adds Swagger support to ASP.NET Core. It was the default package included in .NET 5 through .NET 8 templates. It scans your controllers, generates the OpenAPI JSON document, and serves the Swagger UI page — all in one package.</span></div><br>
+  <div class="term-box"><span class="label">Specification</span><span class="meaning">= A standard document format that everyone agrees on — like how PDF is a specification for documents. OpenAPI specification means "everyone agreed that THIS is how we describe REST APIs." Any tool in the world can read it because it follows the same format.</span></div><br>
+  <div class="term-box"><span class="label">JSON</span><span class="meaning">= JavaScript Object Notation — a text format for storing data using key-value pairs like { "name": "Ravi", "age": 25 }. The OpenAPI document is written in this format.</span></div><br>
+  <div class="term-box"><span class="label">YAML</span><span class="meaning">= Yet Another Markup Language — another text format (alternative to JSON) that uses indentation instead of curly braces. Some people prefer writing OpenAPI documents in YAML because it's more readable.</span></div><br>
+  <div class="term-box"><span class="label">Endpoint</span><span class="meaning">= A specific URL in your API that does something — like /api/products (GET all products) or /api/products/5 (GET product with id 5). Each controller action method becomes an endpoint.</span></div><br>
+  <div class="term-box"><span class="label">REST API</span><span class="meaning">= REpresentational State Transfer API — a way of building web APIs using HTTP methods (GET, POST, PUT, DELETE) where each URL represents a resource (like products, users, orders).</span></div><br>
+  <div class="term-box"><span class="label">NuGet package</span><span class="meaning">= A pre-built library that someone else wrote, packaged, and shared — you install it in your project to get extra functionality without writing the code yourself. Like an app you install on your phone.</span></div>
+
+  <div class="callout teal">
+    <strong>Simple analogy:</strong><br><br>
+    <strong style="color:var(--text)">OpenAPI</strong> = A restaurant MENU CARD — it lists every dish (endpoint), what ingredients it needs (parameters), what you'll get back (response), and the price (status codes). The menu card follows a standard format so ANY customer can read it.<br><br>
+    <strong style="color:var(--text)">Swagger</strong> = The restaurant's DIGITAL ORDERING APP — it reads the menu card and shows you a beautiful interactive screen where you can tap on a dish, customize it, place an order, and see what comes back. The app (Swagger) reads the menu (OpenAPI) and makes it easy to use.<br><br>
+    <strong style="color:var(--text)">Swashbuckle</strong> = The specific company that built this ordering app for ASP.NET Core restaurants. There are other companies too (like NSwag), but Swashbuckle was the one Microsoft chose as the default from .NET 5 to .NET 8.<br><br>
+    <strong>History:</strong> "Swagger" was the original name for BOTH the specification and the tools. In 2015, the specification part was donated to the OpenAPI Initiative and renamed to "OpenAPI Specification." The tools kept the "Swagger" name. So today: people say "OpenAPI" when talking about the standard/document, and "Swagger" when talking about the UI/tools.
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 2: THE 3 PIECES -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>The 3 pieces — Service + 2 Middlewares</h2>
+  <div class="line" style="background:var(--purple)"></div>
+</div>
+
+<div class="scenario purple">
+  <span class="tag tag-purple">Piece 1 — the service</span>
+  <h2>AddSwaggerGen() — the service registration</h2>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">Program.cs</span><span class="code-badge cb-svc">Service</span></div>
+    <div class="code-body">
+<pre><span class="cm">// ═══ PIECE 1: AddSwaggerGen() — runs at STARTUP ═══</span>
+
+builder.Services.<span class="mt">AddSwaggerGen</span>();
+
+<span class="cm">// What it does:</span>
+<span class="cm">// 1. Registers the Swagger Generator service in the DI container</span>
+<span class="cm">// 2. Scans ALL your controllers, actions, [HttpGet], [HttpPost], etc.</span>
+<span class="cm">// 3. Reads your model classes, parameters, response types</span>
+<span class="cm">// 4. PREPARES all this information to generate an OpenAPI JSON document</span>
+<span class="cm">//</span>
+<span class="cm">// It does NOT generate the JSON yet — it just registers the</span>
+<span class="cm">// service that KNOWS HOW to generate it when asked.</span>
+<span class="cm">//</span>
+<span class="cm">// Think of it like hiring a documentation writer — they study</span>
+<span class="cm">// your API and prepare, but haven't written the document yet.</span></pre>
+    </div>
+  </div>
+
+  <div class="term-box"><span class="label">Service registration</span><span class="meaning">= Adding a class/service to the DI (Dependency Injection) container during app startup. It tells the framework "this service exists, and here's how to create it." Later, when any part of the app needs this service, the DI container will provide it automatically. Think of it like registering a worker in an office — you hire them at the start, and any department can request their help later.</span></div>
+  <br>
+  <div class="term-box"><span class="label">DI container</span><span class="meaning">= Dependency Injection Container — a built-in system in ASP.NET Core that creates and manages objects for you. Instead of writing "new SomeClass()" everywhere, you register it once and the container gives it to whoever needs it.</span></div>
+  <br>
+  <div class="term-box"><span class="label">Pipeline</span><span class="meaning">= The sequence of middlewares that every HTTP request passes through before reaching your controller/endpoint. Like a conveyor belt in a factory — the request passes through checkpoint after checkpoint (authentication, logging, swagger, etc.) before reaching the final destination.</span></div>
+</div>
+
+<div class="scenario amber">
+  <span class="tag tag-amber">Piece 2 — middleware 1</span>
+  <h2>UseSwagger() — serves the raw JSON document</h2>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">Program.cs</span><span class="code-badge cb-mid">Middleware 1</span></div>
+    <div class="code-body">
+<pre><span class="cm">// ═══ PIECE 2: UseSwagger() — runs on EACH REQUEST to /swagger/*.json ═══</span>
+
+app.<span class="mt">UseSwagger</span>();
+
+<span class="cm">// What it does:</span>
+<span class="cm">// 1. Adds a middleware to the pipeline</span>
+<span class="cm">// 2. When someone requests /swagger/v1/swagger.json, this middleware</span>
+<span class="cm">//    intercepts the request</span>
+<span class="cm">// 3. Calls the SwaggerGenerator service (registered by AddSwaggerGen)</span>
+<span class="cm">// 4. Generator creates the OpenAPI JSON document</span>
+<span class="cm">// 5. Returns the JSON as the HTTP response</span>
+<span class="cm">//</span>
+<span class="cm">// The JSON looks like this:</span>
+<span class="cm">// {</span>
+<span class="cm">//   "openapi": "3.0.1",</span>
+<span class="cm">//   "paths": {</span>
+<span class="cm">//     "/api/product": {</span>
+<span class="cm">//       "get": { "summary": "Gets all products", ... },</span>
+<span class="cm">//       "post": { "summary": "Creates a product", ... }</span>
+<span class="cm">//     }</span>
+<span class="cm">//   }</span>
+<span class="cm">// }</span>
+<span class="cm">//</span>
+<span class="cm">// This is JUST DATA — no UI, no web page. Just raw JSON.</span>
+<span class="cm">// URL: https://localhost:5001/swagger/v1/swagger.json</span></pre>
+    </div>
+  </div>
+
+  <div class="callout amber">
+    <strong>Why do we need this separately?</strong> Because the JSON document is useful on its own! Tools like Postman, frontend code generators, and other apps can import this JSON to understand your API. The JSON is the "source of truth" — the UI is just one way to display it.
+  </div>
+</div>
+
+<div class="scenario coral">
+  <span class="tag tag-coral">Piece 3 — middleware 2</span>
+  <h2>UseSwaggerUI() — serves the interactive web page</h2>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">Program.cs</span><span class="code-badge cb-mid">Middleware 2</span></div>
+    <div class="code-body">
+<pre><span class="cm">// ═══ PIECE 3: UseSwaggerUI() — runs on EACH REQUEST to /swagger ═══</span>
+
+app.<span class="mt">UseSwaggerUI</span>();
+
+<span class="cm">// What it does:</span>
+<span class="cm">// 1. Adds ANOTHER middleware to the pipeline</span>
+<span class="cm">// 2. When someone requests /swagger/index.html, this middleware</span>
+<span class="cm">//    intercepts the request</span>
+<span class="cm">// 3. Returns a PRE-BUILT HTML page with CSS and JavaScript</span>
+<span class="cm">//    (these files are EMBEDDED inside the Swashbuckle NuGet package)</span>
+<span class="cm">// 4. The JavaScript in that HTML page does:</span>
+<span class="cm">//    a. Fetches /swagger/v1/swagger.json (from UseSwagger middleware!)</span>
+<span class="cm">//    b. Reads all the endpoints from the JSON</span>
+<span class="cm">//    c. Dynamically generates the interactive UI</span>
+<span class="cm">//    d. Creates "Try it out" buttons for each endpoint</span>
+<span class="cm">//</span>
+<span class="cm">// So the UI is NOT generated by the middleware itself!</span>
+<span class="cm">// The middleware just SERVES static HTML/JS files.</span>
+<span class="cm">// The JAVASCRIPT inside those files generates the UI by</span>
+<span class="cm">// reading the JSON document.</span>
+<span class="cm">//</span>
+<span class="cm">// URL: https://localhost:5001/swagger/index.html</span></pre>
+    </div>
+  </div>
+
+  <div class="callout coral">
+    <strong>How does a middleware generate UI?</strong> It doesn't really "generate" it! The Swashbuckle NuGet package contains pre-built HTML, CSS, and JavaScript files (embedded resources). The middleware just serves these static files. The JavaScript in those files fetches the JSON from UseSwagger() and dynamically builds the interactive web page on the browser side. So the SERVER serves files, the BROWSER builds the UI.
+  </div>
+</div>
+
+<div class="scenario teal">
+  <span class="tag tag-teal">Complete flow</span>
+  <h2>How all 3 pieces work together</h2>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">Program.cs — complete setup (.NET 5–8)</span><span class="code-badge cb-svc">Full</span></div>
+    <div class="code-body">
+<pre><span class="kw">var</span> builder = WebApplication.<span class="mt">CreateBuilder</span>(args);
+
+builder.Services.<span class="mt">AddControllers</span>();
+builder.Services.<span class="mt">AddSwaggerGen</span>();       <span class="cm">// Step 1: Register generator</span>
+
+<span class="kw">var</span> app = builder.<span class="mt">Build</span>();
+
+<span class="kw">if</span> (app.Environment.<span class="mt">IsDevelopment</span>())
+{
+    app.<span class="mt">UseSwagger</span>();                    <span class="cm">// Step 2: Serve JSON</span>
+    app.<span class="mt">UseSwaggerUI</span>();                  <span class="cm">// Step 3: Serve UI page</span>
+}
+
+app.<span class="mt">MapControllers</span>();
+app.<span class="mt">Run</span>();
+
+
+<span class="cm">// ═══ THE FLOW WHEN YOU OPEN /swagger IN BROWSER ═══</span>
+<span class="cm">//</span>
+<span class="cm">// 1. Browser requests: /swagger/index.html</span>
+<span class="cm">// 2. UseSwaggerUI middleware → serves HTML+CSS+JS files</span>
+<span class="cm">// 3. Browser loads the page, JavaScript starts running</span>
+<span class="cm">// 4. JavaScript requests: /swagger/v1/swagger.json</span>
+<span class="cm">// 5. UseSwagger middleware → calls SwaggerGenerator (from AddSwaggerGen)</span>
+<span class="cm">// 6. Generator scans controllers → builds JSON → returns it</span>
+<span class="cm">// 7. JavaScript receives JSON → dynamically builds the interactive UI</span>
+<span class="cm">// 8. You see: all endpoints, "Try it out" buttons, model schemas</span></pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 3: .NET 9+ CHANGES -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>.NET 9+ — Swagger removed, OpenAPI built-in</h2>
+  <div class="line" style="background:var(--green)"></div>
+</div>
+
+<div class="scenario green">
+  <span class="tag tag-green">Big change in .NET 9</span>
+  <h2>Microsoft removed Swagger (Swashbuckle) from .NET 9 templates</h2>
+  <p class="sub">Swashbuckle was no longer actively maintained, so Microsoft built their own native OpenAPI support.</p>
+
+  <div class="grid2">
+    <div class="card" style="border-left:3px solid var(--coral);">
+      <h4 style="color:var(--coral);">.NET 5–8 (old way)</h4>
+<pre style="font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);line-height:1.7;margin-top:.5rem">
+// Used Swashbuckle (3rd party)
+builder.Services.AddSwaggerGen();
+
+app.UseSwagger();
+app.UseSwaggerUI();
+// Had interactive UI at /swagger
+</pre>
+    </div>
+    <div class="card" style="border-left:3px solid var(--green);">
+      <h4 style="color:var(--green);">.NET 9+ (new way)</h4>
+<pre style="font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);line-height:1.7;margin-top:.5rem">
+// Uses Microsoft.AspNetCore.OpenApi
+builder.Services.AddOpenApi();
+
+app.MapOpenApi();
+// JSON only at /openapi/v1.json
+// NO interactive UI by default!
+</pre>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <strong>What changed:</strong><br>
+    <strong style="color:var(--text)">AddSwaggerGen()</strong> → replaced by <strong style="color:var(--text)">AddOpenApi()</strong> (Microsoft's own package)<br>
+    <strong style="color:var(--text)">UseSwagger()</strong> → replaced by <strong style="color:var(--text)">MapOpenApi()</strong> (serves JSON at /openapi/v1.json)<br>
+    <strong style="color:var(--text)">UseSwaggerUI()</strong> → REMOVED! No built-in UI anymore.<br><br>
+    <strong style="color:var(--coral)">Why no UI?</strong> Microsoft says: use Endpoint Explorer, .http files, Postman, or add a 3rd party UI like Scalar or NSwag.
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 4: ENDPOINT EXPLORER -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Endpoint Explorer — built into Visual Studio</h2>
+  <div class="line" style="background:var(--blue)"></div>
+</div>
+
+<div class="scenario blue">
+  <span class="tag tag-blue">What is it?</span>
+  <h2>Endpoint Explorer shows ALL your API endpoints in a tool window</h2>
+  <p class="sub">Available in Visual Studio 2022 v17.6+ — no packages needed, no configuration needed!</p>
+
+  <div class="term-box"><span class="label">Endpoint Explorer</span><span class="meaning">= A built-in window inside Visual Studio that automatically scans your project, finds ALL your API endpoints (GET, POST, PUT, DELETE), and lists them in one place. You can right-click any endpoint and instantly generate a test request — no NuGet packages needed, no configuration needed, it just works out of the box.</span></div><br>
+  <div class="term-box"><span class="label">Tool window</span><span class="meaning">= A panel/window inside Visual Studio — like Solution Explorer (shows your files), Output window (shows build results), or Error List (shows errors). Endpoint Explorer is another tool window. You open it from the View menu. It stays inside VS — it's NOT a browser page like Swagger UI.</span></div>
+
+  <h3>Step-by-step: How to use Endpoint Explorer</h3>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">Step 1 — Open Endpoint Explorer</span><span class="code-badge cb-step">Step</span></div>
+    <div class="code-body">
+<pre><span class="cm">// In Visual Studio menu bar:</span>
+<span class="cm">// View → Other Windows → Endpoints Explorer</span>
+<span class="cm">//</span>
+<span class="cm">// What happens:</span>
+<span class="cm">// A tool window opens showing ALL your API endpoints:</span>
+<span class="cm">//   GET    /api/product</span>
+<span class="cm">//   GET    /api/product/{id}</span>
+<span class="cm">//   POST   /api/product</span>
+<span class="cm">//   PUT    /api/product/{id}</span>
+<span class="cm">//   DELETE /api/product/{id}</span>
+<span class="cm">//</span>
+<span class="cm">// It reads your [HttpGet], [HttpPost], [Route] attributes</span>
+<span class="cm">// automatically — NO configuration needed!</span></pre>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">Step 2 — Generate a request</span><span class="code-badge cb-step">Step</span></div>
+    <div class="code-body">
+<pre><span class="cm">// Right-click any endpoint in the Endpoints Explorer</span>
+<span class="cm">// → Select "Generate Request"</span>
+<span class="cm">//</span>
+<span class="cm">// What happens:</span>
+<span class="cm">// Visual Studio creates (or adds to) a .http file with the request:</span>
+<span class="cm">//</span>
+<span class="cm">//   @YourProject_HostAddress = https://localhost:7031</span>
+<span class="cm">//</span>
+<span class="cm">//   GET {{YourProject_HostAddress}}/api/product</span>
+<span class="cm">//</span>
+<span class="cm">//   ###</span>
+<span class="cm">//</span>
+<span class="cm">// The ### is a request delimiter (separates multiple requests)</span></pre>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">Step 3 — Run your project and send the request</span><span class="code-badge cb-step">Step</span></div>
+    <div class="code-body">
+<pre><span class="cm">// 1. Press F5 to run your project (the API must be running!)</span>
+<span class="cm">// 2. Go to the .http file that was generated</span>
+<span class="cm">// 3. Click "Send Request" (green link above the request line)</span>
+<span class="cm">//</span>
+<span class="cm">// What happens:</span>
+<span class="cm">// Visual Studio sends the HTTP request to your running API</span>
+<span class="cm">// The response appears in a panel on the right side:</span>
+<span class="cm">//   Status: 200 OK</span>
+<span class="cm">//   Body: [{"id":1,"name":"iPhone"}, {"id":2,"name":"Laptop"}]</span></pre>
+    </div>
+  </div>
+
+  <div class="callout blue">
+    <strong>YES — Endpoint Explorer can replace Swagger for testing!</strong> You can discover all endpoints, generate requests, add headers and body, and see responses — all inside Visual Studio without opening a browser. The main difference: Swagger gives you a web UI anyone can access. Endpoint Explorer is inside your IDE only — your team members or QA can't access it.
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 5: .HTTP FILES -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>.http files — test APIs right inside Visual Studio</h2>
+  <div class="line" style="background:var(--amber)"></div>
+</div>
+
+<div class="scenario amber">
+  <span class="tag tag-amber">What is a .http file?</span>
+  <h2>A text file where you write HTTP requests and execute them from the IDE</h2>
+  <p class="sub">Available from .NET 8+ / Visual Studio 2022 v17.8+. Created automatically for new Web API projects.</p>
+
+  <div class="term-box"><span class="label">.http file</span><span class="meaning">= A plain text file (with .http extension) where you write HTTP requests — the method (GET/POST), the URL, headers, and body — all in simple text format. Visual Studio can read this file and EXECUTE the requests directly, showing you the response. It's like writing Postman requests in a text file that lives inside your project.</span></div><br>
+  <div class="term-box"><span class="label">.rest file</span><span class="meaning">= Exactly the same as a .http file — Visual Studio accepts both .http and .rest extensions. They work identically. Some people prefer .rest because it's shorter to type.</span></div><br>
+  <div class="term-box"><span class="label">###</span><span class="meaning">= Request delimiter — a line with three hash symbols that separates one request from another in the same file. Everything above ### is one request, everything below is a different request. Like a page break between requests.</span></div><br>
+  <div class="term-box"><span class="label">@variable</span><span class="meaning">= A variable definition in .http files — you write @baseUrl = https://localhost:7031 at the top of the file, and then use it in all your requests below. This way, if your URL changes, you only update it in ONE place instead of every request.</span></div><br>
+  <div class="term-box"><span class="label">{{variable}}</span><span class="meaning">= Variable usage syntax — when you want to USE a variable you defined with @, wrap the variable name in double curly braces. For example: GET {{baseUrl}}/api/products. Visual Studio replaces {{baseUrl}} with the actual value when sending the request.</span></div><br>
+  <div class="term-box"><span class="label">http-client.env.json</span><span class="meaning">= A special JSON file where you define different environments (dev, test, prod) with different variable values for each. Visual Studio shows a dropdown to switch between environments. When you switch, all {{variables}} in your .http file automatically pick up values from the selected environment — no manual editing needed.</span></div>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">MyApi.http — Complete .http file syntax</span><span class="code-badge cb-http">Full syntax</span></div>
+    <div class="code-body">
+<pre><span class="cm"># ═══ VARIABLE DEFINITION ═══</span>
+<span class="cm"># Lines starting with @ define variables</span>
+<span class="mt">@baseUrl</span> = https://localhost:7031
+<span class="mt">@contentType</span> = application/json
+
+
+<span class="cm"># ═══ GET REQUEST — simple ═══</span>
+<span class="kw">GET</span> <span class="st">{{baseUrl}}</span>/api/product
+Accept: <span class="st">{{contentType}}</span>
+
+<span class="cm">###</span>
+
+
+<span class="cm"># ═══ GET WITH ROUTE PARAMETER ═══</span>
+<span class="kw">GET</span> <span class="st">{{baseUrl}}</span>/api/product/1
+
+<span class="cm">###</span>
+
+
+<span class="cm"># ═══ GET WITH QUERY STRING ═══</span>
+<span class="kw">GET</span> <span class="st">{{baseUrl}}</span>/api/product/search?category=Electronics&amp;minPrice=1000
+
+<span class="cm">###</span>
+
+
+<span class="cm"># ═══ POST REQUEST — with JSON body ═══</span>
+<span class="cm"># NOTE: Body must be after a BLANK line</span>
+<span class="kw">POST</span> <span class="st">{{baseUrl}}</span>/api/product
+Content-Type: <span class="st">{{contentType}}</span>
+
+{
+    "name": "Samsung Galaxy S24",
+    "price": 59999,
+    "category": "Electronics"
+}
+
+<span class="cm">###</span>
+
+
+<span class="cm"># ═══ PUT REQUEST — update ═══</span>
+<span class="kw">PUT</span> <span class="st">{{baseUrl}}</span>/api/product/1
+Content-Type: <span class="st">{{contentType}}</span>
+
+{
+    "name": "Samsung Galaxy S25",
+    "price": 69999,
+    "category": "Electronics"
+}
+
+<span class="cm">###</span>
+
+
+<span class="cm"># ═══ DELETE REQUEST ═══</span>
+<span class="kw">DELETE</span> <span class="st">{{baseUrl}}</span>/api/product/1
+
+<span class="cm">###</span>
+
+
+<span class="cm"># ═══ WITH AUTHORIZATION HEADER ═══</span>
+<span class="kw">GET</span> <span class="st">{{baseUrl}}</span>/api/order
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+<span class="cm">###</span></pre>
+    </div>
+  </div>
+
+  <h3>How to create and use .http files</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">Steps to configure</span><span class="code-badge cb-step">Steps</span></div>
+    <div class="code-body">
+<pre><span class="cm">// ═══ WAY 1: Auto-created with new .NET 8+ project ═══</span>
+<span class="cm">// When you create a new ASP.NET Core Web API project,</span>
+<span class="cm">// Visual Studio auto-creates a .http file in your project</span>
+<span class="cm">// with a sample GET request for WeatherForecast.</span>
+
+
+<span class="cm">// ═══ WAY 2: Create manually ═══</span>
+<span class="cm">// Right-click project → Add → New Item</span>
+<span class="cm">// → ASP.NET Core → General → HTTP File</span>
+<span class="cm">// → Name it (e.g., products.http) → Add</span>
+
+
+<span class="cm">// ═══ WAY 3: Generate from Endpoint Explorer ═══</span>
+<span class="cm">// Open Endpoint Explorer (View → Other Windows → Endpoints Explorer)</span>
+<span class="cm">// Right-click any endpoint → Generate Request</span>
+<span class="cm">// Visual Studio creates/updates a .http file automatically!</span>
+
+
+<span class="cm">// ═══ SENDING A REQUEST ═══</span>
+<span class="cm">// 1. Make sure your API project is running (F5)</span>
+<span class="cm">// 2. Open the .http file</span>
+<span class="cm">// 3. Click the green "Send Request" link above any request</span>
+<span class="cm">// 4. Response appears in a panel on the right</span></pre>
+    </div>
+  </div>
+
+  <h3>Environment variables — switch between dev/test/prod</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">http-client.env.json — per-environment config</span><span class="code-badge cb-http">Environments</span></div>
+    <div class="code-body">
+<pre><span class="cm">// Create a file named http-client.env.json in your project root</span>
+
+{
+    <span class="st">"dev"</span>: {
+        <span class="st">"baseUrl"</span>: <span class="st">"https://localhost:7031"</span>,
+        <span class="st">"token"</span>: <span class="st">"dev-token-123"</span>
+    },
+    <span class="st">"test"</span>: {
+        <span class="st">"baseUrl"</span>: <span class="st">"https://test-api.example.com"</span>,
+        <span class="st">"token"</span>: <span class="st">"test-token-456"</span>
+    },
+    <span class="st">"prod"</span>: {
+        <span class="st">"baseUrl"</span>: <span class="st">"https://api.example.com"</span>,
+        <span class="st">"token"</span>: <span class="st">"prod-token-789"</span>
+    }
+}
+
+<span class="cm">// In the .http file, use these variables:</span>
+<span class="cm">// GET {{baseUrl}}/api/product</span>
+<span class="cm">// Authorization: Bearer {{token}}</span>
+<span class="cm">//</span>
+<span class="cm">// In Visual Studio, you'll see a dropdown to switch environments</span>
+<span class="cm">// (dev, test, prod) — the variables change automatically!</span></pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 6: COMPARISON -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Comparison — all 4 API testing tools</h2>
+  <div class="line" style="background:var(--pink)"></div>
+</div>
+
+<div class="scenario pink">
+  <span class="tag tag-pink">Side-by-side comparison</span>
+  <h2>Swagger vs Endpoint Explorer vs .http files vs Postman</h2>
+
+  <table class="compare">
+    <thead>
+      <tr><th>Feature</th><th>Swagger UI</th><th>Endpoint Explorer</th><th>.http files</th><th>Postman</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Where it runs</td><td>Browser</td><td>Inside VS</td><td>Inside VS</td><td>Separate app</td></tr>
+      <tr><td>Setup needed?</td><td>Add NuGet + code</td><td class="yes">None!</td><td class="yes">None!</td><td>Install app</td></tr>
+      <tr><td>Auto-discovers endpoints?</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No (manual or generate)</td><td class="no">No (import needed)</td></tr>
+      <tr><td>Interactive UI?</td><td class="yes">Beautiful web UI</td><td>Simple list</td><td>Text-based</td><td class="yes">Rich UI</td></tr>
+      <tr><td>Team can access?</td><td class="yes">Yes (browser URL)</td><td class="no">No (your VS only)</td><td class="yes">Yes (commit to Git)</td><td class="yes">Yes (share collections)</td></tr>
+      <tr><td>Version controlled?</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes (file in project)</td><td>Manually</td></tr>
+      <tr><td>Environment switching?</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes (env.json)</td><td class="yes">Yes</td></tr>
+      <tr><td>Auth tokens?</td><td>Manual per request</td><td>Manual</td><td class="yes">Yes (variables)</td><td class="yes">Yes (easy)</td></tr>
+      <tr><td>Works in .NET 9+?</td><td class="no">Must add manually</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+      <tr><td>Best for</td><td>Sharing with team</td><td>Quick discovery</td><td>Dev testing + docs</td><td>Full testing</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout pink">
+    <strong>Which should you use?</strong><br><br>
+    <strong style="color:var(--purple)">During development:</strong> Endpoint Explorer + .http files — fastest, no setup, stays in VS<br>
+    <strong style="color:var(--teal)">For team sharing:</strong> Swagger UI or Postman — others can access without VS<br>
+    <strong style="color:var(--amber)">For documentation:</strong> .http files in Git — serves as living API documentation<br>
+    <strong style="color:var(--green)">Best practice:</strong> Use .http files as your daily tool + Swagger UI for team-facing docs
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 7: INTERVIEW Q&A -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Interview questions & answers</h2>
+  <div class="line" style="background:var(--coral)"></div>
+</div>
+
+<div class="scenario coral">
+  <span class="tag tag-coral">Interview prep — 15 questions</span>
+  <h2>Questions you can expect + how to answer</h2>
+
+  <div class="qa">
+    <div class="qa-q">What is the difference between Swagger and OpenAPI?</div>
+    <div class="qa-a">OpenAPI is the <strong>specification standard</strong> — a JSON/YAML format that describes REST APIs. Swagger is a set of <strong>tools</strong> (Swagger UI, Swagger Editor, Swagger Codegen) that work with OpenAPI documents. Swagger was the original name before it was donated to the OpenAPI Initiative in 2015. Today, "OpenAPI" refers to the standard, "Swagger" refers to the tooling.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">What does AddSwaggerGen() do?</div>
+    <div class="qa-a">It registers the Swagger Generator service in the DI container at startup. The generator scans all controllers, action methods, route attributes, and model classes to prepare the information needed to generate an OpenAPI specification document. It does NOT generate the document yet — it just registers the service that knows how to.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">What is the difference between UseSwagger() and UseSwaggerUI()?</div>
+    <div class="qa-a"><strong>UseSwagger()</strong> is a middleware that serves the raw OpenAPI JSON document at /swagger/v1/swagger.json. It's the data layer. <strong>UseSwaggerUI()</strong> is a middleware that serves an interactive HTML/JS web page at /swagger/index.html. The UI page fetches the JSON from UseSwagger() and renders it as an interactive testing interface. You need both — UseSwagger for the data, UseSwaggerUI for the visual interface.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">How does SwaggerUI generate a web page from a middleware?</div>
+    <div class="qa-a">The middleware doesn't generate the page dynamically. The Swashbuckle NuGet package contains <strong>pre-built HTML, CSS, and JavaScript files as embedded resources</strong>. The middleware simply serves these static files. The JavaScript in those files fetches the OpenAPI JSON document from /swagger/v1/swagger.json and dynamically builds the interactive UI on the browser side using DOM manipulation.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">What is middleware in ASP.NET Core?</div>
+    <div class="qa-a">Middleware is a piece of code that sits in the HTTP request pipeline. Each middleware can inspect, modify, or short-circuit a request before it reaches the endpoint. They execute in the order they're added. For example, UseSwagger() intercepts requests to /swagger/*.json and returns the JSON without the request ever reaching your controllers. Think of middleware as a series of checkpoints — each one processes the request and decides whether to pass it forward or handle it directly.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">What changed in .NET 9 regarding Swagger?</div>
+    <div class="qa-a">Microsoft removed the Swashbuckle.AspNetCore dependency from .NET 9 templates because it was no longer actively maintained. They replaced it with <strong>Microsoft.AspNetCore.OpenApi</strong> — a native, first-party package. Instead of AddSwaggerGen(), you now use <strong>AddOpenApi()</strong>. Instead of UseSwagger(), you use <strong>MapOpenApi()</strong>. There is no built-in UI anymore — you can use Endpoint Explorer, .http files, Postman, or add Scalar/NSwag for a UI.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">What is Endpoint Explorer in Visual Studio?</div>
+    <div class="qa-a">Endpoint Explorer is a built-in tool window in Visual Studio 2022 (v17.6+) that automatically discovers and lists all API endpoints in your project. You can right-click any endpoint to generate a test request in a .http file. It requires no NuGet packages, no configuration — it reads your [Route], [HttpGet], [HttpPost] attributes directly from the code.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">What are .http files and why are they useful?</div>
+    <div class="qa-a">.http files are plain text files that contain HTTP requests (method, URL, headers, body). Visual Studio can execute these requests directly and show responses. They're useful because: they're version-controlled (commit to Git), they serve as living API documentation, they support variables and environment switching, and they don't require any external tools like Postman. Since .NET 8, new Web API projects include a .http file automatically.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">Can you use Endpoint Explorer instead of Swagger?</div>
+    <div class="qa-a">Yes, for development testing! Endpoint Explorer can discover endpoints and generate .http requests that you can execute. However, it's only available inside your Visual Studio — unlike Swagger, which provides a browser-based UI that team members, QA, or frontend developers can access. So Endpoint Explorer works for personal development, but Swagger/Scalar is better for team-wide documentation and testing.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">What is the OpenAPI specification document?</div>
+    <div class="qa-a">It's a JSON (or YAML) file that describes your entire API — all endpoints, HTTP methods, request parameters, request body schemas, response formats, authentication methods, and more. It follows the OpenAPI standard (currently version 3.1). Tools like Swagger UI, Postman, and code generators can read this document to understand your API without looking at the code. In ASP.NET Core, it's served at /swagger/v1/swagger.json (old) or /openapi/v1.json (new).</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">Why do we add Swagger only in Development environment?</div>
+    <div class="qa-a">Because Swagger UI exposes your entire API structure — endpoints, parameters, models — publicly. In production, this is a security risk. Attackers could use the Swagger page to discover all your API endpoints and attempt attacks. By wrapping it in <code>if (app.Environment.IsDevelopment())</code>, the Swagger UI only loads when running locally on your machine, not when deployed to production servers.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">What is the difference between Swashbuckle and NSwag?</div>
+    <div class="qa-a">Both are NuGet packages that add Swagger/OpenAPI support to ASP.NET Core, but they come from different teams. <strong>Swashbuckle</strong> was the default in .NET 5–8 templates — it generates the OpenAPI document and serves Swagger UI. <strong>NSwag</strong> does the same plus it can also generate client code (C#, TypeScript) from the OpenAPI document. Since .NET 9, neither is included by default — Microsoft uses their own OpenAPI package instead.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">What is an embedded resource?</div>
+    <div class="qa-a">An embedded resource is a file (HTML, CSS, JS, image) that is compiled directly INTO a DLL/NuGet package. Instead of being a separate file on disk, it's baked into the assembly. The Swashbuckle package embeds the Swagger UI's HTML, CSS, and JavaScript files inside the DLL. When UseSwaggerUI() middleware runs, it reads these embedded files from the DLL and serves them as HTTP responses — no separate file needed on the server.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">How do .http file environment variables work?</div>
+    <div class="qa-a">You create a file named <code>http-client.env.json</code> in your project root. Inside, you define environments (dev, test, prod) with variables for each. In your .http file, you use <code>{{variableName}}</code> syntax. Visual Studio shows a dropdown to switch environments. When you switch, the variables automatically use values from the selected environment. This lets you test the same requests against different servers without changing the .http file.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">What is Scalar and how does it relate to Swagger?</div>
+    <div class="qa-a">Scalar is a modern open-source alternative to Swagger UI. It reads the same OpenAPI JSON document but provides a more modern, beautiful, and feature-rich UI with dark mode, better search, and code samples in 25+ languages. Since .NET 9 removed Swagger UI, many developers are adopting Scalar as a replacement. You add it with the <code>Scalar.AspNetCore</code> NuGet package and call <code>app.MapScalarApiReference()</code>.</div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- MEMORY TIPS -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scenario green">
+  <span class="tag tag-green">How to remember — interview tips</span>
+  <h2>Memory shortcuts for quick recall</h2>
+
+  <div class="callout green">
+    <strong>The 3-piece formula (ask yourself: "what, where, how"):</strong><br><br>
+    <strong style="color:var(--teal)">AddSwaggerGen()</strong> = <strong>WHAT</strong> to document (registers the generator that scans your controllers)<br>
+    <strong style="color:var(--purple)">UseSwagger()</strong> = <strong>WHERE</strong> to find the data (serves the raw JSON document at a URL)<br>
+    <strong style="color:var(--coral)">UseSwaggerUI()</strong> = <strong>HOW</strong> to see it (serves the interactive web page that reads the JSON)
+  </div>
+
+  <div class="callout green">
+    <strong>The evolution story (.NET version changes):</strong><br><br>
+    <strong style="color:var(--text)">.NET 5–8:</strong> Swashbuckle (3rd party) → AddSwaggerGen + UseSwagger + UseSwaggerUI<br>
+    <strong style="color:var(--text)">.NET 9+:</strong> Microsoft.AspNetCore.OpenApi (built-in) → AddOpenApi + MapOpenApi (no UI)<br>
+    <strong style="color:var(--text)">Testing alternatives:</strong> Endpoint Explorer (inside VS) + .http files (text files) + Postman/Scalar
+  </div>
+
+  <div class="callout green">
+    <strong>The naming rule — when to say what:</strong><br><br>
+    Say <strong>"OpenAPI"</strong> when talking about the specification/standard/JSON document<br>
+    Say <strong>"Swagger"</strong> when talking about the UI/tools/Swashbuckle package<br>
+    Say <strong>"Swashbuckle"</strong> when talking about the specific NuGet package for ASP.NET Core<br>
+    Say <strong>"Endpoint Explorer"</strong> when talking about Visual Studio's built-in endpoint discovery tool<br>
+    Say <strong>".http files"</strong> when talking about text-based request files inside VS
+  </div>
+</div>
+
+</div>
+</body>
+</html>

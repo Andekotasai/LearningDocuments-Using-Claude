@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VNet, Subnet, and Route Table — How They Actually Work Together</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbf9f4;
+    --bg-alt: #ece8db;
+    --ink: #14181f;
+    --ink-soft: #4a5364;
+    --accent: #0d4a8d;
+    --accent-soft: #d6e3f5;
+    --vnet: #db2777;
+    --vnet-soft: #fce7f3;
+    --subnet: #7c3aed;
+    --subnet-soft: #ede9fe;
+    --route: #d97706;
+    --route-soft: #fde68a;
+    --inbound: #16a34a;
+    --inbound-soft: #d1fae5;
+    --outbound: #2563eb;
+    --outbound-soft: #dbeafe;
+    --warm: #ea580c;
+    --warm-soft: #fed7aa;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --rule: #d6d0c2;
+    --highlight: #fff3a8;
+    --display: 'Fraunces', Georgia, serif;
+    --body: 'Manrope', -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .hero {
+    padding: 70px 7vw 80px;
+    border-bottom: 1px solid var(--rule);
+    background:
+      radial-gradient(ellipse at 90% 10%, var(--vnet-soft) 0%, transparent 55%),
+      radial-gradient(ellipse at 10% 90%, var(--route-soft) 0%, transparent 55%),
+      var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.2;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    display: inline-block;
+    padding: 8px 16px;
+    background: white;
+    border: 1px solid var(--accent);
+    border-radius: 100px;
+    font-weight: 600;
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(38px, 6.5vw, 76px);
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+    max-width: 18ch;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--route);
+    font-weight: 400;
+  }
+  .lede {
+    font-size: 20px;
+    max-width: 64ch;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  .quick-fix {
+    margin-top: 32px;
+    background: white;
+    border: 2px solid var(--warm);
+    border-radius: 14px;
+    padding: 24px 28px;
+    max-width: 800px;
+  }
+  .quick-fix .label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--warm);
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .quick-fix h3 {
+    font-family: var(--display);
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  .quick-fix p { font-size: 16px; margin-bottom: 8px; }
+
+  .toc {
+    padding: 50px 7vw;
+    background: var(--bg-alt);
+    border-bottom: 1px solid var(--rule);
+  }
+  .toc h2 {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+  }
+  .toc ol {
+    list-style: none;
+    counter-reset: tocsec;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px 28px;
+  }
+  .toc li {
+    counter-increment: tocsec;
+    padding-left: 42px;
+    position: relative;
+    font-size: 15px;
+  }
+  .toc li::before {
+    content: counter(tocsec, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .toc a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+  .toc a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  main {
+    padding: 0 7vw;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  section {
+    padding: 60px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  section:last-of-type { border-bottom: none; }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    margin-bottom: 14px;
+    display: block;
+    font-weight: 600;
+  }
+
+  h2.section-title {
+    font-family: var(--display);
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 22px;
+    max-width: 28ch;
+  }
+
+  .section-intro {
+    font-size: 17px;
+    color: var(--ink-soft);
+    margin-bottom: 28px;
+    max-width: 70ch;
+  }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 24px;
+    font-weight: 600;
+    margin-top: 32px;
+    margin-bottom: 12px;
+  }
+  h4 {
+    font-family: var(--body);
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: 22px;
+    margin-bottom: 10px;
+  }
+
+  p { margin-bottom: 16px; max-width: 70ch; }
+  strong { font-weight: 700; color: var(--ink); }
+  em { font-style: italic; }
+
+  .highlight {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 2px;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--bg-alt);
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    color: var(--accent);
+  }
+
+  ul.plain {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 16px;
+  }
+  ul.plain li {
+    padding-left: 26px;
+    position: relative;
+    margin-bottom: 10px;
+    max-width: 70ch;
+  }
+  ul.plain li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* COMPONENT CARDS */
+  .comp-card {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin-bottom: 22px;
+    border-left: 6px solid;
+  }
+  .comp-card.vnet { border-left-color: var(--vnet); }
+  .comp-card.subnet { border-left-color: var(--subnet); }
+  .comp-card.route { border-left-color: var(--route); }
+  .comp-card.inbound { border-left-color: var(--inbound); }
+  .comp-card.outbound { border-left-color: var(--outbound); }
+  .comp-card h3 {
+    margin-top: 0;
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 700;
+  }
+  .comp-card.vnet h3 { color: var(--vnet); }
+  .comp-card.subnet h3 { color: var(--subnet); }
+  .comp-card.route h3 { color: var(--route); }
+  .comp-card.inbound h3 { color: var(--inbound); }
+  .comp-card.outbound h3 { color: var(--outbound); }
+  .comp-card .tagline {
+    font-family: var(--display);
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 17px;
+    margin-bottom: 16px;
+  }
+
+  /* CALLOUTS */
+  .analogy {
+    background: var(--warm-soft);
+    border-left: 4px solid var(--warm);
+    padding: 20px 24px;
+    margin: 20px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .analogy::before {
+    content: '🏠 Picture this';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--warm);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .analogy p:last-child { margin-bottom: 0; }
+
+  .key {
+    background: var(--inbound-soft);
+    border-left: 4px solid var(--inbound);
+    padding: 20px 24px;
+    margin: 20px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .key::before {
+    content: '💡 Lock this in';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--inbound);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .key p:last-child { margin-bottom: 0; }
+
+  .clarify {
+    background: var(--red-soft);
+    border-left: 4px solid var(--red);
+    padding: 20px 24px;
+    margin: 20px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .clarify::before {
+    content: '⚠️ Important — clear this confusion';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--red);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .clarify p:last-child { margin-bottom: 0; }
+
+  .jargon {
+    background: var(--bg-alt);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin: 20px 0;
+    border: 1px dashed var(--ink-soft);
+  }
+  .jargon::before {
+    content: '📖 Term explained';
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .jargon .word {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .jargon p { margin-bottom: 0; font-size: 15px; }
+
+  /* TEXT DIAGRAM */
+  .text-diagram {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 22px;
+    margin: 22px 0;
+    overflow-x: auto;
+  }
+  .text-diagram pre {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.65;
+    white-space: pre;
+    color: var(--ink);
+  }
+  .text-diagram .vnet-c { color: var(--vnet); font-weight: 700; }
+  .text-diagram .subnet-c { color: var(--subnet); font-weight: 700; }
+  .text-diagram .route-c { color: var(--route); font-weight: 700; }
+  .text-diagram .inbound-c { color: var(--inbound); font-weight: 700; }
+  .text-diagram .outbound-c { color: var(--outbound); font-weight: 700; }
+  .text-diagram .warm-c { color: var(--warm); font-weight: 700; }
+  .text-diagram .red-c { color: var(--red); font-weight: 700; }
+  .text-diagram .lbl { color: var(--ink-soft); font-style: italic; }
+
+  /* COMPARE TABLE */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    font-size: 14px;
+  }
+  .compare-table th, .compare-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .compare-table th {
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table td:first-child {
+    font-weight: 700;
+    color: var(--accent);
+    width: 22%;
+  }
+
+  /* ROUTE TABLE EXAMPLE */
+  .route-rule {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 10px 0;
+    border-left: 4px solid var(--route);
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .route-rule .rule-name {
+    color: var(--route);
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+  }
+  .route-rule .rule-row {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 12px;
+    padding: 3px 0;
+  }
+  .route-rule .rule-row .field {
+    color: var(--ink-soft);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* STEPS */
+  .steps {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  }
+  .steps h4 {
+    margin-top: 0;
+    font-family: var(--display);
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+  .steps ol {
+    counter-reset: steps;
+    list-style: none;
+    padding: 0;
+  }
+  .steps ol li {
+    counter-increment: steps;
+    padding-left: 42px;
+    position: relative;
+    margin-bottom: 12px;
+    max-width: 72ch;
+    font-size: 15px;
+  }
+  .steps ol li::before {
+    content: counter(steps);
+    position: absolute;
+    left: 0;
+    top: -2px;
+    width: 28px;
+    height: 28px;
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  /* IN/OUT BOX */
+  .inout-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin: 24px 0;
+  }
+  .inout-card {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 22px 26px;
+    border-top: 6px solid;
+  }
+  .inout-card.in { border-top-color: var(--inbound); }
+  .inout-card.out { border-top-color: var(--outbound); }
+  .inout-card h4 {
+    margin-top: 0;
+    font-family: var(--display);
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+  .inout-card.in h4 { color: var(--inbound); }
+  .inout-card.out h4 { color: var(--outbound); }
+  .inout-card .arrow {
+    font-size: 32px;
+    text-align: center;
+    margin: 10px 0;
+  }
+  .inout-card.in .arrow { color: var(--inbound); }
+  .inout-card.out .arrow { color: var(--outbound); }
+  .inout-card .desc { font-size: 14px; margin-bottom: 12px; }
+  .inout-card .examples {
+    background: var(--bg);
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .inout-card .examples strong {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  /* HIERARCHY */
+  .hierarchy {
+    background: white;
+    padding: 32px;
+    border-radius: 14px;
+    margin: 22px 0;
+    border: 1px solid var(--rule);
+  }
+  .hier-level {
+    padding: 16px 20px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    border-left: 4px solid;
+  }
+  .hier-level.l1 {
+    background: var(--vnet-soft);
+    border-left-color: var(--vnet);
+  }
+  .hier-level.l2 {
+    background: var(--subnet-soft);
+    border-left-color: var(--subnet);
+    margin-left: 24px;
+  }
+  .hier-level.l3 {
+    background: var(--route-soft);
+    border-left-color: var(--route);
+    margin-left: 48px;
+  }
+  .hier-level h4 {
+    margin: 0 0 6px;
+    font-family: var(--display);
+    font-size: 18px;
+  }
+  .hier-level.l1 h4 { color: var(--vnet); }
+  .hier-level.l2 h4 { color: var(--subnet); }
+  .hier-level.l3 h4 { color: var(--route); }
+  .hier-level p { font-size: 13px; margin: 0; }
+
+  footer {
+    padding: 50px 7vw;
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+  }
+  footer p {
+    color: var(--bg);
+    margin: 0 auto 8px;
+    max-width: none;
+  }
+  footer .small {
+    font-family: var(--mono);
+    font-size: 12px;
+    opacity: 0.6;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 720px) {
+    body { font-size: 16px; }
+    .hero { padding: 50px 6vw 60px; }
+    section { padding: 40px 0; }
+    .comp-card { padding: 20px; }
+    .text-diagram { padding: 14px; }
+    .text-diagram pre { font-size: 10px; }
+    .inout-grid { grid-template-columns: 1fr; }
+    .compare-table th, .compare-table td { padding: 8px 10px; font-size: 13px; }
+    .hier-level.l2 { margin-left: 12px; }
+    .hier-level.l3 { margin-left: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">Untangling VNet, Subnet, Route Table, and traffic direction</span>
+    <h1>VNet, Subnet, <em>Route Table</em> — sorted out.</h1>
+    <p class="lede">You've spotted a real confusion point that trips up every beginner. VNet, Subnet, and Route Table sound like they overlap — but they actually do three completely different jobs. Plus, you're wondering about inbound vs outbound traffic and how response packets flow. Let's untangle all of it, step by step.</p>
+
+    <div class="quick-fix">
+      <div class="label">⚡ The misconception to fix first</div>
+      <h3>You said: "Route tables will manage the incoming traffic"</h3>
+      <p>This is the source of your confusion! Route tables actually manage <strong>OUTGOING</strong> traffic, not incoming. They tell traffic LEAVING a subnet where to go next. Once you flip this mental model, everything else makes sense. Let's rebuild your understanding.</p>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>What's inside · 8 sections</h2>
+  <ol>
+    <li><a href="#sec1">Why this confuses everyone (the real reason)</a></li>
+    <li><a href="#sec2">VNet, Subnet, Route Table — what each ACTUALLY does</a></li>
+    <li><a href="#sec3">The hierarchy — how they nest inside each other</a></li>
+    <li><a href="#sec4">Inside a route table — what the rules look like</a></li>
+    <li><a href="#sec5">Inbound vs Outbound — how to tell them apart</a></li>
+    <li><a href="#sec6">Does the response take the same path back?</a></li>
+    <li><a href="#sec7">Complete request flow — request and response traced</a></li>
+    <li><a href="#sec8">Your mental model going forward</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ SECTION 1 ============ -->
+<section id="sec1">
+  <span class="section-num">— 01 —</span>
+  <h2 class="section-title">Why this confuses everyone — the real reason</h2>
+  <p class="section-intro">You said: "I could see that route tables will manage the incoming traffic." This is a very common misunderstanding. Let me clear it up first.</p>
+
+  <h4>The misconception</h4>
+
+  <p>Many Azure tutorials say things like "route tables manage traffic in a subnet." That's vague — and it makes beginners assume route tables somehow control incoming requests. But that's wrong:</p>
+
+  <ul class="plain">
+    <li>Route tables do NOT decide who can come IN to your subnet</li>
+    <li>Route tables do NOT block or allow traffic — they only DIRECT it</li>
+    <li>Route tables work on OUTGOING traffic — telling it which path to take when leaving</li>
+  </ul>
+
+  <h4>What manages incoming traffic?</h4>
+
+  <p>That job belongs to a different component — the <strong>NSG (Network Security Group)</strong>. NSGs are the firewall. Route tables are the GPS. Two different jobs:</p>
+
+  <table class="compare-table">
+    <thead>
+      <tr><th>Component</th><th>What it does</th><th>Analogy</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>NSG</td>
+        <td>Decides if traffic is ALLOWED in or out (firewall)</td>
+        <td>Security guard at the gate — checks who can enter</td>
+      </tr>
+      <tr>
+        <td>Route Table</td>
+        <td>Decides WHERE outgoing traffic should go (routing)</td>
+        <td>GPS in your car — tells you which road to take</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="key">
+    <p>Memorize this: <strong>NSG = security (allow/deny). Route Table = direction (where to go).</strong> They're often confused because they're both attached to subnets, but they do completely different things.</p>
+  </div>
+
+  <h4>What "route table contains IPs associated with subnet" actually means</h4>
+
+  <p>When you read "route tables contain IP addresses," those IPs are NOT a list of who's allowed. They're DESTINATIONS — describing where outgoing traffic should be sent.</p>
+
+  <p>For example, a route might say: "If outgoing traffic is heading to IP range 10.0.5.0/24, send it through the firewall at 10.0.99.4." It's not blocking anything. It's giving directions.</p>
+</section>
+
+<!-- ============ SECTION 2 ============ -->
+<section id="sec2">
+  <span class="section-num">— 02 —</span>
+  <h2 class="section-title">VNet, Subnet, Route Table — what each ACTUALLY does</h2>
+  <p class="section-intro">Three different layers of your Azure network. Each has one job. Let me explain each in the simplest possible terms.</p>
+
+  <div class="comp-card vnet">
+    <h3>VNet (Virtual Network)</h3>
+    <p class="tagline">The whole private network — your big container for IP addresses</p>
+
+    <p><strong>What it does:</strong> The VNet is the biggest container. It defines a large range of IP addresses (like <code>10.0.0.0/16</code> — that's 65,536 IPs) that belong to YOUR private network in Azure. Nothing else.</p>
+
+    <p>The VNet itself doesn't route anything, doesn't allow/deny anything. It's just a boundary that says "this big chunk of IPs is mine."</p>
+
+    <div class="analogy">
+      <p>The VNet is like an entire office building you've rented in Azure. The building has a street address (your IP range). It doesn't decide who works where or what direction people walk — it's just the building.</p>
+    </div>
+  </div>
+
+  <div class="comp-card subnet">
+    <h3>Subnet</h3>
+    <p class="tagline">A smaller piece of the VNet — for one specific group of resources</p>
+
+    <p><strong>What it does:</strong> Splits the VNet into smaller sections. Each subnet gets a smaller IP range (like <code>10.0.1.0/24</code> — 256 IPs). Different subnets hold different types of resources:</p>
+
+    <ul class="plain">
+      <li>Subnet 1 (<code>10.0.1.0/24</code>): for web server VMs</li>
+      <li>Subnet 2 (<code>10.0.2.0/24</code>): for database VMs</li>
+      <li>Subnet 3 (<code>10.0.3.0/24</code>): for management VMs</li>
+    </ul>
+
+    <p>Each VM gets a private IP from the subnet's range. VM in subnet 1 might be <code>10.0.1.5</code>, VM in subnet 2 might be <code>10.0.2.10</code>, etc.</p>
+
+    <p><strong>What a subnet does NOT do:</strong> It does NOT make routing decisions or security decisions. Those jobs are done by Route Tables and NSGs ATTACHED to the subnet. The subnet is just an organizational grouping.</p>
+
+    <div class="analogy">
+      <p>The subnet is like a FLOOR in your office building. Floor 1 is for sales (web servers), floor 2 for engineering (databases), floor 3 for management. Each floor is just a section — it doesn't have rules itself. Rules come from things ATTACHED to the floor (like the security guard at the door, or the receptionist with directions).</p>
+    </div>
+  </div>
+
+  <div class="comp-card route">
+    <h3>Route Table</h3>
+    <p class="tagline">A list of "if going to destination X, send via path Y" rules — attached to subnets</p>
+
+    <p><strong>What it does:</strong> Lives separately from subnets, but you ATTACH it to a subnet. Contains a list of routing rules. When a VM in the subnet sends OUTGOING traffic, the route table looks at the destination and says "okay, send this packet via this path."</p>
+
+    <p>It's like turn-by-turn navigation for network packets LEAVING the subnet.</p>
+
+    <div class="analogy">
+      <p>The route table is like a receptionist standing at the EXIT of each floor with a clipboard. When someone leaves the floor, the receptionist looks at where they're going and says: "Going to floor 5? Take the stairs. Going outside the building? Use the main exit. Going to another building? Take the company shuttle from gate B." Different destinations, different paths.</p>
+    </div>
+
+    <h4>The most important point about route tables</h4>
+
+    <p>Azure AUTOMATICALLY creates default routes for every subnet. You don't have to create a route table at all for things to work. The default routes handle:</p>
+
+    <ul class="plain">
+      <li>Traffic to other subnets in the same VNet → goes directly</li>
+      <li>Traffic to the internet → goes out through Azure's internet gateway</li>
+      <li>Traffic to on-premises (if connected) → goes through the VPN gateway</li>
+    </ul>
+
+    <p>You only create a CUSTOM route table when you want to OVERRIDE these defaults. For example: "I want all internet-bound traffic to go through my firewall first, not direct."</p>
+  </div>
+
+  <div class="clarify">
+    <p>This is critical: <strong>most beginner Azure setups don't need custom route tables at all.</strong> Azure's automatic default routes handle 90% of scenarios. You'll only create custom route tables in advanced cases like firewall-forced routing, hybrid network setups, or peered VNets.</p>
+  </div>
+</section>
+
+<!-- ============ SECTION 3 ============ -->
+<section id="sec3">
+  <span class="section-num">— 03 —</span>
+  <h2 class="section-title">The hierarchy — how they nest inside each other</h2>
+  <p class="section-intro">Let me show you visually how VNet, Subnet, and Route Table relate to each other. This is the mental model you need.</p>
+
+  <h4>The nesting structure</h4>
+
+  <div class="hierarchy">
+    <div class="hier-level l1">
+      <h4>🏢 VNet — the big container (10.0.0.0/16)</h4>
+      <p>Defines the BIG IP range. Has 65,536 possible IPs. The boundary of your private network in Azure.</p>
+    </div>
+    <div class="hier-level l2">
+      <h4>🏬 Subnet 1 — section inside VNet (10.0.1.0/24)</h4>
+      <p>A slice of the VNet. Has 256 IPs. Holds specific VMs. Has attachments: NSG (security), Route Table (routing).</p>
+    </div>
+    <div class="hier-level l3">
+      <h4>🗺️ Route Table — attached to the subnet</h4>
+      <p>A separate Azure resource. Contains routing rules. You ATTACH it to one or more subnets. Affects how OUTGOING traffic from those subnets is directed.</p>
+    </div>
+  </div>
+
+  <h4>Now in plain English</h4>
+
+  <p>The relationship is:</p>
+
+  <ul class="plain">
+    <li>A <strong>Subnet</strong> is INSIDE a VNet</li>
+    <li>A <strong>Route Table</strong> is a separate resource that you ATTACH to a subnet</li>
+    <li>One route table can be attached to multiple subnets</li>
+    <li>One subnet has only ONE attached route table (or none — uses Azure defaults)</li>
+  </ul>
+
+  <h4>Why your earlier mental model was right (mostly)</h4>
+
+  <p>You said: "Subnet is part of VNet, that means we are splitting large number of IPs into small numbers of IPs using subnet, but again in-between we have route table. Got confusion here."</p>
+
+  <p>Your understanding of VNet → Subnet is exactly right! The confusion is thinking the route table is IN BETWEEN them. It's not. The route table is a SEPARATE thing attached to the side of the subnet, like this:</p>
+
+  <div class="text-diagram">
+<pre>  <span class="vnet-c">┌────────────────────────────────────────────────────┐</span>
+  <span class="vnet-c">│  VNet  (10.0.0.0/16)                               │</span>
+  <span class="vnet-c">│</span>                                                    <span class="vnet-c">│</span>
+  <span class="vnet-c">│</span>   <span class="subnet-c">┌─────────────────────────┐</span>  ◄─── <span class="route-c">[Route Table]</span>     <span class="vnet-c">│</span>
+  <span class="vnet-c">│</span>   <span class="subnet-c">│ Subnet 1 (10.0.1.0/24)  │</span>       <span class="route-c">attached</span>        <span class="vnet-c">│</span>
+  <span class="vnet-c">│</span>   <span class="subnet-c">│  VM1 (10.0.1.5)         │</span>                       <span class="vnet-c">│</span>
+  <span class="vnet-c">│</span>   <span class="subnet-c">│  VM2 (10.0.1.6)         │</span>                       <span class="vnet-c">│</span>
+  <span class="vnet-c">│</span>   <span class="subnet-c">└─────────────────────────┘</span>                       <span class="vnet-c">│</span>
+  <span class="vnet-c">│</span>                                                    <span class="vnet-c">│</span>
+  <span class="vnet-c">│</span>   <span class="subnet-c">┌─────────────────────────┐</span>                       <span class="vnet-c">│</span>
+  <span class="vnet-c">│</span>   <span class="subnet-c">│ Subnet 2 (10.0.2.0/24)  │</span>                       <span class="vnet-c">│</span>
+  <span class="vnet-c">│</span>   <span class="subnet-c">│  VM3 (10.0.2.5)         │</span>                       <span class="vnet-c">│</span>
+  <span class="vnet-c">│</span>   <span class="subnet-c">└─────────────────────────┘</span>                       <span class="vnet-c">│</span>
+  <span class="vnet-c">│</span>                                                    <span class="vnet-c">│</span>
+  <span class="vnet-c">└────────────────────────────────────────────────────┘</span>
+
+  <span class="lbl">Translation: VNet holds Subnets. Subnets hold VMs. Route Tables
+  are separate resources attached to subnets (like sticky notes on
+  the side of a folder).</span></pre>
+  </div>
+
+  <div class="key">
+    <p>The route table is NOT "between" the VNet and Subnet. It's a separate entity attached TO the subnet. Think of the subnet as a folder, and the route table as a label stuck on the side of that folder.</p>
+  </div>
+</section>
+
+<!-- ============ SECTION 4 ============ -->
+<section id="sec4">
+  <span class="section-num">— 04 —</span>
+  <h2 class="section-title">Inside a route table — what the rules look like</h2>
+  <p class="section-intro">You asked: "inside the route table how this will configure the IPs and how it will associate with subnet?" Let me show you exactly what's inside one.</p>
+
+  <h4>A route table is just a list of routing rules</h4>
+
+  <p>Each rule has 4 things:</p>
+
+  <ul class="plain">
+    <li><strong>Name</strong> — a label like "route-to-firewall"</li>
+    <li><strong>Address prefix</strong> — the destination IP range this rule applies to (e.g., <code>0.0.0.0/0</code> means "all traffic going anywhere")</li>
+    <li><strong>Next hop type</strong> — where to send it (Internet, Virtual Appliance, VNet Gateway, etc.)</li>
+    <li><strong>Next hop address</strong> — the specific IP to send it to (if applicable)</li>
+  </ul>
+
+  <h4>Example route table — what you'd actually see in Azure</h4>
+
+  <p>Let's say you have a route table attached to your web subnet. It contains these rules:</p>
+
+  <div class="route-rule">
+    <div class="rule-name">RULE 1: route-internet-via-firewall</div>
+    <div class="rule-row"><span class="field">Address Prefix:</span><span>0.0.0.0/0</span></div>
+    <div class="rule-row"><span class="field">Next Hop Type:</span><span>Virtual Appliance</span></div>
+    <div class="rule-row"><span class="field">Next Hop IP:</span><span>10.0.99.4 (the firewall VM)</span></div>
+  </div>
+  <p style="font-size: 13px; color: var(--ink-soft); margin-top: -6px; padding-left: 14px;">→ "If traffic is going to ANY internet address, send it through the firewall at 10.0.99.4 first"</p>
+
+  <div class="route-rule">
+    <div class="rule-name">RULE 2: route-to-onprem</div>
+    <div class="rule-row"><span class="field">Address Prefix:</span><span>172.16.0.0/16</span></div>
+    <div class="rule-row"><span class="field">Next Hop Type:</span><span>Virtual Network Gateway</span></div>
+    <div class="rule-row"><span class="field">Next Hop IP:</span><span>(automatic - the VPN gateway)</span></div>
+  </div>
+  <p style="font-size: 13px; color: var(--ink-soft); margin-top: -6px; padding-left: 14px;">→ "If traffic is going to the on-premises network (172.16.x.x), send it through the VPN tunnel"</p>
+
+  <div class="route-rule">
+    <div class="rule-name">RULE 3: route-to-database-subnet</div>
+    <div class="rule-row"><span class="field">Address Prefix:</span><span>10.0.2.0/24</span></div>
+    <div class="rule-row"><span class="field">Next Hop Type:</span><span>Virtual Appliance</span></div>
+    <div class="rule-row"><span class="field">Next Hop IP:</span><span>10.0.99.4 (firewall again)</span></div>
+  </div>
+  <p style="font-size: 13px; color: var(--ink-soft); margin-top: -6px; padding-left: 14px;">→ "If a web VM tries to reach a database VM, force it through the firewall for inspection"</p>
+
+  <h4>How a VM's outgoing packet is matched against the rules</h4>
+
+  <div class="steps">
+    <h4>The matching process</h4>
+    <ol>
+      <li>A VM in the subnet (say <code>10.0.1.5</code>) wants to send a packet to <code>8.8.8.8</code> (Google's DNS)</li>
+      <li>Azure looks at the subnet's route table</li>
+      <li>For each rule, it checks: "does <code>8.8.8.8</code> fall within this rule's address prefix?"</li>
+      <li>Rule 1 says <code>0.0.0.0/0</code> — that matches EVERYTHING (including 8.8.8.8). Match!</li>
+      <li>Azure follows that rule's instruction: send to <code>10.0.99.4</code> (the firewall) instead of going directly to the internet</li>
+      <li>The packet now travels to the firewall, which then forwards it to 8.8.8.8 if allowed</li>
+    </ol>
+  </div>
+
+  <h4>The "longest prefix match" rule</h4>
+
+  <p>If multiple rules match, Azure picks the MOST SPECIFIC one. For example:</p>
+
+  <ul class="plain">
+    <li>Rule A: <code>0.0.0.0/0</code> → send to firewall (catches everything)</li>
+    <li>Rule B: <code>10.0.2.0/24</code> → send to firewall (catches only database subnet)</li>
+  </ul>
+
+  <p>If a packet is going to <code>10.0.2.10</code> (database subnet), BOTH rules match. Azure picks Rule B because <code>/24</code> is more specific than <code>/0</code>. This is called <strong>longest prefix match</strong>.</p>
+
+  <div class="jargon">
+    <div class="word">Longest prefix match</div>
+    <p>The standard rule in IP routing: when multiple routes match a destination, the most specific one (the one with the bigger /N number, meaning more bits fixed) wins. So /24 beats /16 beats /0.</p>
+  </div>
+
+  <h4>How you associate a route table with a subnet</h4>
+
+  <p>In the Azure portal, it's just 3 clicks:</p>
+
+  <div class="steps">
+    <h4>Associating a route table with a subnet</h4>
+    <ol>
+      <li>Create the route table as a separate Azure resource</li>
+      <li>Inside the route table, go to "Subnets" → "+ Associate"</li>
+      <li>Pick the VNet, then pick the subnet</li>
+      <li>Done — all VMs in that subnet now use this route table for outgoing traffic</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ SECTION 5 ============ -->
+<section id="sec5">
+  <span class="section-num">— 05 —</span>
+  <h2 class="section-title">Inbound vs Outbound — how to tell them apart</h2>
+  <p class="section-intro">You asked: "how can we analyse the request is inbound or outbound? Is my assumption correct that request is inbound and response is outbound?"</p>
+
+  <h4>Your assumption — almost right, but not quite</h4>
+
+  <p>Your instinct is in the right direction, but here's the precise truth: <strong>"inbound" and "outbound" are always from a specific resource's point of view, not absolute terms.</strong></p>
+
+  <p>Whether traffic is inbound or outbound depends on WHO you're looking at.</p>
+
+  <div class="inout-grid">
+    <div class="inout-card in">
+      <h4>Inbound</h4>
+      <div class="arrow">↓</div>
+      <p class="desc">Traffic COMING INTO a resource from somewhere else.</p>
+      <div class="examples">
+        <strong>Examples from a VM's perspective</strong>
+        • User's HTTPS request arriving at port 443<br/>
+        • Database query coming from another VM<br/>
+        • Health probe ping from Load Balancer
+      </div>
+    </div>
+    <div class="inout-card out">
+      <h4>Outbound</h4>
+      <div class="arrow">↑</div>
+      <p class="desc">Traffic LEAVING a resource going somewhere else.</p>
+      <div class="examples">
+        <strong>Examples from a VM's perspective</strong>
+        • VM calling an external API<br/>
+        • VM connecting to a database<br/>
+        • VM downloading a Windows update<br/>
+        • Your .NET app's HTTP response going back to user
+      </div>
+    </div>
+  </div>
+
+  <h4>Your specific scenario — the HTTP request and response</h4>
+
+  <p>Consider a user typing <code>https://mycompany.com/api/products</code>. Here's what's inbound and outbound for the VM:</p>
+
+  <div class="text-diagram">
+<pre>  Step 1: User clicks "submit"
+       │
+       ▼ The user's browser sends an HTTP request to the VM
+  ┌──────────────────────────────────┐
+  │  VM running ASP.NET Core app    │
+  │                                  │
+  │  <span class="inbound-c">←─── INBOUND ───</span> The request arrives here │
+  │       (port 443, GET /api/...)   │
+  │                                  │
+  │  [.NET code processes request]   │
+  │                                  │
+  │  <span class="outbound-c">───── OUTBOUND ────►</span> The response leaves    │
+  │       (HTTP 200, JSON body)      │
+  └──────────────────────────────────┘
+       │
+       ▼ Response travels back to user's browser
+  User sees products on screen</pre>
+  </div>
+
+  <p>So yes — from the VM's perspective:</p>
+  <ul class="plain">
+    <li>The user's REQUEST is <strong>inbound</strong> (coming IN to the VM)</li>
+    <li>The VM's RESPONSE is <strong>outbound</strong> (going OUT of the VM)</li>
+  </ul>
+
+  <p>Your intuition was correct!</p>
+
+  <h4>But from the USER'S perspective, it's the opposite</h4>
+
+  <p>From the user's laptop:</p>
+  <ul class="plain">
+    <li>Sending the request is <strong>outbound</strong> (going OUT of their laptop to the VM)</li>
+    <li>Receiving the response is <strong>inbound</strong> (coming IN to their laptop)</li>
+  </ul>
+
+  <div class="key">
+    <p>"Inbound" and "outbound" always refer to a specific resource's perspective. When configuring NSGs in Azure, you're always configuring rules for the SUBNET or VM that the NSG is attached to. So inbound = "traffic coming IN to my VMs", outbound = "traffic going OUT from my VMs".</p>
+  </div>
+
+  <h4>Where you configure inbound vs outbound in Azure</h4>
+
+  <p>In the Azure portal, when you open an NSG, you'll see two separate rule lists:</p>
+
+  <ul class="plain">
+    <li><strong>Inbound security rules</strong> — for traffic ENTERING your subnet/VM</li>
+    <li><strong>Outbound security rules</strong> — for traffic LEAVING your subnet/VM</li>
+  </ul>
+
+  <p>Examples of common rules:</p>
+
+  <table class="compare-table">
+    <thead>
+      <tr><th>Direction</th><th>Typical rule</th><th>What it does</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Inbound</td><td>Allow port 443 from Internet</td><td>Lets users reach your web app</td></tr>
+      <tr><td>Inbound</td><td>Allow port 22 from office IP only</td><td>Lets admins SSH in from office</td></tr>
+      <tr><td>Inbound</td><td>Deny port 3389 from all</td><td>Blocks RDP attempts entirely</td></tr>
+      <tr><td>Outbound</td><td>Allow port 443 to Internet</td><td>Lets VMs call external APIs</td></tr>
+      <tr><td>Outbound</td><td>Allow port 1433 to DB subnet</td><td>Lets web VMs reach database</td></tr>
+      <tr><td>Outbound</td><td>Deny port 1433 to Internet</td><td>Prevents DB traffic from leaking out</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ SECTION 6 ============ -->
+<section id="sec6">
+  <span class="section-num">— 06 —</span>
+  <h2 class="section-title">Does the response take the same path back?</h2>
+  <p class="section-intro">You asked: "whatever the request coming and response also will flow through the same path or how?" Great question — the answer is "usually yes, but with a subtle twist."</p>
+
+  <h4>The simple answer: yes, the response takes the same path</h4>
+
+  <p>For most TCP-based traffic (HTTP, HTTPS, database connections), the request goes one way and the response comes back the SAME way. This is because TCP connections are STATEFUL — both sides remember the conversation and packets flow back along the established path.</p>
+
+  <div class="text-diagram">
+<pre>  REQUEST (inbound to VM):
+  User → Internet → Load Balancer → Subnet → VM
+                                              │
+                                              ▼ <span class="lbl">VM processes request</span>
+                                              │
+  RESPONSE (outbound from VM):                ▼
+  User ← Internet ← Load Balancer ← Subnet ← VM
+       <span class="lbl">SAME PATH, REVERSED</span></pre>
+  </div>
+
+  <h4>Why the response follows the same path</h4>
+
+  <p>Two reasons:</p>
+
+  <ol style="padding-left: 22px;">
+    <li><strong>The connection is already established.</strong> The TCP handshake at the start created a "conversation tunnel" between user and VM. Subsequent packets flow through this tunnel.</li>
+    <li><strong>Azure remembers the connection state.</strong> When a request comes in, Azure remembers "this connection is being handled by VM 10.0.1.5." The response is automatically routed back through the same path.</li>
+  </ol>
+
+  <h4>The subtle twist — NSG and route table rules apply differently</h4>
+
+  <p>Here's the interesting part. The response goes back through the same physical path, but it's NOT checked against rules the same way:</p>
+
+  <ul class="plain">
+    <li>When the INITIAL request arrives, it's checked against INBOUND NSG rules. If allowed, the connection is "remembered."</li>
+    <li>When the response is sent back, Azure's stateful firewall knows: "this is part of an existing allowed conversation." It doesn't re-check rules.</li>
+    <li>This is called <strong>stateful inspection</strong> — the firewall remembers connections.</li>
+  </ul>
+
+  <div class="jargon">
+    <div class="word">Stateful firewall / Stateful inspection</div>
+    <p>A firewall that remembers active connections. Once it allows an initial packet through, it automatically allows the related response packets without re-checking rules. Azure NSGs are stateful. This is why you don't need a matching outbound rule for every inbound rule — Azure handles return traffic automatically.</p>
+  </div>
+
+  <h4>What this means in practice</h4>
+
+  <p>For an NSG rule that says "Allow inbound port 443 from Internet":</p>
+
+  <ul class="plain">
+    <li>You do NOT need a matching outbound rule like "Allow outbound port 443 to Internet"</li>
+    <li>Azure automatically allows the response packets to flow back</li>
+    <li>This makes NSG configuration much simpler</li>
+  </ul>
+
+  <h4>When the response might take a DIFFERENT path</h4>
+
+  <p>Rarely, the response path differs from the request path:</p>
+
+  <ul class="plain">
+    <li>If you've configured asymmetric routing (advanced scenario)</li>
+    <li>If there are multiple internet gateways and routing tables direct traffic differently</li>
+    <li>In some hybrid scenarios with BGP routing protocols</li>
+  </ul>
+
+  <p>For 99% of beginner-to-intermediate Azure scenarios, just remember: <strong>response follows the same path as request</strong>.</p>
+</section>
+
+<!-- ============ SECTION 7 ============ -->
+<section id="sec7">
+  <span class="section-num">— 07 —</span>
+  <h2 class="section-title">Complete request flow — request and response traced</h2>
+  <p class="section-intro">You asked about the flow: "VNet → Load Balancer → Route Table → Subnet → VM". Let me clarify the actual order and trace both the request AND response paths.</p>
+
+  <h4>Correcting the flow order</h4>
+
+  <p>Your imagined flow needs slight adjustment. The actual flow is:</p>
+
+  <div class="text-diagram">
+<pre>  <span class="warm-c">User clicks "submit" in browser</span>
+       │
+       ▼ HTTPS request travels across internet
+  <span class="warm-c">Azure receives packet on Load Balancer's public IP</span>
+       │
+       ▼
+  [Load Balancer picks healthy VM, rewrites destination IP]
+       │
+       ▼ Packet now heads to private IP 10.0.1.5
+  <span class="warm-c">Packet enters the VNet</span>  <span class="lbl">(crosses VNet boundary)</span>
+       │
+       ▼
+  <span class="warm-c">Packet arrives at the Subnet containing VM 10.0.1.5</span>
+       │
+       ├─ <span class="inbound-c">NSG INBOUND CHECK:</span> "Is port 443 allowed from this source?"
+       │   <span class="lbl">If yes, continue. If no, drop packet.</span>
+       │
+       ▼ <span class="lbl">(Route table is NOT checked here — only on outbound)</span>
+  <span class="warm-c">Packet delivered to VM 10.0.1.5</span>
+       │
+       ▼ <span class="lbl">VM's OS hands packet to Kestrel on port 443</span>
+  <span class="warm-c">ASP.NET Core processes request, queries DB, builds response</span>
+       │
+       ▼ <span class="lbl">VM sends response packet OUTBOUND</span>
+  <span class="warm-c">Subnet's ROUTE TABLE is consulted</span>  <span class="lbl">← NOW route table matters!</span>
+       │
+       ├─ Looking up destination IP (user's public IP)
+       ├─ Finds matching route (default: send to Internet)
+       │
+       ▼
+  <span class="warm-c">Packet exits VNet through internet gateway</span>
+       │
+       ▼ Travels back across internet
+  <span class="warm-c">User's browser receives response, shows products</span></pre>
+  </div>
+
+  <h4>So the corrected flow is:</h4>
+
+  <div class="text-diagram">
+<pre>  <span class="warm-c">INBOUND PATH (request):</span>
+  User → Internet → Public IP → Load Balancer → VNet → Subnet → [<span class="inbound-c">NSG check</span>] → VM
+
+  <span class="warm-c">OUTBOUND PATH (response):</span>
+  VM → [<span class="route-c">Route Table</span> says where to go] → Subnet → VNet → Load Balancer → Internet → User</pre>
+  </div>
+
+  <div class="clarify">
+    <p>The Route Table is consulted ONLY on outbound traffic, not inbound. Inbound traffic is filtered by NSG. This is the cleanest mental model — and it directly fixes your earlier confusion.</p>
+  </div>
+
+  <h4>Mapping your original question to the correct flow</h4>
+
+  <table class="compare-table">
+    <thead>
+      <tr><th>Your original assumption</th><th>The actual truth</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>"VNet → Load Balancer → Route Table → Subnet → VM" (for inbound)</td>
+        <td>Inbound: Internet → Load Balancer → VNet → Subnet (NSG check) → VM. Route Table is NOT involved on inbound.</td>
+      </tr>
+      <tr>
+        <td>"Route tables manage incoming traffic"</td>
+        <td>Route tables manage OUTGOING traffic. NSG manages incoming.</td>
+      </tr>
+      <tr>
+        <td>"Request and response take the same path"</td>
+        <td>Yes, physically same path. But rules are checked differently (Azure remembers connections).</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ SECTION 8 ============ -->
+<section id="sec8">
+  <span class="section-num">— 08 —</span>
+  <h2 class="section-title">Your mental model going forward</h2>
+  <p class="section-intro">Let's consolidate everything into a clean mental model you can hold onto.</p>
+
+  <h4>The five truths to remember</h4>
+
+  <ol style="padding-left: 22px;">
+    <li><strong>VNet</strong> is the big container with the large IP range</li>
+    <li><strong>Subnets</strong> are smaller sections inside the VNet, each holding specific resources</li>
+    <li><strong>NSG</strong> = security (allow/deny) for both inbound and outbound</li>
+    <li><strong>Route Table</strong> = directions for OUTBOUND traffic only</li>
+    <li><strong>Response packets</strong> follow the same path back automatically (stateful firewall)</li>
+  </ol>
+
+  <h4>When you see them mentioned together</h4>
+
+  <ul class="plain">
+    <li>"VNet contains subnets" → correct, subnets are subdivisions</li>
+    <li>"Subnet has NSG attached" → controls who can enter/leave</li>
+    <li>"Subnet has Route Table attached" → controls where outbound traffic goes</li>
+    <li>"Inbound rules" → coming INTO your VMs (from internet, other subnets, etc.)</li>
+    <li>"Outbound rules" → going OUT of your VMs (to internet, other subnets, etc.)</li>
+  </ul>
+
+  <h4>The one-line summary for each</h4>
+
+  <div class="text-diagram">
+<pre>  <span class="vnet-c">VNet</span>:       "The big private network with the full IP range."
+  <span class="subnet-c">Subnet</span>:     "A section of the VNet for organizing related VMs."
+  <span class="route-c">Route Table</span>: "Outbound traffic directions for a subnet."
+  <span class="inbound-c">Inbound</span>:    "Traffic coming INTO a resource."
+  <span class="outbound-c">Outbound</span>:   "Traffic going OUT from a resource."</pre>
+  </div>
+
+  <p style="font-family: var(--display); font-style: italic; font-size: 22px; border-left: 4px solid var(--accent); padding: 12px 0 12px 24px; margin: 28px 0; max-width: 60ch;">VNet is the building. Subnet is the floor. Route Table is the GPS at the exit. NSG is the security guard. They each do ONE thing, and they don't overlap.</p>
+
+  <div class="key">
+    <p>You now have a complete understanding of how these pieces work together. When you read Azure docs that say "subnet associated with a route table" or "configure inbound rules" — you'll know exactly what's happening and why.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p style="font-family: var(--display); font-size: 22px; font-style: italic; margin-bottom: 14px;">VNet is the container. Subnets are sections. Route Table is GPS for leaving. NSG is the gate guard.</p>
+  <p class="small">VNet · Subnet · Route Table · Inbound/Outbound explained</p>
+</footer>
+
+</body>
+</html>

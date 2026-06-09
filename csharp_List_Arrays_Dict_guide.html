@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>C# Data Structures — A Practical Guide for Coding Problems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0f1115;
+    --panel: #161922;
+    --panel-2: #1c2030;
+    --ink: #e8e6df;
+    --ink-dim: #a8a59a;
+    --accent: #f5c451;       /* warm gold */
+    --accent-2: #7ad7c1;     /* mint */
+    --accent-3: #ff8b6b;     /* coral */
+    --line: #2a2f3d;
+    --code-bg: #0b0d12;
+    --tag-bg: #232838;
+    --good: #7ad7c1;
+    --warn: #ffb86b;
+    --bad:  #ff8b6b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Inter Tight',-apple-system,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none;border-bottom:1px dashed rgba(245,196,81,.4)}
+  a:hover{color:var(--accent-2);border-bottom-color:var(--accent-2)}
+
+  /* ---------- HEADER ---------- */
+  header.hero{
+    position:relative;
+    padding:80px 28px 60px;
+    border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(circle at 15% 20%, rgba(245,196,81,.08), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(122,215,193,.06), transparent 45%);
+    overflow:hidden;
+  }
+  header.hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    opacity:.18;
+    pointer-events:none;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
+  .hero-inner{max-width:1100px;margin:0 auto;position:relative;z-index:1}
+  .eyebrow{
+    display:inline-block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px; letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--accent);
+    background:rgba(245,196,81,.08);
+    padding:6px 12px; border-radius:999px;
+    border:1px solid rgba(245,196,81,.25);
+    margin-bottom:24px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:800;
+    font-size:clamp(38px,6vw,68px);
+    line-height:1.02;
+    letter-spacing:-.02em;
+    margin:0 0 18px;
+  }
+  h1 em{font-style:italic;color:var(--accent);font-weight:400}
+  .lede{
+    max-width:720px;
+    color:var(--ink-dim);
+    font-size:18px;
+    margin:0 0 28px;
+  }
+
+  /* ---------- TOC ---------- */
+  nav.toc{
+    max-width:1100px;
+    margin:40px auto 0;
+    padding:24px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+  }
+  nav.toc h3{
+    margin:0 0 14px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; letter-spacing:.2em; text-transform:uppercase;
+    color:var(--ink-dim);
+  }
+  nav.toc ol{
+    list-style:none;padding:0;margin:0;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:8px 22px;
+    counter-reset: toc;
+  }
+  nav.toc ol li{
+    counter-increment: toc;
+    padding:6px 0;
+  }
+  nav.toc ol li::before{
+    content: counter(toc, decimal-leading-zero);
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--accent);
+    margin-right:10px;
+  }
+  nav.toc a{border:none}
+
+  /* ---------- LAYOUT ---------- */
+  main{max-width:1100px;margin:0 auto;padding:60px 28px 120px}
+  section{margin:0 0 80px;scroll-margin-top:24px}
+  section > h2{
+    font-family:'Fraunces',serif;
+    font-weight:800;
+    font-size:clamp(28px,3.6vw,42px);
+    margin:0 0 8px;
+    letter-spacing:-.01em;
+  }
+  section > .subtitle{
+    color:var(--ink-dim);
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    margin:0 0 26px;
+  }
+  h3{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:24px;
+    margin:36px 0 12px;
+    letter-spacing:-.005em;
+  }
+  h4{
+    font-family:'Inter Tight',sans-serif;
+    font-weight:600;
+    font-size:16px;
+    margin:24px 0 8px;
+    color:var(--accent);
+  }
+  p{margin:0 0 14px}
+  ul,ol{margin:0 0 14px;padding-left:22px}
+  li{margin:4px 0}
+
+  /* ---------- CODE ---------- */
+  pre{
+    background:var(--code-bg);
+    border:1px solid var(--line);
+    border-left:3px solid var(--accent);
+    border-radius:8px;
+    padding:18px 20px;
+    overflow-x:auto;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13.5px;
+    line-height:1.6;
+    margin:14px 0 18px;
+    color:#dde1ea;
+  }
+  code{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.92em;
+    background:rgba(245,196,81,.08);
+    color:var(--accent);
+    padding:1px 6px;
+    border-radius:4px;
+    border:1px solid rgba(245,196,81,.15);
+  }
+  pre code{background:none;border:none;padding:0;color:inherit;font-size:inherit}
+
+  /* token coloring (manual) */
+  .k{color:#c792ea}     /* keyword */
+  .t{color:#82aaff}     /* type */
+  .s{color:#c3e88d}     /* string */
+  .n{color:#f78c6c}     /* number */
+  .c{color:#637196;font-style:italic} /* comment */
+  .m{color:#7ad7c1}     /* method */
+  .v{color:#e8e6df}     /* var */
+
+  /* ---------- METHOD CARD ---------- */
+  .method{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px 20px;
+    margin:14px 0;
+  }
+  .method-head{
+    display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+    margin-bottom:8px;
+  }
+  .method-name{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:600;
+    color:var(--accent-2);
+    font-size:15px;
+  }
+  .tag{
+    display:inline-block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    padding:3px 8px;
+    border-radius:4px;
+    background:var(--tag-bg);
+    color:var(--ink-dim);
+    border:1px solid var(--line);
+  }
+  .tag.o1{color:var(--good);border-color:rgba(122,215,193,.3)}
+  .tag.on{color:var(--warn);border-color:rgba(255,184,107,.3)}
+  .tag.olog{color:var(--accent);border-color:rgba(245,196,81,.3)}
+  .method-desc{margin:6px 0 10px;color:var(--ink-dim);font-size:14.5px}
+
+  /* ---------- CALLOUT ---------- */
+  .callout{
+    background:linear-gradient(135deg, rgba(245,196,81,.06), rgba(122,215,193,.04));
+    border:1px solid rgba(245,196,81,.25);
+    border-left:4px solid var(--accent);
+    border-radius:8px;
+    padding:16px 20px;
+    margin:18px 0;
+  }
+  .callout.q{
+    border-color:rgba(122,215,193,.3);
+    border-left-color:var(--accent-2);
+    background:linear-gradient(135deg, rgba(122,215,193,.06), rgba(245,196,81,.03));
+  }
+  .callout.warn{
+    border-color:rgba(255,139,107,.3);
+    border-left-color:var(--accent-3);
+    background:linear-gradient(135deg, rgba(255,139,107,.06), transparent);
+  }
+  .callout-title{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--accent);
+    margin-bottom:6px; font-weight:600;
+  }
+  .callout.q .callout-title{color:var(--accent-2)}
+  .callout.warn .callout-title{color:var(--accent-3)}
+
+  /* ---------- TABLE ---------- */
+  .table-wrap{overflow-x:auto;margin:16px 0}
+  table{
+    width:100%;
+    border-collapse:collapse;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+    font-size:14px;
+  }
+  th,td{
+    text-align:left;
+    padding:12px 14px;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  th{
+    background:var(--panel-2);
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    font-weight:600;
+  }
+  tr:last-child td{border-bottom:none}
+  td code{font-size:.88em}
+
+  /* ---------- DECORATIVE NUMBERED HEADERS ---------- */
+  .section-num{
+    display:inline-block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    color:var(--accent);
+    background:rgba(245,196,81,.08);
+    border:1px solid rgba(245,196,81,.25);
+    padding:4px 10px; border-radius:4px;
+    margin-bottom:10px;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    border-top:1px solid var(--line);
+    padding:40px 28px;
+    text-align:center;
+    color:var(--ink-dim);
+    font-size:14px;
+    font-family:'JetBrains Mono',monospace;
+  }
+  footer em{color:var(--accent);font-style:normal}
+
+  /* mobile */
+  @media (max-width:640px){
+    header.hero{padding:50px 20px 40px}
+    main{padding:40px 20px 80px}
+    pre{font-size:12px;padding:14px}
+    nav.toc ol{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">C# · Reference · LeetCode-ready</span>
+    <h1>Lists, Arrays, Strings <em>&</em><br/>everything in between.</h1>
+    <p class="lede">A practical, no-fluff guide to the data structures you reach for in coding problems — what each one does, every operation you actually use, and the conversions that trip people up. Built for problem solvers, not for textbooks.</p>
+
+    <nav class="toc">
+      <h3>Table of contents</h3>
+      <ol>
+        <li><a href="#static-vs-instance">Static vs instance methods (the big confusion)</a></li>
+        <li><a href="#arrays">Arrays</a></li>
+        <li><a href="#lists">List&lt;T&gt;</a></li>
+        <li><a href="#dictionary">Dictionary&lt;K,V&gt;</a></li>
+        <li><a href="#hashset">HashSet&lt;T&gt;</a></li>
+        <li><a href="#strings">Strings</a></li>
+        <li><a href="#stringbuilder">StringBuilder</a></li>
+        <li><a href="#conversions">Conversions cheat sheet</a></li>
+        <li><a href="#stack-queue">Stack &amp; Queue</a></li>
+        <li><a href="#linq">LINQ helpers for LeetCode</a></li>
+        <li><a href="#patterns">Common LeetCode patterns</a></li>
+      </ol>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================================== -->
+<!-- SECTION 1: STATIC VS INSTANCE -->
+<!-- ============================================== -->
+<section id="static-vs-instance">
+  <span class="section-num">01</span>
+  <h2>Static vs instance methods</h2>
+  <p class="subtitle">Why <code>string.Join()</code> but <code>myString.Split()</code>?</p>
+
+  <p>This is the single most common source of confusion, so let's get it out of the way first. There are two kinds of methods in C#:</p>
+
+  <h4>Instance method — called on a variable</h4>
+  <p>An <strong>instance method</strong> works on the data stored inside a specific object. You call it on the variable itself.</p>
+<pre><span class="k">string</span> name = <span class="s">"hello world"</span>;
+<span class="k">string</span>[] words = name.<span class="m">Split</span>(<span class="s">' '</span>);  <span class="c">// called on the variable `name`</span></pre>
+  <p><code>Split</code> needs an actual string to split. Without a string, the call makes no sense — so it lives on the instance.</p>
+
+  <h4>Static method — called on the class itself</h4>
+  <p>A <strong>static method</strong> doesn't belong to any particular object. It's a utility that the class offers. You call it on the class name.</p>
+<pre><span class="k">string</span>[] words = { <span class="s">"hello"</span>, <span class="s">"world"</span> };
+<span class="k">string</span> joined = <span class="t">string</span>.<span class="m">Join</span>(<span class="s">" "</span>, words);  <span class="c">// called on the class `string`</span></pre>
+  <p><code>Join</code> creates a new string from <em>multiple</em> inputs. There isn't one obvious string to call it on — so it's static.</p>
+
+  <div class="callout">
+    <div class="callout-title">The mental rule</div>
+    <p style="margin:0">If the operation needs a single existing instance to work on → it's an <strong>instance method</strong> (<code>name.Split()</code>, <code>list.Add()</code>, <code>dict.ContainsKey()</code>).<br/>
+    If the operation builds something new from external inputs, or doesn't need any specific instance → it's a <strong>static method</strong> (<code>string.Join()</code>, <code>string.IsNullOrEmpty()</code>, <code>Array.Sort()</code>, <code>Math.Max()</code>).</p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Static (on class)</th><th>Instance (on variable)</th></tr></thead>
+      <tbody>
+        <tr><td><code>string.Join(",", arr)</code></td><td><code>str.Split(',')</code></td></tr>
+        <tr><td><code>string.IsNullOrEmpty(s)</code></td><td><code>str.ToUpper()</code></td></tr>
+        <tr><td><code>string.Concat(a, b)</code></td><td><code>str.Substring(0, 3)</code></td></tr>
+        <tr><td><code>Array.Sort(arr)</code></td><td><code>list.Sort()</code></td></tr>
+        <tr><td><code>Array.IndexOf(arr, x)</code></td><td><code>list.IndexOf(x)</code></td></tr>
+        <tr><td><code>Math.Max(a, b)</code></td><td><code>list.Add(x)</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Notice how <code>Array.Sort(arr)</code> is static but <code>list.Sort()</code> is instance. That's a historical quirk: arrays were designed earlier and got static helpers; <code>List&lt;T&gt;</code> came later and got proper instance methods.</p>
+</section>
+
+<!-- ============================================== -->
+<!-- SECTION 2: ARRAYS -->
+<!-- ============================================== -->
+<section id="arrays">
+  <span class="section-num">02</span>
+  <h2>Arrays</h2>
+  <p class="subtitle">Fixed size · contiguous memory · fastest access</p>
+
+  <p>An array has a <strong>fixed size</strong> set when you create it. You cannot add or remove elements — you can only change values at existing indices. Use arrays when the size is known and won't change.</p>
+
+<pre><span class="c">// declare and initialize</span>
+<span class="k">int</span>[] nums = <span class="k">new</span> <span class="k">int</span>[<span class="n">5</span>];                 <span class="c">// {0,0,0,0,0}</span>
+<span class="k">int</span>[] nums2 = { <span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>, <span class="n">5</span> };
+<span class="k">int</span>[] nums3 = <span class="k">new</span> <span class="k">int</span>[] { <span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span> };
+
+<span class="c">// 2D array</span>
+<span class="k">int</span>[,] grid = <span class="k">new</span> <span class="k">int</span>[<span class="n">3</span>, <span class="n">4</span>];        <span class="c">// 3 rows, 4 cols</span>
+grid[<span class="n">0</span>, <span class="n">0</span>] = <span class="n">7</span>;</pre>
+
+  <h3>Array operations</h3>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">arr[i]</span> <span class="tag o1">O(1)</span> <span class="tag">instance</span></div>
+    <div class="method-desc">Access or set the element at index <code>i</code>. Throws if out of bounds.</div>
+<pre><span class="k">int</span> x = nums[<span class="n">2</span>];   <span class="c">// read</span>
+nums[<span class="n">2</span>] = <span class="n">99</span>;     <span class="c">// write</span></pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">arr.Length</span> <span class="tag o1">O(1)</span> <span class="tag">property</span></div>
+    <div class="method-desc">Number of elements. Note: it's a <em>property</em>, no parentheses.</div>
+<pre><span class="k">int</span> n = nums.Length;</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">Array.Sort(arr)</span> <span class="tag olog">O(n log n)</span> <span class="tag">static</span></div>
+    <div class="method-desc">Sorts the array in place, ascending.</div>
+<pre><span class="k">int</span>[] a = { <span class="n">3</span>, <span class="n">1</span>, <span class="n">2</span> };
+<span class="t">Array</span>.<span class="m">Sort</span>(a);              <span class="c">// a is now {1,2,3}</span>
+
+<span class="c">// custom comparator (descending)</span>
+<span class="t">Array</span>.<span class="m">Sort</span>(a, (x, y) =&gt; y.<span class="m">CompareTo</span>(x));</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">Array.Reverse(arr)</span> <span class="tag on">O(n)</span> <span class="tag">static</span></div>
+    <div class="method-desc">Reverses the array in place.</div>
+<pre><span class="t">Array</span>.<span class="m">Reverse</span>(nums);</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">Array.IndexOf(arr, value)</span> <span class="tag on">O(n)</span> <span class="tag">static</span></div>
+    <div class="method-desc">Returns the index of <code>value</code>, or <code>-1</code> if not found.</div>
+<pre><span class="k">int</span> idx = <span class="t">Array</span>.<span class="m">IndexOf</span>(nums, <span class="n">99</span>);</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">Array.Copy / arr.CopyTo</span> <span class="tag on">O(n)</span> <span class="tag">static / instance</span></div>
+    <div class="method-desc">Copy elements from one array to another.</div>
+<pre><span class="k">int</span>[] dest = <span class="k">new</span> <span class="k">int</span>[<span class="n">5</span>];
+<span class="t">Array</span>.<span class="m">Copy</span>(nums, dest, nums.Length);
+<span class="c">// or</span>
+nums.<span class="m">CopyTo</span>(dest, <span class="n">0</span>);</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">Array.Fill(arr, value)</span> <span class="tag on">O(n)</span> <span class="tag">static</span></div>
+    <div class="method-desc">Fill every slot with the same value.</div>
+<pre><span class="k">int</span>[] visited = <span class="k">new</span> <span class="k">int</span>[<span class="n">10</span>];
+<span class="t">Array</span>.<span class="m">Fill</span>(visited, -<span class="n">1</span>);</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">Array.BinarySearch(arr, value)</span> <span class="tag olog">O(log n)</span> <span class="tag">static</span></div>
+    <div class="method-desc">Searches a <strong>sorted</strong> array. Returns the index if found, otherwise a negative number (the bitwise complement of the insertion index).</div>
+<pre><span class="k">int</span>[] sorted = { <span class="n">1</span>, <span class="n">3</span>, <span class="n">5</span>, <span class="n">7</span> };
+<span class="k">int</span> i = <span class="t">Array</span>.<span class="m">BinarySearch</span>(sorted, <span class="n">5</span>);  <span class="c">// 2</span>
+<span class="k">int</span> j = <span class="t">Array</span>.<span class="m">BinarySearch</span>(sorted, <span class="n">4</span>);  <span class="c">// negative</span>
+<span class="k">if</span> (j &lt; <span class="n">0</span>) j = ~j;  <span class="c">// flip to get insertion point</span></pre>
+  </div>
+
+  <h3>Iteration</h3>
+<pre><span class="c">// classic for — when you need the index</span>
+<span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; nums.Length; i++) {
+    <span class="t">Console</span>.<span class="m">WriteLine</span>(nums[i]);
+}
+
+<span class="c">// foreach — when you only need the value</span>
+<span class="k">foreach</span> (<span class="k">int</span> x <span class="k">in</span> nums) {
+    <span class="t">Console</span>.<span class="m">WriteLine</span>(x);
+}</pre>
+
+  <div class="callout warn">
+    <div class="callout-title">Gotcha</div>
+    <p style="margin:0">You cannot do <code>nums.Add(x)</code> on an array. Arrays are fixed size. If you need to grow the collection, use <code>List&lt;T&gt;</code>.</p>
+  </div>
+</section>
+
+<!-- ============================================== -->
+<!-- SECTION 3: LIST -->
+<!-- ============================================== -->
+<section id="lists">
+  <span class="section-num">03</span>
+  <h2>List&lt;T&gt;</h2>
+  <p class="subtitle">Resizable array · the workhorse for most problems</p>
+
+  <p>A <code>List&lt;T&gt;</code> is essentially a dynamic array — you can add and remove elements freely. Internally it grows by doubling its capacity. This is what you'll use 80% of the time on LeetCode when you don't know the final size.</p>
+
+<pre><span class="k">using</span> <span class="t">System.Collections.Generic</span>;
+
+<span class="t">List</span>&lt;<span class="k">int</span>&gt; list = <span class="k">new</span> <span class="t">List</span>&lt;<span class="k">int</span>&gt;();
+<span class="t">List</span>&lt;<span class="k">int</span>&gt; list2 = <span class="k">new</span>() { <span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span> };
+<span class="t">List</span>&lt;<span class="k">string</span>&gt; names = <span class="k">new</span> <span class="t">List</span>&lt;<span class="k">string</span>&gt; { <span class="s">"a"</span>, <span class="s">"b"</span> };</pre>
+
+  <h3>List operations</h3>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">list.Add(item)</span> <span class="tag o1">O(1) amortized</span> <span class="tag">instance</span></div>
+    <div class="method-desc">Appends to the end. This is your default for "push" / "append".</div>
+<pre>list.<span class="m">Add</span>(<span class="n">42</span>);</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">list.AddRange(collection)</span> <span class="tag on">O(n)</span> <span class="tag">instance</span></div>
+    <div class="method-desc">Append every element from another collection.</div>
+<pre>list.<span class="m">AddRange</span>(<span class="k">new</span>[] { <span class="n">5</span>, <span class="n">6</span>, <span class="n">7</span> });</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">list.Insert(index, item)</span> <span class="tag on">O(n)</span> <span class="tag">instance</span></div>
+    <div class="method-desc">Insert at a specific position. Everything after shifts right.</div>
+<pre>list.<span class="m">Insert</span>(<span class="n">0</span>, <span class="n">99</span>);  <span class="c">// new first element</span></pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">list.Remove(item)</span> <span class="tag on">O(n)</span> <span class="tag">instance</span></div>
+    <div class="method-desc">Removes the <strong>first occurrence</strong> of the value. Returns <code>bool</code>.</div>
+<pre><span class="k">bool</span> removed = list.<span class="m">Remove</span>(<span class="n">42</span>);</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">list.RemoveAt(index)</span> <span class="tag on">O(n)</span> <span class="tag">instance</span></div>
+    <div class="method-desc">Removes the element at a specific index. <em>Use this when you have an index, not a value.</em></div>
+<pre>list.<span class="m">RemoveAt</span>(<span class="n">0</span>);</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">list.RemoveAll(predicate)</span> <span class="tag on">O(n)</span> <span class="tag">instance</span></div>
+    <div class="method-desc">Removes every element matching the condition.</div>
+<pre>list.<span class="m">RemoveAll</span>(x =&gt; x &lt; <span class="n">0</span>);  <span class="c">// drop all negatives</span></pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">list.Clear()</span> <span class="tag on">O(n)</span> <span class="tag">instance</span></div>
+    <div class="method-desc">Empties the list.</div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">list.Contains(item)</span> <span class="tag on">O(n)</span> <span class="tag">instance</span></div>
+    <div class="method-desc">Returns <code>true</code> if the value exists. (For frequent lookups, use a <code>HashSet</code>.)</div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">list.IndexOf(item)</span> <span class="tag on">O(n)</span> <span class="tag">instance</span></div>
+    <div class="method-desc">First index of the value, or <code>-1</code>.</div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">list.Count</span> <span class="tag o1">O(1)</span> <span class="tag">property</span></div>
+    <div class="method-desc">Number of elements. (Arrays use <code>.Length</code>; lists use <code>.Count</code> — easy to mix up.)</div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">list.Sort()</span> <span class="tag olog">O(n log n)</span> <span class="tag">instance</span></div>
+    <div class="method-desc">In-place sort. Pass a comparator for custom order.</div>
+<pre>list.<span class="m">Sort</span>();
+list.<span class="m">Sort</span>((a, b) =&gt; b - a);          <span class="c">// descending</span>
+list.<span class="m">Sort</span>((a, b) =&gt; a.<span class="m">CompareTo</span>(b));</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">list.Reverse()</span> <span class="tag on">O(n)</span> <span class="tag">instance</span></div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">list.GetRange(start, count)</span> <span class="tag on">O(k)</span> <span class="tag">instance</span></div>
+    <div class="method-desc">Returns a sublist. Useful for slicing.</div>
+<pre><span class="t">List</span>&lt;<span class="k">int</span>&gt; sub = list.<span class="m">GetRange</span>(<span class="n">1</span>, <span class="n">3</span>);</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">list.ToArray()</span> <span class="tag on">O(n)</span> <span class="tag">instance</span></div>
+    <div class="method-desc">Snapshot the list as a fixed-size array. (See conversions section.)</div>
+  </div>
+
+  <h3>Iteration</h3>
+<pre><span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; list.Count; i++) { ... }
+<span class="k">foreach</span> (<span class="k">var</span> x <span class="k">in</span> list) { ... }</pre>
+
+  <div class="callout warn">
+    <div class="callout-title">Don't modify while iterating</div>
+    <p style="margin:0">Calling <code>list.Add()</code> or <code>list.Remove()</code> inside a <code>foreach</code> throws <code>InvalidOperationException</code>. Either use a backwards <code>for</code> loop, or collect items to remove first and remove them after.</p>
+  </div>
+</section>
+
+<!-- ============================================== -->
+<!-- SECTION 4: DICTIONARY -->
+<!-- ============================================== -->
+<section id="dictionary">
+  <span class="section-num">04</span>
+  <h2>Dictionary&lt;K, V&gt;</h2>
+  <p class="subtitle">Hash map · O(1) lookup by key · the secret weapon for many problems</p>
+
+  <p>A dictionary stores key→value pairs with average O(1) lookup, insert, and delete. If you ever feel like you're searching a list over and over for the same thing, that's the moment to switch to a dictionary.</p>
+
+<pre><span class="t">Dictionary</span>&lt;<span class="k">string</span>, <span class="k">int</span>&gt; counts = <span class="k">new</span>();
+<span class="t">Dictionary</span>&lt;<span class="k">int</span>, <span class="k">string</span>&gt; map = <span class="k">new</span>() {
+    { <span class="n">1</span>, <span class="s">"one"</span> },
+    { <span class="n">2</span>, <span class="s">"two"</span> }
+};</pre>
+
+  <h3>Dictionary operations</h3>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">dict[key] = value</span> <span class="tag o1">O(1) avg</span> <span class="tag">indexer</span></div>
+    <div class="method-desc">Set or update. If the key didn't exist, it's added. If it existed, the value is replaced.</div>
+<pre>counts[<span class="s">"apple"</span>] = <span class="n">5</span>;</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">dict[key] (read)</span> <span class="tag o1">O(1) avg</span> <span class="tag">indexer</span></div>
+    <div class="method-desc">Reading a missing key throws <code>KeyNotFoundException</code>. Always check first or use <code>TryGetValue</code>.</div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">dict.Add(key, value)</span> <span class="tag o1">O(1) avg</span> <span class="tag">instance</span></div>
+    <div class="method-desc">Adds a new pair. <strong>Throws if the key already exists</strong> — that's the difference from <code>dict[key] = value</code>.</div>
+<pre>counts.<span class="m">Add</span>(<span class="s">"banana"</span>, <span class="n">3</span>);</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">dict.ContainsKey(key)</span> <span class="tag o1">O(1) avg</span> <span class="tag">instance</span></div>
+<pre><span class="k">if</span> (counts.<span class="m">ContainsKey</span>(<span class="s">"apple"</span>)) { ... }</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">dict.TryGetValue(key, out value)</span> <span class="tag o1">O(1) avg</span> <span class="tag">instance</span></div>
+    <div class="method-desc">The safe way to read. Returns <code>true</code> if found and sets <code>value</code> via <code>out</code> param.</div>
+<pre><span class="k">if</span> (counts.<span class="m">TryGetValue</span>(<span class="s">"apple"</span>, <span class="k">out</span> <span class="k">int</span> v)) {
+    <span class="t">Console</span>.<span class="m">WriteLine</span>(v);
+}</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">dict.Remove(key)</span> <span class="tag o1">O(1) avg</span> <span class="tag">instance</span></div>
+    <div class="method-desc">Returns <code>bool</code>: whether anything was removed.</div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">dict.Count</span> <span class="tag o1">O(1)</span> <span class="tag">property</span></div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">dict.Keys / dict.Values</span> <span class="tag o1">O(1) view</span> <span class="tag">property</span></div>
+    <div class="method-desc">Enumerable views. They reflect future changes to the dictionary.</div>
+  </div>
+
+  <h3>Iteration</h3>
+<pre><span class="k">foreach</span> (<span class="k">var</span> kv <span class="k">in</span> counts) {
+    <span class="t">Console</span>.<span class="m">WriteLine</span>($<span class="s">"{kv.Key} -> {kv.Value}"</span>);
+}
+
+<span class="c">// keys only</span>
+<span class="k">foreach</span> (<span class="k">var</span> k <span class="k">in</span> counts.Keys) { ... }</pre>
+
+  <h3>The classic frequency-counter pattern</h3>
+  <p>This shows up in dozens of LeetCode problems (anagrams, top K, etc.). Memorize it.</p>
+<pre><span class="t">Dictionary</span>&lt;<span class="k">char</span>, <span class="k">int</span>&gt; freq = <span class="k">new</span>();
+<span class="k">foreach</span> (<span class="k">char</span> c <span class="k">in</span> <span class="s">"banana"</span>) {
+    <span class="k">if</span> (freq.<span class="m">ContainsKey</span>(c))
+        freq[c]++;
+    <span class="k">else</span>
+        freq[c] = <span class="n">1</span>;
+}
+<span class="c">// shorter version using the indexer's default 0:</span>
+<span class="k">foreach</span> (<span class="k">char</span> c <span class="k">in</span> <span class="s">"banana"</span>) {
+    freq[c] = freq.<span class="m">GetValueOrDefault</span>(c) + <span class="n">1</span>;
+}</pre>
+</section>
+
+<!-- ============================================== -->
+<!-- SECTION 5: HASHSET -->
+<!-- ============================================== -->
+<section id="hashset">
+  <span class="section-num">05</span>
+  <h2>HashSet&lt;T&gt;</h2>
+  <p class="subtitle">Set · unique values · O(1) membership tests</p>
+
+  <p>A <code>HashSet</code> stores unique values. The killer feature is <code>Contains</code> in O(1). Whenever a problem says "have we seen this before?", reach for a HashSet.</p>
+
+<pre><span class="t">HashSet</span>&lt;<span class="k">int</span>&gt; seen = <span class="k">new</span>();
+seen.<span class="m">Add</span>(<span class="n">5</span>);          <span class="c">// returns true</span>
+seen.<span class="m">Add</span>(<span class="n">5</span>);          <span class="c">// returns false (already there)</span>
+<span class="k">bool</span> has = seen.<span class="m">Contains</span>(<span class="n">5</span>);   <span class="c">// O(1)</span>
+seen.<span class="m">Remove</span>(<span class="n">5</span>);
+<span class="k">int</span> n = seen.Count;</pre>
+
+  <h3>Set operations</h3>
+<pre><span class="t">HashSet</span>&lt;<span class="k">int</span>&gt; a = <span class="k">new</span>() { <span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span> };
+<span class="t">HashSet</span>&lt;<span class="k">int</span>&gt; b = <span class="k">new</span>() { <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span> };
+
+a.<span class="m">UnionWith</span>(b);          <span class="c">// a = {1,2,3,4}</span>
+a.<span class="m">IntersectWith</span>(b);      <span class="c">// keep only items in b</span>
+a.<span class="m">ExceptWith</span>(b);         <span class="c">// remove items in b</span></pre>
+
+  <div class="callout">
+    <div class="callout-title">When to pick what</div>
+    <p style="margin:0"><strong>List</strong> = ordered, can have duplicates, slow lookup. <strong>HashSet</strong> = no duplicates, no order, fast lookup. <strong>Dictionary</strong> = key → value mapping with fast lookup.</p>
+  </div>
+</section>
+
+<!-- ============================================== -->
+<!-- SECTION 6: STRINGS -->
+<!-- ============================================== -->
+<section id="strings">
+  <span class="section-num">06</span>
+  <h2>Strings</h2>
+  <p class="subtitle">Immutable · indexed like arrays · most-tested data type on LeetCode</p>
+
+  <p>Strings in C# are <strong>immutable</strong>. Every "modification" actually creates a new string. This is why building a string in a loop with <code>+=</code> is slow — each iteration allocates a fresh copy. For heavy modification, use <code>StringBuilder</code> (next section).</p>
+
+<pre><span class="k">string</span> s = <span class="s">"hello"</span>;
+<span class="k">char</span> c = s[<span class="n">0</span>];        <span class="c">// 'h' — index like an array</span>
+<span class="k">int</span> n = s.Length;       <span class="c">// 5</span></pre>
+
+  <h3>Instance methods (called on a string variable)</h3>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">s.Length</span> <span class="tag o1">O(1)</span> <span class="tag">property</span></div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">s.ToUpper() / s.ToLower()</span> <span class="tag on">O(n)</span></div>
+<pre><span class="s">"Hello"</span>.<span class="m">ToUpper</span>();   <span class="c">// "HELLO"</span></pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">s.Trim() / TrimStart() / TrimEnd()</span> <span class="tag on">O(n)</span></div>
+    <div class="method-desc">Removes whitespace (or specified chars) from edges.</div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">s.Contains(value)</span> <span class="tag on">O(n)</span></div>
+<pre><span class="s">"banana"</span>.<span class="m">Contains</span>(<span class="s">"nan"</span>);   <span class="c">// true</span></pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">s.IndexOf / s.LastIndexOf</span> <span class="tag on">O(n)</span></div>
+    <div class="method-desc">First / last index of a char or substring, or <code>-1</code>.</div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">s.StartsWith / s.EndsWith</span> <span class="tag on">O(k)</span></div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">s.Substring(start) / s.Substring(start, length)</span> <span class="tag on">O(k)</span></div>
+<pre><span class="s">"hello world"</span>.<span class="m">Substring</span>(<span class="n">6</span>);     <span class="c">// "world"</span>
+<span class="s">"hello world"</span>.<span class="m">Substring</span>(<span class="n">0</span>, <span class="n">5</span>);  <span class="c">// "hello"</span></pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">s.Replace(old, new)</span> <span class="tag on">O(n)</span></div>
+<pre><span class="s">"banana"</span>.<span class="m">Replace</span>(<span class="s">'a'</span>, <span class="s">'o'</span>);   <span class="c">// "bonono"</span>
+<span class="s">"banana"</span>.<span class="m">Replace</span>(<span class="s">"an"</span>, <span class="s">"X"</span>);  <span class="c">// "bXXa"</span></pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">s.Split(separator)</span> <span class="tag on">O(n)</span></div>
+    <div class="method-desc">Splits into a <code>string[]</code>. The separator can be a char, a string, or an array of either.</div>
+<pre><span class="k">string</span>[] words = <span class="s">"hello world foo"</span>.<span class="m">Split</span>(<span class="s">' '</span>);
+<span class="k">string</span>[] csv = <span class="s">"a,b,,c"</span>.<span class="m">Split</span>(<span class="s">','</span>);  <span class="c">// includes empty entry</span>
+
+<span class="c">// drop empties</span>
+<span class="k">string</span>[] clean = <span class="s">"a,b,,c"</span>.<span class="m">Split</span>(<span class="s">','</span>, <span class="t">StringSplitOptions</span>.RemoveEmptyEntries);
+
+<span class="c">// multiple separators</span>
+<span class="k">string</span>[] tokens = <span class="s">"a,b;c d"</span>.<span class="m">Split</span>(<span class="k">new</span>[] { <span class="s">','</span>, <span class="s">';'</span>, <span class="s">' '</span> });</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">s.ToCharArray()</span> <span class="tag on">O(n)</span></div>
+    <div class="method-desc">Converts the string to <code>char[]</code> — useful when you need to mutate characters (since strings themselves are immutable).</div>
+<pre><span class="k">char</span>[] chars = <span class="s">"hello"</span>.<span class="m">ToCharArray</span>();
+chars[<span class="n">0</span>] = <span class="s">'H'</span>;
+<span class="k">string</span> result = <span class="k">new</span> <span class="k">string</span>(chars);   <span class="c">// "Hello"</span></pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">s.CompareTo(other)</span> <span class="tag on">O(n)</span></div>
+    <div class="method-desc">Returns negative, zero, or positive — useful inside custom sort comparators.</div>
+  </div>
+
+  <h3>Static methods (called on the class <code>string</code>)</h3>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">string.IsNullOrEmpty(s)</span> <span class="tag o1">O(1)</span> <span class="tag">static</span></div>
+    <div class="method-desc">Why static? Because if <code>s</code> were <code>null</code>, calling <code>s.IsEmpty()</code> would itself throw a <code>NullReferenceException</code>. The static version handles <code>null</code> safely.</div>
+<pre><span class="k">if</span> (<span class="t">string</span>.<span class="m">IsNullOrEmpty</span>(name)) { ... }
+<span class="k">if</span> (<span class="t">string</span>.<span class="m">IsNullOrWhiteSpace</span>(name)) { ... }</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">string.Join(separator, collection)</span> <span class="tag on">O(n)</span> <span class="tag">static</span></div>
+    <div class="method-desc">Why static? Because there's no single existing string to call it on — you're producing one from many.</div>
+<pre><span class="k">string</span>[] words = { <span class="s">"hello"</span>, <span class="s">"world"</span> };
+<span class="k">string</span> result = <span class="t">string</span>.<span class="m">Join</span>(<span class="s">" "</span>, words);   <span class="c">// "hello world"</span>
+<span class="t">string</span>.<span class="m">Join</span>(<span class="s">", "</span>, <span class="k">new</span>[] { <span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span> });    <span class="c">// "1, 2, 3"</span></pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">string.Concat(...)</span> <span class="tag on">O(n)</span> <span class="tag">static</span></div>
+    <div class="method-desc">Glues strings together with no separator.</div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">string.Format(template, ...)</span> <span class="tag">static</span></div>
+<pre><span class="t">string</span>.<span class="m">Format</span>(<span class="s">"Hello {0}, you are {1}"</span>, name, age);
+<span class="c">// modern equivalent: $"Hello {name}, you are {age}"</span></pre>
+  </div>
+
+  <h3>Working with characters</h3>
+<pre><span class="k">char</span> c = <span class="s">'a'</span>;
+<span class="t">char</span>.<span class="m">IsDigit</span>(c);       <span class="c">// false</span>
+<span class="t">char</span>.<span class="m">IsLetter</span>(c);
+<span class="t">char</span>.<span class="m">IsLetterOrDigit</span>(c);
+<span class="t">char</span>.<span class="m">IsWhiteSpace</span>(c);
+<span class="t">char</span>.<span class="m">IsUpper</span>(c) / <span class="t">char</span>.<span class="m">IsLower</span>(c);
+<span class="t">char</span>.<span class="m">ToUpper</span>(c) / <span class="t">char</span>.<span class="m">ToLower</span>(c);
+
+<span class="c">// char arithmetic — extremely useful on LeetCode</span>
+<span class="k">int</span> digit = <span class="s">'7'</span> - <span class="s">'0'</span>;          <span class="c">// 7</span>
+<span class="k">int</span> alphaIndex = <span class="s">'c'</span> - <span class="s">'a'</span>;     <span class="c">// 2</span></pre>
+</section>
+
+<!-- ============================================== -->
+<!-- SECTION 7: STRINGBUILDER -->
+<!-- ============================================== -->
+<section id="stringbuilder">
+  <span class="section-num">07</span>
+  <h2>StringBuilder</h2>
+  <p class="subtitle">Mutable string · use this whenever you build a string in a loop</p>
+
+  <p>Because strings are immutable, this is bad:</p>
+<pre><span class="k">string</span> result = <span class="s">""</span>;
+<span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">10000</span>; i++)
+    result += i;          <span class="c">// O(n²) — allocates a new string every iteration</span></pre>
+
+  <p>Use <code>StringBuilder</code> instead — it grows internally without re-allocating each time:</p>
+<pre><span class="k">using</span> <span class="t">System.Text</span>;
+
+<span class="t">StringBuilder</span> sb = <span class="k">new</span>();
+<span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">10000</span>; i++)
+    sb.<span class="m">Append</span>(i);
+<span class="k">string</span> result = sb.<span class="m">ToString</span>();   <span class="c">// O(n) total</span></pre>
+
+  <h3>StringBuilder operations</h3>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">sb.Append(value)</span> <span class="tag o1">O(1) amortized</span></div>
+    <div class="method-desc">Adds a string, char, number — anything. Most-used method.</div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">sb.AppendLine(value)</span></div>
+    <div class="method-desc">Append + newline.</div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">sb.Insert(index, value)</span> <span class="tag on">O(n)</span></div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">sb.Remove(start, length)</span> <span class="tag on">O(n)</span></div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">sb.Replace(old, new)</span> <span class="tag on">O(n)</span></div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">sb[i]</span> <span class="tag o1">O(1)</span></div>
+    <div class="method-desc">Read or write a character by index — like an array. Very useful.</div>
+<pre>sb[<span class="n">0</span>] = <span class="s">'H'</span>;</pre>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">sb.Length</span></div>
+    <div class="method-desc">Read or write. Setting <code>sb.Length = 0</code> is a quick reset.</div>
+  </div>
+
+  <div class="method">
+    <div class="method-head"><span class="method-name">sb.ToString()</span> <span class="tag on">O(n)</span></div>
+    <div class="method-desc">Materialize the final string. Call this once at the end.</div>
+  </div>
+
+  <h3>Reverse a string with StringBuilder</h3>
+<pre><span class="k">public</span> <span class="k">string</span> <span class="m">Reverse</span>(<span class="k">string</span> s) {
+    <span class="t">StringBuilder</span> sb = <span class="k">new</span>(s.Length);
+    <span class="k">for</span> (<span class="k">int</span> i = s.Length - <span class="n">1</span>; i &gt;= <span class="n">0</span>; i--)
+        sb.<span class="m">Append</span>(s[i]);
+    <span class="k">return</span> sb.<span class="m">ToString</span>();
+}</pre>
+</section>
+
+<!-- ============================================== -->
+<!-- SECTION 8: CONVERSIONS -->
+<!-- ============================================== -->
+<section id="conversions">
+  <span class="section-num">08</span>
+  <h2>Conversions cheat sheet</h2>
+  <p class="subtitle">The bridges between types — memorize these</p>
+
+  <h3>Array ↔ List</h3>
+<pre><span class="c">// array → list</span>
+<span class="k">int</span>[] arr = { <span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span> };
+<span class="t">List</span>&lt;<span class="k">int</span>&gt; list = <span class="k">new</span> <span class="t">List</span>&lt;<span class="k">int</span>&gt;(arr);
+<span class="c">// or:</span>
+<span class="t">List</span>&lt;<span class="k">int</span>&gt; list2 = arr.<span class="m">ToList</span>();    <span class="c">// requires using System.Linq;</span>
+
+<span class="c">// list → array</span>
+<span class="k">int</span>[] back = list.<span class="m">ToArray</span>();</pre>
+
+  <h3>String ↔ char array</h3>
+<pre><span class="c">// string → char[]</span>
+<span class="k">char</span>[] chars = <span class="s">"hello"</span>.<span class="m">ToCharArray</span>();
+
+<span class="c">// char[] → string  (use the string constructor)</span>
+<span class="k">string</span> back = <span class="k">new</span> <span class="k">string</span>(chars);
+<span class="k">string</span> partial = <span class="k">new</span> <span class="k">string</span>(chars, <span class="n">0</span>, <span class="n">3</span>);   <span class="c">// "hel"</span></pre>
+
+  <div class="callout">
+    <div class="callout-title">Why <code>new string(chars)</code> and not <code>chars.ToString()</code>?</div>
+    <p style="margin:0">Because <code>chars.ToString()</code> calls the default <code>object.ToString()</code> on the array, which gives you something useless like <code>"System.Char[]"</code>. The <code>string</code> class has a constructor that takes a <code>char[]</code> and that's the right tool here.</p>
+  </div>
+
+  <h3>String ↔ List&lt;char&gt;</h3>
+<pre><span class="c">// string → List&lt;char&gt;</span>
+<span class="t">List</span>&lt;<span class="k">char</span>&gt; chars = <span class="s">"hello"</span>.<span class="m">ToList</span>();   <span class="c">// LINQ</span>
+
+<span class="c">// List&lt;char&gt; → string</span>
+<span class="k">string</span> back = <span class="k">new</span> <span class="k">string</span>(chars.<span class="m">ToArray</span>());
+<span class="c">// or:</span>
+<span class="k">string</span> back2 = <span class="t">string</span>.<span class="m">Concat</span>(chars);</pre>
+
+  <h3>String ↔ string array (split / join)</h3>
+<pre><span class="k">string</span> sentence = <span class="s">"hello world foo"</span>;
+
+<span class="c">// split</span>
+<span class="k">string</span>[] parts = sentence.<span class="m">Split</span>(<span class="s">' '</span>);
+
+<span class="c">// join (note: STATIC method on string class)</span>
+<span class="k">string</span> rejoined = <span class="t">string</span>.<span class="m">Join</span>(<span class="s">"-"</span>, parts);   <span class="c">// "hello-world-foo"</span></pre>
+
+  <h3>String ↔ number</h3>
+<pre><span class="c">// string → int</span>
+<span class="k">int</span> n = <span class="t">int</span>.<span class="m">Parse</span>(<span class="s">"42"</span>);                       <span class="c">// throws if invalid</span>
+<span class="k">bool</span> ok = <span class="t">int</span>.<span class="m">TryParse</span>(<span class="s">"42"</span>, <span class="k">out</span> <span class="k">int</span> v);     <span class="c">// safe version</span>
+
+<span class="c">// number → string</span>
+<span class="k">string</span> s = <span class="n">42</span>.<span class="m">ToString</span>();
+<span class="k">string</span> padded = <span class="n">42</span>.<span class="m">ToString</span>(<span class="s">"D5"</span>);              <span class="c">// "00042"</span></pre>
+
+  <h3>List&lt;int&gt; → string of joined values</h3>
+<pre><span class="t">List</span>&lt;<span class="k">int</span>&gt; nums = <span class="k">new</span>() { <span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span> };
+<span class="k">string</span> joined = <span class="t">string</span>.<span class="m">Join</span>(<span class="s">","</span>, nums);    <span class="c">// "1,2,3"</span></pre>
+
+  <h3>StringBuilder ↔ string</h3>
+<pre><span class="t">StringBuilder</span> sb = <span class="k">new</span>(<span class="s">"hello"</span>);   <span class="c">// string → SB via constructor</span>
+<span class="k">string</span> s = sb.<span class="m">ToString</span>();              <span class="c">// SB → string</span></pre>
+
+  <h3>One-glance summary</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>From</th><th>To</th><th>How</th></tr></thead>
+      <tbody>
+        <tr><td>array</td><td>list</td><td><code>arr.ToList()</code> or <code>new List&lt;T&gt;(arr)</code></td></tr>
+        <tr><td>list</td><td>array</td><td><code>list.ToArray()</code></td></tr>
+        <tr><td>string</td><td>char[]</td><td><code>s.ToCharArray()</code></td></tr>
+        <tr><td>char[]</td><td>string</td><td><code>new string(chars)</code></td></tr>
+        <tr><td>string</td><td>string[]</td><td><code>s.Split(sep)</code></td></tr>
+        <tr><td>string[] / IEnumerable</td><td>string</td><td><code>string.Join(sep, items)</code></td></tr>
+        <tr><td>string</td><td>int</td><td><code>int.Parse(s)</code> or <code>int.TryParse(s, out v)</code></td></tr>
+        <tr><td>int</td><td>string</td><td><code>n.ToString()</code></td></tr>
+        <tr><td>StringBuilder</td><td>string</td><td><code>sb.ToString()</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================== -->
+<!-- SECTION 9: STACK & QUEUE -->
+<!-- ============================================== -->
+<section id="stack-queue">
+  <span class="section-num">09</span>
+  <h2>Stack &amp; Queue</h2>
+  <p class="subtitle">LIFO and FIFO — DFS and BFS would be incomplete without these</p>
+
+  <h3>Stack&lt;T&gt; — last in, first out</h3>
+<pre><span class="t">Stack</span>&lt;<span class="k">int</span>&gt; stack = <span class="k">new</span>();
+
+stack.<span class="m">Push</span>(<span class="n">1</span>);          <span class="c">// add to top</span>
+stack.<span class="m">Push</span>(<span class="n">2</span>);
+<span class="k">int</span> top = stack.<span class="m">Peek</span>();    <span class="c">// 2 — look without removing</span>
+<span class="k">int</span> popped = stack.<span class="m">Pop</span>();  <span class="c">// 2 — remove and return</span>
+<span class="k">int</span> n = stack.Count;
+<span class="k">bool</span> has = stack.<span class="m">Contains</span>(<span class="n">1</span>);</pre>
+
+  <h3>Queue&lt;T&gt; — first in, first out</h3>
+<pre><span class="t">Queue</span>&lt;<span class="k">int</span>&gt; queue = <span class="k">new</span>();
+
+queue.<span class="m">Enqueue</span>(<span class="n">1</span>);          <span class="c">// add to back</span>
+queue.<span class="m">Enqueue</span>(<span class="n">2</span>);
+<span class="k">int</span> front = queue.<span class="m">Peek</span>();        <span class="c">// 1</span>
+<span class="k">int</span> deq = queue.<span class="m">Dequeue</span>();      <span class="c">// 1</span></pre>
+
+  <div class="callout">
+    <div class="callout-title">Use cases</div>
+    <p style="margin:0"><strong>Stack</strong>: DFS, balanced-parentheses, monotonic-stack problems, undo functionality, expression evaluation.<br/>
+    <strong>Queue</strong>: BFS, level-order traversal, sliding-window problems, scheduling.</p>
+  </div>
+</section>
+
+<!-- ============================================== -->
+<!-- SECTION 10: LINQ -->
+<!-- ============================================== -->
+<section id="linq">
+  <span class="section-num">10</span>
+  <h2>LINQ helpers for LeetCode</h2>
+  <p class="subtitle">One-liners that save time once you know them</p>
+
+  <p>Add <code>using System.Linq;</code> at the top of your file. These methods work on any <code>IEnumerable&lt;T&gt;</code> — arrays, lists, hash sets, etc.</p>
+
+<pre><span class="k">int</span>[] nums = { <span class="n">3</span>, <span class="n">1</span>, <span class="n">4</span>, <span class="n">1</span>, <span class="n">5</span>, <span class="n">9</span>, <span class="n">2</span>, <span class="n">6</span> };
+
+nums.<span class="m">Sum</span>();                  <span class="c">// 31</span>
+nums.<span class="m">Max</span>();                  <span class="c">// 9</span>
+nums.<span class="m">Min</span>();                  <span class="c">// 1</span>
+nums.<span class="m">Average</span>();              <span class="c">// 3.875</span>
+nums.<span class="m">Count</span>(x =&gt; x &gt; <span class="n">3</span>);     <span class="c">// 3</span>
+nums.<span class="m">Any</span>(x =&gt; x &gt; <span class="n">8</span>);       <span class="c">// true</span>
+nums.<span class="m">All</span>(x =&gt; x &gt; <span class="n">0</span>);       <span class="c">// true</span>
+
+<span class="c">// transform</span>
+<span class="k">var</span> doubled = nums.<span class="m">Select</span>(x =&gt; x * <span class="n">2</span>).<span class="m">ToArray</span>();
+
+<span class="c">// filter</span>
+<span class="k">var</span> evens = nums.<span class="m">Where</span>(x =&gt; x % <span class="n">2</span> == <span class="n">0</span>).<span class="m">ToList</span>();
+
+<span class="c">// sort (does NOT mutate — returns new sequence)</span>
+<span class="k">var</span> asc = nums.<span class="m">OrderBy</span>(x =&gt; x).<span class="m">ToArray</span>();
+<span class="k">var</span> desc = nums.<span class="m">OrderByDescending</span>(x =&gt; x).<span class="m">ToArray</span>();
+
+<span class="c">// distinct</span>
+<span class="k">var</span> unique = nums.<span class="m">Distinct</span>().<span class="m">ToArray</span>();
+
+<span class="c">// group by → frequency table in one line</span>
+<span class="k">var</span> freq = nums.<span class="m">GroupBy</span>(x =&gt; x)
+                .<span class="m">ToDictionary</span>(g =&gt; g.Key, g =&gt; g.<span class="m">Count</span>());
+
+<span class="c">// take / skip — slicing</span>
+<span class="k">var</span> first3 = nums.<span class="m">Take</span>(<span class="n">3</span>).<span class="m">ToArray</span>();
+<span class="k">var</span> last3 = nums.<span class="m">TakeLast</span>(<span class="n">3</span>).<span class="m">ToArray</span>();
+<span class="k">var</span> middle = nums.<span class="m">Skip</span>(<span class="n">2</span>).<span class="m">Take</span>(<span class="n">3</span>).<span class="m">ToArray</span>();
+
+<span class="c">// reverse</span>
+<span class="k">var</span> rev = nums.<span class="m">Reverse</span>().<span class="m">ToArray</span>();
+
+<span class="c">// chained example: top 3 largest unique values</span>
+<span class="k">var</span> top3 = nums.<span class="m">Distinct</span>().<span class="m">OrderByDescending</span>(x =&gt; x).<span class="m">Take</span>(<span class="n">3</span>).<span class="m">ToList</span>();</pre>
+
+  <div class="callout warn">
+    <div class="callout-title">Important</div>
+    <p style="margin:0">LINQ methods like <code>OrderBy</code>, <code>Where</code>, <code>Select</code> return a <em>new</em> sequence — they do not modify the original. Also, they're lazy — you usually need to call <code>.ToList()</code> or <code>.ToArray()</code> at the end to materialize the result.</p>
+  </div>
+</section>
+
+<!-- ============================================== -->
+<!-- SECTION 11: PATTERNS -->
+<!-- ============================================== -->
+<section id="patterns">
+  <span class="section-num">11</span>
+  <h2>Common LeetCode patterns</h2>
+  <p class="subtitle">Putting it all together</p>
+
+  <h3>Two Sum (dictionary lookup)</h3>
+<pre><span class="k">public</span> <span class="k">int</span>[] <span class="m">TwoSum</span>(<span class="k">int</span>[] nums, <span class="k">int</span> target) {
+    <span class="t">Dictionary</span>&lt;<span class="k">int</span>, <span class="k">int</span>&gt; seen = <span class="k">new</span>();
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; nums.Length; i++) {
+        <span class="k">int</span> need = target - nums[i];
+        <span class="k">if</span> (seen.<span class="m">TryGetValue</span>(need, <span class="k">out</span> <span class="k">int</span> j))
+            <span class="k">return</span> <span class="k">new</span>[] { j, i };
+        seen[nums[i]] = i;
+    }
+    <span class="k">return</span> <span class="k">new</span> <span class="k">int</span>[<span class="n">0</span>];
+}</pre>
+
+  <h3>Valid Anagram (frequency count)</h3>
+<pre><span class="k">public</span> <span class="k">bool</span> <span class="m">IsAnagram</span>(<span class="k">string</span> s, <span class="k">string</span> t) {
+    <span class="k">if</span> (s.Length != t.Length) <span class="k">return</span> <span class="k">false</span>;
+    <span class="k">int</span>[] freq = <span class="k">new</span> <span class="k">int</span>[<span class="n">26</span>];
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; s.Length; i++) {
+        freq[s[i] - <span class="s">'a'</span>]++;
+        freq[t[i] - <span class="s">'a'</span>]--;
+    }
+    <span class="k">return</span> freq.<span class="m">All</span>(x =&gt; x == <span class="n">0</span>);
+}</pre>
+
+  <h3>Reverse Words in a String</h3>
+<pre><span class="k">public</span> <span class="k">string</span> <span class="m">ReverseWords</span>(<span class="k">string</span> s) {
+    <span class="k">string</span>[] words = s.<span class="m">Split</span>(<span class="s">' '</span>, <span class="t">StringSplitOptions</span>.RemoveEmptyEntries);
+    <span class="t">Array</span>.<span class="m">Reverse</span>(words);
+    <span class="k">return</span> <span class="t">string</span>.<span class="m">Join</span>(<span class="s">' '</span>, words);
+}</pre>
+
+  <h3>Valid Parentheses (stack)</h3>
+<pre><span class="k">public</span> <span class="k">bool</span> <span class="m">IsValid</span>(<span class="k">string</span> s) {
+    <span class="t">Stack</span>&lt;<span class="k">char</span>&gt; stack = <span class="k">new</span>();
+    <span class="t">Dictionary</span>&lt;<span class="k">char</span>, <span class="k">char</span>&gt; pairs = <span class="k">new</span>() {
+        { <span class="s">')'</span>, <span class="s">'('</span> }, { <span class="s">']'</span>, <span class="s">'['</span> }, { <span class="s">'}'</span>, <span class="s">'{'</span> }
+    };
+    <span class="k">foreach</span> (<span class="k">char</span> c <span class="k">in</span> s) {
+        <span class="k">if</span> (pairs.<span class="m">ContainsKey</span>(c)) {
+            <span class="k">if</span> (stack.Count == <span class="n">0</span> || stack.<span class="m">Pop</span>() != pairs[c])
+                <span class="k">return</span> <span class="k">false</span>;
+        } <span class="k">else</span> {
+            stack.<span class="m">Push</span>(c);
+        }
+    }
+    <span class="k">return</span> stack.Count == <span class="n">0</span>;
+}</pre>
+
+  <h3>BFS template (queue)</h3>
+<pre><span class="t">Queue</span>&lt;<span class="t">TreeNode</span>&gt; q = <span class="k">new</span>();
+q.<span class="m">Enqueue</span>(root);
+<span class="k">while</span> (q.Count &gt; <span class="n">0</span>) {
+    <span class="k">int</span> size = q.Count;     <span class="c">// current level</span>
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; size; i++) {
+        <span class="k">var</span> node = q.<span class="m">Dequeue</span>();
+        <span class="c">// process node</span>
+        <span class="k">if</span> (node.left  != <span class="k">null</span>) q.<span class="m">Enqueue</span>(node.left);
+        <span class="k">if</span> (node.right != <span class="k">null</span>) q.<span class="m">Enqueue</span>(node.right);
+    }
+}</pre>
+
+  <h3>Build a string in a hot loop</h3>
+<pre><span class="t">StringBuilder</span> sb = <span class="k">new</span>();
+<span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; n; i++) {
+    sb.<span class="m">Append</span>(ch);
+    <span class="k">if</span> (i &lt; n - <span class="n">1</span>) sb.<span class="m">Append</span>(<span class="s">'-'</span>);
+}
+<span class="k">return</span> sb.<span class="m">ToString</span>();</pre>
+
+  <div class="callout q">
+    <div class="callout-title">Final mental model</div>
+    <p style="margin:0">Pick the structure based on what dominates the problem: <strong>random access by index</strong> → array or list. <strong>Lookup by key</strong> → dictionary. <strong>Membership check</strong> → hashset. <strong>LIFO order</strong> → stack. <strong>FIFO order</strong> → queue. <strong>Heavy string mutation</strong> → StringBuilder. Get this choice right and the rest of the solution usually falls out naturally.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Reference guide · keep this open while you grind · <em>good luck out there</em></p>
+</footer>
+
+</body>
+</html>

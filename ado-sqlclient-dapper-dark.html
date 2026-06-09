@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADO.NET, SqlClient & Dapper — Complete Explanation</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --bg-primary: #0a0e1a;
+        --bg-secondary: #111827;
+        --bg-tertiary: #1a2332;
+        --bg-card: #161f2e;
+        --bg-code: #0d1320;
+        --border-subtle: #243147;
+        --border-accent: #334155;
+        --text-primary: #e2e8f0;
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+        --accent-blue: #60a5fa;
+        --accent-cyan: #22d3ee;
+        --accent-purple: #a78bfa;
+        --accent-pink: #f472b6;
+        --accent-green: #4ade80;
+        --accent-orange: #fb923c;
+        --accent-yellow: #fbbf24;
+        --accent-red: #f87171;
+        --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-cyan: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+        --gradient-pink: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+        --gradient-green: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        --gradient-orange: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+        --glow-blue: 0 0 20px rgba(96, 165, 250, 0.3);
+        --glow-purple: 0 0 20px rgba(167, 139, 250, 0.3);
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        line-height: 1.75;
+        color: var(--text-primary);
+        background: var(--bg-primary);
+        background-image: 
+            radial-gradient(at 0% 0%, rgba(96, 165, 250, 0.08) 0px, transparent 50%),
+            radial-gradient(at 100% 0%, rgba(167, 139, 250, 0.08) 0px, transparent 50%),
+            radial-gradient(at 50% 100%, rgba(34, 211, 238, 0.05) 0px, transparent 50%);
+        background-attachment: fixed;
+        padding: 30px 20px;
+        min-height: 100vh;
+    }
+
+    .container {
+        max-width: 1250px;
+        margin: 0 auto;
+        background: rgba(17, 24, 39, 0.85);
+        backdrop-filter: blur(10px);
+        padding: 50px 60px;
+        border-radius: 16px;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 
+            0 25px 50px -12px rgba(0, 0, 0, 0.5),
+            0 0 0 1px rgba(255, 255, 255, 0.03);
+    }
+
+    /* Headings */
+    h1 {
+        font-size: 2.8em;
+        font-weight: 800;
+        margin-bottom: 25px;
+        padding-bottom: 25px;
+        background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        border-bottom: 2px solid transparent;
+        border-image: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6, transparent) 1;
+        letter-spacing: -0.02em;
+    }
+
+    h2 {
+        color: var(--text-primary);
+        font-size: 1.9em;
+        font-weight: 700;
+        margin-top: 55px;
+        margin-bottom: 20px;
+        padding: 18px 25px;
+        background: linear-gradient(90deg, rgba(96, 165, 250, 0.15), rgba(167, 139, 250, 0.05), transparent);
+        border-left: 4px solid var(--accent-blue);
+        border-radius: 0 8px 8px 0;
+        position: relative;
+        letter-spacing: -0.01em;
+    }
+
+    h2::before {
+        content: '';
+        position: absolute;
+        left: -4px;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(180deg, var(--accent-blue), var(--accent-purple));
+        border-radius: 2px;
+        box-shadow: var(--glow-blue);
+    }
+
+    h3 {
+        color: var(--accent-cyan);
+        font-size: 1.4em;
+        font-weight: 600;
+        margin-top: 30px;
+        margin-bottom: 15px;
+        letter-spacing: -0.01em;
+    }
+
+    h4 {
+        color: var(--text-primary);
+        font-size: 1.1em;
+        font-weight: 600;
+        margin-top: 20px;
+        margin-bottom: 10px;
+    }
+
+    p {
+        margin-bottom: 16px;
+        color: var(--text-primary);
+    }
+
+    strong {
+        color: var(--accent-cyan);
+        font-weight: 600;
+    }
+
+    em {
+        color: var(--accent-yellow);
+        font-style: italic;
+    }
+
+    ul, ol {
+        margin-left: 25px;
+        margin-bottom: 18px;
+    }
+
+    li {
+        margin-bottom: 10px;
+        color: var(--text-primary);
+    }
+
+    li::marker {
+        color: var(--accent-purple);
+    }
+
+    a {
+        color: var(--accent-blue);
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    a:hover {
+        color: var(--accent-cyan);
+        text-shadow: 0 0 8px rgba(34, 211, 238, 0.5);
+    }
+
+    /* Tables */
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin: 25px 0;
+        font-size: 0.95em;
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    thead {
+        background: linear-gradient(135deg, #1e40af 0%, #6d28d9 100%);
+    }
+
+    thead th {
+        color: white;
+        font-weight: 700;
+        padding: 16px 18px;
+        text-align: left;
+        text-transform: uppercase;
+        font-size: 0.82em;
+        letter-spacing: 0.8px;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    tbody td {
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border-subtle);
+        vertical-align: top;
+        color: var(--text-primary);
+    }
+
+    tbody tr {
+        transition: all 0.2s ease;
+    }
+
+    tbody tr:nth-child(even) {
+        background: rgba(255, 255, 255, 0.015);
+    }
+
+    tbody tr:hover {
+        background: rgba(96, 165, 250, 0.08);
+        transform: translateX(2px);
+    }
+
+    tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Code */
+    pre {
+        background: var(--bg-code);
+        color: #e2e8f0;
+        padding: 22px 24px;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-family: 'JetBrains Mono', 'Consolas', monospace;
+        font-size: 0.88em;
+        line-height: 1.65;
+        margin: 15px 0;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 
+            inset 0 1px 0 rgba(255, 255, 255, 0.03),
+            0 4px 12px rgba(0, 0, 0, 0.3);
+        position: relative;
+    }
+
+    pre::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--accent-blue), var(--accent-purple), transparent);
+        opacity: 0.5;
+    }
+
+    code {
+        background: rgba(96, 165, 250, 0.12);
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-family: 'JetBrains Mono', 'Consolas', monospace;
+        font-size: 0.88em;
+        color: var(--accent-cyan);
+        border: 1px solid rgba(96, 165, 250, 0.2);
+    }
+
+    pre code {
+        background: transparent;
+        padding: 0;
+        color: inherit;
+        font-size: inherit;
+        border: none;
+    }
+
+    /* Syntax highlighting */
+    .keyword { color: #c084fc; font-weight: 500; }
+    .string { color: #86efac; }
+    .comment { color: #64748b; font-style: italic; }
+    .type { color: #fbbf24; }
+    .number { color: #fb923c; }
+    .method { color: #60a5fa; }
+
+    /* Boxes */
+    .info-box {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(96, 165, 250, 0.05));
+        border: 1px solid rgba(96, 165, 250, 0.3);
+        border-left: 4px solid var(--accent-blue);
+        padding: 22px 28px;
+        margin: 25px 0;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        position: relative;
+    }
+
+    .info-box::before {
+        content: 'ℹ️';
+        position: absolute;
+        top: -12px;
+        left: 20px;
+        background: var(--bg-secondary);
+        padding: 4px 10px;
+        border-radius: 20px;
+        border: 1px solid rgba(96, 165, 250, 0.3);
+        font-size: 1.1em;
+    }
+
+    .warning-box {
+        background: linear-gradient(135deg, rgba(251, 146, 60, 0.1), rgba(245, 158, 11, 0.05));
+        border: 1px solid rgba(251, 146, 60, 0.3);
+        border-left: 4px solid var(--accent-orange);
+        padding: 22px 28px;
+        margin: 25px 0;
+        border-radius: 10px;
+    }
+
+    .success-box {
+        background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(74, 222, 128, 0.05));
+        border: 1px solid rgba(74, 222, 128, 0.3);
+        border-left: 4px solid var(--accent-green);
+        padding: 22px 28px;
+        margin: 25px 0;
+        border-radius: 10px;
+        position: relative;
+    }
+
+    .success-box::before {
+        content: '✓';
+        position: absolute;
+        top: -14px;
+        left: 20px;
+        background: var(--accent-green);
+        color: var(--bg-primary);
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 1em;
+        box-shadow: 0 0 12px rgba(74, 222, 128, 0.5);
+    }
+
+    .term-box {
+        background: linear-gradient(135deg, rgba(244, 114, 182, 0.08), rgba(167, 139, 250, 0.05));
+        border: 1px solid rgba(244, 114, 182, 0.25);
+        border-left: 4px solid var(--accent-pink);
+        padding: 20px 26px;
+        margin: 18px 0;
+        border-radius: 10px;
+        position: relative;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .term-box h4 {
+        color: var(--accent-pink);
+        margin-top: 0;
+        margin-bottom: 10px;
+        font-size: 1.05em;
+        font-weight: 700;
+    }
+
+    .term-box p {
+        color: var(--text-primary);
+        font-size: 0.96em;
+    }
+
+    /* Key takeaway */
+    .key-takeaway {
+        background: linear-gradient(135deg, #1e3a8a 0%, #581c87 50%, #831843 100%);
+        color: white;
+        padding: 30px 35px;
+        margin: 30px 0;
+        border-radius: 14px;
+        box-shadow: 
+            0 20px 40px rgba(102, 126, 234, 0.25),
+            0 0 0 1px rgba(255, 255, 255, 0.08);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .key-takeaway::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple), var(--accent-pink));
+    }
+
+    .key-takeaway::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.05), transparent);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .key-takeaway h3 {
+        color: #ffd6fa;
+        margin-top: 0;
+        font-size: 1.5em;
+        margin-bottom: 15px;
+    }
+
+    .key-takeaway p {
+        color: rgba(255, 255, 255, 0.95);
+        position: relative;
+    }
+
+    .key-takeaway strong {
+        color: #fde68a;
+    }
+
+    .key-takeaway ul li {
+        color: rgba(255, 255, 255, 0.92);
+    }
+
+    .key-takeaway code {
+        background: rgba(255, 255, 255, 0.12);
+        color: #fde68a;
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Side-by-side comparison */
+    .comparison {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin: 25px 0;
+    }
+
+    .comparison-col {
+        border-radius: 12px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s ease;
+    }
+
+    .comparison-col:hover {
+        transform: translateY(-2px);
+    }
+
+    .comparison-header {
+        padding: 14px 20px;
+        color: white;
+        font-weight: 700;
+        font-size: 1em;
+        letter-spacing: 0.3px;
+        position: relative;
+    }
+
+    .header-ado {
+        background: linear-gradient(135deg, #c2410c 0%, #dc2626 100%);
+        box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .header-dapper {
+        background: linear-gradient(135deg, #047857 0%, #059669 100%);
+        box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .header-internal {
+        background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+        box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .comparison-col pre {
+        margin: 0;
+        border-radius: 0;
+        flex: 1;
+        border: none;
+        border-top: 1px solid var(--border-subtle);
+    }
+
+    /* Architecture diagram */
+    .architecture {
+        background: var(--bg-code);
+        color: #a5b4fc;
+        padding: 28px 30px;
+        border-radius: 12px;
+        font-family: 'JetBrains Mono', 'Consolas', monospace;
+        font-size: 0.88em;
+        line-height: 1.5;
+        margin: 25px 0;
+        white-space: pre;
+        overflow-x: auto;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 
+            inset 0 1px 0 rgba(255, 255, 255, 0.03),
+            0 8px 20px rgba(0, 0, 0, 0.4);
+        position: relative;
+    }
+
+    .architecture::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple), var(--accent-pink));
+    }
+
+    /* Intro */
+    .intro {
+        font-size: 1.15em;
+        color: var(--text-secondary);
+        margin-bottom: 30px;
+        line-height: 1.8;
+    }
+
+    /* TOC */
+    .toc {
+        background: linear-gradient(135deg, rgba(96, 165, 250, 0.06), rgba(167, 139, 250, 0.04));
+        border: 1px solid var(--border-subtle);
+        padding: 28px 35px;
+        border-radius: 12px;
+        margin: 30px 0 40px 0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        position: relative;
+    }
+
+    .toc::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple), transparent);
+        border-radius: 12px 12px 0 0;
+    }
+
+    .toc h3 {
+        margin-top: 0;
+        color: var(--accent-cyan);
+        font-size: 1.25em;
+        margin-bottom: 18px;
+    }
+
+    .toc ol {
+        margin-bottom: 0;
+        counter-reset: toc-counter;
+        list-style: none;
+        margin-left: 0;
+    }
+
+    .toc ol li {
+        counter-increment: toc-counter;
+        padding: 6px 0;
+        padding-left: 45px;
+        position: relative;
+    }
+
+    .toc ol li::before {
+        content: counter(toc-counter);
+        position: absolute;
+        left: 0;
+        top: 4px;
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+        color: white;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.85em;
+        box-shadow: 0 2px 8px rgba(96, 165, 250, 0.3);
+    }
+
+    .toc a {
+        color: var(--text-primary);
+        transition: all 0.2s ease;
+    }
+
+    .toc a:hover {
+        color: var(--accent-cyan);
+        padding-left: 4px;
+    }
+
+    /* Footer */
+    .footer {
+        margin-top: 50px;
+        padding-top: 25px;
+        border-top: 1px solid var(--border-subtle);
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.9em;
+    }
+
+    /* Step number */
+    .step-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+        color: white;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        font-weight: 700;
+        margin-right: 12px;
+        font-size: 0.95em;
+        box-shadow: 
+            0 4px 12px rgba(96, 165, 250, 0.3),
+            inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        vertical-align: middle;
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+        width: 12px;
+        height: 12px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--bg-secondary);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--border-accent);
+        border-radius: 6px;
+        border: 2px solid var(--bg-secondary);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--accent-blue);
+    }
+
+    /* Selection */
+    ::selection {
+        background: rgba(96, 165, 250, 0.3);
+        color: white;
+    }
+
+    /* Question icon */
+    .question-icon {
+        display: inline-block;
+        background: linear-gradient(135deg, var(--accent-yellow), var(--accent-orange));
+        color: var(--bg-primary);
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 28px;
+        font-weight: 800;
+        margin-right: 8px;
+        font-size: 0.9em;
+        vertical-align: middle;
+        box-shadow: 0 2px 8px rgba(251, 191, 36, 0.4);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+        .comparison {
+            grid-template-columns: 1fr;
+        }
+        .container {
+            padding: 25px 20px;
+        }
+        h1 {
+            font-size: 2em;
+        }
+        h2 {
+            font-size: 1.5em;
+        }
+        body {
+            padding: 15px 10px;
+        }
+    }
+
+    /* Highlight animation */
+    @keyframes glow {
+        0%, 100% { box-shadow: 0 0 20px rgba(96, 165, 250, 0.2); }
+        50% { box-shadow: 0 0 30px rgba(96, 165, 250, 0.4); }
+    }
+
+    .highlight-glow {
+        animation: glow 3s ease-in-out infinite;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>ADO.NET, SqlClient &amp; Dapper — The Complete Guide</h1>
+
+<p class="intro">
+This document explains the relationship between <strong>ADO.NET</strong>, <strong>Microsoft.Data.SqlClient</strong>, and <strong>Dapper</strong> in a clear, sequential way. You'll see side-by-side code comparisons showing how to do each operation <em>with</em> and <em>without</em> Dapper, along with what Dapper does internally. Every technical term is explained in plain language.
+</p>
+
+<div class="toc">
+<h3>📑 Table of Contents</h3>
+<ol>
+    <li><a href="#section1">What is ADO.NET? (The Foundation)</a></li>
+    <li><a href="#section2">What is Microsoft.Data.SqlClient?</a></li>
+    <li><a href="#section3">The Big Picture — Visual Architecture</a></li>
+    <li><a href="#section4">Do You Really Need Dapper?</a></li>
+    <li><a href="#section5">Technical Terms Explained</a></li>
+    <li><a href="#section6">Side-by-Side Code Examples (All CRUD Operations)</a></li>
+    <li><a href="#section7">Async Methods — QueryAsync, ExecuteAsync</a></li>
+    <li><a href="#section8">What Dapper Does Internally (Behind the Scenes)</a></li>
+    <li><a href="#section9">Answering Your Specific Questions</a></li>
+    <li><a href="#section10">Summary Table &amp; Final Takeaway</a></li>
+</ol>
+</div>
+
+<!-- ============================================ -->
+<h2 id="section1">1. What is ADO.NET? (The Foundation)</h2>
+
+<p><strong>ADO.NET is NOT a package you install.</strong> It's a set of interfaces and base classes that are <strong>built into .NET itself</strong>, living in the <code>System.Data</code> namespace.</p>
+
+<div class="term-box">
+<h4>🔤 Technical Term: Interface</h4>
+<p>An <strong>interface</strong> in C# is like a <em>contract</em> or <em>blueprint</em>. It says "anyone who implements me MUST have these methods and properties" — but the interface itself does not contain any actual code. It only defines the structure. Any class that implements the interface must provide the real code behind it.</p>
+<p><strong>Simple analogy:</strong> A job description says "must know cooking, cleaning, and serving" — that's the interface. The actual chef, cleaner, or waiter is the <em>implementation</em> that follows that contract.</p>
+</div>
+
+<div class="term-box">
+<h4>🔤 Technical Term: Namespace</h4>
+<p>A <strong>namespace</strong> is a logical grouping/container for related classes. It's like a folder structure. <code>System.Data</code> is a namespace containing all database-related interfaces in .NET.</p>
+</div>
+
+<h3>Think of ADO.NET as a Blueprint</h3>
+
+<p>ADO.NET provides rules like:</p>
+<ul>
+    <li>"Any database driver MUST provide a Connection class"</li>
+    <li>"Any database driver MUST provide a Command class that can execute SQL"</li>
+    <li>"Any database driver MUST provide a DataReader to read results"</li>
+    <li>"Any database driver MUST provide a Transaction class"</li>
+</ul>
+
+<h3>The Core ADO.NET Interfaces (Built into .NET)</h3>
+
+<pre><span class="comment">// These are ALL part of System.Data namespace — built into .NET</span>
+<span class="comment">// They are contracts (interfaces) — no actual code inside</span>
+
+IDbConnection       <span class="comment">// Contract for database connections</span>
+IDbCommand          <span class="comment">// Contract for SQL commands</span>
+IDataReader         <span class="comment">// Contract for reading query results</span>
+IDbTransaction      <span class="comment">// Contract for transactions</span>
+IDbDataParameter    <span class="comment">// Contract for parameters</span>
+DbConnection        <span class="comment">// Base class (partial implementation)</span>
+DbCommand           <span class="comment">// Base class (partial implementation)</span></pre>
+
+<div class="info-box">
+<strong>Key Point:</strong> These interfaces are just <em>empty contracts</em>. They don't actually connect to any database. They just say "here's what a database driver should look like." Someone else has to provide the actual working code.
+</div>
+
+<!-- ============================================ -->
+<h2 id="section2">2. What is Microsoft.Data.SqlClient?</h2>
+
+<p><strong>Microsoft.Data.SqlClient is the actual <em>implementation</em> of ADO.NET interfaces, specifically for SQL Server.</strong></p>
+
+<p>It provides real, working classes that do the actual work of connecting to SQL Server and executing queries.</p>
+
+<h3>What SqlClient Provides</h3>
+
+<table>
+<thead>
+<tr>
+    <th>SqlClient Class</th>
+    <th>Implements ADO.NET Interface</th>
+    <th>What It Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td><code>SqlConnection</code></td>
+    <td><code>IDbConnection</code></td>
+    <td>Opens and manages connections to SQL Server</td>
+</tr>
+<tr>
+    <td><code>SqlCommand</code></td>
+    <td><code>IDbCommand</code></td>
+    <td>Represents a SQL statement to execute</td>
+</tr>
+<tr>
+    <td><code>SqlDataReader</code></td>
+    <td><code>IDataReader</code></td>
+    <td>Reads results row-by-row from the database</td>
+</tr>
+<tr>
+    <td><code>SqlTransaction</code></td>
+    <td><code>IDbTransaction</code></td>
+    <td>Manages transactions (commit/rollback)</td>
+</tr>
+<tr>
+    <td><code>SqlParameter</code></td>
+    <td><code>IDbDataParameter</code></td>
+    <td>Represents a parameter to pass to a query</td>
+</tr>
+<tr>
+    <td><code>SqlParameterCollection</code></td>
+    <td><code>IDataParameterCollection</code></td>
+    <td>Collection that holds multiple SqlParameter objects</td>
+</tr>
+<tr>
+    <td><code>SqlException</code></td>
+    <td>(extends Exception)</td>
+    <td>Errors thrown specifically by SQL Server</td>
+</tr>
+<tr>
+    <td><code>SqlClientFactory</code></td>
+    <td><code>DbProviderFactory</code></td>
+    <td>Factory class to create instances of the above</td>
+</tr>
+</tbody>
+</table>
+
+<h3>Key Methods SqlClient Provides (via SqlCommand)</h3>
+
+<table>
+<thead>
+<tr>
+    <th>Method</th>
+    <th>What It Does</th>
+    <th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td><code>ExecuteNonQuery()</code></td>
+    <td>Runs INSERT, UPDATE, DELETE (queries that don't return data)</td>
+    <td>Number of rows affected (int)</td>
+</tr>
+<tr>
+    <td><code>ExecuteReader()</code></td>
+    <td>Runs SELECT and gives you a reader to loop through results</td>
+    <td><code>SqlDataReader</code></td>
+</tr>
+<tr>
+    <td><code>ExecuteScalar()</code></td>
+    <td>Runs query that returns a single value (like COUNT, SUM)</td>
+    <td>The single value as <code>object</code></td>
+</tr>
+<tr>
+    <td><code>ExecuteNonQueryAsync()</code></td>
+    <td>Async version of ExecuteNonQuery</td>
+    <td><code>Task&lt;int&gt;</code></td>
+</tr>
+<tr>
+    <td><code>ExecuteReaderAsync()</code></td>
+    <td>Async version of ExecuteReader</td>
+    <td><code>Task&lt;SqlDataReader&gt;</code></td>
+</tr>
+</tbody>
+</table>
+
+<div class="success-box">
+<strong>You were absolutely right!</strong> All the methods like <code>ExecuteNonQuery</code>, <code>ExecuteReader</code>, <code>ExecuteScalar</code> are part of <strong>ADO.NET's contract</strong>, and <strong>SqlClient provides the actual implementation</strong> for SQL Server. These are NOT provided by Dapper.
+</div>
+
+<h3>The Same Pattern Exists for Other Databases</h3>
+
+<pre><span class="comment">// For PostgreSQL (package: Npgsql)</span>
+NpgsqlConnection        <span class="comment">// implements IDbConnection</span>
+NpgsqlCommand           <span class="comment">// implements IDbCommand</span>
+NpgsqlDataReader        <span class="comment">// implements IDataReader</span>
+<span class="comment">// Has same methods: ExecuteNonQuery, ExecuteReader, ExecuteScalar</span>
+
+<span class="comment">// For Oracle (package: Oracle.ManagedDataAccess.Core)</span>
+OracleConnection        <span class="comment">// implements IDbConnection</span>
+OracleCommand           <span class="comment">// implements IDbCommand</span>
+OracleDataReader        <span class="comment">// implements IDataReader</span>
+<span class="comment">// Has same methods: ExecuteNonQuery, ExecuteReader, ExecuteScalar</span></pre>
+
+<p>All database drivers follow the <strong>same ADO.NET contract</strong>. That's why moving between databases feels similar.</p>
+
+<!-- ============================================ -->
+<h2 id="section3">3. The Big Picture — Visual Architecture</h2>
+
+<div class="architecture">┌──────────────────────────────────────────────────────────────────┐
+│                    YOUR APPLICATION CODE                         │
+│           (needs List&lt;User&gt;, List&lt;Order&gt;, etc.)                   │
+└──────────────────────────┬───────────────────────────────────────┘
+                           │
+                           ▼ (optional layer)
+┌──────────────────────────────────────────────────────────────────┐
+│                           DAPPER                                 │
+│   ★ Extension methods on IDbConnection                           │
+│   ★ Automatic column-to-property mapping                         │
+│   ★ Easy parameter handling                                      │
+│   ★ Methods: Query, Execute, QueryAsync, ExecuteAsync, etc.      │
+└──────────────────────────┬───────────────────────────────────────┘
+                           │ (uses internally)
+                           ▼
+┌──────────────────────────────────────────────────────────────────┐
+│       DATABASE-SPECIFIC DRIVER (ADO.NET IMPLEMENTATION)          │
+│                                                                  │
+│  Microsoft.Data.SqlClient  │  Npgsql     │  Oracle.Managed...    │
+│  ───────────────────────── │  ─────────  │  ───────────────      │
+│  SqlConnection             │  Npgsql...  │  OracleConnection     │
+│  SqlCommand                │  Npgsql...  │  OracleCommand        │
+│  SqlDataReader             │  Npgsql...  │  OracleDataReader     │
+│  ExecuteNonQuery()         │  same       │  same                 │
+│  ExecuteReader()           │  same       │  same                 │
+└──────────────────────────┬───────────────────────────────────────┘
+                           │ (implements)
+                           ▼
+┌──────────────────────────────────────────────────────────────────┐
+│         ADO.NET CONTRACTS (built into .NET, System.Data)         │
+│   IDbConnection, IDbCommand, IDataReader, IDbTransaction...      │
+│            (interfaces only — no actual code)                    │
+└──────────────────────────┬───────────────────────────────────────┘
+                           │
+                           ▼
+┌──────────────────────────────────────────────────────────────────┐
+│              ACTUAL DATABASE SERVER                              │
+│        (SQL Server, PostgreSQL, Oracle, etc.)                    │
+└──────────────────────────────────────────────────────────────────┘</div>
+
+<div class="info-box">
+<p><strong>Read it from bottom to top:</strong></p>
+<ol>
+    <li>The database server is the actual data storage.</li>
+    <li>ADO.NET defines <em>how</em> to talk to databases (contracts only).</li>
+    <li>SqlClient / Npgsql / Oracle provide the <em>real code</em> that implements those contracts.</li>
+    <li>Dapper (optional) wraps those drivers to make coding easier.</li>
+    <li>Your application code sits on top using all of these.</li>
+</ol>
+</div>
+
+<!-- ============================================ -->
+<h2 id="section4">4. Do You Really Need Dapper?</h2>
+
+<h3>The Honest Answer: NO — You Don't NEED Dapper</h3>
+
+<p>Technically, you can build an entire application using <strong>only</strong> <code>Microsoft.Data.SqlClient</code>. Millions of applications were built this way before Dapper existed. SqlClient provides <strong>everything necessary</strong> to:</p>
+
+<ul>
+    <li>Open connections to SQL Server</li>
+    <li>Execute SELECT, INSERT, UPDATE, DELETE queries</li>
+    <li>Read results from the database</li>
+    <li>Run stored procedures</li>
+    <li>Handle transactions (commit/rollback)</li>
+    <li>Manage parameters safely (preventing SQL injection)</li>
+</ul>
+
+<h3>So Why Do Developers Use Dapper?</h3>
+
+<p>Because raw ADO.NET code is <strong>very verbose</strong>. For every query, you have to write the same repetitive code again and again.</p>
+
+<div class="term-box">
+<h4>🔤 Technical Term: Boilerplate Code</h4>
+<p><strong>Boilerplate code</strong> means repetitive code that needs to be written over and over again but doesn't really contribute to solving the actual problem. It's the "setup work" you have to do.</p>
+<p><strong>Example:</strong> Imagine writing a letter. The real content is your message, but you always have to write "Dear ___," at the top and "Sincerely, ___" at the bottom. Those parts are boilerplate. In code, it's things like opening/closing connections, looping through rows, mapping columns one by one — you have to do it every single time.</p>
+<p><strong>Dapper's job is to eliminate this boilerplate</strong> so you can focus on the actual SQL and business logic.</p>
+</div>
+
+<div class="term-box">
+<h4>🔤 Technical Term: Micro-ORM</h4>
+<p><strong>ORM</strong> stands for <em>Object-Relational Mapper</em> — a tool that maps data between database tables (rows, columns) and programming objects (classes, properties).</p>
+<p><strong>Micro-ORM</strong> means a lightweight ORM. It does less than a full ORM (like Entity Framework) but is much faster and simpler. Dapper is a micro-ORM — it does mapping and parameter handling, but nothing else.</p>
+</div>
+
+<div class="term-box">
+<h4>🔤 Technical Term: Extension Methods</h4>
+<p><strong>Extension methods</strong> in C# let you add new methods to existing classes <em>without modifying</em> those classes. Dapper uses this feature to add methods like <code>Query</code>, <code>Execute</code>, <code>QueryAsync</code> to <code>IDbConnection</code>.</p>
+<p>That's why when you write <code>connection.Query&lt;User&gt;(...)</code>, it looks like the method belongs to the connection — but it was actually added by Dapper via extension methods.</p>
+</div>
+
+<!-- ============================================ -->
+<h2 id="section5">5. Technical Terms Explained</h2>
+
+<p>Before diving into code, let's make sure we understand all the technical terms you'll encounter:</p>
+
+<div class="term-box">
+<h4>🔤 ADO.NET</h4>
+<p>A data access technology built into .NET. It's a set of <strong>interfaces and base classes</strong> that define how .NET talks to databases. It's not a library you install — it's part of the .NET framework itself.</p>
+</div>
+
+<div class="term-box">
+<h4>🔤 Data Provider / Database Driver</h4>
+<p>A library that <em>implements</em> ADO.NET for a specific database. Examples: <code>Microsoft.Data.SqlClient</code> (for SQL Server), <code>Npgsql</code> (for PostgreSQL), <code>Oracle.ManagedDataAccess</code> (for Oracle).</p>
+</div>
+
+<div class="term-box">
+<h4>🔤 Connection String</h4>
+<p>A text string containing all the information needed to connect to a database: server name, database name, credentials, encryption settings, etc.</p>
+<p><strong>Example:</strong> <code>"Server=localhost;Database=MyDb;Trusted_Connection=True;TrustServerCertificate=True;"</code></p>
+</div>
+
+<div class="term-box">
+<h4>🔤 Parameterized Query</h4>
+<p>A query where values are passed separately using placeholders (like <code>@Name</code>) instead of being directly embedded in the SQL string. This <strong>prevents SQL injection attacks</strong>.</p>
+<p><strong>Bad (unsafe):</strong> <code>"SELECT * FROM Users WHERE Name = '" + userName + "'"</code></p>
+<p><strong>Good (safe):</strong> <code>"SELECT * FROM Users WHERE Name = @Name"</code> with <code>@Name</code> passed as a parameter.</p>
+</div>
+
+<div class="term-box">
+<h4>🔤 SQL Injection</h4>
+<p>A hacking technique where malicious SQL code is inserted into user inputs. If you concatenate user input directly into SQL strings, attackers can inject code like <code>'; DROP TABLE Users; --</code> to destroy your data. Parameterized queries prevent this.</p>
+</div>
+
+<div class="term-box">
+<h4>🔤 DataReader</h4>
+<p>A forward-only, read-only <em>stream</em> of data from the database. You loop through it row by row using <code>reader.Read()</code>. It's very memory-efficient because it doesn't load all rows at once.</p>
+</div>
+
+<div class="term-box">
+<h4>🔤 Ordinal</h4>
+<p>The numeric <em>position</em> of a column in the result. For <code>SELECT Id, Name, Email FROM Users</code>, the ordinals are: Id = 0, Name = 1, Email = 2. You get ordinals using <code>reader.GetOrdinal("ColumnName")</code>.</p>
+</div>
+
+<div class="term-box">
+<h4>🔤 Transaction</h4>
+<p>A group of database operations that either <strong>all succeed together</strong> or <strong>all fail together</strong>. If one operation fails, the entire group is rolled back (undone). Example: transferring money between accounts needs both "debit" and "credit" to succeed — or neither.</p>
+</div>
+
+<div class="term-box">
+<h4>🔤 Async / Await</h4>
+<p>C# keywords used for asynchronous programming. An <strong>async method</strong> doesn't block the current thread while waiting for slow operations (like database calls or network requests). It allows your app to handle more work simultaneously — critical for web apps that serve many users.</p>
+<p>Methods ending in <code>Async</code> (like <code>QueryAsync</code>, <code>ExecuteNonQueryAsync</code>) are the asynchronous versions.</p>
+</div>
+
+<div class="term-box">
+<h4>🔤 using Statement / using Block</h4>
+<p>A C# construct that <strong>automatically disposes</strong> (cleans up) resources when the block ends. Database connections, readers, and commands all implement <code>IDisposable</code>, so they should be wrapped in <code>using</code> blocks to ensure they're always closed properly, even if an error occurs.</p>
+</div>
+
+<div class="term-box">
+<h4>🔤 Connection Pooling</h4>
+<p>Instead of creating a brand new connection for every query (which is slow), .NET keeps a <em>pool</em> of open connections ready to reuse. When you call <code>connection.Close()</code>, it doesn't actually close — it returns the connection to the pool for the next request. This is automatic and handled by the driver.</p>
+</div>
+
+<div class="term-box">
+<h4>🔤 Reflection</h4>
+<p>A .NET feature that lets code <em>examine and manipulate</em> other code at runtime. For example, Dapper uses reflection to look at a class (like <code>User</code>), find all its properties (<code>Id</code>, <code>Name</code>, <code>Email</code>), and automatically map database columns to those properties.</p>
+</div>
+
+<div class="term-box">
+<h4>🔤 IL (Intermediate Language) Generation</h4>
+<p>A very advanced .NET technique where code can generate new executable code at runtime. Dapper uses this for performance — it creates super-fast mapping code the first time you query a type, then caches and reuses it. This is why Dapper is almost as fast as raw ADO.NET.</p>
+</div>
+
+<!-- ============================================ -->
+<h2 id="section6">6. Side-by-Side Code Examples (All CRUD Operations)</h2>
+
+<div class="term-box">
+<h4>🔤 Technical Term: CRUD</h4>
+<p><strong>CRUD</strong> stands for <strong>Create, Read, Update, Delete</strong> — the four basic operations you can perform on data. They map to SQL statements: INSERT (Create), SELECT (Read), UPDATE (Update), DELETE (Delete).</p>
+</div>
+
+<p>Let's compare doing each operation <strong>with pure ADO.NET</strong> (SqlClient only) vs. <strong>with Dapper</strong>. All examples use the same <code>User</code> class:</p>
+
+<pre><span class="keyword">public class</span> <span class="type">User</span>
+{
+    <span class="keyword">public int</span> Id { <span class="keyword">get</span>; <span class="keyword">set</span>; }
+    <span class="keyword">public string</span> Name { <span class="keyword">get</span>; <span class="keyword">set</span>; }
+    <span class="keyword">public string</span> Email { <span class="keyword">get</span>; <span class="keyword">set</span>; }
+    <span class="keyword">public int</span> Age { <span class="keyword">get</span>; <span class="keyword">set</span>; }
+    <span class="keyword">public bool</span> IsActive { <span class="keyword">get</span>; <span class="keyword">set</span>; }
+}</pre>
+
+<!-- ============ SELECT Example ============ -->
+<h3><span class="step-number">1</span> SELECT — Reading Multiple Rows</h3>
+
+<p>Goal: Get all active users over age 18 from the database.</p>
+
+<div class="comparison">
+<div class="comparison-col">
+<div class="comparison-header header-ado">❌ Without Dapper (Pure ADO.NET)</div>
+<pre><span class="keyword">using</span> Microsoft.Data.SqlClient;
+<span class="keyword">using</span> System.Data;
+
+<span class="keyword">public</span> <span class="type">List&lt;User&gt;</span> GetActiveUsers()
+{
+    <span class="keyword">var</span> users = <span class="keyword">new</span> <span class="type">List&lt;User&gt;</span>();
+    <span class="keyword">string</span> connStr = <span class="string">"Server=...;TrustServerCertificate=True;"</span>;
+
+    <span class="comment">// Step 1: Create connection</span>
+    <span class="keyword">using</span> (<span class="keyword">var</span> conn = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connStr))
+    {
+        <span class="comment">// Step 2: Manually open connection</span>
+        conn.Open();
+
+        <span class="comment">// Step 3: Create command object</span>
+        <span class="keyword">using</span> (<span class="keyword">var</span> cmd = <span class="keyword">new</span> <span class="type">SqlCommand</span>(
+            <span class="string">"SELECT Id, Name, Email, Age, IsActive "</span> +
+            <span class="string">"FROM Users WHERE Age &gt; @Age AND IsActive = @Active"</span>,
+            conn))
+        {
+            <span class="comment">// Step 4: Add each parameter manually</span>
+            cmd.Parameters.Add(<span class="keyword">new</span> <span class="type">SqlParameter</span>(
+                <span class="string">"@Age"</span>, <span class="type">SqlDbType</span>.Int) { Value = <span class="number">18</span> });
+            cmd.Parameters.Add(<span class="keyword">new</span> <span class="type">SqlParameter</span>(
+                <span class="string">"@Active"</span>, <span class="type">SqlDbType</span>.Bit) { Value = <span class="keyword">true</span> });
+
+            <span class="comment">// Step 5: Execute and get reader</span>
+            <span class="keyword">using</span> (<span class="keyword">var</span> reader = cmd.ExecuteReader())
+            {
+                <span class="comment">// Step 6: Loop through each row</span>
+                <span class="keyword">while</span> (reader.Read())
+                {
+                    <span class="comment">// Step 7: MANUAL MAPPING — tedious!</span>
+                    users.Add(<span class="keyword">new</span> <span class="type">User</span>
+                    {
+                        Id = reader.GetInt32(<span class="number">0</span>),
+                        Name = reader.GetString(<span class="number">1</span>),
+                        Email = reader.IsDBNull(<span class="number">2</span>) 
+                            ? <span class="keyword">null</span> 
+                            : reader.GetString(<span class="number">2</span>),
+                        Age = reader.GetInt32(<span class="number">3</span>),
+                        IsActive = reader.GetBoolean(<span class="number">4</span>)
+                    });
+                }
+            }
+        }
+    }
+    <span class="keyword">return</span> users;
+}</pre>
+</div>
+
+<div class="comparison-col">
+<div class="comparison-header header-dapper">✅ With Dapper</div>
+<pre><span class="keyword">using</span> Dapper;
+<span class="keyword">using</span> Microsoft.Data.SqlClient;
+
+<span class="keyword">public</span> <span class="type">List&lt;User&gt;</span> GetActiveUsers()
+{
+    <span class="keyword">string</span> connStr = <span class="string">"Server=...;TrustServerCertificate=True;"</span>;
+
+    <span class="comment">// Step 1: Create connection</span>
+    <span class="keyword">using</span> (<span class="keyword">var</span> conn = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connStr))
+    {
+        <span class="comment">// Dapper handles opening the connection,</span>
+        <span class="comment">// creating command, adding parameters,</span>
+        <span class="comment">// executing reader, and mapping — all in ONE call!</span>
+        <span class="keyword">return</span> conn.Query&lt;<span class="type">User</span>&gt;(
+            <span class="string">"SELECT Id, Name, Email, Age, IsActive "</span> +
+            <span class="string">"FROM Users WHERE Age &gt; @Age AND IsActive = @Active"</span>,
+            <span class="keyword">new</span> { Age = <span class="number">18</span>, Active = <span class="keyword">true</span> }
+        ).ToList();
+    }
+
+    <span class="comment">// That's it! From 40+ lines down to 5 lines.</span>
+}</pre>
+</div>
+</div>
+
+<div class="info-box">
+<strong>What Dapper does for you here:</strong>
+<ol>
+    <li>Opens the connection automatically (if not already open)</li>
+    <li>Creates the <code>SqlCommand</code> internally</li>
+    <li>Extracts <code>Age</code> and <code>Active</code> properties from the anonymous object and converts them to <code>SqlParameter</code>s</li>
+    <li>Calls <code>ExecuteReader()</code> internally</li>
+    <li>Loops through the reader</li>
+    <li>For each row, creates a new <code>User</code> object and maps columns to properties <strong>by matching names</strong></li>
+    <li>Handles NULL values automatically</li>
+    <li>Closes the reader and connection when done</li>
+</ol>
+</div>
+
+<!-- ============ INSERT Example ============ -->
+<h3><span class="step-number">2</span> INSERT — Adding a New Row</h3>
+
+<p>Goal: Insert a new user into the database.</p>
+
+<div class="comparison">
+<div class="comparison-col">
+<div class="comparison-header header-ado">❌ Without Dapper (Pure ADO.NET)</div>
+<pre><span class="keyword">public int</span> InsertUser(<span class="type">User</span> user)
+{
+    <span class="keyword">string</span> connStr = <span class="string">"Server=...;"</span>;
+
+    <span class="keyword">using</span> (<span class="keyword">var</span> conn = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connStr))
+    {
+        conn.Open();  <span class="comment">// Manual open</span>
+
+        <span class="keyword">using</span> (<span class="keyword">var</span> cmd = <span class="keyword">new</span> <span class="type">SqlCommand</span>(
+            <span class="string">"INSERT INTO Users (Name, Email, Age, IsActive) "</span> +
+            <span class="string">"VALUES (@Name, @Email, @Age, @IsActive)"</span>,
+            conn))
+        {
+            <span class="comment">// Add each parameter one by one</span>
+            cmd.Parameters.AddWithValue(<span class="string">"@Name"</span>, user.Name);
+            cmd.Parameters.AddWithValue(<span class="string">"@Email"</span>, user.Email);
+            cmd.Parameters.AddWithValue(<span class="string">"@Age"</span>, user.Age);
+            cmd.Parameters.AddWithValue(<span class="string">"@IsActive"</span>, user.IsActive);
+
+            <span class="comment">// Execute — returns rows affected</span>
+            <span class="keyword">int</span> rowsAffected = cmd.ExecuteNonQuery();
+            <span class="keyword">return</span> rowsAffected;
+        }
+    }
+}</pre>
+</div>
+
+<div class="comparison-col">
+<div class="comparison-header header-dapper">✅ With Dapper</div>
+<pre><span class="keyword">public int</span> InsertUser(<span class="type">User</span> user)
+{
+    <span class="keyword">string</span> connStr = <span class="string">"Server=...;"</span>;
+
+    <span class="keyword">using</span> (<span class="keyword">var</span> conn = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connStr))
+    {
+        <span class="comment">// Pass the User object directly!</span>
+        <span class="comment">// Dapper auto-extracts properties as parameters.</span>
+        <span class="keyword">return</span> conn.Execute(
+            <span class="string">"INSERT INTO Users (Name, Email, Age, IsActive) "</span> +
+            <span class="string">"VALUES (@Name, @Email, @Age, @IsActive)"</span>,
+            user  <span class="comment">// Dapper maps properties to @parameters</span>
+        );
+    }
+}</pre>
+</div>
+</div>
+
+<div class="success-box">
+<strong>Notice:</strong> With Dapper you pass the <code>user</code> object directly! Dapper reads the <code>Name</code>, <code>Email</code>, <code>Age</code>, <code>IsActive</code> properties and automatically creates parameters with those names. The parameter names in SQL must match the property names.
+</div>
+
+<!-- ============ UPDATE Example ============ -->
+<h3><span class="step-number">3</span> UPDATE — Modifying Existing Data</h3>
+
+<div class="comparison">
+<div class="comparison-col">
+<div class="comparison-header header-ado">❌ Without Dapper</div>
+<pre><span class="keyword">public int</span> UpdateUserEmail(<span class="keyword">int</span> id, <span class="keyword">string</span> newEmail)
+{
+    <span class="keyword">string</span> connStr = <span class="string">"Server=...;"</span>;
+
+    <span class="keyword">using</span> (<span class="keyword">var</span> conn = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connStr))
+    {
+        conn.Open();
+
+        <span class="keyword">using</span> (<span class="keyword">var</span> cmd = <span class="keyword">new</span> <span class="type">SqlCommand</span>(
+            <span class="string">"UPDATE Users SET Email = @Email "</span> +
+            <span class="string">"WHERE Id = @Id"</span>, conn))
+        {
+            cmd.Parameters.AddWithValue(<span class="string">"@Email"</span>, newEmail);
+            cmd.Parameters.AddWithValue(<span class="string">"@Id"</span>, id);
+
+            <span class="keyword">return</span> cmd.ExecuteNonQuery();
+        }
+    }
+}</pre>
+</div>
+
+<div class="comparison-col">
+<div class="comparison-header header-dapper">✅ With Dapper</div>
+<pre><span class="keyword">public int</span> UpdateUserEmail(<span class="keyword">int</span> id, <span class="keyword">string</span> newEmail)
+{
+    <span class="keyword">string</span> connStr = <span class="string">"Server=...;"</span>;
+
+    <span class="keyword">using</span> (<span class="keyword">var</span> conn = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connStr))
+    {
+        <span class="keyword">return</span> conn.Execute(
+            <span class="string">"UPDATE Users SET Email = @Email "</span> +
+            <span class="string">"WHERE Id = @Id"</span>,
+            <span class="keyword">new</span> { Email = newEmail, Id = id }
+        );
+    }
+}</pre>
+</div>
+</div>
+
+<!-- ============ DELETE Example ============ -->
+<h3><span class="step-number">4</span> DELETE — Removing Data</h3>
+
+<div class="comparison">
+<div class="comparison-col">
+<div class="comparison-header header-ado">❌ Without Dapper</div>
+<pre><span class="keyword">public int</span> DeleteUser(<span class="keyword">int</span> id)
+{
+    <span class="keyword">string</span> connStr = <span class="string">"Server=...;"</span>;
+
+    <span class="keyword">using</span> (<span class="keyword">var</span> conn = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connStr))
+    {
+        conn.Open();
+
+        <span class="keyword">using</span> (<span class="keyword">var</span> cmd = <span class="keyword">new</span> <span class="type">SqlCommand</span>(
+            <span class="string">"DELETE FROM Users WHERE Id = @Id"</span>, conn))
+        {
+            cmd.Parameters.AddWithValue(<span class="string">"@Id"</span>, id);
+            <span class="keyword">return</span> cmd.ExecuteNonQuery();
+        }
+    }
+}</pre>
+</div>
+
+<div class="comparison-col">
+<div class="comparison-header header-dapper">✅ With Dapper</div>
+<pre><span class="keyword">public int</span> DeleteUser(<span class="keyword">int</span> id)
+{
+    <span class="keyword">string</span> connStr = <span class="string">"Server=...;"</span>;
+
+    <span class="keyword">using</span> (<span class="keyword">var</span> conn = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connStr))
+    {
+        <span class="keyword">return</span> conn.Execute(
+            <span class="string">"DELETE FROM Users WHERE Id = @Id"</span>,
+            <span class="keyword">new</span> { Id = id }
+        );
+    }
+}</pre>
+</div>
+</div>
+
+<!-- ============ Single Value Example ============ -->
+<h3><span class="step-number">5</span> ExecuteScalar — Getting a Single Value</h3>
+
+<p>Used for queries like <code>SELECT COUNT(*)</code>, <code>SELECT MAX(Price)</code> that return a single value.</p>
+
+<div class="comparison">
+<div class="comparison-col">
+<div class="comparison-header header-ado">❌ Without Dapper</div>
+<pre><span class="keyword">public int</span> GetUserCount()
+{
+    <span class="keyword">using</span> (<span class="keyword">var</span> conn = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connStr))
+    {
+        conn.Open();
+
+        <span class="keyword">using</span> (<span class="keyword">var</span> cmd = <span class="keyword">new</span> <span class="type">SqlCommand</span>(
+            <span class="string">"SELECT COUNT(*) FROM Users"</span>, conn))
+        {
+            <span class="comment">// ExecuteScalar returns object,</span>
+            <span class="comment">// must cast manually</span>
+            <span class="keyword">object</span> result = cmd.ExecuteScalar();
+            <span class="keyword">return</span> (<span class="keyword">int</span>)result;
+        }
+    }
+}</pre>
+</div>
+
+<div class="comparison-col">
+<div class="comparison-header header-dapper">✅ With Dapper</div>
+<pre><span class="keyword">public int</span> GetUserCount()
+{
+    <span class="keyword">using</span> (<span class="keyword">var</span> conn = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connStr))
+    {
+        <span class="comment">// Strongly typed — no casting needed!</span>
+        <span class="keyword">return</span> conn.ExecuteScalar&lt;<span class="keyword">int</span>&gt;(
+            <span class="string">"SELECT COUNT(*) FROM Users"</span>);
+    }
+}</pre>
+</div>
+</div>
+
+<!-- ============ Single Row Example ============ -->
+<h3><span class="step-number">6</span> Fetching a Single Row</h3>
+
+<div class="comparison">
+<div class="comparison-col">
+<div class="comparison-header header-ado">❌ Without Dapper</div>
+<pre><span class="keyword">public</span> <span class="type">User</span> GetUserById(<span class="keyword">int</span> id)
+{
+    <span class="keyword">using</span> (<span class="keyword">var</span> conn = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connStr))
+    {
+        conn.Open();
+
+        <span class="keyword">using</span> (<span class="keyword">var</span> cmd = <span class="keyword">new</span> <span class="type">SqlCommand</span>(
+            <span class="string">"SELECT * FROM Users WHERE Id = @Id"</span>, conn))
+        {
+            cmd.Parameters.AddWithValue(<span class="string">"@Id"</span>, id);
+
+            <span class="keyword">using</span> (<span class="keyword">var</span> reader = cmd.ExecuteReader())
+            {
+                <span class="keyword">if</span> (reader.Read())
+                {
+                    <span class="keyword">return new</span> <span class="type">User</span>
+                    {
+                        Id = reader.GetInt32(<span class="number">0</span>),
+                        Name = reader.GetString(<span class="number">1</span>),
+                        Email = reader.GetString(<span class="number">2</span>),
+                        Age = reader.GetInt32(<span class="number">3</span>),
+                        IsActive = reader.GetBoolean(<span class="number">4</span>)
+                    };
+                }
+                <span class="keyword">return null</span>;
+            }
+        }
+    }
+}</pre>
+</div>
+
+<div class="comparison-col">
+<div class="comparison-header header-dapper">✅ With Dapper</div>
+<pre><span class="keyword">public</span> <span class="type">User</span> GetUserById(<span class="keyword">int</span> id)
+{
+    <span class="keyword">using</span> (<span class="keyword">var</span> conn = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connStr))
+    {
+        <span class="comment">// QueryFirstOrDefault: returns one row or null</span>
+        <span class="keyword">return</span> conn.QueryFirstOrDefault&lt;<span class="type">User</span>&gt;(
+            <span class="string">"SELECT * FROM Users WHERE Id = @Id"</span>,
+            <span class="keyword">new</span> { Id = id }
+        );
+    }
+}</pre>
+</div>
+</div>
+
+<h4>Dapper's Query Variants</h4>
+
+<table>
+<thead>
+<tr><th>Method</th><th>When to Use</th><th>Behavior</th></tr>
+</thead>
+<tbody>
+<tr>
+    <td><code>Query&lt;T&gt;()</code></td>
+    <td>Multiple rows expected</td>
+    <td>Returns <code>IEnumerable&lt;T&gt;</code> — can have 0, 1, or many</td>
+</tr>
+<tr>
+    <td><code>QueryFirst&lt;T&gt;()</code></td>
+    <td>Expecting at least one row</td>
+    <td>Returns first row; <strong>throws</strong> if zero rows</td>
+</tr>
+<tr>
+    <td><code>QueryFirstOrDefault&lt;T&gt;()</code></td>
+    <td>One or zero rows expected</td>
+    <td>Returns first row or <code>null</code> if none</td>
+</tr>
+<tr>
+    <td><code>QuerySingle&lt;T&gt;()</code></td>
+    <td>Exactly one row expected</td>
+    <td>Throws if zero or more than one row</td>
+</tr>
+<tr>
+    <td><code>QuerySingleOrDefault&lt;T&gt;()</code></td>
+    <td>Zero or one row expected</td>
+    <td>Returns row or null; throws if more than one</td>
+</tr>
+<tr>
+    <td><code>ExecuteScalar&lt;T&gt;()</code></td>
+    <td>Single value (COUNT, SUM, etc.)</td>
+    <td>Returns one value strongly typed</td>
+</tr>
+<tr>
+    <td><code>Execute()</code></td>
+    <td>INSERT, UPDATE, DELETE</td>
+    <td>Returns rows affected (int)</td>
+</tr>
+</tbody>
+</table>
+
+<!-- ============================================ -->
+<h2 id="section7">7. Async Methods — QueryAsync, ExecuteAsync</h2>
+
+<p>Modern applications (especially web APIs) use <strong>asynchronous</strong> methods to improve scalability. Both SqlClient and Dapper provide async versions of every method.</p>
+
+<div class="info-box">
+<strong>Why Async Matters:</strong> When your web API is waiting for a database query (which takes time), a synchronous method <em>blocks the thread</em> — it can't do anything else. Async methods <em>free up the thread</em> to handle other requests while waiting. On a busy server, this dramatically increases how many users you can serve simultaneously.
+</div>
+
+<!-- ============ Async SELECT ============ -->
+<h3><span class="step-number">1</span> Async SELECT with ExecuteReaderAsync</h3>
+
+<div class="comparison">
+<div class="comparison-col">
+<div class="comparison-header header-ado">❌ Without Dapper (Async ADO.NET)</div>
+<pre><span class="keyword">public async</span> <span class="type">Task&lt;List&lt;User&gt;&gt;</span> GetUsersAsync()
+{
+    <span class="keyword">var</span> users = <span class="keyword">new</span> <span class="type">List&lt;User&gt;</span>();
+
+    <span class="keyword">using</span> (<span class="keyword">var</span> conn = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connStr))
+    {
+        <span class="comment">// Async open</span>
+        <span class="keyword">await</span> conn.OpenAsync();
+
+        <span class="keyword">using</span> (<span class="keyword">var</span> cmd = <span class="keyword">new</span> <span class="type">SqlCommand</span>(
+            <span class="string">"SELECT * FROM Users"</span>, conn))
+        {
+            <span class="comment">// Async execute reader</span>
+            <span class="keyword">using</span> (<span class="keyword">var</span> reader = <span class="keyword">await</span> cmd.ExecuteReaderAsync())
+            {
+                <span class="comment">// Async read each row</span>
+                <span class="keyword">while</span> (<span class="keyword">await</span> reader.ReadAsync())
+                {
+                    users.Add(<span class="keyword">new</span> <span class="type">User</span>
+                    {
+                        Id = reader.GetInt32(<span class="number">0</span>),
+                        Name = reader.GetString(<span class="number">1</span>),
+                        Email = reader.GetString(<span class="number">2</span>),
+                        Age = reader.GetInt32(<span class="number">3</span>),
+                        IsActive = reader.GetBoolean(<span class="number">4</span>)
+                    });
+                }
+            }
+        }
+    }
+    <span class="keyword">return</span> users;
+}</pre>
+</div>
+
+<div class="comparison-col">
+<div class="comparison-header header-dapper">✅ With Dapper (QueryAsync)</div>
+<pre><span class="keyword">public async</span> <span class="type">Task&lt;List&lt;User&gt;&gt;</span> GetUsersAsync()
+{
+    <span class="keyword">using</span> (<span class="keyword">var</span> conn = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connStr))
+    {
+        <span class="comment">// QueryAsync — fully async, all in one call</span>
+        <span class="keyword">var</span> result = <span class="keyword">await</span> conn.QueryAsync&lt;<span class="type">User</span>&gt;(
+            <span class="string">"SELECT * FROM Users"</span>);
+
+        <span class="keyword">return</span> result.ToList();
+    }
+}</pre>
+</div>
+</div>
+
+<!-- ============ Async INSERT ============ -->
+<h3><span class="step-number">2</span> Async INSERT with ExecuteNonQueryAsync</h3>
+
+<div class="comparison">
+<div class="comparison-col">
+<div class="comparison-header header-ado">❌ Without Dapper</div>
+<pre><span class="keyword">public async</span> <span class="type">Task&lt;int&gt;</span> InsertUserAsync(<span class="type">User</span> user)
+{
+    <span class="keyword">using</span> (<span class="keyword">var</span> conn = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connStr))
+    {
+        <span class="keyword">await</span> conn.OpenAsync();
+
+        <span class="keyword">using</span> (<span class="keyword">var</span> cmd = <span class="keyword">new</span> <span class="type">SqlCommand</span>(
+            <span class="string">"INSERT INTO Users (Name, Email, Age, IsActive) "</span> +
+            <span class="string">"VALUES (@Name, @Email, @Age, @IsActive)"</span>, conn))
+        {
+            cmd.Parameters.AddWithValue(<span class="string">"@Name"</span>, user.Name);
+            cmd.Parameters.AddWithValue(<span class="string">"@Email"</span>, user.Email);
+            cmd.Parameters.AddWithValue(<span class="string">"@Age"</span>, user.Age);
+            cmd.Parameters.AddWithValue(<span class="string">"@IsActive"</span>, user.IsActive);
+
+            <span class="comment">// Async execute</span>
+            <span class="keyword">return await</span> cmd.ExecuteNonQueryAsync();
+        }
+    }
+}</pre>
+</div>
+
+<div class="comparison-col">
+<div class="comparison-header header-dapper">✅ With Dapper (ExecuteAsync)</div>
+<pre><span class="keyword">public async</span> <span class="type">Task&lt;int&gt;</span> InsertUserAsync(<span class="type">User</span> user)
+{
+    <span class="keyword">using</span> (<span class="keyword">var</span> conn = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connStr))
+    {
+        <span class="keyword">return await</span> conn.ExecuteAsync(
+            <span class="string">"INSERT INTO Users (Name, Email, Age, IsActive) "</span> +
+            <span class="string">"VALUES (@Name, @Email, @Age, @IsActive)"</span>,
+            user);
+    }
+}</pre>
+</div>
+</div>
+
+<h3>All Dapper Async Methods</h3>
+
+<table>
+<thead>
+<tr><th>Dapper Async Method</th><th>Sync Version</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td><code>QueryAsync&lt;T&gt;</code></td><td>Query&lt;T&gt;</td><td>Returns multiple rows asynchronously</td></tr>
+<tr><td><code>QueryFirstAsync&lt;T&gt;</code></td><td>QueryFirst&lt;T&gt;</td><td>Returns first row; throws if none</td></tr>
+<tr><td><code>QueryFirstOrDefaultAsync&lt;T&gt;</code></td><td>QueryFirstOrDefault&lt;T&gt;</td><td>Returns first row or null</td></tr>
+<tr><td><code>QuerySingleAsync&lt;T&gt;</code></td><td>QuerySingle&lt;T&gt;</td><td>Expects exactly one row</td></tr>
+<tr><td><code>QuerySingleOrDefaultAsync&lt;T&gt;</code></td><td>QuerySingleOrDefault&lt;T&gt;</td><td>Zero or one row</td></tr>
+<tr><td><code>ExecuteAsync</code></td><td>Execute</td><td>Runs INSERT/UPDATE/DELETE</td></tr>
+<tr><td><code>ExecuteScalarAsync&lt;T&gt;</code></td><td>ExecuteScalar&lt;T&gt;</td><td>Returns a single value</td></tr>
+<tr><td><code>QueryMultipleAsync</code></td><td>QueryMultiple</td><td>Handles multiple result sets</td></tr>
+</tbody>
+</table>
+
+<!-- ============================================ -->
+<h2 id="section8">8. What Dapper Does Internally (Behind the Scenes)</h2>
+
+<p>This is key to truly understanding Dapper. When you call <code>connection.Query&lt;User&gt;()</code>, Dapper is <strong>internally using the same SqlClient methods</strong> you would have used manually.</p>
+
+<p>Let's look at exactly what happens when you call a Dapper method, line by line.</p>
+
+<h3>Inside <code>conn.Query&lt;User&gt;(...)</code></h3>
+
+<div class="comparison">
+<div class="comparison-col">
+<div class="comparison-header header-dapper">✅ Your Dapper Code (What You Write)</div>
+<pre><span class="keyword">using</span> (<span class="keyword">var</span> conn = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connStr))
+{
+    <span class="keyword">var</span> users = conn.Query&lt;<span class="type">User</span>&gt;(
+        <span class="string">"SELECT * FROM Users WHERE Age &gt; @Age"</span>,
+        <span class="keyword">new</span> { Age = <span class="number">18</span> }
+    );
+}
+
+<span class="comment">// Just 3-4 lines!</span></pre>
+</div>
+
+<div class="comparison-col">
+<div class="comparison-header header-internal">🔍 What Dapper Does Internally</div>
+<pre><span class="comment">// Roughly equivalent to this:</span>
+<span class="keyword">using</span> (<span class="keyword">var</span> conn = <span class="keyword">new</span> <span class="type">SqlConnection</span>(connStr))
+{
+    <span class="comment">// 1. Auto-open connection if closed</span>
+    <span class="keyword">if</span> (conn.State != <span class="type">ConnectionState</span>.Open)
+        conn.Open();
+
+    <span class="comment">// 2. Create SqlCommand using SqlClient</span>
+    <span class="keyword">using</span> (<span class="keyword">var</span> cmd = conn.CreateCommand())
+    {
+        cmd.CommandText = 
+            <span class="string">"SELECT * FROM Users WHERE Age &gt; @Age"</span>;
+
+        <span class="comment">// 3. Use REFLECTION to read properties</span>
+        <span class="comment">//    from anonymous object { Age = 18 }</span>
+        <span class="comment">// 4. For each property, create SqlParameter</span>
+        <span class="keyword">var</span> p = cmd.CreateParameter();
+        p.ParameterName = <span class="string">"@Age"</span>;
+        p.Value = <span class="number">18</span>;
+        cmd.Parameters.Add(p);
+
+        <span class="comment">// 5. Execute reader (SqlClient method)</span>
+        <span class="keyword">using</span> (<span class="keyword">var</span> reader = cmd.ExecuteReader())
+        {
+            <span class="comment">// 6. Use IL generation to create</span>
+            <span class="comment">//    a super-fast mapper for User type</span>
+            <span class="comment">//    (cached for next time!)</span>
+            <span class="keyword">var</span> mapper = GetOrCreateMapper&lt;<span class="type">User</span>&gt;(reader);
+
+            <span class="keyword">var</span> results = <span class="keyword">new</span> <span class="type">List&lt;User&gt;</span>();
+
+            <span class="comment">// 7. Loop and map each row</span>
+            <span class="keyword">while</span> (reader.Read())
+            {
+                <span class="type">User</span> user = mapper(reader);
+                results.Add(user);
+            }
+
+            <span class="keyword">return</span> results;
+        }
+    }
+}</pre>
+</div>
+</div>
+
+<div class="key-takeaway">
+<h3>🎯 The Most Important Insight</h3>
+<p><strong>Dapper is NOT a replacement for SqlClient.</strong> Dapper <strong>uses</strong> SqlClient internally!</p>
+<p>When you call <code>conn.Query&lt;User&gt;()</code>, Dapper calls <code>cmd.ExecuteReader()</code> behind the scenes — the same <code>ExecuteReader</code> method that belongs to <code>SqlCommand</code> from <code>Microsoft.Data.SqlClient</code>.</p>
+<p>Dapper is a <strong>thin wrapper</strong> that automates the boring parts:</p>
+<ul>
+    <li>✅ Opens the connection if needed</li>
+    <li>✅ Creates the command</li>
+    <li>✅ Adds parameters from your object</li>
+    <li>✅ Executes the SQL using SqlClient's <code>ExecuteReader</code> / <code>ExecuteNonQuery</code></li>
+    <li>✅ Maps the resulting columns to your C# properties</li>
+    <li>✅ Closes everything properly</li>
+</ul>
+<p>You could do all of this yourself — Dapper just does it faster and with less code.</p>
+</div>
+
+<h3>Side-by-Side: Every Internal Step Revealed</h3>
+
+<table>
+<thead>
+<tr>
+    <th>Dapper Line</th>
+    <th>What It Internally Calls in SqlClient</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td><code>conn.Query&lt;User&gt;(sql, param)</code></td>
+    <td>
+        • <code>conn.Open()</code><br>
+        • <code>conn.CreateCommand()</code><br>
+        • <code>cmd.Parameters.Add(...)</code> for each property<br>
+        • <code>cmd.ExecuteReader()</code><br>
+        • Loops with <code>reader.Read()</code><br>
+        • Uses reflection/IL to map columns to <code>User</code> properties
+    </td>
+</tr>
+<tr>
+    <td><code>conn.Execute(sql, param)</code></td>
+    <td>
+        • <code>conn.Open()</code><br>
+        • <code>conn.CreateCommand()</code><br>
+        • <code>cmd.Parameters.Add(...)</code> for each property<br>
+        • <code>cmd.ExecuteNonQuery()</code>
+    </td>
+</tr>
+<tr>
+    <td><code>conn.ExecuteScalar&lt;int&gt;(sql)</code></td>
+    <td>
+        • <code>conn.Open()</code><br>
+        • <code>cmd.ExecuteScalar()</code><br>
+        • Casts result to <code>int</code>
+    </td>
+</tr>
+<tr>
+    <td><code>conn.QueryAsync&lt;User&gt;(sql, param)</code></td>
+    <td>
+        • <code>conn.OpenAsync()</code><br>
+        • <code>cmd.ExecuteReaderAsync()</code><br>
+        • <code>reader.ReadAsync()</code><br>
+        • Maps asynchronously
+    </td>
+</tr>
+<tr>
+    <td><code>conn.ExecuteAsync(sql, param)</code></td>
+    <td>
+        • <code>conn.OpenAsync()</code><br>
+        • <code>cmd.ExecuteNonQueryAsync()</code>
+    </td>
+</tr>
+</tbody>
+</table>
+
+<h3>Dapper Uses IDbConnection, Not SqlConnection Specifically</h3>
+
+<p>Here's another important detail: Dapper's extension methods are defined on <code>IDbConnection</code> (the ADO.NET interface), NOT on <code>SqlConnection</code> specifically.</p>
+
+<pre><span class="comment">// Dapper's actual method signature (simplified):</span>
+<span class="keyword">public static</span> <span class="type">IEnumerable&lt;T&gt;</span> Query&lt;T&gt;(
+    <span class="keyword">this</span> <span class="type">IDbConnection</span> connection,  <span class="comment">// ← The key!</span>
+    <span class="keyword">string</span> sql,
+    <span class="keyword">object</span> param = <span class="keyword">null</span>)
+{
+    <span class="comment">// ... implementation using IDbConnection methods</span>
+}</pre>
+
+<p>Because <code>SqlConnection</code>, <code>NpgsqlConnection</code>, and <code>OracleConnection</code> all implement <code>IDbConnection</code>, the <strong>same Dapper code works with all of them</strong>. That's how Dapper achieves database-independence.</p>
+
+<!-- ============================================ -->
+<h2 id="section9">9. Answering Your Specific Questions</h2>
+
+<div class="info-box">
+<h4><span class="question-icon">?</span>Question 1: "cmd.ExecuteNonQuery, cmd.ExecuteReader — these are provided by SqlClient only, right?"</h4>
+<p><strong>✅ YES — 100% correct!</strong></p>
+<p>These methods are defined by ADO.NET (the contract in <code>IDbCommand</code>), and <code>Microsoft.Data.SqlClient</code> provides the actual working implementation for SQL Server.</p>
+<ul>
+    <li><code>ExecuteNonQuery</code> → Runs INSERT/UPDATE/DELETE, returns rows affected</li>
+    <li><code>ExecuteReader</code> → Runs SELECT, gives you a data reader</li>
+    <li><code>ExecuteScalar</code> → Runs query that returns a single value</li>
+</ul>
+<p>All of these belong to <code>SqlCommand</code>, which comes from <code>Microsoft.Data.SqlClient</code>.</p>
+</div>
+
+<div class="info-box">
+<h4><span class="question-icon">?</span>Question 2: "Whatever methods SqlClient is providing, are those part of ADO.NET also or is it something different?"</h4>
+<p><strong>✅ They are part of ADO.NET!</strong></p>
+<p>Here's the relationship:</p>
+<ul>
+    <li>ADO.NET (built into .NET) defines the <strong>contract</strong> — "every Command class must have ExecuteNonQuery, ExecuteReader, ExecuteScalar."</li>
+    <li>SqlClient <strong>implements</strong> that contract specifically for SQL Server.</li>
+    <li>Npgsql <strong>implements</strong> the same contract for PostgreSQL.</li>
+    <li>OracleClient <strong>implements</strong> the same contract for Oracle.</li>
+</ul>
+<p>So the <em>method names</em> are defined by ADO.NET, but the <em>actual working code behind them</em> is provided by each database-specific driver.</p>
+</div>
+
+<div class="info-box">
+<h4><span class="question-icon">?</span>Question 3: "Without Dapper also, with these SqlClient commands we can go, right?"</h4>
+<p><strong>✅ ABSOLUTELY YES!</strong></p>
+<p>SqlClient alone gives you everything you need. Dapper is <strong>purely a convenience layer</strong>. You use Dapper because it:</p>
+<ul>
+    <li>Reduces your code by 70-80%</li>
+    <li>Automatically maps database columns to your C# properties</li>
+    <li>Handles parameters through objects instead of one-by-one</li>
+    <li>Is nearly as fast as raw ADO.NET</li>
+    <li>Works with any database (not just SQL Server)</li>
+</ul>
+<p>But nothing <em>forces</em> you to use Dapper. Many enterprise applications use pure ADO.NET for maximum control.</p>
+</div>
+
+<!-- ============================================ -->
+<h2 id="section10">10. Summary Table &amp; Final Takeaway</h2>
+
+<h3>The Three Layers at a Glance</h3>
+
+<table>
+<thead>
+<tr>
+    <th>Layer</th>
+    <th>What It Is</th>
+    <th>What It Provides</th>
+    <th>Required?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td><strong>ADO.NET</strong><br>(System.Data)</td>
+    <td>Built-in .NET contracts (interfaces)</td>
+    <td><code>IDbConnection</code>, <code>IDbCommand</code>, <code>IDataReader</code>, <code>IDbTransaction</code>, <code>IDbDataParameter</code></td>
+    <td>✅ Always available (built in)</td>
+</tr>
+<tr>
+    <td><strong>SqlClient / Npgsql / etc.</strong></td>
+    <td>Actual database driver implementations</td>
+    <td><code>SqlConnection</code>, <code>SqlCommand</code>, <code>ExecuteNonQuery</code>, <code>ExecuteReader</code>, <code>ExecuteScalar</code>, transactions, parameter collections</td>
+    <td>✅ Required (you can't connect without this)</td>
+</tr>
+<tr>
+    <td><strong>Dapper</strong></td>
+    <td>Optional helper library (micro-ORM)</td>
+    <td>Extension methods: <code>Query</code>, <code>Execute</code>, <code>QueryAsync</code>, <code>ExecuteAsync</code>, automatic mapping, easy parameters</td>
+    <td>❌ Optional — just saves you code</td>
+</tr>
+</tbody>
+</table>
+
+<h3>Which Approach to Choose?</h3>
+
+<table>
+<thead>
+<tr><th>Approach</th><th>Pros</th><th>Cons</th><th>Best For</th></tr>
+</thead>
+<tbody>
+<tr>
+    <td><strong>Pure ADO.NET</strong><br>(SqlClient only)</td>
+    <td>✅ Fast<br>✅ Full control<br>✅ No extra dependencies</td>
+    <td>❌ Very verbose<br>❌ Lots of boilerplate<br>❌ Manual mapping error-prone</td>
+    <td>Legacy apps, niche scenarios, learning</td>
+</tr>
+<tr>
+    <td><strong>ADO.NET + Dapper</strong></td>
+    <td>✅ Fast (nearly as fast as raw ADO.NET)<br>✅ Minimal code<br>✅ Auto-mapping<br>✅ You still write SQL (full control)</td>
+    <td>⚠️ Small learning curve<br>⚠️ You still write SQL manually</td>
+    <td>Most modern apps, performance-critical systems</td>
+</tr>
+<tr>
+    <td><strong>Entity Framework Core</strong><br>(full ORM)</td>
+    <td>✅ Auto-generates SQL<br>✅ LINQ support<br>✅ Migrations<br>✅ Change tracking</td>
+    <td>❌ Slower than Dapper<br>❌ Hides SQL (hard to optimize)<br>❌ More complex</td>
+    <td>Rapid development, prototyping, CRUD apps</td>
+</tr>
+</tbody>
+</table>
+
+<h3>The Final Truth</h3>
+
+<div class="key-takeaway">
+<h3>🏁 Everything You Need to Remember</h3>
+<ol>
+    <li><strong>ADO.NET</strong> = The .NET standard/contract for database access (built-in). Just interfaces — no actual code.</li>
+    <li><strong>Microsoft.Data.SqlClient</strong> = The real implementation that lets your app talk to SQL Server. Provides <code>SqlConnection</code>, <code>SqlCommand</code>, <code>ExecuteNonQuery</code>, <code>ExecuteReader</code>, etc. <strong>You cannot connect to SQL Server without this (or an equivalent).</strong></li>
+    <li><strong>Dapper</strong> = A tiny convenience library that sits on top of SqlClient. It <strong>does not replace SqlClient</strong> — it <strong>uses SqlClient internally</strong>. It just saves you from writing the repetitive mapping and parameter code.</li>
+</ol>
+<p><strong>In short:</strong> You always need ADO.NET + a driver like SqlClient. Dapper is optional icing on the cake.</p>
+<p><strong>When you call <code>conn.Query&lt;User&gt;(sql)</code></strong>, Dapper internally calls <code>cmd.ExecuteReader()</code> from SqlClient — they work together, not against each other.</p>
+</div>
+
+<h3>Your Clarity Checklist ✅</h3>
+
+<ul>
+    <li>✅ ADO.NET is a built-in .NET standard (not a package)</li>
+    <li>✅ SqlClient provides actual SQL Server connectivity</li>
+    <li>✅ <code>ExecuteNonQuery</code>, <code>ExecuteReader</code>, <code>ExecuteScalar</code> are from SqlClient (implementing ADO.NET contracts)</li>
+    <li>✅ You can build apps using only SqlClient — Dapper is optional</li>
+    <li>✅ Dapper is a micro-ORM that wraps ADO.NET to reduce boilerplate</li>
+    <li>✅ Dapper uses SqlClient internally (they're partners, not competitors)</li>
+    <li>✅ Dapper works with any database that has an ADO.NET driver</li>
+</ul>
+
+<div class="footer">
+<p>ADO.NET, Microsoft.Data.SqlClient &amp; Dapper — Complete Reference Guide</p>
+</div>
+
+</div>
+</body>
+</html>

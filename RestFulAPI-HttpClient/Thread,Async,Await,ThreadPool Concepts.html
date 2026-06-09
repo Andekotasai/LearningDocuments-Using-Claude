@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Behind the Scenes: Threads, Tasks &amp; async/await — Edition IV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:        #f4ede1;
+    --paper-deep:   #ebe1cf;
+    --ink:          #1f1a14;
+    --ink-soft:     #4a3f2f;
+    --accent:       #b8410e;
+    --accent-deep:  #8a2f06;
+    --thread:       #2b5d4f;
+    --task:         #5a3a82;
+    --rule:         #cbbfa8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(184,65,14,0.04), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(43,93,79,0.04), transparent 40%);
+    color: var(--ink);
+    font-family: 'Fraunces', Georgia, serif;
+    line-height: 1.7;
+    font-size: 18px;
+    padding: 60px 20px 120px;
+  }
+
+  .wrap { max-width: 920px; margin: 0 auto; }
+
+  .masthead {
+    border-top: 4px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    padding: 24px 0 16px;
+    margin-bottom: 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  h1.title {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 30px 0 18px;
+  }
+
+  h1.title em { font-style: italic; font-weight: 300; color: var(--accent); }
+
+  .standfirst {
+    font-size: 1.25rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    max-width: 700px;
+    margin-bottom: 50px;
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  .toc {
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    padding: 32px 36px;
+    margin-bottom: 70px;
+    position: relative;
+  }
+
+  .toc::before {
+    content: "Contents";
+    position: absolute;
+    top: -12px;
+    left: 24px;
+    background: var(--paper);
+    padding: 0 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .toc ol { list-style: none; counter-reset: toc; }
+
+  .toc li {
+    counter-increment: toc;
+    padding: 8px 0;
+    border-bottom: 1px dotted var(--rule);
+    display: flex;
+    align-items: baseline;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+  }
+
+  .toc li:last-child { border-bottom: none; }
+
+  .toc li::before {
+    content: counter(toc, decimal-leading-zero);
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+    margin-right: 16px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .toc a { color: var(--ink); text-decoration: none; flex: 1; transition: color 0.2s; }
+  .toc a:hover { color: var(--accent); }
+
+  section { margin-bottom: 80px; }
+
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    line-height: 1.15;
+    margin: 60px 0 8px;
+    letter-spacing: -0.015em;
+  }
+
+  h2 .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-right: 12px;
+    vertical-align: 0.25em;
+  }
+
+  h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1.35rem;
+    margin: 36px 0 12px;
+    color: var(--ink);
+    font-style: italic;
+  }
+
+  h4 {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    margin: 28px 0 10px;
+  }
+
+  p { margin-bottom: 16px; }
+
+  p strong, li strong {
+    font-weight: 600;
+    color: var(--ink);
+    background: linear-gradient(transparent 60%, rgba(184,65,14,0.18) 60%);
+    padding: 0 2px;
+  }
+
+  em.term { font-style: italic; color: var(--accent-deep); font-weight: 500; }
+
+  ul, ol { margin: 12px 0 20px 24px; }
+  li { margin-bottom: 8px; }
+
+  .lead::first-letter {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: 4.8rem;
+    float: left;
+    line-height: 0.85;
+    margin: 8px 10px -4px 0;
+    color: var(--accent);
+  }
+
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: rgba(184,65,14,0.06);
+    padding: 20px 24px;
+    margin: 24px 0;
+    font-size: 0.98rem;
+  }
+
+  .callout.analogy { border-left-color: var(--thread); background: rgba(43,93,79,0.07); }
+  .callout.warning { border-left-color: #a67c00; background: rgba(166,124,0,0.08); }
+  .callout.key { border-left-color: var(--task); background: rgba(90,58,130,0.07); }
+
+  .callout-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--accent-deep);
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .callout.analogy .callout-label { color: var(--thread); }
+  .callout.warning .callout-label  { color: #8a6500; }
+  .callout.key .callout-label      { color: var(--task); }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    background: var(--paper-deep);
+    padding: 2px 6px;
+    border-radius: 2px;
+    color: var(--accent-deep);
+    border: 1px solid var(--rule);
+  }
+
+  pre {
+    background: #1f1a14;
+    color: #f4ede1;
+    padding: 24px 28px;
+    overflow-x: auto;
+    margin: 24px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    border-radius: 2px;
+    position: relative;
+  }
+
+  pre::before {
+    content: attr(data-lang);
+    position: absolute;
+    top: 8px;
+    right: 14px;
+    font-size: 10px;
+    color: #b8a886;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  .kw   { color: #e8a87c; }
+  .str  { color: #c8e6a4; }
+  .com  { color: #7a6f5a; font-style: italic; }
+  .fn   { color: #f4d35e; }
+  .num  { color: #f8c4b4; }
+  .typ  { color: #87ceeb; }
+
+  .diagram {
+    margin: 32px 0;
+    padding: 28px;
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    text-align: center;
+  }
+
+  .diagram-caption {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 14px;
+    font-style: italic;
+  }
+
+  .diagram svg { max-width: 100%; height: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+  }
+
+  th {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 12px 14px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  td {
+    padding: 14px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+
+  tr:nth-child(even) td { background: rgba(203,191,168,0.18); }
+
+  /* ============ NEW: FLOW DIAGRAM STYLES ============ */
+  
+  .flow-container {
+    background: #1f1a14;
+    color: #f4ede1;
+    padding: 28px;
+    margin: 28px 0;
+    border-radius: 4px;
+    overflow-x: auto;
+  }
+
+  .flow-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #e8a87c;
+    margin-bottom: 18px;
+    font-weight: 700;
+  }
+
+  .step-tracker {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 24px;
+    margin: 24px 0;
+  }
+
+  .step-tracker h4 {
+    margin-top: 0;
+    color: var(--accent-deep);
+  }
+
+  .step-row {
+    display: flex;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px dotted var(--rule);
+    align-items: flex-start;
+  }
+
+  .step-row:last-child { border-bottom: none; }
+
+  .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 12px;
+    min-width: 36px;
+    padding-top: 3px;
+  }
+
+  .step-text {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    flex: 1;
+  }
+
+  .step-thread {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--thread);
+    background: rgba(43,93,79,0.1);
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-weight: 600;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+
+  /* Side-by-side code blocks for parent/child/subchild */
+  .code-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin: 28px 0;
+  }
+
+  .code-card {
+    background: #1f1a14;
+    color: #f4ede1;
+    padding: 18px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.65;
+    border-radius: 3px;
+    position: relative;
+    border-top: 3px solid var(--accent);
+  }
+
+  .code-card.parent  { border-top-color: #e8a87c; }
+  .code-card.child   { border-top-color: #c8e6a4; }
+  .code-card.sub     { border-top-color: #87ceeb; }
+
+  .code-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #b8a886;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 760px) {
+    .code-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Arrow annotations */
+  .arrow-note {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: #e8a87c;
+    margin: 6px 0 6px 4px;
+    line-height: 1.4;
+    display: block;
+  }
+
+  .endmark {
+    text-align: center;
+    margin-top: 80px;
+    padding-top: 40px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .endmark-symbol {
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem;
+    color: var(--accent);
+    letter-spacing: 0.5em;
+  }
+
+  .endmark-text {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-top: 12px;
+  }
+
+  /* ====== Propagation flow stack ====== */
+  .big-rule {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 36px 40px;
+    margin: 40px 0;
+    border-radius: 4px;
+    position: relative;
+  }
+
+  .big-rule::before {
+    content: "THE RULE";
+    position: absolute;
+    top: -10px;
+    left: 24px;
+    background: var(--accent);
+    color: var(--paper);
+    padding: 4px 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    font-weight: 700;
+  }
+
+  .big-rule p {
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .big-rule em {
+    color: #e8a87c;
+    font-style: italic;
+  }
+
+  .flow-stack {
+    margin: 36px 0;
+    padding: 0;
+  }
+
+  .layer {
+    background: var(--paper-deep);
+    border: 2px solid var(--ink);
+    padding: 18px 22px;
+    margin: 0 auto;
+    position: relative;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+
+  .layer.l-main      { background: #fef3d9; max-width: 720px; }
+  .layer.l-parent    { background: #ffdfc8; max-width: 600px; }
+  .layer.l-child     { background: #d6ecc7; max-width: 480px; }
+  .layer.l-subchild  { background: #c4dff0; max-width: 360px; }
+
+  .layer-label {
+    position: absolute;
+    top: -10px;
+    left: 18px;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 3px 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    font-weight: 700;
+  }
+
+  .layer-content {
+    margin-top: 6px;
+    line-height: 1.6;
+  }
+
+  .arrow-down-big {
+    width: 4px;
+    height: 36px;
+    background: var(--accent);
+    margin: 0 auto;
+    position: relative;
+  }
+  .arrow-down-big::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    left: -8px;
+    width: 0; height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 12px solid var(--accent);
+  }
+
+  .arrow-up-big {
+    width: 4px;
+    height: 36px;
+    background: var(--thread);
+    margin: 0 auto;
+    position: relative;
+  }
+  .arrow-up-big::after {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: -8px;
+    width: 0; height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-bottom: 12px solid var(--thread);
+  }
+
+  .arrow-label-big {
+    text-align: center;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin: 6px 0;
+  }
+
+  .verdict {
+    margin: 36px 0;
+    padding: 24px 28px;
+    border-radius: 4px;
+    border: 2px solid var(--ink);
+  }
+
+  .verdict.pool {
+    background: rgba(43,93,79,0.1);
+    border-color: var(--thread);
+  }
+
+  .verdict.continue {
+    background: rgba(184,65,14,0.1);
+    border-color: var(--accent);
+  }
+
+  .verdict-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .verdict.pool .verdict-title { color: var(--thread); }
+  .verdict.continue .verdict-title { color: var(--accent-deep); }
+
+  .scenarios {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin: 32px 0;
+  }
+
+  .scenario {
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    padding: 24px;
+    border-radius: 3px;
+  }
+
+  .scenario h4 {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    margin-bottom: 14px;
+    font-weight: 700;
+    margin-top: 0;
+  }
+
+  .scenario.good { border-top: 4px solid var(--thread); }
+  .scenario.bad  { border-top: 4px solid var(--accent); }
+
+  .scenario p { font-size: 14px; line-height: 1.55; }
+
+  @media (max-width: 760px) {
+    .scenarios { grid-template-columns: 1fr; }
+    .layer { max-width: 100% !important; }
+  }
+
+  @media (max-width: 600px) {
+    body { font-size: 16px; padding: 30px 16px 80px; }
+    .toc { padding: 28px 22px; }
+    .lead::first-letter { font-size: 3.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <span><strong>Vol. IV</strong> · Expanded Edition</span>
+    <span>Concurrency Unpacked</span>
+  </header>
+
+  <h1 class="title">Behind the Scenes of <em>Threads, Tasks,</em> async &amp; await</h1>
+
+  <p class="standfirst">
+    This edition builds on the previous ones. It keeps the foundations but adds the deeper questions you actually asked while reading — how cores really share work, what time-slicing means, the difference between CPU-bound and I/O-bound work and which tool fits each, how state machines store memory across awaits, how async calls flow up through layers of methods (parent → child → subchild) and back again, and the simple high-level rule for when a thread reaches the pool versus when it keeps running. Read slowly. Each idea is built from the previous one.
+  </p>
+
+  <nav class="toc">
+    <ol>
+      <li><a href="#sec-foundation">Foundation — How a Program Even Runs</a></li>
+      <li><a href="#sec-process">Process vs. Thread</a></li>
+      <li><a href="#sec-thread">What a Thread Really Is</a></li>
+      <li><a href="#sec-timeslice">Time-Slicing — Carefully Explained</a></li>
+      <li><a href="#sec-cores">Cores, Threads, and How the OS Shares Them</a></li>
+      <li><a href="#sec-memory">Stack and Heap — Where They Actually Live</a></li>
+      <li><a href="#sec-creation">How Threads Get Created in Your Code</a></li>
+      <li><a href="#sec-threadpool">The Thread Pool</a></li>
+      <li><a href="#sec-blocking">CPU-Bound vs. I/O-Bound — and Why It Matters</a></li>
+      <li><a href="#sec-task">Task — A Handle to Future Work</a></li>
+      <li><a href="#sec-async">async — The Keyword That Rewrites Your Method</a></li>
+      <li><a href="#sec-statemachine">The State Machine — Where Variables Survive</a></li>
+      <li><a href="#sec-await">await — The Pause Bookmark</a></li>
+      <li><a href="#sec-getasync">What http.GetAsync Actually Does</a></li>
+      <li><a href="#sec-flow">Parent → Child → SubChild: The Full Async Flow</a></li>
+      <li><a href="#sec-fireforget">When You Forget the await — The "Fire and Forget" Trap</a></li>
+      <li><a href="#sec-propagation">The High-Level View — How await Propagates Up the Call Chain</a></li>
+      <li><a href="#sec-myths">Common Myths &amp; Pitfalls</a></li>
+    </ol>
+  </nav>
+
+<!-- ========== 1. FOUNDATION ========== -->
+<section id="sec-foundation">
+  <h2><span class="num">01</span>Foundation — How a Program Even Runs</h2>
+
+  <p class="lead">Before we talk about anything fancy, here is the bedrock: when a program runs, it lives in a <em class="term">process</em>, and at least one <em class="term">thread</em> inside that process actually executes its instructions, one line at a time.</p>
+
+  <p>Think of a process as a private room your program owns. The room has its own memory and its own identity. Inside the room, threads are the workers who actually do the work. The room itself doesn't compute — the workers do.</p>
+
+  <div class="callout analogy">
+    <span class="callout-label">Analogy</span>
+    <p>A restaurant is a process. The cooks inside are threads. The building doesn't cook food — the cooks do.</p>
+  </div>
+</section>
+
+<!-- ========== 2. PROCESS vs THREAD ========== -->
+<section id="sec-process">
+  <h2><span class="num">02</span>Process vs. Thread</h2>
+
+  <table>
+    <thead><tr><th>Process</th><th>Thread</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>An entire running program — its own memory.</td>
+        <td>A path of execution <em>inside</em> a process.</td>
+      </tr>
+      <tr>
+        <td>Heavy. Expensive to create.</td>
+        <td>Lighter. Many can live in one process.</td>
+      </tr>
+      <tr>
+        <td>Two processes can't see each other's memory.</td>
+        <td>All threads in one process share memory.</td>
+      </tr>
+      <tr>
+        <td>Example: Chrome and Spotify are different processes.</td>
+        <td>Example: Inside Spotify, one thread plays audio while another handles clicks.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ========== 3. THREAD ========== -->
+<section id="sec-thread">
+  <h2><span class="num">03</span>What a Thread Really Is</h2>
+
+  <p>A thread is the smallest unit of execution the OS can schedule onto a CPU core. Each thread has its own:</p>
+
+  <ul>
+    <li><strong>Call stack</strong> — a stack of "I'm currently inside method X, and X called Y, and Y called Z." Each function call pushes a new frame; each return pops one off.</li>
+    <li><strong>Program counter</strong> — a pointer to the exact next instruction to execute.</li>
+    <li><strong>Registers</strong> — tiny CPU storage holding values currently being computed.</li>
+  </ul>
+
+  <p>What it <em>shares</em> with sibling threads in the same process: the heap (where objects live), open files, network connections, and global variables.</p>
+</section>
+
+<!-- ========== 4. TIME SLICING (NEW & EXPANDED) ========== -->
+<section id="sec-timeslice">
+  <h2><span class="num">04</span>Time-Slicing — Carefully Explained</h2>
+
+  <p>This is the part most beginners misread, so let me state it very plainly:</p>
+
+  <div class="callout key">
+    <span class="callout-label">The rule</span>
+    <p><strong>A "time slice" is a slice of TIME, not a slice of the thread.</strong> The thread stays whole — one thread, one identity, one stack. What gets divided is <em>the CPU core's time</em> over the next few milliseconds.</p>
+  </div>
+
+  <p>Imagine one TV and four kids who all want to watch different shows. You don't cut the kids into pieces, and you don't cut the TV into pieces. Instead: Kid 1 watches for 10 minutes, then Kid 2 for 10 minutes, and so on. The <strong>TV's time</strong> is shared. Each kid is whole.</p>
+
+  <p>Same with threads:</p>
+  <ul>
+    <li>Each thread is whole. One stack, one identity.</li>
+    <li>Each CPU core's time gets cut into slices — usually 1 to 100 milliseconds each.</li>
+    <li>Every slice, the core runs one thread.</li>
+    <li>When the slice ends, the OS pauses that thread, saves its program counter / registers / stack pointer into a small structure in RAM, and loads a different thread to run for the next slice.</li>
+  </ul>
+
+  <div class="flow-container">
+<div class="flow-title">One CPU core, over time</div>
+<pre style="background:none;padding:0;color:inherit;font-size:12px;">
+────────────────────────────────────────────────────────►  (time)
+
+[Thread A][Thread B][Thread C][Thread A][Thread D][Thread B][Thread A]...
+  5ms      5ms      5ms       5ms       5ms       5ms       5ms
+
+Each thread stays whole. The CORE's time is what's divided.
+</pre>
+  </div>
+
+  <h3>"Doesn't switching slow things down?"</h3>
+
+  <p>A context switch takes about 1–5 microseconds (millionths of a second). A time slice is 10–100 milliseconds (thousandths of a second). So the switching overhead is roughly <strong>0.05%</strong> of the time — almost nothing.</p>
+
+  <p>And the OS doesn't switch threads constantly. It only switches when one of these happens:</p>
+
+  <ol>
+    <li>The current thread's slice ends after a meaningful chunk of work.</li>
+    <li>The current thread voluntarily releases the CPU because it's waiting for something (disk, network, sleep).</li>
+    <li>A higher-priority thread needs to run.</li>
+  </ol>
+
+  <p>Case 2 is huge. <strong>Most threads spend most of their time waiting, not computing.</strong> When a thread is waiting, the OS happily switches to one with actual work — using time that would otherwise be wasted. <em>Time-slicing isn't a slowdown; it's what makes a modern multitasking computer possible at all.</em></p>
+
+  <div class="callout warning">
+    <span class="callout-label">Important — switching is NOT swapping</span>
+    <p>Context switching happens in RAM and costs microseconds. <em>Swapping</em> is something different — that's when the OS pushes memory to the SSD because RAM is full, and it costs milliseconds (1000× slower). Normal multithreading doesn't involve swapping. The two have similar names but are very different operations.</p>
+  </div>
+</section>
+
+<!-- ========== 5. CORES & THREADS (NEW) ========== -->
+<section id="sec-cores">
+  <h2><span class="num">05</span>Cores, Threads, and How the OS Shares Them</h2>
+
+  <p>A common question: <em>"If my CPU has 8 cores, how many threads can each core handle?"</em></p>
+
+  <p>The answer surprises people. There's no fixed limit — a single core can take turns running thousands of threads. But the question hides two different ideas, so let me separate them clearly:</p>
+
+  <table>
+    <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>How many threads can a core physically execute at the exact same instant?</td>
+        <td>1 (or 2 with hyperthreading / SMT)</td>
+      </tr>
+      <tr>
+        <td>How many threads can a core handle over time by rotating?</td>
+        <td>Thousands</td>
+      </tr>
+      <tr>
+        <td>Who decides which thread gets the core right now?</td>
+        <td>The OS scheduler</td>
+      </tr>
+      <tr>
+        <td>Who creates threads?</td>
+        <td>Programs (and the OS / runtime on their behalf). <strong>Not cores.</strong> Cores just run whichever threads they're given.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>What it looks like with 2 cores and 3 apps</h3>
+
+  <p>Suppose you have 2 cores and you've opened a browser, Spotify, and your .NET app. Each app is one process. <strong>But each process has many threads inside it</strong> — they're created by the app's own startup code and by libraries:</p>
+
+  <ul>
+    <li>Browser process: roughly 20–40 threads (renderer per tab, network, GPU, etc.)</li>
+    <li>Spotify process: roughly 15–25 threads (UI, audio, network, downloads, etc.)</li>
+    <li>Your .NET app: roughly 10 threads (main, GC, finalizer, thread pool workers, etc.)</li>
+  </ul>
+
+  <p>So you might have <strong>50+ threads total across the three processes</strong>. Yet your machine feels smooth, because of one critical fact:</p>
+
+  <div class="callout key">
+    <span class="callout-label">The saving grace</span>
+    <p>At any given instant, <strong>almost all of those threads are asleep</strong>, waiting for something (network data, user clicks, the next audio buffer, a timer). Usually only 1–4 threads actively want CPU at any moment.</p>
+  </div>
+
+  <p>So with 2 cores and 3–4 "actively wanting" threads, the OS:</p>
+  <ol>
+    <li>Picks the 2 highest-priority threads and runs each on a core.</li>
+    <li>If a thread voluntarily sleeps (audio thread finishes pushing its buffer in 1 ms, then sleeps for 20 ms), the core picks up the next ready thread.</li>
+    <li>Time-slicing kicks in only when there are <em>more demanding threads than cores</em> — and only then do threads have to share CPU time.</li>
+  </ol>
+
+  <p>So in practice, with 2 cores and 3 apps, you mostly have <strong>true parallel execution with very little switching</strong>. The system only feels slow when many things genuinely want CPU at the same time — like running a heavy build while watching a video while a browser tab runs lots of JavaScript.</p>
+
+  <h3>Why does performance drop when many things are open?</h3>
+
+  <p>When your computer feels sluggish, the cause is usually one of these — and "thread switching" is rarely the main one:</p>
+
+  <ol>
+    <li><strong>CPU contention.</strong> Too many threads actually want CPU, so each gets a smaller slice. This is the biggest cause for compute-heavy work.</li>
+    <li><strong>RAM exhaustion → swapping.</strong> RAM fills up; the OS shuffles memory to the SSD. This is the most painful kind of slowdown — programs feel frozen.</li>
+    <li><strong>Cache pollution.</strong> Each CPU core has tiny built-in cache memory. When threads keep switching, each thread's cached data gets evicted by others, so they have to keep refetching from RAM.</li>
+    <li><strong>Disk / network / GPU contention.</strong> Sometimes the CPU is fine but something else is the bottleneck.</li>
+  </ol>
+
+  <p>Open Task Manager and watch CPU, Memory, and Disk percentages. The one near 100% is your real bottleneck.</p>
+</section>
+
+<!-- ========== 6. MEMORY ========== -->
+<section id="sec-memory">
+  <h2><span class="num">06</span>Stack and Heap — Where They Actually Live</h2>
+
+  <p>Short answer: <strong>both stack and heap live in RAM.</strong> Not on the SSD.</p>
+
+  <p>When a program runs, the OS gives it a chunk of RAM. Inside that chunk, there are different regions:</p>
+
+  <ul>
+    <li><strong>Stack</strong> — organized like a stack of plates. Stores function call frames and local variables. Each thread has <em>its own</em> stack (usually about 1 MB). Memory is reclaimed automatically when a function returns.</li>
+    <li><strong>Heap</strong> — for objects whose size or lifetime can't be predicted. Stores objects and arrays. Shared by all threads in the process. Memory stays alive until the garbage collector cleans it up (in .NET) or is freed manually (in C/C++).</li>
+  </ul>
+
+  <p>The SSD only enters the picture during swapping, which only happens if RAM is full. Under normal conditions, all your stack and heap operations are pure RAM work.</p>
+</section>
+
+<!-- ========== 7. THREAD CREATION (NEW SECTION) ========== -->
+<section id="sec-creation">
+  <h2><span class="num">07</span>How Threads Get Created in Your Code</h2>
+
+  <p>Threads don't appear by magic. <strong>Every thread in a process exists because some code, somewhere, ran an instruction that created it.</strong> You may not have written that instruction yourself — it might be hidden in a library — but it exists.</p>
+
+  <h3>The direct way: <code>new Thread(...)</code></h3>
+
+<pre data-lang="C#"><code><span class="com">// Create a new thread that will run the PlayAudio method</span>
+Thread audioThread = <span class="kw">new</span> Thread(PlayAudio);
+
+<span class="com">// Actually start it running</span>
+audioThread.<span class="fn">Start</span>();</code></pre>
+
+  <p>Two lines. After <code>Start()</code> the process has one more thread, running in parallel with everything else. This is the most explicit way to create a thread.</p>
+
+  <h3>The modern way: <code>Task.Run</code> (uses the thread pool)</h3>
+
+<pre data-lang="C#"><code>Task.<span class="fn">Run</span>(() =&gt; DoSomeWork());</code></pre>
+
+  <p>This is how most modern code does it. It hands the work to the thread pool, which uses an already-existing pool worker. Cheaper than creating a fresh thread.</p>
+
+  <h3>Where do all the "invisible" threads come from?</h3>
+
+  <p>A .NET process you launch typically has 10+ threads, even if you only wrote a few lines of code. They come from:</p>
+
+  <table>
+    <thead><tr><th>Source</th><th>Who creates the thread</th></tr></thead>
+    <tbody>
+      <tr><td>The main thread</td><td>The OS creates it automatically when the process starts.</td></tr>
+      <tr><td>Garbage collector thread, finalizer thread</td><td>The .NET runtime creates them automatically.</td></tr>
+      <tr><td>Thread pool workers</td><td>The .NET runtime creates them on first use of the pool.</td></tr>
+      <tr><td>Library threads (audio, HTTP, etc.)</td><td>The libraries you use create them inside their code.</td></tr>
+      <tr><td>Your own threads</td><td>You create them with <code>new Thread()</code> or <code>Task.Run</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout key">
+    <span class="callout-label">The truth</span>
+    <p>A process starts with <strong>just one thread</strong> (the main thread, created by the OS). The program's own startup code, libraries, and the runtime then create more threads as needed. <strong>The thread count changes over time</strong> as threads are created and destroyed.</p>
+  </div>
+</section>
+
+<!-- ========== 8. THREAD POOL ========== -->
+<section id="sec-threadpool">
+  <h2><span class="num">08</span>The Thread Pool</h2>
+
+  <p>A <em class="term">thread pool</em> is a pre-built collection of reusable worker threads, managed by the runtime. Instead of creating a new thread for every job, you hand the work to the pool, and a free worker picks it up.</p>
+
+  <div class="callout analogy">
+    <span class="callout-label">Analogy</span>
+    <p>A coffee shop doesn't hire a new barista per customer. It keeps four baristas on staff. When orders come in, whoever is free grabs the next ticket. That's the thread pool.</p>
+  </div>
+
+  <p>Inside the pool:</p>
+  <ul>
+    <li>A set of pre-created threads sitting idle, waiting.</li>
+    <li>A work queue where jobs get dropped.</li>
+    <li>A manager that hands jobs to free threads and grows/shrinks the pool when needed.</li>
+  </ul>
+
+  <p>Creating a thread costs about 1 MB of memory and a few milliseconds. Pulling a worker from the pool costs nanoseconds. That's why modern code uses the pool for short-lived work.</p>
+
+  <div class="callout warning">
+    <span class="callout-label">Watch out for</span>
+    <p>If you give the pool a job that blocks (e.g. a 10-second sleep), that worker is unavailable to anyone else for those 10 seconds. Block enough workers and the pool runs dry. This is called <em>thread pool starvation</em>, and async/await exists largely to prevent it.</p>
+  </div>
+</section>
+
+<!-- ========== 9. BLOCKING vs NON-BLOCKING ========== -->
+<section id="sec-blocking">
+  <h2><span class="num">09</span>CPU-Bound vs. I/O-Bound &mdash; and Why It Matters</h2>
+
+  <p class="lead">This is the hidden idea that explains <em>why</em> async/await exists at all. Every piece of work your program does falls into one of two categories, based on <strong>what's actually slowing it down</strong>. Before we get to blocking and non-blocking, we need to understand this distinction clearly.</p>
+
+  <h3>The two categories</h3>
+
+  <p>The word <em>bound</em> means <em>limited by</em>. So:</p>
+
+  <ul>
+    <li><strong>CPU-bound work</strong> &mdash; the CPU is the bottleneck. The work is slow because there are lots of calculations to do.</li>
+    <li><strong>I/O-bound work</strong> &mdash; something <em>outside</em> the CPU is the bottleneck. The CPU is mostly idle, waiting for an external resource (disk, network, database, user) to respond.</li>
+  </ul>
+
+  <div class="callout analogy">
+    <span class="callout-label">Analogy</span>
+    <p>Imagine two tasks at your desk:</p>
+    <p><strong>Task 1 &mdash; Solving a hard math problem by hand.</strong> Your brain is the bottleneck. You're constantly thinking, writing, calculating. To go faster you'd need a faster brain (or more brains in parallel). This is <strong>CPU-bound</strong>.</p>
+    <p><strong>Task 2 &mdash; Waiting for a friend to email you back.</strong> Your brain is doing nothing. You're just refreshing your inbox. Getting a faster brain wouldn't help &mdash; what you need is for your friend to reply sooner. This is <strong>I/O-bound</strong>.</p>
+    <p>The question is: <em>who is causing the delay?</em> If it's your own thinking, CPU-bound. If it's something outside you, I/O-bound.</p>
+  </div>
+
+  <h3>Real-world examples</h3>
+
+  <table>
+    <thead><tr><th>CPU-bound</th><th>I/O-bound</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>The CPU is actively crunching &mdash; math, sorting, image processing.</td>
+        <td>You're waiting for something &mdash; disk, network, database, user input.</td>
+      </tr>
+      <tr>
+        <td>A thread is genuinely busy.</td>
+        <td>A thread is doing nothing &mdash; just standing there.</td>
+      </tr>
+      <tr>
+        <td>More cores = faster.</td>
+        <td>Fewer wasted threads = faster.</td>
+      </tr>
+      <tr>
+        <td>
+          Calculating prime numbers up to a billion.<br>
+          Resizing or filtering an image.<br>
+          Encrypting a large file.<br>
+          Compressing a video.<br>
+          Parsing a huge JSON document.<br>
+          Running a machine-learning prediction.<br>
+          Sorting 10 million items.
+        </td>
+        <td>
+          Calling an HTTP API (<code>http.GetAsync</code>).<br>
+          Reading a file from disk.<br>
+          Querying a database.<br>
+          Reading from a network socket.<br>
+          Reading from a serial port or sensor.<br>
+          Waiting for the user to click.<br>
+          Calling <code>Thread.Sleep</code>.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>How to tell them apart</h3>
+
+  <p>Ask yourself this single question:</p>
+
+  <div class="callout key">
+    <span class="callout-label">The test</span>
+    <p>&ldquo;If I gave this code a CPU that's 10&times; faster, would the task finish 10&times; faster?&rdquo;</p>
+    <p>If <strong>yes</strong>, it's CPU-bound &mdash; the work was genuinely held back by computation speed.<br>If <strong>no</strong>, it's I/O-bound &mdash; the bottleneck was something the CPU has no control over.</p>
+  </div>
+
+  <table>
+    <thead><tr><th>Task</th><th>10&times; faster CPU helps?</th><th>Type</th></tr></thead>
+    <tbody>
+      <tr><td>Calculate the 1,000,000th prime number</td><td>Yes &mdash; math is faster</td><td>CPU-bound</td></tr>
+      <tr><td>Download a 500 MB file from the internet</td><td>No &mdash; network speed limits it</td><td>I/O-bound</td></tr>
+      <tr><td>Resize a 4K image</td><td>Yes &mdash; pixels processed faster</td><td>CPU-bound</td></tr>
+      <tr><td>Query a database for a row</td><td>No &mdash; database response time dominates</td><td>I/O-bound</td></tr>
+      <tr><td>Encrypt a password with bcrypt</td><td>Yes &mdash; hashing is computation</td><td>CPU-bound</td></tr>
+      <tr><td>Read a 1 GB file from SSD</td><td>No &mdash; SSD read speed is the limit</td><td>I/O-bound</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Why this distinction matters &mdash; different tools for each</h3>
+
+  <p>The category determines <strong>which tool you reach for</strong> to make things faster:</p>
+
+  <h4>CPU-bound work &rarr; use parallelism (more cores)</h4>
+
+  <p>To speed up CPU-bound work, you need more computation per second. Split the work across multiple threads, each running on a separate core.</p>
+
+<pre data-lang="C#"><code><span class="com">// CPU-bound: split work across threads</span>
+Parallel.<span class="fn">ForEach</span>(images, image =&gt; <span class="fn">Resize</span>(image));
+
+<span class="com">// Or with Task.Run for one big calculation:</span>
+Task&lt;<span class="typ">long</span>&gt; t1 = Task.<span class="fn">Run</span>(() =&gt; <span class="fn">CalculatePrimes</span>(<span class="num">0</span>, <span class="num">5_000_000</span>));
+Task&lt;<span class="typ">long</span>&gt; t2 = Task.<span class="fn">Run</span>(() =&gt; <span class="fn">CalculatePrimes</span>(<span class="num">5_000_000</span>, <span class="num">10_000_000</span>));
+<span class="typ">long</span> total = (<span class="kw">await</span> t1) + (<span class="kw">await</span> t2);</code></pre>
+
+  <p><code>Task.Run</code> is the right tool here &mdash; it puts the work on a thread pool worker, which the OS schedules onto a free core. With 8 cores, you can do up to 8&times; the work in the same time.</p>
+
+  <h4>I/O-bound work &rarr; use async/await (no extra threads needed)</h4>
+
+  <p>For I/O-bound work, more threads don't help. The bottleneck isn't the CPU; throwing more threads at it just creates threads that all sit idle. What you want is to <strong>not waste threads on waiting at all</strong>. That's exactly what async/await does:</p>
+
+<pre data-lang="C#"><code><span class="com">// I/O-bound: use async/await</span>
+<span class="typ">string</span> data = <span class="kw">await</span> httpClient.<span class="fn">GetStringAsync</span>(url);</code></pre>
+
+  <p>No thread sits and waits. The OS handles the wait. When the response comes back, any free thread can pick up the continuation. You can handle thousands of simultaneous I/O operations with just a few threads.</p>
+
+  <h3>Common mistakes</h3>
+
+  <div class="callout warning">
+    <span class="callout-label">Mistake 1 &mdash; Using async/await for CPU-bound work</span>
+    <p>Marking a heavy calculation method <code>async</code> doesn't help. There's no <code>await</code> waiting on I/O &mdash; the loop still runs on the calling thread and blocks it. To make CPU-bound work non-blocking, push it to a pool thread with <code>Task.Run</code>, or split it across cores with <code>Parallel.For</code>.</p>
+  </div>
+
+  <div class="callout warning">
+    <span class="callout-label">Mistake 2 &mdash; Using Task.Run for I/O-bound work</span>
+    <p>Wrapping <code>httpClient.GetStringAsync(url)</code> in a <code>Task.Run</code> is the opposite mistake. The HTTP call is already non-blocking. Wrapping it just steals an extra pool thread to babysit the call &mdash; a thread that does nothing but wait. Just <code>await</code> the call directly.</p>
+  </div>
+
+  <div class="callout warning">
+    <span class="callout-label">Mistake 3 &mdash; Thinking more threads = more speed</span>
+    <p>Some beginners think &ldquo;I'll spin up 100 threads to call this API 100 times in parallel &mdash; 100&times; faster!&rdquo; For I/O-bound work, those 100 threads mostly sit idle. The bottleneck is the network and the remote server, not threads. The right approach: kick off 100 async tasks and <code>await Task.WhenAll(...)</code>. Almost no threads needed; the OS handles the waits in parallel.</p>
+  </div>
+
+  <h3>Mixed workloads</h3>
+
+  <p>Real apps usually mix both kinds of work in a single operation:</p>
+
+<pre data-lang="C#"><code><span class="kw">async</span> Task <span class="fn">ProcessOrderAsync</span>(<span class="typ">int</span> orderId) {
+    Order order = <span class="kw">await</span> db.<span class="fn">GetOrderAsync</span>(orderId);   <span class="com">// I/O-bound</span>
+    <span class="typ">decimal</span> tax = <span class="fn">CalculateTaxes</span>(order);            <span class="com">// CPU-bound</span>
+    <span class="kw">await</span> db.<span class="fn">SaveAsync</span>(order);                      <span class="com">// I/O-bound</span>
+}</code></pre>
+
+  <p>Good design uses the right tool for each piece. The database calls use async/await (no thread wasted). If <code>CalculateTaxes</code> is fast, just call it normally. If it's heavy, wrap it in <code>Task.Run</code> to push it off the calling thread &mdash; especially important in UI apps where the main thread must stay responsive.</p>
+
+  <h3>Practical clues for identifying a task</h3>
+
+  <p>If you're not sure which kind a task is, look for these clues:</p>
+  <ul>
+    <li><strong>Method names hint at it.</strong> <code>GetAsync</code>, <code>ReadAsync</code>, <code>QueryAsync</code>, <code>SaveAsync</code> are usually I/O-bound. <code>Calculate</code>, <code>Compute</code>, <code>Compress</code>, <code>Encode</code>, <code>Parse</code> are usually CPU-bound.</li>
+    <li><strong>Check CPU usage while it runs.</strong> If a core is at 100%, it's CPU-bound. If the CPU is mostly idle but the task is slow, it's I/O-bound.</li>
+    <li><strong>Think about where the data is.</strong> If your code needs to <em>go somewhere</em> to get it (network, disk, database, another process), the trip is I/O. If the data is already in memory and you just transform it, that work is CPU.</li>
+  </ul>
+
+  <h3>Now &mdash; back to blocking vs non-blocking</h3>
+
+  <p>With this distinction clear, we can understand <em>blocking</em>. If a thread calls a web API <strong>synchronously</strong>, it sits frozen for ~200 ms while the network does its thing:</p>
+  <ul>
+    <li>It still holds ~1 MB of stack memory.</li>
+    <li>It's counted as &ldquo;busy&rdquo; by the pool.</li>
+    <li>No other job can use it.</li>
+  </ul>
+
+  <p>This is <em class="term">blocking</em>. The thread is alive but doing zero useful work. The work itself is I/O-bound &mdash; the CPU has nothing to do anyway &mdash; but the thread is held captive. Multiply this by hundreds of concurrent requests on a server, and you exhaust the pool.</p>
+
+  <p>The <em>non-blocking</em> idea is simple: when a thread hits a waiting point, let it <strong>let go</strong> &mdash; release back to the pool &mdash; and only resume once the result is ready. <strong>Tasks, async, and await are the machinery that makes this possible.</strong></p>
+
+  <h3>The simple summary table</h3>
+
+  <table>
+    <thead><tr><th></th><th>CPU-bound</th><th>I/O-bound</th></tr></thead>
+    <tbody>
+      <tr><td>Bottleneck</td><td>Computation speed</td><td>Waiting for external resource</td></tr>
+      <tr><td>CPU usage during work</td><td>High (100% of a core)</td><td>Low (often idle)</td></tr>
+      <tr><td>Speeds up with more cores?</td><td>Yes</td><td>No</td></tr>
+      <tr><td>Best tool in .NET</td><td><code>Task.Run</code>, <code>Parallel.For</code></td><td><code>async</code>/<code>await</code></td></tr>
+      <tr><td>Example</td><td>Image resizing</td><td>HTTP API call</td></tr>
+      <tr><td>Mental test</td><td>Would a faster CPU help?</td><td>Would a faster network/disk help?</td></tr>
+    </tbody>
+  </table>
+
+  <p>If you understand this distinction, you instantly know which technique to reach for. <strong>CPU-bound? Parallelism. I/O-bound? Async/await. Mixed? Use both, appropriately.</strong></p>
+</section>
+
+<!-- ========== 10. TASK ========== -->
+<section id="sec-task">
+  <h2><span class="num">10</span>Task — A Handle to Future Work</h2>
+
+  <p>A <em class="term">Task</em> is an object that represents <strong>a piece of work happening or about to happen</strong>, plus a slot for its eventual result.</p>
+
+  <p>A Task is <strong>not</strong> a thread. Sometimes a thread is involved in running it; sometimes no thread is involved at all (for I/O tasks during the wait).</p>
+
+  <h3>What's inside a Task object?</h3>
+
+  <ul>
+    <li><strong>Status</strong> — Running, WaitingForResult, RanToCompletion, Faulted, Canceled.</li>
+    <li><strong>Result slot</strong> — empty until completion.</li>
+    <li><strong>Continuation list</strong> — code to run after the task completes.</li>
+    <li><strong>Exception slot</strong> — captures errors from the work.</li>
+  </ul>
+
+  <h3>Two kinds of tasks</h3>
+
+<pre data-lang="C#"><code><span class="com">// CPU-bound — runs on a pool thread</span>
+Task&lt;<span class="typ">int</span>&gt; t = Task.<span class="fn">Run</span>(() =&gt; ComputeBigSum());
+
+<span class="com">// I/O-bound — usually NO thread during the wait</span>
+Task&lt;<span class="typ">string</span>&gt; t = httpClient.<span class="fn">GetStringAsync</span>(url);</code></pre>
+
+  <div class="callout key">
+    <span class="callout-label">Key insight</span>
+    <p>For I/O tasks, <em>literally no thread is doing the waiting</em>. The waiting is handed off to the operating system, which uses low-level mechanisms (I/O completion ports on Windows, epoll on Linux) to notify the runtime when data arrives. Only then does the runtime grab a thread to continue your code.</p>
+  </div>
+</section>
+
+<!-- ========== 11. ASYNC ========== -->
+<section id="sec-async">
+  <h2><span class="num">11</span>async — The Keyword That Rewrites Your Method</h2>
+
+  <div class="callout">
+    <span class="callout-label">The real meaning of async</span>
+    <p>The <code>async</code> keyword <strong>does almost nothing at runtime</strong>. Its real job is to tell the <em>compiler</em>: "Please rewrite this method so it can be paused and resumed." It enables <code>await</code> to be used inside.</p>
+  </div>
+
+  <p>Critically: <strong><code>async</code> does NOT spawn a thread.</strong> It does not run anything in parallel by itself. A method marked <code>async</code> starts running on the calling thread, just like any other method. A different thread may pick it up <em>only after</em> an <code>await</code> on truly asynchronous work.</p>
+</section>
+
+<!-- ========== 12. STATE MACHINE (EXPANDED) ========== -->
+<section id="sec-statemachine">
+  <h2><span class="num">12</span>The State Machine — Where Variables Survive</h2>
+
+  <p>This is the heart of how async actually works. Once you understand this section, everything else will click.</p>
+
+  <h3>The problem we're solving</h3>
+
+  <p>Consider this method:</p>
+
+<pre data-lang="C#"><code><span class="kw">public async</span> Task <span class="fn">ChildMethod</span>() {
+    <span class="typ">int</span> counter = <span class="num">5</span>;
+    <span class="kw">var</span> data = <span class="kw">await</span> http.<span class="fn">GetAsync</span>(<span class="str">"https://..."</span>);
+    Console.<span class="fn">WriteLine</span>(counter);  <span class="com">// we need counter here!</span>
+}</code></pre>
+
+  <p>Look at <code>counter</code>. It's a local variable. Normally locals live on the <strong>call stack</strong>, which is destroyed when the method returns.</p>
+
+  <p>But this method needs to <em>pause</em> at <code>await</code> and <em>resume later</em>. During the pause, the stack frame is gone. If <code>counter</code> lived only on the stack, it would be destroyed during the wait. When we resume, <code>counter</code> would be lost.</p>
+
+  <p>So how do we keep local variables alive across an await?</p>
+
+  <h3>The solution — move locals to the heap</h3>
+
+  <p>The compiler creates a hidden object — the <strong>state machine</strong> — that lives on the heap and holds all the locals as fields. Now the variables survive even when the stack frame is gone.</p>
+
+  <p>The original method:</p>
+
+<pre data-lang="C# (what you write)"><code><span class="kw">public async</span> Task <span class="fn">ChildMethod</span>() {
+    <span class="typ">int</span> counter = <span class="num">5</span>;
+    <span class="kw">var</span> data = <span class="kw">await</span> http.<span class="fn">GetAsync</span>(<span class="str">"https://..."</span>);
+    Console.<span class="fn">WriteLine</span>(counter);
+}</code></pre>
+
+  <p>Becomes, conceptually:</p>
+
+<pre data-lang="C# (what the compiler generates)"><code><span class="kw">class</span> <span class="typ">ChildStateMachine</span> {           <span class="com">// lives on the HEAP</span>
+    <span class="kw">public</span> <span class="typ">int</span> state;                  <span class="com">// the bookmark</span>
+    <span class="kw">public</span> <span class="typ">int</span> counter;                <span class="com">// local, now on heap</span>
+    <span class="kw">public</span> TaskAwaiter awaiter;          <span class="com">// info about what we wait on</span>
+
+    <span class="kw">public void</span> <span class="fn">MoveNext</span>() {
+        <span class="kw">if</span> (state == <span class="num">0</span>) {
+            counter = <span class="num">5</span>;
+            <span class="kw">var</span> task = http.<span class="fn">GetAsync</span>(<span class="str">"https://..."</span>);
+            awaiter = task.<span class="fn">GetAwaiter</span>();
+
+            <span class="kw">if</span> (!awaiter.IsCompleted) {
+                state = <span class="num">1</span>;                  <span class="com">// bookmark</span>
+                awaiter.<span class="fn">OnCompleted</span>(MoveNext);  <span class="com">// "call me back"</span>
+                <span class="kw">return</span>;                      <span class="com">// EXIT</span>
+            }
+        }
+
+        <span class="kw">if</span> (state == <span class="num">1</span>) {
+            <span class="kw">var</span> data = awaiter.<span class="fn">GetResult</span>();
+            Console.<span class="fn">WriteLine</span>(counter);     <span class="com">// counter still here!</span>
+        }
+    }
+}</code></pre>
+
+  <p>Three things to notice:</p>
+  <ol>
+    <li><code>counter</code> is now a <strong>field on the heap object</strong>, not a stack variable.</li>
+    <li><code>state</code> is a bookmark: 0 = "haven't started yet", 1 = "resume after the await".</li>
+    <li><code>MoveNext()</code> contains your original code, chopped into chunks separated by each await.</li>
+  </ol>
+
+  <div class="callout analogy">
+    <span class="callout-label">Analogy</span>
+    <p>You're cooking, and the doorbell rings. You can't keep cooking, but you don't want to lose your place. So you <strong>write down on a notepad</strong>: "I'm on step 3 — adding salt. Water is boiling. Vegetables chopped." You walk away. <em>Anyone</em> can later read the notepad and pick up where you left off — even a different cook.<br><br>The original cook = the original thread. The notepad on the counter = the state machine object on the heap. The other cook = a different thread that resumes the work.</p>
+  </div>
+</section>
+
+<!-- ========== 13. AWAIT ========== -->
+<section id="sec-await">
+  <h2><span class="num">13</span>await — The Pause Bookmark</h2>
+
+  <p>Here's exactly what <code>await someTask</code> does, step by step:</p>
+
+  <ol>
+    <li><strong>Check if the task is already done.</strong> If yes, just take the result and keep running. No pause.</li>
+    <li><strong>If not done</strong>, register a continuation: "When you finish, call my <code>MoveNext</code>."</li>
+    <li><strong>Save the bookmark</strong> (<code>state = 1</code>) so we know where to resume.</li>
+    <li><strong>Return to the caller.</strong> The current method exits. The current thread is now free.</li>
+    <li><strong>Time passes.</strong> The OS handles the I/O. No thread of yours is waiting.</li>
+    <li><strong>When the task completes</strong>, the registered callback fires. The runtime grabs <em>some</em> thread (often a pool worker, possibly a different one from before) and calls <code>MoveNext</code>.</li>
+    <li><strong><code>MoveNext</code> reads the bookmark</strong>, jumps to the right chunk, and continues execution. All locals are still there because they live on the heap object.</li>
+  </ol>
+
+  <div class="callout key">
+    <span class="callout-label">The mental shortcut for await</span>
+    <p>Read <code>var name = await FetchNameAsync();</code> as: <em>"Start FetchNameAsync. When it finishes, please continue running my code from this line onward. In the meantime, I release the thread."</em></p>
+  </div>
+</section>
+
+<!-- ========== 14. GET ASYNC (NEW) ========== -->
+<section id="sec-getasync">
+  <h2><span class="num">14</span>What http.GetAsync Actually Does</h2>
+
+  <p>A surprise that catches everyone: <code>http.GetAsync(url)</code> does <strong>NOT</strong> wait for the HTTP response. It returns almost instantly.</p>
+
+  <p>Internally, it does this:</p>
+  <ol>
+    <li>Builds the HTTP request.</li>
+    <li>Opens a socket and sends the request bytes.</li>
+    <li>Tells the OS: "Please notify me when a response arrives on this socket."</li>
+    <li>Creates a Task in the "incomplete" state.</li>
+    <li><strong>Returns that Task immediately.</strong></li>
+  </ol>
+
+  <p>All of that takes microseconds. The Task is just a handle to the eventual response. The actual waiting is done by the OS in the background.</p>
+
+  <p>So in our state machine code earlier, the line <code>var task = http.GetAsync("https://...")</code> does NOT block. The thread continues to the next line right away. It then asks <code>IsCompleted</code>, which is false (because the request just started), so it registers the callback and exits.</p>
+
+  <div class="callout key">
+    <span class="callout-label">The core trick</span>
+    <p>Async I/O doesn't make threads wait faster. It makes <em>no thread wait at all</em>. The wait is delegated to the operating system. Your thread is free during the entire network round-trip.</p>
+  </div>
+</section>
+
+<!-- ========== 15. FULL FLOW (NEW & MAIN ATTRACTION) ========== -->
+<section id="sec-flow">
+  <h2><span class="num">15</span>Parent → Child → SubChild: The Full Async Flow</h2>
+
+  <p class="lead">This is the section you asked for. We have three classes calling each other. We'll trace exactly what happens when the thread reaches an await deep inside, and how it bubbles back up through the layers. We'll do it twice — once with await everywhere, once with a missing await.</p>
+
+  <h3>The three classes</h3>
+
+<div class="code-grid">
+
+<div class="code-card parent">
+<div class="code-label">Parent.cs</div>
+<pre style="margin:0; background:none; padding:0; font-size:11px;">async Task DoParentWork() {
+  Console.WriteLine("P1: starting");
+
+  await child.DoChildWork();
+  <span class="arrow-note">↑ calls Child, awaits result</span>
+
+  Console.WriteLine("P2: done");
+}</pre>
+</div>
+
+<div class="code-card child">
+<div class="code-label">Child.cs</div>
+<pre style="margin:0; background:none; padding:0; font-size:11px;">async Task DoChildWork() {
+  Console.WriteLine("C1: starting");
+
+  await sub.DoSubWork();
+  <span class="arrow-note">↑ calls SubChild, awaits</span>
+
+  Console.WriteLine("C2: done");
+}</pre>
+</div>
+
+<div class="code-card sub">
+<div class="code-label">SubChild.cs</div>
+<pre style="margin:0; background:none; padding:0; font-size:11px;">async Task DoSubWork() {
+  Console.WriteLine("S1: starting");
+
+  await http.GetAsync(url);
+  <span class="arrow-note">↑ network call — pauses here</span>
+
+  Console.WriteLine("S2: done");
+}</pre>
+</div>
+
+</div>
+
+  <h3>Visualizing the flow with arrows</h3>
+
+  <div class="diagram">
+    <svg viewBox="0 0 760 480" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrDown" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L9,3 z" fill="#b8410e"/>
+        </marker>
+        <marker id="arrUp" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L9,3 z" fill="#2b5d4f"/>
+        </marker>
+      </defs>
+
+      <!-- Three boxes -->
+      <rect x="40"  y="40"  width="200" height="380" fill="#ebe1cf" stroke="#1f1a14" stroke-width="2"/>
+      <rect x="280" y="40"  width="200" height="380" fill="#ebe1cf" stroke="#1f1a14" stroke-width="2"/>
+      <rect x="520" y="40"  width="200" height="380" fill="#ebe1cf" stroke="#1f1a14" stroke-width="2"/>
+
+      <text x="140" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="2" fill="#8a2f06">PARENT</text>
+      <text x="380" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="2" fill="#8a2f06">CHILD</text>
+      <text x="620" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="2" fill="#8a2f06">SUBCHILD</text>
+
+      <!-- Parent code -->
+      <text x="60"  y="100" font-family="JetBrains Mono, monospace" font-size="11" fill="#1f1a14">DoParentWork()</text>
+      <text x="60"  y="125" font-family="JetBrains Mono, monospace" font-size="10" fill="#4a3f2f">"P1: starting"</text>
+      <text x="60"  y="160" font-family="JetBrains Mono, monospace" font-size="10" fill="#1f1a14" font-weight="700">await child.Do…</text>
+      <text x="60"  y="380" font-family="JetBrains Mono, monospace" font-size="10" fill="#4a3f2f">"P2: done"</text>
+
+      <!-- Child code -->
+      <text x="300" y="100" font-family="JetBrains Mono, monospace" font-size="11" fill="#1f1a14">DoChildWork()</text>
+      <text x="300" y="125" font-family="JetBrains Mono, monospace" font-size="10" fill="#4a3f2f">"C1: starting"</text>
+      <text x="300" y="160" font-family="JetBrains Mono, monospace" font-size="10" fill="#1f1a14" font-weight="700">await sub.Do…</text>
+      <text x="300" y="350" font-family="JetBrains Mono, monospace" font-size="10" fill="#4a3f2f">"C2: done"</text>
+
+      <!-- Sub code -->
+      <text x="540" y="100" font-family="JetBrains Mono, monospace" font-size="11" fill="#1f1a14">DoSubWork()</text>
+      <text x="540" y="125" font-family="JetBrains Mono, monospace" font-size="10" fill="#4a3f2f">"S1: starting"</text>
+      <text x="540" y="160" font-family="JetBrains Mono, monospace" font-size="10" fill="#1f1a14" font-weight="700">await http.Get…</text>
+      <text x="540" y="320" font-family="JetBrains Mono, monospace" font-size="10" fill="#4a3f2f">"S2: done"</text>
+
+      <!-- Going DOWN arrows -->
+      <path d="M 200 160 L 280 160" stroke="#b8410e" stroke-width="2" marker-end="url(#arrDown)"/>
+      <text x="240" y="150" text-anchor="middle" font-family="Fraunces, serif" font-style="italic" font-size="11" fill="#b8410e">①</text>
+
+      <path d="M 440 160 L 520 160" stroke="#b8410e" stroke-width="2" marker-end="url(#arrDown)"/>
+      <text x="480" y="150" text-anchor="middle" font-family="Fraunces, serif" font-style="italic" font-size="11" fill="#b8410e">②</text>
+
+      <!-- await pause indicator -->
+      <circle cx="620" cy="195" r="6" fill="#b8410e"/>
+      <text x="540" y="225" font-family="Fraunces, serif" font-style="italic" font-size="11" fill="#b8410e">③ await pauses</text>
+      <text x="540" y="240" font-family="Fraunces, serif" font-style="italic" font-size="10" fill="#4a3f2f">network in flight</text>
+
+      <!-- Going UP arrows (thread returns) -->
+      <path d="M 520 210 L 440 210" stroke="#2b5d4f" stroke-width="2" marker-end="url(#arrUp)"/>
+      <text x="480" y="225" text-anchor="middle" font-family="Fraunces, serif" font-style="italic" font-size="11" fill="#2b5d4f">④</text>
+
+      <path d="M 280 210 L 200 210" stroke="#2b5d4f" stroke-width="2" marker-end="url(#arrUp)"/>
+      <text x="240" y="225" text-anchor="middle" font-family="Fraunces, serif" font-style="italic" font-size="11" fill="#2b5d4f">⑤</text>
+
+      <!-- thread released -->
+      <text x="60" y="270" font-family="Fraunces, serif" font-style="italic" font-size="11" fill="#2b5d4f">⑥ thread released</text>
+
+      <!-- Resume arrows (different color, dashed) -->
+      <path d="M 60 310 L 60 295 L 720 295 L 720 280" stroke="#5a3a82" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>
+      <text x="400" y="290" text-anchor="middle" font-family="Fraunces, serif" font-style="italic" font-size="10" fill="#5a3a82">⑦ later — response arrives, runtime calls SubChild's MoveNext on a pool thread</text>
+
+      <path d="M 520 320 L 440 320" stroke="#5a3a82" stroke-width="2" marker-end="url(#arrUp)" stroke-dasharray="4 3"/>
+      <text x="480" y="335" text-anchor="middle" font-family="Fraunces, serif" font-style="italic" font-size="11" fill="#5a3a82">⑧</text>
+
+      <path d="M 280 350 L 200 350" stroke="#5a3a82" stroke-width="2" marker-end="url(#arrUp)" stroke-dasharray="4 3"/>
+      <text x="240" y="365" text-anchor="middle" font-family="Fraunces, serif" font-style="italic" font-size="11" fill="#5a3a82">⑨</text>
+
+      <!-- Legend -->
+      <rect x="40" y="430" width="14" height="3" fill="#b8410e"/>
+      <text x="60" y="435" font-family="Inter, sans-serif" font-size="10" fill="#4a3f2f">going down (calling)</text>
+      <rect x="200" y="430" width="14" height="3" fill="#2b5d4f"/>
+      <text x="220" y="435" font-family="Inter, sans-serif" font-size="10" fill="#4a3f2f">going up at await (pause)</text>
+      <rect x="400" y="430" width="14" height="3" fill="#5a3a82" stroke-dasharray="4 3"/>
+      <text x="420" y="435" font-family="Inter, sans-serif" font-size="10" fill="#4a3f2f">resuming later (on any thread)</text>
+    </svg>
+    <p class="diagram-caption">The thread goes <span style="color:#b8410e;">down</span> through method calls, hits the await, then bubbles <span style="color:#2b5d4f;">up</span> through paused awaits. Later, when the data arrives, the runtime grabs a thread (possibly a different one) and resumes the chain <span style="color:#5a3a82;">going up</span> again as each method finishes.</p>
+  </div>
+
+  <h3>Step-by-step trace, with thread tracking</h3>
+
+  <p>Let's say <code>Main</code> awaits <code>DoParentWork()</code>, and the running thread is <strong>Thread #1</strong>. The HTTP request takes 200 ms.</p>
+
+  <div class="step-tracker">
+    <h4>Phase A: going DOWN the chain</h4>
+
+    <div class="step-row">
+      <div class="step-num">01</div>
+      <div class="step-text">Thread #1 enters <code>DoParentWork</code>. Prints <code>"P1: starting"</code>. Reaches the line <code>await child.DoChildWork()</code>.</div>
+      <div class="step-thread">Thread #1</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">02</div>
+      <div class="step-text">Thread #1 calls <code>DoChildWork()</code>. Prints <code>"C1: starting"</code>. Reaches <code>await sub.DoSubWork()</code>.</div>
+      <div class="step-thread">Thread #1</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">03</div>
+      <div class="step-text">Thread #1 calls <code>DoSubWork()</code>. Prints <code>"S1: starting"</code>. Reaches <code>await http.GetAsync(url)</code>.</div>
+      <div class="step-thread">Thread #1</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">04</div>
+      <div class="step-text">Thread #1 calls <code>http.GetAsync(url)</code>. This returns instantly with an incomplete Task. The thread does NOT wait here. The OS is told to monitor the network socket.</div>
+      <div class="step-thread">Thread #1</div>
+    </div>
+  </div>
+
+  <div class="step-tracker">
+    <h4>Phase B: hitting await, bubbling UP</h4>
+
+    <div class="step-row">
+      <div class="step-num">05</div>
+      <div class="step-text">Inside SubChild's state machine: task is not complete. Set <code>state = 1</code>. Register callback <code>SubChild.MoveNext</code> on the task. <strong>Return.</strong> SubChild's frame is popped from Thread #1's stack.</div>
+      <div class="step-thread">Thread #1</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">06</div>
+      <div class="step-text">Control returns to Child's state machine. Child was awaiting SubChild's task — which isn't complete either. So Child sets its own <code>state = 1</code>, registers its callback on that task, and <strong>returns</strong>. Child's frame is popped.</div>
+      <div class="step-thread">Thread #1</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">07</div>
+      <div class="step-text">Control returns to Parent's state machine. Same thing: Parent's awaited task isn't complete. Set <code>state = 1</code>, register callback, <strong>return</strong>. Parent's frame is popped.</div>
+      <div class="step-thread">Thread #1</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">08</div>
+      <div class="step-text">Control returns to <code>Main</code> (which was awaiting Parent's task). Main's await also pauses if it's an async Main. Eventually Thread #1 has nothing else to do and <strong>returns to the pool</strong> (or goes idle).</div>
+      <div class="step-thread">→ pool</div>
+    </div>
+  </div>
+
+  <div class="step-tracker" style="background: rgba(43,93,79,0.05);">
+    <h4>Phase C: long wait — no thread involved</h4>
+
+    <div class="step-row">
+      <div class="step-num">·</div>
+      <div class="step-text">~200 ms pass. The HTTP request travels, server responds. <strong>No thread in your program is occupied.</strong> The OS watches the socket. Three state machine objects sit patiently on the heap — Parent's, Child's, SubChild's — each with their bookmarks (state = 1) and saved variables.</div>
+      <div class="step-thread">no thread</div>
+    </div>
+  </div>
+
+  <div class="step-tracker">
+    <h4>Phase D: response arrives, going UP through resumes</h4>
+
+    <div class="step-row">
+      <div class="step-num">09</div>
+      <div class="step-text">OS notifies the runtime: "Data is here." The HTTP task is marked complete. Its registered callback fires — call SubChild's <code>MoveNext</code>. Runtime picks <strong>Thread #7</strong> from the pool to run it.</div>
+      <div class="step-thread">Thread #7</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">10</div>
+      <div class="step-text">Thread #7 runs SubChild's <code>MoveNext</code>. Reads <code>state = 1</code> from the heap object. Jumps to the part after the await. Gets the result. Prints <code>"S2: done"</code>. SubChild's task is now marked complete.</div>
+      <div class="step-thread">Thread #7</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">11</div>
+      <div class="step-text">SubChild's task completing fires its registered callback — call Child's <code>MoveNext</code>. Thread #7 (or possibly a different pool thread) does this. Reads Child's <code>state = 1</code>. Jumps past Child's await. Prints <code>"C2: done"</code>. Child's task is marked complete.</div>
+      <div class="step-thread">Thread #7</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">12</div>
+      <div class="step-text">Child's task completing fires Parent's callback. Parent's <code>MoveNext</code> runs. Reads Parent's <code>state = 1</code>. Prints <code>"P2: done"</code>. Parent's task is marked complete.</div>
+      <div class="step-thread">Thread #7</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">13</div>
+      <div class="step-text">All done. Thread #7 returns to the pool.</div>
+      <div class="step-thread">→ pool</div>
+    </div>
+  </div>
+
+  <h3>What you'd see printed</h3>
+
+<pre data-lang="output"><code>P1: starting       <span class="com">// Thread #1</span>
+C1: starting       <span class="com">// Thread #1</span>
+S1: starting       <span class="com">// Thread #1</span>
+
+<span class="com">// ... 200 ms pass ...</span>
+
+S2: done           <span class="com">// Thread #7 (after response arrived)</span>
+C2: done           <span class="com">// Thread #7</span>
+P2: done           <span class="com">// Thread #7</span></code></pre>
+
+  <p>The output is in the exact order you'd expect — because every layer used <code>await</code>. The thread released itself during the wait, then the chain resumed cleanly from inside out.</p>
+
+  <h3>How locals survive across the wait</h3>
+
+  <p>You asked: when Thread #7 picks up the work, how does it know which method, which class, which step? The answer: <strong>the state machines on the heap tell it everything.</strong></p>
+
+  <p>Each state machine is a self-contained object containing:</p>
+  <ul>
+    <li>A <code>state</code> field saying where to resume.</li>
+    <li>A field for each local variable (so they survive even though the stack is gone).</li>
+    <li>A reference to the awaiter (so it can get the result).</li>
+    <li>A <code>MoveNext</code> method containing the code.</li>
+  </ul>
+
+  <p>Thread #7 doesn't need to know anything in advance. It's just handed a reference to the state machine object and told "call MoveNext." MoveNext reads its own state and does the right thing. <strong>The thread is just a worker; the state machine is the complete instruction set.</strong></p>
+</section>
+
+<!-- ========== 16. FIRE AND FORGET (NEW) ========== -->
+<section id="sec-fireforget">
+  <h2><span class="num">16</span>When You Forget the await — The "Fire and Forget" Trap</h2>
+
+  <p>What happens if Parent <em>doesn't</em> use await on Child? This is a very common bug. Let's change just one line:</p>
+
+<pre data-lang="C# — buggy version"><code><span class="kw">async</span> Task <span class="fn">DoParentWork</span>() {
+    Console.<span class="fn">WriteLine</span>(<span class="str">"P1: starting"</span>);
+
+    child.<span class="fn">DoChildWork</span>();    <span class="com">// ← no await! returned Task is thrown away</span>
+
+    Console.<span class="fn">WriteLine</span>(<span class="str">"P2: done"</span>);
+}</code></pre>
+
+  <p>What changes? Let's trace it.</p>
+
+  <div class="step-tracker">
+    <h4>Trace with the missing await</h4>
+
+    <div class="step-row">
+      <div class="step-num">01</div>
+      <div class="step-text">Thread #1 enters <code>DoParentWork</code>. Prints <code>"P1: starting"</code>.</div>
+      <div class="step-thread">Thread #1</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">02</div>
+      <div class="step-text">Thread #1 calls <code>child.DoChildWork()</code>. Thread #1 goes into Child, prints <code>"C1: starting"</code>, into SubChild, prints <code>"S1: starting"</code>, hits <code>await http.GetAsync</code>.</div>
+      <div class="step-thread">Thread #1</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">03</div>
+      <div class="step-text">SubChild pauses, returns to Child. Child was awaiting — so Child also pauses, returns to Parent.</div>
+      <div class="step-thread">Thread #1</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">04</div>
+      <div class="step-text"><strong>Here's the difference.</strong> Parent did NOT use await. Parent just called <code>child.DoChildWork()</code> and threw away the returned Task. So Parent does NOT pause. Thread #1 continues straight to the next line.</div>
+      <div class="step-thread">Thread #1</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">05</div>
+      <div class="step-text">Thread #1 prints <code>"P2: done"</code> immediately — even though Child and SubChild haven't finished!</div>
+      <div class="step-thread">Thread #1</div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">06</div>
+      <div class="step-text">Parent returns. If Main was also not awaiting Parent, Main may run out of code and the program may even exit before the HTTP response arrives. In a console app, you might never see "S2: done" or "C2: done" printed.</div>
+      <div class="step-thread">Thread #1</div>
+    </div>
+  </div>
+
+  <h3>What you'd actually see printed</h3>
+
+<pre data-lang="output"><code>P1: starting
+C1: starting
+S1: starting
+P2: done           <span class="com">// ← prints BEFORE the HTTP response!</span>
+
+<span class="com">// then sometime later — IF the program is still alive:</span>
+S2: done
+C2: done</code></pre>
+
+  <p>Notice <code>"P2: done"</code> appears <em>before</em> <code>"S2: done"</code>. That's because Parent didn't wait. It fired off Child as a side activity and continued. The order is scrambled. In a real program, this causes bugs that are very hard to diagnose.</p>
+
+  <div class="callout key">
+    <span class="callout-label">The propagation rule</span>
+    <p><strong>An await pauses only the method that contains it.</strong> The pause propagates up the call chain only as long as each caller also uses await. The first caller that omits await breaks the chain — that caller just continues running its remaining code immediately, while the inner work continues asynchronously in the background.</p>
+  </div>
+
+  <h3>Refined view: where does the thread actually go?</h3>
+
+  <p>Earlier I said "the thread returns to the pool at await." That's a simplification. The accurate version is:</p>
+
+  <div class="callout">
+    <span class="callout-label">More accurate model</span>
+    <p>At an await, the current <em>method</em> pauses and returns to its caller — just like a normal <code>return</code>. The <em>thread</em> doesn't go anywhere special at that exact moment; it just pops up the call stack. The thread only "returns to the pool" when it has finished running all the code it can, at the very top of the call stack. If the top-level caller has more code (because it didn't await), the thread just keeps running that code — it never goes to the pool.</p>
+  </div>
+
+  <p>So in the "no await" version above, Thread #1 never went to the pool during the HTTP wait — it just kept running through Parent's remaining lines. The pool only got involved much later, when the response arrived and the runtime needed <em>some</em> thread to run the SubChild continuation.</p>
+</section>
+
+<!-- ========== 17. PROPAGATION HIGH-LEVEL VIEW ========== -->
+<section id="sec-propagation">
+  <h2><span class="num">17</span>The High-Level View — How await Propagates Up the Call Chain</h2>
+
+  <p class="lead">A simpler, zoomed-out view of the same idea. No state machines, no heap diagrams — just the one rule and what it means visually. Use this section when you want the big picture without the mechanics.</p>
+
+  <div class="big-rule">
+    <p>When a thread hits an <em>await</em> on incomplete work, it does <em>not</em> wait. The current method pauses and returns to its caller. If the caller also used <em>await</em>, that caller pauses and returns to <em>its</em> caller. The pause keeps bubbling up — layer by layer — as long as each layer used <em>await</em>. The first layer that did <em>not</em> use await breaks the chain: it keeps running its remaining code on the same thread.</p>
+  </div>
+
+  <h3>Scenario A — Every layer uses <code>await</code></h3>
+
+  <p>Four layers of method calls: Main → Parent → Child → SubChild. Every method uses <code>await</code>. SubChild contains an HTTP call.</p>
+
+  <h4>Going DOWN — the thread enters each method</h4>
+
+  <p>Thread #1 starts in Main and calls into each layer. At every level it enters the method, runs a few lines, and reaches an <code>await</code> that calls the next layer.</p>
+
+  <div class="flow-stack">
+
+    <div class="layer l-main">
+      <span class="layer-label">MAIN</span>
+      <div class="layer-content">
+        <code>await DoParentWork()</code> &nbsp;←&nbsp; calls Parent
+      </div>
+    </div>
+    <div class="arrow-down-big"></div>
+    <div class="arrow-label-big">Thread #1 enters Parent</div>
+
+    <div class="layer l-parent">
+      <span class="layer-label">PARENT</span>
+      <div class="layer-content">
+        <code>await DoChildWork()</code> &nbsp;←&nbsp; calls Child
+      </div>
+    </div>
+    <div class="arrow-down-big"></div>
+    <div class="arrow-label-big">Thread #1 enters Child</div>
+
+    <div class="layer l-child">
+      <span class="layer-label">CHILD</span>
+      <div class="layer-content">
+        <code>await DoSubWork()</code> &nbsp;←&nbsp; calls SubChild
+      </div>
+    </div>
+    <div class="arrow-down-big"></div>
+    <div class="arrow-label-big">Thread #1 enters SubChild</div>
+
+    <div class="layer l-subchild">
+      <span class="layer-label">SUBCHILD</span>
+      <div class="layer-content">
+        <code>await http.GetAsync(...)</code> &nbsp;←&nbsp; the await fires here
+      </div>
+    </div>
+
+  </div>
+
+  <h4>Hitting the await — bubbling UP layer by layer</h4>
+
+  <p>The HTTP request is sent. The OS will handle the wait. <code>GetAsync</code> returns an incomplete Task immediately. Now the propagation begins:</p>
+
+  <ol>
+    <li><strong>SubChild</strong> sees its awaited task isn't done. It pauses, returns to Child.</li>
+    <li><strong>Child</strong> was awaiting SubChild's task — that's also not done. Child pauses, returns to Parent.</li>
+    <li><strong>Parent</strong> was awaiting Child's task — also not done. Parent pauses, returns to Main.</li>
+    <li><strong>Main</strong> was awaiting Parent's task — also not done. Main pauses too. Thread #1 has run out of code to execute.</li>
+  </ol>
+
+  <div class="flow-stack">
+
+    <div class="layer l-subchild">
+      <span class="layer-label">SUBCHILD</span>
+      <div class="layer-content">paused at await, returns ↑</div>
+    </div>
+    <div class="arrow-up-big"></div>
+    <div class="arrow-label-big">Thread #1 bubbles up</div>
+
+    <div class="layer l-child">
+      <span class="layer-label">CHILD</span>
+      <div class="layer-content">paused at its await, returns ↑</div>
+    </div>
+    <div class="arrow-up-big"></div>
+    <div class="arrow-label-big">Thread #1 bubbles up</div>
+
+    <div class="layer l-parent">
+      <span class="layer-label">PARENT</span>
+      <div class="layer-content">paused at its await, returns ↑</div>
+    </div>
+    <div class="arrow-up-big"></div>
+    <div class="arrow-label-big">Thread #1 bubbles up</div>
+
+    <div class="layer l-main">
+      <span class="layer-label">MAIN</span>
+      <div class="layer-content">paused at its await — nothing else to run</div>
+    </div>
+
+  </div>
+
+  <div class="verdict pool">
+    <div class="verdict-title">→ Result: Thread returns to the pool</div>
+    <p>Because every layer used <code>await</code>, the pause propagated all the way to the top. Thread #1 now has nothing to do. It is released back to the thread pool, free to handle any other work in the meantime. <strong>No thread in your program is occupied while the HTTP request travels.</strong></p>
+  </div>
+
+  <p>Later, when the response arrives, the runtime picks some pool thread (could be Thread #1 again, could be Thread #7 — doesn't matter) to resume the chain from the inside out: SubChild finishes first, then Child, then Parent, then Main.</p>
+
+  <h3>Scenario B — Parent forgets <code>await</code></h3>
+
+  <p>Now change just one thing. Parent still calls Child, but <em>without</em> await. Everything else stays the same.</p>
+
+  <h4>Going DOWN — same as before</h4>
+
+  <p>Thread #1 still enters each layer the same way. The only difference is that when Parent calls Child, it ignores the returned Task:</p>
+
+  <div class="flow-stack">
+
+    <div class="layer l-main">
+      <span class="layer-label">MAIN</span>
+      <div class="layer-content">
+        <code>await DoParentWork()</code>
+      </div>
+    </div>
+    <div class="arrow-down-big"></div>
+
+    <div class="layer l-parent">
+      <span class="layer-label">PARENT</span>
+      <div class="layer-content">
+        <code>child.DoChildWork();</code> &nbsp;←&nbsp; <strong>no await!</strong>
+        <br><code>// more code below ↓</code>
+      </div>
+    </div>
+    <div class="arrow-down-big"></div>
+
+    <div class="layer l-child">
+      <span class="layer-label">CHILD</span>
+      <div class="layer-content">
+        <code>await DoSubWork()</code>
+      </div>
+    </div>
+    <div class="arrow-down-big"></div>
+
+    <div class="layer l-subchild">
+      <span class="layer-label">SUBCHILD</span>
+      <div class="layer-content">
+        <code>await http.GetAsync(...)</code>
+      </div>
+    </div>
+
+  </div>
+
+  <h4>Hitting the await — propagation STOPS at Parent</h4>
+
+  <ol>
+    <li><strong>SubChild</strong> pauses, returns to Child. ✓ same as before</li>
+    <li><strong>Child</strong> was awaiting SubChild's task. Pauses, returns to Parent. ✓ same as before</li>
+    <li><strong>Parent</strong> was NOT awaiting Child's task. <strong>Parent does not pause.</strong> Thread #1 simply continues with Parent's next line of code, right where it returned.</li>
+  </ol>
+
+  <div class="flow-stack">
+
+    <div class="layer l-subchild">
+      <span class="layer-label">SUBCHILD</span>
+      <div class="layer-content">paused at await, returns ↑</div>
+    </div>
+    <div class="arrow-up-big"></div>
+    <div class="arrow-label-big">Thread #1 bubbles up</div>
+
+    <div class="layer l-child">
+      <span class="layer-label">CHILD</span>
+      <div class="layer-content">paused at its await, returns ↑</div>
+    </div>
+    <div class="arrow-up-big"></div>
+    <div class="arrow-label-big">Thread #1 bubbles up</div>
+
+    <div class="layer l-parent" style="border:3px dashed var(--accent);">
+      <span class="layer-label">PARENT</span>
+      <div class="layer-content">
+        <strong>no await — chain stops here</strong><br>
+        Thread #1 continues with Parent's next line
+      </div>
+    </div>
+
+  </div>
+
+  <div class="verdict continue">
+    <div class="verdict-title">→ Result: Thread keeps running, never reaches the pool</div>
+    <p>Because Parent did not use <code>await</code>, the propagation stops at Parent. Thread #1 doesn't bubble any higher. It just continues running whatever code comes after the <code>child.DoChildWork();</code> line — ignoring the fact that Child and SubChild are still doing work in the background. <strong>Thread #1 is never released to the pool during the HTTP wait.</strong></p>
+  </div>
+
+  <p>Meanwhile, Child and SubChild are paused, waiting for the HTTP response. When it eventually arrives, the runtime grabs <em>some</em> thread from the pool to resume them — but Parent and Main are already doing their own thing, unaware. This is the "fire and forget" trap. Output order becomes scrambled, errors may be silently swallowed, and the program might even exit before the background work finishes.</p>
+
+  <h3>The two possible outcomes</h3>
+
+  <p>So when a deep <code>await</code> fires, there are only two possible outcomes for the thread:</p>
+
+  <div class="scenarios">
+
+    <div class="scenario good">
+      <h4>① Reaches the top → goes to pool</h4>
+      <p><strong>Every layer used await.</strong> The pause propagates all the way up. The thread runs out of code at the top. It returns to the pool, free for other work. The HTTP wait costs zero threads.</p>
+      <p><em>This is the goal of async/await.</em></p>
+    </div>
+
+    <div class="scenario bad">
+      <h4>② Hits a non-await layer → keeps running</h4>
+      <p><strong>Some layer forgot await.</strong> The propagation stops there. The thread keeps running that layer's remaining code on the same thread. The HTTP wait still happens in the background, but the thread isn't freed.</p>
+      <p><em>This is the fire-and-forget bug.</em></p>
+    </div>
+
+  </div>
+
+  <div class="callout analogy">
+    <span class="callout-label">An everyday analogy</span>
+    <p>Think of a chain of employees passing a task down. Each one says: <em>"I'll wait for the answer from the person below me before I give my answer to the person above me."</em> That's <code>await</code>.</p>
+    <p>When the bottom person sends a question out to a slow external source (like emailing a vendor), the whole chain pauses — each person sits idle waiting for the one below. But instead of literally standing there frozen, each person says "tell me when there's an update" and goes home. When the answer eventually arrives, anyone available walks in and continues passing it up. <strong>This is what await everywhere achieves.</strong></p>
+    <p>Now imagine one person in the middle says: <em>"I won't wait — I'll just send the question down and immediately tell my boss the task is complete."</em> The chain is broken. The boss thinks everything is done and moves on. Meanwhile the question is still being answered at the bottom, but nobody upstream is paying attention. <strong>This is what happens when you forget await.</strong></p>
+  </div>
+
+  <div class="callout key">
+    <span class="callout-label">The one-line takeaway</span>
+    <p>An await pauses <em>only</em> the method that contains it. The pause spreads upward only as far as each caller also awaits. The chain breaks at the first caller that forgets to await. The thread reaches the pool only if the chain stays unbroken all the way to the top.</p>
+  </div>
+</section>
+
+<!-- ========== 18. MYTHS ========== -->
+<section id="sec-myths">
+  <h2><span class="num">18</span>Common Myths &amp; Pitfalls</h2>
+
+  <h3>Myth 1 — "async makes my method run on another thread"</h3>
+  <p>No. <code>async</code> alone does nothing at runtime; it just enables <code>await</code>. The method starts on the calling thread, exactly like any other method.</p>
+
+  <h3>Myth 2 — "await means run this in parallel"</h3>
+  <p>No. <code>await</code> is sequential. If you want parallel work, start multiple Tasks first, then await them together:</p>
+<pre data-lang="C#"><code>Task&lt;A&gt; ta = LoadAAsync();  <span class="com">// kicked off</span>
+Task&lt;B&gt; tb = LoadBAsync();  <span class="com">// also kicked off</span>
+<span class="kw">await</span> Task.<span class="fn">WhenAll</span>(ta, tb);  <span class="com">// wait for both</span></code></pre>
+
+  <h3>Myth 3 — "Task means thread"</h3>
+  <p>No. Task is an object. Some tasks run on threads (CPU-bound, via <code>Task.Run</code>). Many tasks (I/O-bound) involve no thread during the wait.</p>
+
+  <h3>Myth 4 — "I can just use .Result to skip the async stuff"</h3>
+  <p>Dangerous. <code>.Result</code> and <code>.Wait()</code> block the current thread and can cause deadlocks in UI apps. Always go "async all the way."</p>
+
+  <h3>Myth 5 — "Forgetting await is harmless"</h3>
+  <p>It isn't. As shown in section 16, forgetting await scrambles your output order, makes errors silent (any exception inside the unawaited task is lost), and can cause programs to exit before background work finishes. The C# compiler usually warns you about this — pay attention to that warning.</p>
+
+  <div class="callout warning">
+    <span class="callout-label">Rule of thumb</span>
+    <p><strong>Async all the way.</strong> If a method calls async code, mark it <code>async</code> and use <code>await</code>. Don't break the chain. Don't call <code>.Result</code> or <code>.Wait()</code> on tasks except in the outermost layer (like a synchronous <code>Main</code> in older frameworks) where there's literally no other option.</p>
+  </div>
+</section>
+
+<!-- ========================================================== -->
+
+<div class="endmark">
+  <div class="endmark-symbol">· · ·</div>
+  <div class="endmark-text">End of Volume IV</div>
+</div>
+
+</div>
+
+</body>
+</html>

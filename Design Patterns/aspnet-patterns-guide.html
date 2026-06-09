@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASP.NET Design Patterns — Complete Beginner's Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181b24;
+    --surface2: #1e222d;
+    --border: #2a2f3d;
+    --text: #e2e4ea;
+    --text-dim: #8b90a0;
+    --accent: #60a5fa;
+    --accent2: #a78bfa;
+    --accent3: #34d399;
+    --accent4: #fb923c;
+    --danger: #f87171;
+    --code-bg: #12141c;
+    --keyword: #c084fc;
+    --string: #86efac;
+    --comment: #6b7280;
+    --type: #67e8f9;
+    --number: #fbbf24;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 16px;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 60px 20px 50px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(96,165,250,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+  }
+  .hero .subtitle {
+    font-size: 1.15rem;
+    color: var(--text-dim);
+    font-weight: 300;
+  }
+
+  /* Section */
+  .section {
+    margin: 50px 0;
+  }
+
+  .section-label {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(96,165,250,0.1);
+    padding: 4px 12px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+
+  h2 {
+    font-size: 1.9rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    letter-spacing: -0.5px;
+  }
+
+  h3 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin: 30px 0 14px;
+    color: var(--accent2);
+  }
+
+  h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 24px 0 10px;
+    color: var(--accent3);
+  }
+
+  p {
+    margin-bottom: 16px;
+    color: var(--text);
+    font-weight: 300;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin: 20px 0;
+  }
+  .card.highlight {
+    border-left: 3px solid var(--accent);
+  }
+  .card.warn {
+    border-left: 3px solid var(--accent4);
+    background: rgba(251,146,60,0.04);
+  }
+  .card.success {
+    border-left: 3px solid var(--accent3);
+    background: rgba(52,211,153,0.04);
+  }
+  .card.danger {
+    border-left: 3px solid var(--danger);
+    background: rgba(248,113,113,0.04);
+  }
+
+  .card-title {
+    font-weight: 600;
+    font-size: 1.05rem;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Vocab box */
+  .vocab {
+    background: var(--surface2);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+  .vocab-term {
+    font-weight: 600;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+  }
+  .vocab-def {
+    color: var(--text-dim);
+    font-size: 0.92rem;
+    margin-top: 4px;
+  }
+
+  /* Code blocks */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.7;
+  }
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85em;
+  }
+  .inline-code {
+    background: var(--surface2);
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: var(--accent);
+    font-size: 0.85em;
+  }
+
+  /* Syntax highlighting */
+  .kw { color: var(--keyword); }
+  .str { color: var(--string); }
+  .cmt { color: var(--comment); font-style: italic; }
+  .tp { color: var(--type); }
+  .num { color: var(--number); }
+  .fn { color: #60a5fa; }
+  .op { color: #9ca3af; }
+
+  /* Comparison boxes */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0;
+  }
+  @media (max-width: 640px) {
+    .compare { grid-template-columns: 1fr; }
+  }
+  .compare-bad, .compare-good {
+    border-radius: 10px;
+    padding: 20px;
+    border: 1px solid var(--border);
+  }
+  .compare-bad {
+    background: rgba(248,113,113,0.05);
+    border-top: 3px solid var(--danger);
+  }
+  .compare-good {
+    background: rgba(52,211,153,0.05);
+    border-top: 3px solid var(--accent3);
+  }
+  .compare-label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+  }
+  .compare-bad .compare-label { color: var(--danger); }
+  .compare-good .compare-label { color: var(--accent3); }
+
+  /* Analogy box */
+  .analogy {
+    background: linear-gradient(135deg, rgba(167,139,250,0.08), rgba(96,165,250,0.08));
+    border: 1px solid rgba(167,139,250,0.2);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+  }
+  .analogy-title {
+    font-weight: 600;
+    color: var(--accent2);
+    margin-bottom: 8px;
+    font-size: 1rem;
+  }
+
+  /* Step indicator */
+  .step {
+    display: flex;
+    gap: 16px;
+    margin: 20px 0;
+    align-items: flex-start;
+  }
+  .step-num {
+    flex-shrink: 0;
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #0f1117;
+  }
+  .step-content {
+    flex: 1;
+    padding-top: 5px;
+  }
+  .step-content h4 {
+    margin: 0 0 6px;
+    color: var(--text);
+  }
+
+  /* Pattern category grid */
+  .pattern-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0;
+  }
+  @media (max-width: 640px) {
+    .pattern-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 2rem; }
+  }
+  .pattern-cat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .pattern-cat-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+  }
+  .pattern-cat-desc {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    font-weight: 300;
+  }
+  .pattern-cat.c { border-top: 3px solid var(--accent); }
+  .pattern-cat.c .pattern-cat-title { color: var(--accent); }
+  .pattern-cat.s { border-top: 3px solid var(--accent2); }
+  .pattern-cat.s .pattern-cat-title { color: var(--accent2); }
+  .pattern-cat.b { border-top: 3px solid var(--accent3); }
+  .pattern-cat.b .pattern-cat-title { color: var(--accent3); }
+  .pattern-cat.a { border-top: 3px solid var(--accent4); }
+  .pattern-cat.a .pattern-cat-title { color: var(--accent4); }
+
+  /* Flow diagram */
+  .flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+    padding: 24px;
+    background: var(--surface);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .flow-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+  .flow-arrow {
+    color: var(--accent);
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  /* TOC */
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin: 30px 0;
+  }
+  .toc-title {
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+    color: var(--accent);
+  }
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(42,47,61,0.5);
+    font-weight: 400;
+    color: var(--text-dim);
+    font-size: 0.95rem;
+  }
+  .toc-item:last-child { border-bottom: none; }
+  .toc-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent2);
+    font-weight: 600;
+    min-width: 24px;
+  }
+  .toc-current {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .toc-current .toc-num { color: var(--accent); }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border), transparent);
+    margin: 50px 0;
+  }
+
+  /* File tree */
+  .file-tree {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 2;
+    margin: 16px 0;
+  }
+  .file-tree .folder { color: var(--accent); }
+  .file-tree .file { color: var(--text-dim); }
+  .file-tree .highlight-file { color: var(--accent3); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>ASP.NET Design Patterns</h1>
+    <p class="subtitle">A Complete Beginner's Guide — Explained Like You're a Fresher</p>
+  </div>
+
+  <!-- PART 1: UNDERSTANDING THE BIG PICTURE -->
+  <div class="section">
+    <span class="section-label">The Big Picture</span>
+    <h2>First — What ARE Design Patterns?</h2>
+
+    <div class="analogy">
+      <div class="analogy-title">🏠 Real-World Analogy</div>
+      <p style="margin:0">Think of design patterns like <strong>cooking recipes</strong>. When many chefs face the same cooking problem (like "how do I make bread rise?"), they share a proven recipe. Design patterns are the same — they are <strong>proven solutions to common coding problems</strong> that developers have shared over the years. You don't have to use them, but they save you time and prevent mistakes.</p>
+    </div>
+
+    <p>"Design Pattern" is an <strong>umbrella term</strong> (meaning it covers everything under it). Under this umbrella, there are 4 main categories:</p>
+
+    <div class="pattern-grid">
+      <div class="pattern-cat c">
+        <div class="pattern-cat-title">🏗️ Creational Patterns</div>
+        <div class="pattern-cat-desc">HOW to <strong>create</strong> objects. Examples: Singleton, Factory, Builder</div>
+      </div>
+      <div class="pattern-cat s">
+        <div class="pattern-cat-title">🧱 Structural Patterns</div>
+        <div class="pattern-cat-desc">HOW to <strong>organize/connect</strong> classes together. Examples: Decorator, Adapter</div>
+      </div>
+      <div class="pattern-cat b">
+        <div class="pattern-cat-title">🔄 Behavioral Patterns</div>
+        <div class="pattern-cat-desc">HOW objects <strong>talk to each other</strong>. Examples: Strategy, Mediator, Observer</div>
+      </div>
+      <div class="pattern-cat a">
+        <div class="pattern-cat-title">🏛️ Architectural Patterns</div>
+        <div class="pattern-cat-desc">HOW to <strong>structure your whole app</strong>. Examples: MVC, MVVM, CQRS</div>
+      </div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Umbrella Term</div>
+      <div class="vocab-def">A general word that includes many specific things under it. Like "Fruit" is an umbrella term for apple, banana, mango, etc.</div>
+    </div>
+  </div>
+
+  <!-- TABLE OF CONTENTS -->
+  <div class="toc">
+    <div class="toc-title">📚 Patterns We Will Cover (One by One)</div>
+    <div class="toc-item toc-current"><span class="toc-num">01</span> Dependency Injection (DI) — You are here!</div>
+    <div class="toc-item"><span class="toc-num">02</span> MVC (Model-View-Controller)</div>
+    <div class="toc-item"><span class="toc-num">03</span> Repository Pattern</div>
+    <div class="toc-item"><span class="toc-num">04</span> Unit of Work Pattern</div>
+    <div class="toc-item"><span class="toc-num">05</span> Singleton Pattern</div>
+    <div class="toc-item"><span class="toc-num">06</span> Factory Pattern</div>
+    <div class="toc-item"><span class="toc-num">07</span> Strategy Pattern</div>
+    <div class="toc-item"><span class="toc-num">08</span> Mediator / CQRS Pattern</div>
+    <div class="toc-item"><span class="toc-num">09</span> Options Pattern</div>
+    <div class="toc-item"><span class="toc-num">10</span> Middleware Pattern</div>
+    <div class="toc-item"><span class="toc-num">11</span> Decorator Pattern</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ========================================== -->
+  <!-- PATTERN 1: DEPENDENCY INJECTION            -->
+  <!-- ========================================== -->
+  <div class="section">
+    <span class="section-label">Pattern #1</span>
+    <h2>Dependency Injection (DI)</h2>
+    <p><em>The most important pattern in ASP.NET Core. The framework FORCES you to use it.</em></p>
+
+    <!-- WHAT IS A DEPENDENCY? -->
+    <h3>First — What is a "Dependency"?</h3>
+
+    <div class="analogy">
+      <div class="analogy-title">🚗 Real-World Analogy</div>
+      <p style="margin:0">A <strong>car depends on an engine</strong> to work. Without the engine, the car can't move. So the engine is a <strong>dependency</strong> of the car. Similarly, in code, if Class A needs Class B to do its work, then <strong>Class B is a dependency of Class A</strong>.</p>
+    </div>
+
+    <p>Here's a simple example. Imagine you have a <code class="inline-code">OrderController</code> that needs to send emails:</p>
+
+<pre><span class="cmt">// OrderController DEPENDS on EmailService to send emails</span>
+<span class="cmt">// So EmailService is a "dependency" of OrderController</span>
+
+<span class="kw">public class</span> <span class="tp">OrderController</span>
+{
+    <span class="kw">private</span> <span class="tp">EmailService</span> _emailService;
+
+    <span class="kw">public</span> <span class="fn">OrderController</span>()
+    {
+        <span class="cmt">// ❌ Controller is CREATING its own dependency</span>
+        _emailService = <span class="kw">new</span> <span class="tp">EmailService</span>();
+    }
+
+    <span class="kw">public void</span> <span class="fn">PlaceOrder</span>()
+    {
+        <span class="cmt">// ... save order ...</span>
+        _emailService.<span class="fn">SendEmail</span>(<span class="str">"Order placed!"</span>);
+    }
+}</pre>
+
+    <div class="card danger">
+      <div class="card-title">❌ What's WRONG with the above code?</div>
+      <p style="margin:0">The <code class="inline-code">OrderController</code> is <strong>creating its own dependency</strong> using <code class="inline-code">new EmailService()</code>. This creates several problems:</p>
+      <p style="margin:8px 0 0"><strong>1. Tight Coupling</strong> — The controller is permanently glued to <code class="inline-code">EmailService</code>. If you want to switch to <code class="inline-code">SmsService</code> tomorrow, you have to change the controller's code.</p>
+      <p style="margin:8px 0 0"><strong>2. Hard to Test</strong> — When testing, you can't use a fake email service. It will always try to send real emails.</p>
+      <p style="margin:8px 0 0"><strong>3. Hard to Maintain</strong> — If 50 controllers all have <code class="inline-code">new EmailService()</code>, and the constructor changes, you must update all 50 places.</p>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Tight Coupling</div>
+      <div class="vocab-def">When two classes are so connected that changing one forces you to change the other. Like two Lego blocks glued together — you can't separate them. We want "Loose Coupling" instead (Lego blocks that snap together but can be easily replaced).</div>
+    </div>
+
+    <!-- WHAT IS DI? -->
+    <h3>So What is "Dependency Injection"?</h3>
+
+    <div class="analogy">
+      <div class="analogy-title">🍕 Pizza Analogy</div>
+      <p style="margin:0"><strong>Without DI:</strong> You go to a pizza shop and make your own pizza dough, sauce, and cheese from scratch before eating.<br>
+      <strong>With DI:</strong> You go to a pizza shop and the pizza is <strong>given to you</strong> (injected) already made. You just eat it.<br><br>
+      <strong>Dependency Injection means: Don't create your dependencies yourself. Let someone ELSE give them to you.</strong></p>
+    </div>
+
+    <p>That "someone else" in ASP.NET Core is called the <strong>DI Container</strong> (also called IoC Container or Service Container).</p>
+
+    <div class="vocab">
+      <div class="vocab-term">DI Container (Service Container)</div>
+      <div class="vocab-def">A built-in "box" in ASP.NET Core that stores all your services. When a class says "I need EmailService", the container automatically gives it one. Think of it like a waiter who knows what every table needs and serves it automatically.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">IoC — Inversion of Control</div>
+      <div class="vocab-def">A principle that says: "Don't call us, we'll call you." Instead of YOUR class creating what it needs, the FRAMEWORK creates it and hands it to you. DI is one way to achieve IoC.</div>
+    </div>
+
+    <!-- HOW DI WORKS FLOW -->
+    <h3>How DI Works — The Flow</h3>
+
+    <div class="flow">
+      <div class="flow-box">You <strong>register</strong> services<br><small style="color:var(--text-dim)">in Program.cs</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">Class <strong>asks</strong> for service<br><small style="color:var(--text-dim)">via constructor</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">Container <strong>gives</strong> it<br><small style="color:var(--text-dim)">automatically</small></div>
+    </div>
+
+    <!-- STEP BY STEP IMPLEMENTATION -->
+    <h3>Implementation — Step by Step</h3>
+    <p>Let's fix our bad example above using DI. We'll go step by step.</p>
+
+    <!-- STEP 1 -->
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>Create an Interface</h4>
+        <p>An interface is like a <strong>contract/promise</strong>. It says "whoever implements me MUST have these methods" — but it doesn't say HOW to do them.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// This is the CONTRACT — "Any email service must be able to send emails"</span>
+
+<span class="kw">public interface</span> <span class="tp">IEmailService</span>
+{
+    <span class="kw">void</span> <span class="fn">SendEmail</span>(<span class="kw">string</span> message);
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">Interface</div>
+      <div class="vocab-def">A contract that defines WHAT a class must do, but not HOW. Think of it as a job description: "Must be able to cook" — but it doesn't say whether you use a stove, microwave, or campfire. The letter <code class="inline-code">I</code> at the start (IEmailService) is a naming convention in C# — it tells other developers "this is an interface."</div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>Create the Actual Service (Implementation)</h4>
+        <p>This is the class that ACTUALLY does the work. It implements the interface.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// This class IMPLEMENTS the contract — it actually sends emails</span>
+
+<span class="kw">public class</span> <span class="tp">EmailService</span> : <span class="tp">IEmailService</span>
+{
+    <span class="kw">public void</span> <span class="fn">SendEmail</span>(<span class="kw">string</span> message)
+    {
+        <span class="cmt">// Real code to send email using SMTP, SendGrid, etc.</span>
+        Console.<span class="fn">WriteLine</span>($<span class="str">"Email sent: {message}"</span>);
+    }
+}
+
+<span class="cmt">// Tomorrow, you can create ANOTHER implementation:</span>
+<span class="kw">public class</span> <span class="tp">SmsService</span> : <span class="tp">IEmailService</span>
+{
+    <span class="kw">public void</span> <span class="fn">SendEmail</span>(<span class="kw">string</span> message)
+    {
+        <span class="cmt">// Send via SMS instead!</span>
+        Console.<span class="fn">WriteLine</span>($<span class="str">"SMS sent: {message}"</span>);
+    }
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">Implementation</div>
+      <div class="vocab-def">The actual working code that fulfills the interface contract. If the interface says "must cook food", the implementation is the actual recipe with real steps.</div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4>Register the Service in the DI Container</h4>
+        <p>You tell ASP.NET: "When anyone asks for <code class="inline-code">IEmailService</code>, give them <code class="inline-code">EmailService</code>."</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Program.cs</span>
+<span class="cmt">// This is where you REGISTER (tell the container about) your services</span>
+
+<span class="kw">var</span> builder = WebApplication.<span class="fn">CreateBuilder</span>(args);
+
+<span class="cmt">// 👇 REGISTER: "When someone asks for IEmailService, give them EmailService"</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="tp">IEmailService</span>, <span class="tp">EmailService</span>&gt;();
+
+<span class="cmt">// If you want to switch to SMS tomorrow, just change ONE line:</span>
+<span class="cmt">// builder.Services.AddScoped&lt;IEmailService, SmsService&gt;();</span>
+
+builder.Services.<span class="fn">AddControllers</span>();
+<span class="kw">var</span> app = builder.<span class="fn">Build</span>();
+app.<span class="fn">MapControllers</span>();
+app.<span class="fn">Run</span>();</pre>
+
+    <!-- STEP 4 -->
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h4>Inject the Service into Your Controller (Constructor Injection)</h4>
+        <p>Instead of using <code class="inline-code">new</code>, you simply ASK for it through the constructor.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// ✅ GOOD — The controller ASKS for what it needs (doesn't create it)</span>
+
+<span class="kw">public class</span> <span class="tp">OrderController</span> : <span class="tp">ControllerBase</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">IEmailService</span> _emailService;
+
+    <span class="cmt">// 👇 CONSTRUCTOR INJECTION — ASP.NET sees "oh, you need IEmailService?"</span>
+    <span class="cmt">//    and automatically gives the EmailService we registered earlier</span>
+    <span class="kw">public</span> <span class="fn">OrderController</span>(<span class="tp">IEmailService</span> emailService)
+    {
+        _emailService = emailService;
+    }
+
+    [<span class="tp">HttpPost</span>(<span class="str">"place-order"</span>)]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="fn">PlaceOrder</span>()
+    {
+        <span class="cmt">// ... save order ...</span>
+        _emailService.<span class="fn">SendEmail</span>(<span class="str">"Order placed successfully!"</span>);
+        <span class="kw">return</span> <span class="fn">Ok</span>(<span class="str">"Order created"</span>);
+    }
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">Constructor Injection</div>
+      <div class="vocab-def">The most common way to do DI. You ask for your dependencies in the <strong>constructor</strong> (the special method that runs when a class is created). The DI container sees the constructor, notices you need something, and provides it.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">readonly</div>
+      <div class="vocab-def">A keyword that means "once you set this value, it can NEVER be changed." We use it with DI to make sure nobody accidentally replaces the injected service later.</div>
+    </div>
+
+    <!-- COMPARISON -->
+    <h3>Before vs After — Side by Side</h3>
+
+    <div class="compare">
+      <div class="compare-bad">
+        <div class="compare-label">❌ WITHOUT DI (Bad)</div>
+<pre style="border:none;margin:0;padding:12px;font-size:0.78rem"><span class="kw">public class</span> <span class="tp">OrderController</span>
+{
+    <span class="kw">private</span> <span class="tp">EmailService</span> _email;
+
+    <span class="kw">public</span> <span class="fn">OrderController</span>()
+    {
+        <span class="cmt">// Creates its own dependency</span>
+        _email = <span class="kw">new</span> <span class="tp">EmailService</span>();
+    }
+}</pre>
+        <p style="font-size:0.82rem;color:var(--text-dim);margin:8px 0 0">Tightly coupled. Hard to test. Hard to change.</p>
+      </div>
+      <div class="compare-good">
+        <div class="compare-label">✅ WITH DI (Good)</div>
+<pre style="border:none;margin:0;padding:12px;font-size:0.78rem"><span class="kw">public class</span> <span class="tp">OrderController</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">IEmailService</span> _email;
+
+    <span class="kw">public</span> <span class="fn">OrderController</span>(<span class="tp">IEmailService</span> email)
+    {
+        <span class="cmt">// Receives dependency from outside</span>
+        _email = email;
+    }
+}</pre>
+        <p style="font-size:0.82rem;color:var(--text-dim);margin:8px 0 0">Loosely coupled. Easy to test. Easy to swap.</p>
+      </div>
+    </div>
+
+    <!-- SERVICE LIFETIMES -->
+    <h3>Service Lifetimes — AddTransient vs AddScoped vs AddSingleton</h3>
+    <p>When you register a service, you must choose its <strong>lifetime</strong> — how long should the service object live?</p>
+
+    <div class="card highlight">
+      <div class="card-title" style="color:var(--accent)">AddTransient</div>
+      <p><strong>Creates a NEW object every single time</strong> someone asks for it.</p>
+      <p style="margin:0">Like ordering food at a restaurant — every time you order, you get a <strong>fresh plate</strong>.</p>
+<pre style="margin:8px 0 0"><span class="cmt">// A brand new EmailService is created EVERY time it's requested</span>
+builder.Services.<span class="fn">AddTransient</span>&lt;<span class="tp">IEmailService</span>, <span class="tp">EmailService</span>&gt;();
+
+<span class="cmt">// Use when: The service is lightweight and has no shared state</span>
+<span class="cmt">// Example: A service that generates random numbers, formats text, etc.</span></pre>
+    </div>
+
+    <div class="card" style="border-left: 3px solid var(--accent2);">
+      <div class="card-title" style="color:var(--accent2)">AddScoped</div>
+      <p><strong>Creates ONE object per HTTP request</strong>. If two controllers need it in the same request, they share the same object. But a new request gets a new object.</p>
+      <p style="margin:0">Like getting a wristband at a waterpark — one wristband per visit, shared across all rides that day.</p>
+<pre style="margin:8px 0 0"><span class="cmt">// ONE EmailService per HTTP request</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="tp">IEmailService</span>, <span class="tp">EmailService</span>&gt;();
+
+<span class="cmt">// Use when: You need to share state within ONE request</span>
+<span class="cmt">// Example: DbContext (database connection) — you want one per request</span>
+<span class="cmt">// This is the MOST COMMONLY USED lifetime</span></pre>
+    </div>
+
+    <div class="card" style="border-left: 3px solid var(--accent3);">
+      <div class="card-title" style="color:var(--accent3)">AddSingleton</div>
+      <p><strong>Creates ONE object for the entire application lifetime</strong>. Every request, every user, everyone shares the same single object.</p>
+      <p style="margin:0">Like a public water fountain — everyone in the building uses the same one.</p>
+<pre style="margin:8px 0 0"><span class="cmt">// ONE EmailService for the ENTIRE app — shared by ALL requests</span>
+builder.Services.<span class="fn">AddSingleton</span>&lt;<span class="tp">IEmailService</span>, <span class="tp">EmailService</span>&gt;();
+
+<span class="cmt">// Use when: The service is expensive to create and is thread-safe</span>
+<span class="cmt">// Example: Caching service, configuration, logging</span>
+<span class="cmt">// ⚠️ Be careful: Singleton + database = problems (DB connections aren't thread-safe)</span></pre>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">HTTP Request</div>
+      <div class="vocab-def">When a user clicks a button, loads a page, or calls an API — that's one HTTP request. Think of it as "one conversation" between the browser and the server. It starts, does some work, sends a response, and ends.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Thread-Safe</div>
+      <div class="vocab-def">When something can be used by multiple people at the same time without breaking. A thread-safe ATM machine would correctly handle 10 people withdrawing at the same time without giving wrong balances.</div>
+    </div>
+
+    <!-- PRACTICAL: COMPLETE PROJECT STRUCTURE -->
+    <h3>Complete Project Example — Putting It All Together</h3>
+
+    <p>Here's how a real project using DI would look, file by file:</p>
+
+    <div class="file-tree">
+<span class="folder">📁 MyWebApp/</span>
+├── <span class="highlight-file">Program.cs</span>                    <span class="cmt">← Register services here</span>
+├── <span class="folder">📁 Interfaces/</span>
+│   └── <span class="file">IEmailService.cs</span>           <span class="cmt">← The contract</span>
+│   └── <span class="file">IOrderService.cs</span>           <span class="cmt">← Another contract</span>
+├── <span class="folder">📁 Services/</span>
+│   └── <span class="highlight-file">EmailService.cs</span>           <span class="cmt">← Implementation</span>
+│   └── <span class="highlight-file">OrderService.cs</span>           <span class="cmt">← Implementation</span>
+├── <span class="folder">📁 Controllers/</span>
+│   └── <span class="highlight-file">OrderController.cs</span>        <span class="cmt">← Inject services here</span>
+└── <span class="folder">📁 Models/</span>
+    └── <span class="file">Order.cs</span>                   <span class="cmt">← Data model</span>
+    </div>
+
+    <h4>📄 Interfaces/IEmailService.cs</h4>
+<pre><span class="kw">namespace</span> MyWebApp.Interfaces;
+
+<span class="kw">public interface</span> <span class="tp">IEmailService</span>
+{
+    <span class="kw">void</span> <span class="fn">SendEmail</span>(<span class="kw">string</span> to, <span class="kw">string</span> subject, <span class="kw">string</span> body);
+}</pre>
+
+    <h4>📄 Interfaces/IOrderService.cs</h4>
+<pre><span class="kw">using</span> MyWebApp.Models;
+
+<span class="kw">namespace</span> MyWebApp.Interfaces;
+
+<span class="kw">public interface</span> <span class="tp">IOrderService</span>
+{
+    <span class="tp">Order</span> <span class="fn">CreateOrder</span>(<span class="kw">string</span> productName, <span class="kw">int</span> quantity);
+    <span class="tp">Order</span>? <span class="fn">GetOrderById</span>(<span class="kw">int</span> id);
+}</pre>
+
+    <h4>📄 Models/Order.cs</h4>
+<pre><span class="kw">namespace</span> MyWebApp.Models;
+
+<span class="kw">public class</span> <span class="tp">Order</span>
+{
+    <span class="kw">public int</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> ProductName { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">string</span>.Empty;
+    <span class="kw">public int</span> Quantity { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">DateTime</span> CreatedAt { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</pre>
+
+    <h4>📄 Services/EmailService.cs</h4>
+<pre><span class="kw">using</span> MyWebApp.Interfaces;
+
+<span class="kw">namespace</span> MyWebApp.Services;
+
+<span class="kw">public class</span> <span class="tp">EmailService</span> : <span class="tp">IEmailService</span>
+{
+    <span class="kw">public void</span> <span class="fn">SendEmail</span>(<span class="kw">string</span> to, <span class="kw">string</span> subject, <span class="kw">string</span> body)
+    {
+        <span class="cmt">// In real app: use SMTP, SendGrid, etc.</span>
+        Console.<span class="fn">WriteLine</span>($<span class="str">"📧 Email to {to}: {subject} — {body}"</span>);
+    }
+}</pre>
+
+    <h4>📄 Services/OrderService.cs</h4>
+<pre><span class="kw">using</span> MyWebApp.Interfaces;
+<span class="kw">using</span> MyWebApp.Models;
+
+<span class="kw">namespace</span> MyWebApp.Services;
+
+<span class="kw">public class</span> <span class="tp">OrderService</span> : <span class="tp">IOrderService</span>
+{
+    <span class="cmt">// This service also DEPENDS on IEmailService!</span>
+    <span class="cmt">// Services can depend on other services — DI handles it all.</span>
+    <span class="kw">private readonly</span> <span class="tp">IEmailService</span> _emailService;
+
+    <span class="cmt">// 👇 DI gives us the email service automatically</span>
+    <span class="kw">public</span> <span class="fn">OrderService</span>(<span class="tp">IEmailService</span> emailService)
+    {
+        _emailService = emailService;
+    }
+
+    <span class="kw">public</span> <span class="tp">Order</span> <span class="fn">CreateOrder</span>(<span class="kw">string</span> productName, <span class="kw">int</span> quantity)
+    {
+        <span class="kw">var</span> order = <span class="kw">new</span> <span class="tp">Order</span>
+        {
+            Id = <span class="num">1</span>,
+            ProductName = productName,
+            Quantity = quantity,
+            CreatedAt = <span class="tp">DateTime</span>.Now
+        };
+
+        <span class="cmt">// Use the injected email service</span>
+        _emailService.<span class="fn">SendEmail</span>(
+            <span class="str">"customer@email.com"</span>,
+            <span class="str">"Order Confirmed"</span>,
+            $<span class="str">"Your order for {quantity}x {productName} is confirmed!"</span>
+        );
+
+        <span class="kw">return</span> order;
+    }
+
+    <span class="kw">public</span> <span class="tp">Order</span>? <span class="fn">GetOrderById</span>(<span class="kw">int</span> id)
+    {
+        <span class="cmt">// In real app: query from database</span>
+        <span class="kw">return new</span> <span class="tp">Order</span> { Id = id, ProductName = <span class="str">"Sample"</span>, Quantity = <span class="num">1</span> };
+    }
+}</pre>
+
+    <h4>📄 Controllers/OrderController.cs</h4>
+<pre><span class="kw">using</span> Microsoft.AspNetCore.Mvc;
+<span class="kw">using</span> MyWebApp.Interfaces;
+
+<span class="kw">namespace</span> MyWebApp.Controllers;
+
+[<span class="tp">ApiController</span>]
+[<span class="tp">Route</span>(<span class="str">"api/[controller]"</span>)]
+<span class="kw">public class</span> <span class="tp">OrderController</span> : <span class="tp">ControllerBase</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">IOrderService</span> _orderService;
+
+    <span class="cmt">// 👇 We ask for IOrderService, NOT OrderService</span>
+    <span class="cmt">// We depend on the INTERFACE (contract), not the implementation</span>
+    <span class="kw">public</span> <span class="fn">OrderController</span>(<span class="tp">IOrderService</span> orderService)
+    {
+        _orderService = orderService;
+    }
+
+    [<span class="tp">HttpPost</span>]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="fn">CreateOrder</span>(<span class="kw">string</span> product, <span class="kw">int</span> qty)
+    {
+        <span class="kw">var</span> order = _orderService.<span class="fn">CreateOrder</span>(product, qty);
+        <span class="kw">return</span> <span class="fn">Ok</span>(order);
+    }
+
+    [<span class="tp">HttpGet</span>(<span class="str">"{id}"</span>)]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="fn">GetOrder</span>(<span class="kw">int</span> id)
+    {
+        <span class="kw">var</span> order = _orderService.<span class="fn">GetOrderById</span>(id);
+        <span class="kw">if</span> (order == <span class="kw">null</span>) <span class="kw">return</span> <span class="fn">NotFound</span>();
+        <span class="kw">return</span> <span class="fn">Ok</span>(order);
+    }
+}</pre>
+
+    <h4>📄 Program.cs — Where the Magic Happens</h4>
+<pre><span class="kw">using</span> MyWebApp.Interfaces;
+<span class="kw">using</span> MyWebApp.Services;
+
+<span class="kw">var</span> builder = WebApplication.<span class="fn">CreateBuilder</span>(args);
+
+<span class="cmt">// ===================================================</span>
+<span class="cmt">// 👇 REGISTER ALL YOUR SERVICES HERE</span>
+<span class="cmt">// ===================================================</span>
+
+<span class="cmt">// "When anyone asks for IEmailService, give them EmailService"</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="tp">IEmailService</span>, <span class="tp">EmailService</span>&gt;();
+
+<span class="cmt">// "When anyone asks for IOrderService, give them OrderService"</span>
+<span class="cmt">// Note: OrderService needs IEmailService — DI figures this out automatically!</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="tp">IOrderService</span>, <span class="tp">OrderService</span>&gt;();
+
+builder.Services.<span class="fn">AddControllers</span>();
+
+<span class="kw">var</span> app = builder.<span class="fn">Build</span>();
+app.<span class="fn">MapControllers</span>();
+app.<span class="fn">Run</span>();</pre>
+
+    <div class="card success">
+      <div class="card-title">✅ What Happens Behind the Scenes</div>
+      <p style="margin:0">When a request hits <code class="inline-code">OrderController</code>:</p>
+      <p style="margin:8px 0 0">1. ASP.NET sees: "OrderController needs IOrderService"</p>
+      <p style="margin:4px 0 0">2. Container looks up IOrderService → finds OrderService</p>
+      <p style="margin:4px 0 0">3. Container sees: "OrderService needs IEmailService"</p>
+      <p style="margin:4px 0 0">4. Container looks up IEmailService → creates EmailService</p>
+      <p style="margin:4px 0 0">5. Container creates OrderService (with EmailService inside it)</p>
+      <p style="margin:4px 0 0">6. Container creates OrderController (with OrderService inside it)</p>
+      <p style="margin:4px 0 0">7. <strong>Everything is wired up automatically!</strong></p>
+    </div>
+
+    <!-- RULES TO REMEMBER -->
+    <h3>Rules to Remember</h3>
+
+    <div class="card warn">
+      <div class="card-title">📝 DI Best Practices</div>
+      <p><strong>1. Always depend on Interfaces, not concrete classes.</strong><br>
+      Write <code class="inline-code">IEmailService</code>, not <code class="inline-code">EmailService</code> in constructors.</p>
+      <p><strong>2. Use <code class="inline-code">AddScoped</code> by default.</strong><br>
+      It's the safest and most common choice. Only use Singleton or Transient when you have a specific reason.</p>
+      <p><strong>3. Never do <code class="inline-code">new</code> for services.</strong><br>
+      If you find yourself writing <code class="inline-code">new SomeService()</code>, stop and ask: "Should I inject this instead?"</p>
+      <p><strong>4. Register ALL services in Program.cs.</strong><br>
+      Keep all registrations in one place so it's easy to see what's wired up.</p>
+      <p style="margin:0"><strong>5. The <code class="inline-code">readonly</code> keyword is your friend.</strong><br>
+      Always make injected fields <code class="inline-code">private readonly</code> so they can't be accidentally changed.</p>
+    </div>
+
+    <!-- COMMON MISTAKE -->
+    <h3>Common Beginner Mistake</h3>
+
+    <div class="card danger">
+      <div class="card-title">❌ "I forgot to register my service!"</div>
+      <p>If you inject a service but forget to register it in Program.cs, you'll get this error:</p>
+<pre style="margin:8px 0 0;color:var(--danger)">InvalidOperationException: Unable to resolve service for type
+'MyWebApp.Interfaces.IEmailService' while attempting to activate
+'MyWebApp.Controllers.OrderController'.</pre>
+      <p style="margin:8px 0 0"><strong>Fix:</strong> Make sure you added <code class="inline-code">builder.Services.AddScoped&lt;IEmailService, EmailService&gt;();</code> in Program.cs.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="card" style="text-align:center;background:linear-gradient(135deg, rgba(96,165,250,0.08), rgba(167,139,250,0.08));">
+      <p style="font-size:1.1rem;margin:0"><strong>Pattern #1: Dependency Injection ✅ Done!</strong></p>
+      <p style="color:var(--text-dim);margin:8px 0 0">Ask for the next pattern whenever you're ready.<br>Next up: <strong>Pattern #2 — MVC (Model-View-Controller)</strong></p>
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>

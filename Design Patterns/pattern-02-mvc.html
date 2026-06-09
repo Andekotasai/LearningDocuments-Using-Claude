@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pattern #2 — MVC (Model-View-Controller) | ASP.NET Design Patterns</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181b24;
+    --surface2: #1e222d;
+    --border: #2a2f3d;
+    --text: #e2e4ea;
+    --text-dim: #8b90a0;
+    --accent: #60a5fa;
+    --accent2: #a78bfa;
+    --accent3: #34d399;
+    --accent4: #fb923c;
+    --danger: #f87171;
+    --code-bg: #12141c;
+    --keyword: #c084fc;
+    --string: #86efac;
+    --comment: #6b7280;
+    --type: #67e8f9;
+    --number: #fbbf24;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; font-size: 16px; }
+  .container { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+
+  /* Hero */
+  .hero { text-align: center; padding: 60px 20px 50px; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 600px; height: 600px; background: radial-gradient(circle, rgba(167,139,250,0.1) 0%, transparent 70%); pointer-events: none; }
+  .hero .pattern-num { font-size: 0.75rem; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--accent2); margin-bottom: 8px; }
+  .hero h1 { font-size: 2.8rem; font-weight: 800; letter-spacing: -1px; background: linear-gradient(135deg, var(--accent2), var(--accent), var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+  .hero .subtitle { font-size: 1.1rem; color: var(--text-dim); font-weight: 300; }
+
+  .section { margin: 50px 0; }
+  .section-label { display: inline-block; font-size: 0.7rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--accent2); background: rgba(167,139,250,0.1); padding: 4px 12px; border-radius: 4px; margin-bottom: 12px; }
+  h2 { font-size: 1.9rem; font-weight: 700; margin-bottom: 20px; letter-spacing: -0.5px; }
+  h3 { font-size: 1.35rem; font-weight: 600; margin: 30px 0 14px; color: var(--accent2); }
+  h4 { font-size: 1.1rem; font-weight: 600; margin: 24px 0 10px; color: var(--accent3); }
+  p { margin-bottom: 16px; color: var(--text); font-weight: 300; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; margin: 20px 0; }
+  .card.highlight { border-left: 3px solid var(--accent); }
+  .card.warn { border-left: 3px solid var(--accent4); background: rgba(251,146,60,0.04); }
+  .card.success { border-left: 3px solid var(--accent3); background: rgba(52,211,153,0.04); }
+  .card.danger { border-left: 3px solid var(--danger); background: rgba(248,113,113,0.04); }
+
+  .card-title { font-weight: 600; font-size: 1.05rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+
+  .vocab { background: var(--surface2); border: 1px dashed var(--border); border-radius: 8px; padding: 16px 20px; margin: 16px 0; }
+  .vocab-term { font-weight: 600; color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; }
+  .vocab-def { color: var(--text-dim); font-size: 0.92rem; margin-top: 4px; }
+
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px; overflow-x: auto; margin: 16px 0; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 1.7; }
+  code { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; }
+  .inline-code { background: var(--surface2); padding: 2px 7px; border-radius: 4px; color: var(--accent); font-size: 0.85em; }
+  .kw { color: var(--keyword); }
+  .str { color: var(--string); }
+  .cmt { color: var(--comment); font-style: italic; }
+  .tp { color: var(--type); }
+  .num { color: var(--number); }
+  .fn { color: #60a5fa; }
+
+  .analogy { background: linear-gradient(135deg, rgba(167,139,250,0.08), rgba(96,165,250,0.08)); border: 1px solid rgba(167,139,250,0.2); border-radius: 12px; padding: 24px; margin: 20px 0; }
+  .analogy-title { font-weight: 600; color: var(--accent2); margin-bottom: 8px; font-size: 1rem; }
+
+  .step { display: flex; gap: 16px; margin: 20px 0; align-items: flex-start; }
+  .step-num { flex-shrink: 0; width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent2), var(--accent)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; color: #0f1117; }
+  .step-content { flex: 1; padding-top: 5px; }
+  .step-content h4 { margin: 0 0 6px; color: var(--text); }
+
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+  @media (max-width: 640px) { .compare { grid-template-columns: 1fr; } .hero h1 { font-size: 2rem; } .three-col { grid-template-columns: 1fr !important; } }
+  .compare-bad, .compare-good { border-radius: 10px; padding: 20px; border: 1px solid var(--border); }
+  .compare-bad { background: rgba(248,113,113,0.05); border-top: 3px solid var(--danger); }
+  .compare-good { background: rgba(52,211,153,0.05); border-top: 3px solid var(--accent3); }
+  .compare-label { font-weight: 600; font-size: 0.85rem; margin-bottom: 10px; letter-spacing: 0.5px; }
+  .compare-bad .compare-label { color: var(--danger); }
+  .compare-good .compare-label { color: var(--accent3); }
+
+  .flow { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 20px 0; padding: 24px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); }
+  .flow-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 18px; font-weight: 500; font-size: 0.9rem; text-align: center; }
+  .flow-arrow { color: var(--accent2); font-size: 1.2rem; font-weight: 700; }
+
+  .divider { height: 1px; background: linear-gradient(to right, transparent, var(--border), transparent); margin: 50px 0; }
+
+  .file-tree { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 2; margin: 16px 0; }
+  .file-tree .folder { color: var(--accent); }
+  .file-tree .file { color: var(--text-dim); }
+  .file-tree .highlight-file { color: var(--accent3); font-weight: 600; }
+
+  /* Three column for M-V-C */
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin: 20px 0; }
+  .mvc-box { border-radius: 12px; padding: 20px; border: 1px solid var(--border); background: var(--surface); }
+  .mvc-box.model { border-top: 3px solid var(--accent3); }
+  .mvc-box.view { border-top: 3px solid var(--accent); }
+  .mvc-box.controller { border-top: 3px solid var(--accent2); }
+  .mvc-box-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
+  .mvc-box.model .mvc-box-title { color: var(--accent3); }
+  .mvc-box.view .mvc-box-title { color: var(--accent); }
+  .mvc-box.controller .mvc-box-title { color: var(--accent2); }
+  .mvc-box-desc { font-size: 0.88rem; color: var(--text-dim); font-weight: 300; }
+
+  /* Big visual diagram */
+  .mvc-diagram { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 30px 20px; margin: 24px 0; text-align: center; }
+  .mvc-diagram-row { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; margin: 12px 0; }
+  .mvc-node { padding: 14px 22px; border-radius: 10px; font-weight: 600; font-size: 0.95rem; min-width: 130px; }
+  .mvc-node.user { background: rgba(251,146,60,0.15); border: 1px solid rgba(251,146,60,0.3); color: var(--accent4); }
+  .mvc-node.ctrl { background: rgba(167,139,250,0.15); border: 1px solid rgba(167,139,250,0.3); color: var(--accent2); }
+  .mvc-node.mdl { background: rgba(52,211,153,0.15); border: 1px solid rgba(52,211,153,0.3); color: var(--accent3); }
+  .mvc-node.vw { background: rgba(96,165,250,0.15); border: 1px solid rgba(96,165,250,0.3); color: var(--accent); }
+  .mvc-arrow { font-size: 0.8rem; color: var(--text-dim); font-weight: 500; }
+  .mvc-arrow-icon { font-size: 1.3rem; color: var(--accent2); }
+
+  /* Numbered explanation */
+  .numbered-flow { margin: 20px 0; }
+  .numbered-item { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid rgba(42,47,61,0.5); }
+  .numbered-item:last-child { border-bottom: none; }
+  .n-num { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; color: #0f1117; }
+  .n-num.c1 { background: var(--accent4); }
+  .n-num.c2 { background: var(--accent2); }
+  .n-num.c3 { background: var(--accent3); }
+  .n-num.c4 { background: var(--accent); }
+  .n-num.c5 { background: var(--accent4); }
+  .n-text { flex: 1; padding-top: 3px; font-weight: 300; }
+  .n-text strong { font-weight: 600; }
+
+  /* Tab-like sections for API vs Web */
+  .type-badge { display: inline-block; font-size: 0.72rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; padding: 3px 10px; border-radius: 4px; margin-bottom: 10px; }
+  .type-badge.api { background: rgba(52,211,153,0.15); color: var(--accent3); }
+  .type-badge.web { background: rgba(96,165,250,0.15); color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="pattern-num">Pattern #2</div>
+    <h1>MVC — Model-View-Controller</h1>
+    <p class="subtitle">The architecture that ASP.NET is literally built on</p>
+  </div>
+
+  <!-- WHAT IS MVC -->
+  <div class="section">
+    <span class="section-label">Understanding MVC</span>
+    <h2>What is MVC?</h2>
+
+    <p>MVC stands for <strong>Model - View - Controller</strong>. It's an <strong>Architectural Pattern</strong> — meaning it tells you how to organize your <em>entire application</em> into 3 separate parts, each with its own job.</p>
+
+    <div class="analogy">
+      <div class="analogy-title">🍽️ Restaurant Analogy</div>
+      <p style="margin:0">Think of a restaurant:</p>
+      <p style="margin:8px 0 0"><strong>Customer (User)</strong> — walks in and places an order</p>
+      <p style="margin:4px 0 0"><strong>Waiter (Controller)</strong> — takes the order, tells the kitchen, and brings food back</p>
+      <p style="margin:4px 0 0"><strong>Kitchen (Model)</strong> — actually cooks the food (the real work / data / logic)</p>
+      <p style="margin:4px 0 0"><strong>Plate presentation (View)</strong> — how the food is presented on the plate to the customer</p>
+      <p style="margin:12px 0 0">The waiter does NOT cook. The kitchen does NOT serve customers directly. Each has ONE job. That's MVC!</p>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Architectural Pattern</div>
+      <div class="vocab-def">A pattern that decides how your WHOLE application is structured — like a building's blueprint. Different from regular design patterns which solve smaller, specific problems inside the code.</div>
+    </div>
+
+    <!-- THREE PIECES -->
+    <h3>The 3 Pieces of MVC</h3>
+
+    <div class="three-col">
+      <div class="mvc-box model">
+        <div class="mvc-box-title">📦 Model</div>
+        <div class="mvc-box-desc"><strong>The DATA and LOGIC</strong><br><br>Holds the data (like user info, product details). Also contains business rules. Think: "What does the app KNOW?"</div>
+      </div>
+      <div class="mvc-box view">
+        <div class="mvc-box-title">👁️ View</div>
+        <div class="mvc-box-desc"><strong>The UI / What user SEES</strong><br><br>HTML pages, Razor pages, or JSON responses. The View only DISPLAYS data. It never talks to the database directly.</div>
+      </div>
+      <div class="mvc-box controller">
+        <div class="mvc-box-title">🎮 Controller</div>
+        <div class="mvc-box-desc"><strong>The MIDDLEMAN / Traffic cop</strong><br><br>Receives user requests, calls the Model for data, picks which View to show. It's the coordinator.</div>
+      </div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Business Rules / Business Logic</div>
+      <div class="vocab-def">The real-world rules your app must follow. Example: "A customer can't order more than 10 items" or "Discount is 20% if order is above ₹500". These rules exist in the Model layer.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Razor</div>
+      <div class="vocab-def">A special syntax used in ASP.NET to mix C# code inside HTML. It uses the <code style="color:var(--accent)">@</code> symbol. For example: <code style="color:var(--accent)">&lt;h1&gt;Hello @Model.Name&lt;/h1&gt;</code> — the @Model.Name part is C# running inside HTML.</div>
+    </div>
+
+    <!-- VISUAL FLOW -->
+    <h3>How MVC Works — The Complete Flow</h3>
+
+    <div class="mvc-diagram">
+      <div class="mvc-diagram-row">
+        <div class="mvc-node user">👤 User</div>
+        <div>
+          <div class="mvc-arrow">sends request</div>
+          <div class="mvc-arrow-icon">→</div>
+        </div>
+        <div class="mvc-node ctrl">🎮 Controller</div>
+        <div>
+          <div class="mvc-arrow">asks for data</div>
+          <div class="mvc-arrow-icon">→</div>
+        </div>
+        <div class="mvc-node mdl">📦 Model</div>
+      </div>
+      <div style="margin: 16px 0; color: var(--text-dim); font-size: 0.85rem;">
+        ⬇ Model returns data to Controller ⬇
+      </div>
+      <div class="mvc-diagram-row">
+        <div class="mvc-node user">👤 User</div>
+        <div>
+          <div class="mvc-arrow">sees result</div>
+          <div class="mvc-arrow-icon">←</div>
+        </div>
+        <div class="mvc-node vw">👁️ View</div>
+        <div>
+          <div class="mvc-arrow">sends data to</div>
+          <div class="mvc-arrow-icon">←</div>
+        </div>
+        <div class="mvc-node ctrl">🎮 Controller</div>
+      </div>
+    </div>
+
+    <div class="numbered-flow">
+      <div class="numbered-item"><div class="n-num c1">1</div><div class="n-text"><strong>User sends a request</strong> — They click a link, submit a form, or call an API. Example: User types <code class="inline-code">mysite.com/products/5</code> in the browser.</div></div>
+      <div class="numbered-item"><div class="n-num c2">2</div><div class="n-text"><strong>Controller receives the request</strong> — ASP.NET's routing system looks at the URL and sends it to the correct Controller method. The ProductsController's <code class="inline-code">GetById(5)</code> method runs.</div></div>
+      <div class="numbered-item"><div class="n-num c3">3</div><div class="n-text"><strong>Controller asks the Model for data</strong> — The controller calls a service or database to get Product #5. The Model layer does the actual work (queries the database, applies business rules).</div></div>
+      <div class="numbered-item"><div class="n-num c4">4</div><div class="n-text"><strong>Controller passes data to a View</strong> — The controller takes the product data and either: sends it to a Razor View (for web pages) OR returns it as JSON (for APIs).</div></div>
+      <div class="numbered-item"><div class="n-num c5">5</div><div class="n-text"><strong>User sees the result</strong> — The browser displays the HTML page or the API client receives the JSON data.</div></div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Routing</div>
+      <div class="vocab-def">The system that decides WHICH controller method to call based on the URL. Like a phone operator routing your call to the right department. URL <code style="color:var(--accent)">/products/5</code> routes to <code style="color:var(--accent)">ProductsController.GetById(5)</code>.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">JSON (JavaScript Object Notation)</div>
+      <div class="vocab-def">A lightweight data format used to send data between server and client. Looks like: <code style="color:var(--accent)">{"name": "iPhone", "price": 999}</code>. APIs use JSON instead of HTML because the frontend (React, Angular, mobile apps) can easily read it.</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- TWO TYPES OF MVC IN ASP.NET -->
+    <span class="section-label">Important Distinction</span>
+    <h2>Two Flavors of MVC in ASP.NET Core</h2>
+
+    <p>ASP.NET Core uses MVC in two ways. Understanding this will save you a LOT of confusion:</p>
+
+    <div class="compare">
+      <div class="compare-good" style="border-top-color: var(--accent);">
+        <div class="compare-label" style="color:var(--accent);">🌐 MVC WITH VIEWS (Full Web App)</div>
+        <p style="font-size:0.88rem;color:var(--text-dim)">Controller returns <strong>HTML pages</strong> using Razor Views. The server builds the entire page and sends it to the browser.</p>
+        <p style="font-size:0.88rem;color:var(--text-dim);margin:0">Used when: You're building a traditional website where the server generates the HTML (like old-school websites, admin panels).</p>
+      </div>
+      <div class="compare-good">
+        <div class="compare-label">🔌 WEB API (API Only — No Views)</div>
+        <p style="font-size:0.88rem;color:var(--text-dim)">Controller returns <strong>JSON data</strong>. No HTML. The frontend (React, Angular, mobile app) handles the UI separately.</p>
+        <p style="font-size:0.88rem;color:var(--text-dim);margin:0">Used when: You're building an API that a separate frontend or mobile app will consume. <strong>This is the more modern & popular approach today.</strong></p>
+      </div>
+    </div>
+
+    <p>Let me show you BOTH approaches so you understand clearly.</p>
+
+    <div class="divider"></div>
+
+    <!-- IMPLEMENTATION: WEB API -->
+    <span class="section-label">Implementation A</span>
+    <h2>MVC as Web API (Most Common Today)</h2>
+    <p>In this approach, the Controller returns JSON data (no HTML). A separate frontend (React, Angular, mobile app) displays the data.</p>
+
+    <h3>Project Structure</h3>
+    <div class="file-tree">
+<span class="folder">📁 ProductStore.API/</span>
+├── <span class="highlight-file">Program.cs</span>                      <span class="cmt">← App startup & configuration</span>
+├── <span class="folder">📁 Models/</span>
+│   └── <span class="highlight-file">Product.cs</span>                  <span class="cmt">← Data structure</span>
+├── <span class="folder">📁 Controllers/</span>
+│   └── <span class="highlight-file">ProductsController.cs</span>       <span class="cmt">← Handles requests</span>
+├── <span class="folder">📁 Interfaces/</span>
+│   └── <span class="file">IProductService.cs</span>           <span class="cmt">← Service contract</span>
+└── <span class="folder">📁 Services/</span>
+    └── <span class="highlight-file">ProductService.cs</span>           <span class="cmt">← Business logic</span>
+    </div>
+
+    <p>Notice: there's <strong>no Views folder</strong> — because APIs don't generate HTML.</p>
+
+    <!-- MODEL -->
+    <div class="step">
+      <div class="step-num">M</div>
+      <div class="step-content">
+        <h4>The Model — Product.cs</h4>
+        <p>This defines the SHAPE of our data. What properties does a Product have?</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Models/Product.cs</span>
+<span class="cmt">// The MODEL — represents the data structure</span>
+<span class="cmt">// Think: "What does a Product look like?"</span>
+
+<span class="kw">namespace</span> ProductStore.API.Models;
+
+<span class="kw">public class</span> <span class="tp">Product</span>
+{
+    <span class="kw">public int</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">string</span>.Empty;
+    <span class="kw">public decimal</span> Price { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> Category { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">string</span>.Empty;
+    <span class="kw">public bool</span> InStock { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">Properties (get; set;)</div>
+      <div class="vocab-def">Variables inside a class that have automatic getters and setters. <code style="color:var(--accent)">get</code> means "you can READ this value" and <code style="color:var(--accent)">set</code> means "you can CHANGE this value". It's C#'s clean way of making class fields accessible.</div>
+    </div>
+
+    <!-- SERVICE (Part of Model Layer) -->
+    <div class="step">
+      <div class="step-num">S</div>
+      <div class="step-content">
+        <h4>The Service — Business Logic (Part of Model Layer)</h4>
+        <p>Services handle the real work — talking to databases, applying business rules. They belong to the "Model" layer.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Interfaces/IProductService.cs</span>
+<span class="cmt">// Contract for the product service</span>
+
+<span class="kw">namespace</span> ProductStore.API.Interfaces;
+
+<span class="kw">public interface</span> <span class="tp">IProductService</span>
+{
+    <span class="tp">List</span>&lt;<span class="tp">Product</span>&gt; <span class="fn">GetAllProducts</span>();
+    <span class="tp">Product</span>? <span class="fn">GetProductById</span>(<span class="kw">int</span> id);
+    <span class="tp">Product</span> <span class="fn">CreateProduct</span>(<span class="tp">Product</span> product);
+    <span class="kw">bool</span> <span class="fn">UpdateProduct</span>(<span class="kw">int</span> id, <span class="tp">Product</span> product);
+    <span class="kw">bool</span> <span class="fn">DeleteProduct</span>(<span class="kw">int</span> id);
+}</pre>
+
+<pre><span class="cmt">// File: Services/ProductService.cs</span>
+<span class="cmt">// The actual implementation — this does the REAL work</span>
+
+<span class="kw">using</span> ProductStore.API.Interfaces;
+<span class="kw">using</span> ProductStore.API.Models;
+
+<span class="kw">namespace</span> ProductStore.API.Services;
+
+<span class="kw">public class</span> <span class="tp">ProductService</span> : <span class="tp">IProductService</span>
+{
+    <span class="cmt">// In a real app, this would be a DATABASE</span>
+    <span class="cmt">// For learning, we'll use an in-memory list</span>
+    <span class="kw">private static</span> <span class="tp">List</span>&lt;<span class="tp">Product</span>&gt; _products = <span class="kw">new</span>()
+    {
+        <span class="kw">new</span> <span class="tp">Product</span> { Id = <span class="num">1</span>, Name = <span class="str">"iPhone 15"</span>, Price = <span class="num">79999</span>, Category = <span class="str">"Electronics"</span>, InStock = <span class="kw">true</span> },
+        <span class="kw">new</span> <span class="tp">Product</span> { Id = <span class="num">2</span>, Name = <span class="str">"Nike Air Max"</span>, Price = <span class="num">12999</span>, Category = <span class="str">"Footwear"</span>, InStock = <span class="kw">true</span> },
+        <span class="kw">new</span> <span class="tp">Product</span> { Id = <span class="num">3</span>, Name = <span class="str">"The Alchemist"</span>, Price = <span class="num">399</span>, Category = <span class="str">"Books"</span>, InStock = <span class="kw">false</span> }
+    };
+
+    <span class="kw">public</span> <span class="tp">List</span>&lt;<span class="tp">Product</span>&gt; <span class="fn">GetAllProducts</span>()
+    {
+        <span class="cmt">// In real app: _dbContext.Products.ToList();</span>
+        <span class="kw">return</span> _products;
+    }
+
+    <span class="kw">public</span> <span class="tp">Product</span>? <span class="fn">GetProductById</span>(<span class="kw">int</span> id)
+    {
+        <span class="cmt">// The '?' after Product means it CAN return null (no product found)</span>
+        <span class="kw">return</span> _products.<span class="fn">FirstOrDefault</span>(p => p.Id == id);
+    }
+
+    <span class="kw">public</span> <span class="tp">Product</span> <span class="fn">CreateProduct</span>(<span class="tp">Product</span> product)
+    {
+        <span class="cmt">// BUSINESS RULE: Auto-assign an ID</span>
+        product.Id = _products.<span class="fn">Max</span>(p => p.Id) + <span class="num">1</span>;
+
+        <span class="cmt">// BUSINESS RULE: New products are in stock by default</span>
+        product.InStock = <span class="kw">true</span>;
+
+        _products.<span class="fn">Add</span>(product);
+        <span class="kw">return</span> product;
+    }
+
+    <span class="kw">public bool</span> <span class="fn">UpdateProduct</span>(<span class="kw">int</span> id, <span class="tp">Product</span> product)
+    {
+        <span class="kw">var</span> existing = _products.<span class="fn">FirstOrDefault</span>(p => p.Id == id);
+        <span class="kw">if</span> (existing == <span class="kw">null</span>) <span class="kw">return false</span>;
+
+        existing.Name = product.Name;
+        existing.Price = product.Price;
+        existing.Category = product.Category;
+        existing.InStock = product.InStock;
+        <span class="kw">return true</span>;
+    }
+
+    <span class="kw">public bool</span> <span class="fn">DeleteProduct</span>(<span class="kw">int</span> id)
+    {
+        <span class="kw">var</span> product = _products.<span class="fn">FirstOrDefault</span>(p => p.Id == id);
+        <span class="kw">if</span> (product == <span class="kw">null</span>) <span class="kw">return false</span>;
+
+        _products.<span class="fn">Remove</span>(product);
+        <span class="kw">return true</span>;
+    }
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">FirstOrDefault()</div>
+      <div class="vocab-def">A LINQ method that searches through a list and returns the first item that matches your condition. If nothing matches, it returns <code style="color:var(--accent)">null</code> (nothing) instead of crashing. The <code style="color:var(--accent)">=> </code> part is called a "lambda expression" — it's a shortcut for writing a small function.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">LINQ (Language Integrated Query)</div>
+      <div class="vocab-def">A set of C# methods that let you query (search, filter, sort) data easily. Instead of writing loops, you write things like <code style="color:var(--accent)">.Where(x => x.Price > 100)</code> or <code style="color:var(--accent)">.OrderBy(x => x.Name)</code>. Think of it as SQL but for C# lists and objects.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Lambda Expression ( => )</div>
+      <div class="vocab-def">A short way to write a tiny function. <code style="color:var(--accent)">p => p.Id == id</code> means "take each item p and check if its Id equals id". The <code style="color:var(--accent)">=></code> is read as "goes to" or "such that".</div>
+    </div>
+
+    <!-- CONTROLLER -->
+    <div class="step">
+      <div class="step-num">C</div>
+      <div class="step-content">
+        <h4>The Controller — ProductsController.cs</h4>
+        <p>This is the middleman. It receives HTTP requests, calls the service, and returns responses.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Controllers/ProductsController.cs</span>
+<span class="cmt">// The CONTROLLER — receives requests and sends responses</span>
+
+<span class="kw">using</span> Microsoft.AspNetCore.Mvc;
+<span class="kw">using</span> ProductStore.API.Interfaces;
+<span class="kw">using</span> ProductStore.API.Models;
+
+<span class="kw">namespace</span> ProductStore.API.Controllers;
+
+[<span class="tp">ApiController</span>]                   <span class="cmt">// Tells ASP.NET: "This is an API controller"</span>
+[<span class="tp">Route</span>(<span class="str">"api/[controller]"</span>)]       <span class="cmt">// URL will be: /api/products</span>
+<span class="kw">public class</span> <span class="tp">ProductsController</span> : <span class="tp">ControllerBase</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">IProductService</span> _productService;
+
+    <span class="cmt">// 👇 DI from Pattern #1! The service is INJECTED, not created</span>
+    <span class="kw">public</span> <span class="fn">ProductsController</span>(<span class="tp">IProductService</span> productService)
+    {
+        _productService = productService;
+    }
+
+    <span class="cmt">// ===================================================</span>
+    <span class="cmt">// GET /api/products          → Get ALL products</span>
+    <span class="cmt">// ===================================================</span>
+    [<span class="tp">HttpGet</span>]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="fn">GetAll</span>()
+    {
+        <span class="kw">var</span> products = _productService.<span class="fn">GetAllProducts</span>();
+        <span class="kw">return</span> <span class="fn">Ok</span>(products);   <span class="cmt">// Returns JSON with status 200</span>
+    }
+
+    <span class="cmt">// ===================================================</span>
+    <span class="cmt">// GET /api/products/5        → Get product by ID</span>
+    <span class="cmt">// ===================================================</span>
+    [<span class="tp">HttpGet</span>(<span class="str">"{id}"</span>)]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="fn">GetById</span>(<span class="kw">int</span> id)
+    {
+        <span class="kw">var</span> product = _productService.<span class="fn">GetProductById</span>(id);
+
+        <span class="kw">if</span> (product == <span class="kw">null</span>)
+            <span class="kw">return</span> <span class="fn">NotFound</span>(<span class="str">"Product not found"</span>);  <span class="cmt">// 404 status</span>
+
+        <span class="kw">return</span> <span class="fn">Ok</span>(product);  <span class="cmt">// 200 status with product JSON</span>
+    }
+
+    <span class="cmt">// ===================================================</span>
+    <span class="cmt">// POST /api/products         → Create a new product</span>
+    <span class="cmt">// ===================================================</span>
+    [<span class="tp">HttpPost</span>]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="fn">Create</span>([<span class="tp">FromBody</span>] <span class="tp">Product</span> product)
+    {
+        <span class="kw">var</span> created = _productService.<span class="fn">CreateProduct</span>(product);
+        <span class="kw">return</span> <span class="fn">CreatedAtAction</span>(
+            <span class="kw">nameof</span>(<span class="fn">GetById</span>),     <span class="cmt">// Which action to link to</span>
+            <span class="kw">new</span> { id = created.Id },  <span class="cmt">// Route values</span>
+            created                        <span class="cmt">// The created product</span>
+        );  <span class="cmt">// Returns 201 Created status</span>
+    }
+
+    <span class="cmt">// ===================================================</span>
+    <span class="cmt">// PUT /api/products/5        → Update a product</span>
+    <span class="cmt">// ===================================================</span>
+    [<span class="tp">HttpPut</span>(<span class="str">"{id}"</span>)]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="fn">Update</span>(<span class="kw">int</span> id, [<span class="tp">FromBody</span>] <span class="tp">Product</span> product)
+    {
+        <span class="kw">var</span> success = _productService.<span class="fn">UpdateProduct</span>(id, product);
+
+        <span class="kw">if</span> (!success)
+            <span class="kw">return</span> <span class="fn">NotFound</span>(<span class="str">"Product not found"</span>);
+
+        <span class="kw">return</span> <span class="fn">NoContent</span>();  <span class="cmt">// 204 — "Updated successfully, nothing to return"</span>
+    }
+
+    <span class="cmt">// ===================================================</span>
+    <span class="cmt">// DELETE /api/products/5     → Delete a product</span>
+    <span class="cmt">// ===================================================</span>
+    [<span class="tp">HttpDelete</span>(<span class="str">"{id}"</span>)]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="fn">Delete</span>(<span class="kw">int</span> id)
+    {
+        <span class="kw">var</span> success = _productService.<span class="fn">DeleteProduct</span>(id);
+
+        <span class="kw">if</span> (!success)
+            <span class="kw">return</span> <span class="fn">NotFound</span>(<span class="str">"Product not found"</span>);
+
+        <span class="kw">return</span> <span class="fn">NoContent</span>();
+    }
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">[ApiController] — Attribute</div>
+      <div class="vocab-def">An "attribute" is a tag you put on top of a class or method inside square brackets <code style="color:var(--accent)">[ ]</code>. It gives extra information to ASP.NET. <code style="color:var(--accent)">[ApiController]</code> tells the framework: "this controller handles API requests — auto-validate data, auto-return 400 for bad requests, etc."</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">[Route("api/[controller]")]</div>
+      <div class="vocab-def">Defines the URL for this controller. <code style="color:var(--accent)">[controller]</code> gets replaced with the class name minus "Controller". So <code style="color:var(--accent)">ProductsController</code> becomes <code style="color:var(--accent)">/api/products</code>.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">[HttpGet], [HttpPost], [HttpPut], [HttpDelete]</div>
+      <div class="vocab-def">These are <strong>HTTP Methods</strong> — they tell the server what TYPE of action you want:
+      <br>• <strong>GET</strong> = "Give me data" (reading)
+      <br>• <strong>POST</strong> = "Here's new data, save it" (creating)
+      <br>• <strong>PUT</strong> = "Update this existing data" (updating)
+      <br>• <strong>DELETE</strong> = "Remove this data" (deleting)
+      <br>Together these are called <strong>CRUD</strong> operations (Create, Read, Update, Delete).</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">IActionResult</div>
+      <div class="vocab-def">The return type for controller methods. It can return any HTTP response: <code style="color:var(--accent)">Ok()</code> = 200 success, <code style="color:var(--accent)">NotFound()</code> = 404, <code style="color:var(--accent)">BadRequest()</code> = 400, <code style="color:var(--accent)">CreatedAtAction()</code> = 201, etc. Think of it as a flexible response wrapper.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">[FromBody]</div>
+      <div class="vocab-def">Tells ASP.NET: "The data for this parameter is coming from the REQUEST BODY (the JSON sent by the client), not from the URL." When a frontend sends JSON like <code style="color:var(--accent)">{"name": "iPhone", "price": 999}</code>, [FromBody] reads it and maps it to your Product object automatically.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">HTTP Status Codes</div>
+      <div class="vocab-def">Numbers that tell the client what happened:
+      <br>• <strong>200</strong> = OK (success)
+      <br>• <strong>201</strong> = Created (new thing was made)
+      <br>• <strong>204</strong> = No Content (success, but nothing to return)
+      <br>• <strong>400</strong> = Bad Request (you sent wrong data)
+      <br>• <strong>404</strong> = Not Found (doesn't exist)
+      <br>• <strong>500</strong> = Server Error (something broke on the server)</div>
+    </div>
+
+    <!-- PROGRAM.CS -->
+    <h4>📄 Program.cs — Wiring Everything Up</h4>
+
+<pre><span class="cmt">// File: Program.cs</span>
+
+<span class="kw">using</span> ProductStore.API.Interfaces;
+<span class="kw">using</span> ProductStore.API.Services;
+
+<span class="kw">var</span> builder = WebApplication.<span class="fn">CreateBuilder</span>(args);
+
+<span class="cmt">// Register services (Pattern #1 — DI!)</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="tp">IProductService</span>, <span class="tp">ProductService</span>&gt;();
+
+<span class="cmt">// Add controllers to the DI container</span>
+builder.Services.<span class="fn">AddControllers</span>();
+
+<span class="kw">var</span> app = builder.<span class="fn">Build</span>();
+
+<span class="cmt">// Map controller routes so ASP.NET knows where to send requests</span>
+app.<span class="fn">MapControllers</span>();
+
+app.<span class="fn">Run</span>();</pre>
+
+    <!-- WHAT API RETURNS -->
+    <h3>What the API Returns (JSON)</h3>
+    <p>When you call <code class="inline-code">GET /api/products</code>, the API returns JSON like this:</p>
+
+<pre><span class="cmt">// Response from GET /api/products</span>
+[
+  {
+    <span class="str">"id"</span>: <span class="num">1</span>,
+    <span class="str">"name"</span>: <span class="str">"iPhone 15"</span>,
+    <span class="str">"price"</span>: <span class="num">79999</span>,
+    <span class="str">"category"</span>: <span class="str">"Electronics"</span>,
+    <span class="str">"inStock"</span>: <span class="kw">true</span>
+  },
+  {
+    <span class="str">"id"</span>: <span class="num">2</span>,
+    <span class="str">"name"</span>: <span class="str">"Nike Air Max"</span>,
+    <span class="str">"price"</span>: <span class="num">12999</span>,
+    <span class="str">"category"</span>: <span class="str">"Footwear"</span>,
+    <span class="str">"inStock"</span>: <span class="kw">true</span>
+  }
+]</pre>
+
+    <div class="divider"></div>
+
+    <!-- IMPLEMENTATION: MVC WITH VIEWS -->
+    <span class="section-label">Implementation B</span>
+    <h2>MVC with Razor Views (Traditional Web App)</h2>
+    <p>In this approach, the server builds the entire HTML page and sends it to the browser. The <strong>View</strong> is a Razor file (<code class="inline-code">.cshtml</code>) that mixes HTML and C#.</p>
+
+    <h3>Project Structure</h3>
+    <div class="file-tree">
+<span class="folder">📁 ProductStore.Web/</span>
+├── <span class="highlight-file">Program.cs</span>
+├── <span class="folder">📁 Models/</span>
+│   └── <span class="file">Product.cs</span>                  <span class="cmt">← Same as before</span>
+├── <span class="folder">📁 Controllers/</span>
+│   └── <span class="highlight-file">ProductsController.cs</span>       <span class="cmt">← Returns Views instead of JSON</span>
+├── <span class="folder">📁 Services/</span>
+│   └── <span class="file">ProductService.cs</span>            <span class="cmt">← Same as before</span>
+└── <span class="folder">📁 Views/</span>                           <span class="cmt">← 🆕 HTML templates live here</span>
+    ├── <span class="folder">📁 Products/</span>
+    │   ├── <span class="highlight-file">Index.cshtml</span>             <span class="cmt">← List all products page</span>
+    │   └── <span class="highlight-file">Details.cshtml</span>           <span class="cmt">← Single product page</span>
+    └── <span class="folder">📁 Shared/</span>
+        └── <span class="file">_Layout.cshtml</span>             <span class="cmt">← Master layout (header/footer)</span>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">.cshtml (Razor File)</div>
+      <div class="vocab-def">A file that contains BOTH HTML and C# code mixed together. The <code style="color:var(--accent)">cs</code> part means C#, and <code style="color:var(--accent)">html</code> means HTML. ASP.NET processes the C# parts on the server and sends the final HTML to the browser.</div>
+    </div>
+
+    <!-- CONTROLLER WITH VIEWS -->
+    <h4>📄 Controllers/ProductsController.cs (View Version)</h4>
+
+<pre><span class="cmt">// This controller returns VIEWS (HTML pages) instead of JSON</span>
+
+<span class="kw">using</span> Microsoft.AspNetCore.Mvc;
+<span class="kw">using</span> ProductStore.Web.Interfaces;
+
+<span class="kw">namespace</span> ProductStore.Web.Controllers;
+
+<span class="cmt">// Notice: NO [ApiController] attribute here!</span>
+<span class="cmt">// This is a regular MVC controller, not an API controller</span>
+<span class="kw">public class</span> <span class="tp">ProductsController</span> : <span class="tp">Controller</span>  <span class="cmt">// 👈 'Controller', not 'ControllerBase'</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">IProductService</span> _productService;
+
+    <span class="kw">public</span> <span class="fn">ProductsController</span>(<span class="tp">IProductService</span> productService)
+    {
+        _productService = productService;
+    }
+
+    <span class="cmt">// ===================================================</span>
+    <span class="cmt">// GET /Products              → Show list of all products</span>
+    <span class="cmt">// ===================================================</span>
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="fn">Index</span>()
+    {
+        <span class="kw">var</span> products = _productService.<span class="fn">GetAllProducts</span>();
+
+        <span class="cmt">// 👇 Pass the products LIST to the View</span>
+        <span class="cmt">// ASP.NET will look for: Views/Products/Index.cshtml</span>
+        <span class="kw">return</span> <span class="fn">View</span>(products);
+    }
+
+    <span class="cmt">// ===================================================</span>
+    <span class="cmt">// GET /Products/Details/5    → Show one product</span>
+    <span class="cmt">// ===================================================</span>
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="fn">Details</span>(<span class="kw">int</span> id)
+    {
+        <span class="kw">var</span> product = _productService.<span class="fn">GetProductById</span>(id);
+
+        <span class="kw">if</span> (product == <span class="kw">null</span>)
+            <span class="kw">return</span> <span class="fn">NotFound</span>();
+
+        <span class="cmt">// 👇 Pass the single product to the View</span>
+        <span class="cmt">// ASP.NET will look for: Views/Products/Details.cshtml</span>
+        <span class="kw">return</span> <span class="fn">View</span>(product);
+    }
+}</pre>
+
+    <div class="card highlight">
+      <div class="card-title">🔑 Key Difference: Controller vs ControllerBase</div>
+      <p style="margin:0"><code class="inline-code">ControllerBase</code> — For <strong>API controllers</strong>. Has methods like <code class="inline-code">Ok()</code>, <code class="inline-code">NotFound()</code>, <code class="inline-code">BadRequest()</code> for returning data.</p>
+      <p style="margin:8px 0 0"><code class="inline-code">Controller</code> — For <strong>MVC with Views</strong>. Inherits from ControllerBase but ALSO has the <code class="inline-code">View()</code> method for returning HTML pages. It's a superset (it has everything ControllerBase has, plus more).</p>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">View() method</div>
+      <div class="vocab-def">A method available in Controllers that says "find the matching .cshtml file and render it as HTML." When you write <code style="color:var(--accent)">return View(products);</code> inside the <code style="color:var(--accent)">Index</code> action of <code style="color:var(--accent)">ProductsController</code>, ASP.NET automatically looks for <code style="color:var(--accent)">Views/Products/Index.cshtml</code>.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Convention over Configuration</div>
+      <div class="vocab-def">A principle ASP.NET follows heavily. Instead of you TELLING the framework where everything is, it follows NAMING RULES. Controller named <code style="color:var(--accent)">ProductsController</code> + Action named <code style="color:var(--accent)">Index</code> = View at <code style="color:var(--accent)">Views/Products/Index.cshtml</code>. You just follow the naming convention, and everything works automatically.</div>
+    </div>
+
+    <!-- VIEWS -->
+    <h4>📄 Views/Products/Index.cshtml — List All Products</h4>
+
+<pre><span class="cmt">&lt;!-- This is a RAZOR VIEW — mixes HTML with C# --&gt;</span>
+<span class="cmt">&lt;!-- The @model line tells this View: "You will receive a List of Products" --&gt;</span>
+
+<span class="kw">@model</span> <span class="tp">List</span>&lt;ProductStore.Web.Models.<span class="tp">Product</span>&gt;
+
+<span class="cmt">&lt;!-- Now we can use 'Model' to access that list --&gt;</span>
+
+&lt;<span class="tp">h1</span>&gt;All Products&lt;/<span class="tp">h1</span>&gt;
+
+&lt;<span class="tp">table</span>&gt;
+    &lt;<span class="tp">thead</span>&gt;
+        &lt;<span class="tp">tr</span>&gt;
+            &lt;<span class="tp">th</span>&gt;Name&lt;/<span class="tp">th</span>&gt;
+            &lt;<span class="tp">th</span>&gt;Price&lt;/<span class="tp">th</span>&gt;
+            &lt;<span class="tp">th</span>&gt;Category&lt;/<span class="tp">th</span>&gt;
+            &lt;<span class="tp">th</span>&gt;In Stock?&lt;/<span class="tp">th</span>&gt;
+            &lt;<span class="tp">th</span>&gt;Actions&lt;/<span class="tp">th</span>&gt;
+        &lt;/<span class="tp">tr</span>&gt;
+    &lt;/<span class="tp">thead</span>&gt;
+    &lt;<span class="tp">tbody</span>&gt;
+        <span class="cmt">&lt;!-- 👇 @foreach is C# running INSIDE HTML --&gt;</span>
+        <span class="kw">@foreach</span> (<span class="kw">var</span> product <span class="kw">in</span> Model)
+        {
+            &lt;<span class="tp">tr</span>&gt;
+                &lt;<span class="tp">td</span>&gt;<span class="kw">@</span>product.Name&lt;/<span class="tp">td</span>&gt;
+                &lt;<span class="tp">td</span>&gt;₹<span class="kw">@</span>product.Price&lt;/<span class="tp">td</span>&gt;
+                &lt;<span class="tp">td</span>&gt;<span class="kw">@</span>product.Category&lt;/<span class="tp">td</span>&gt;
+                &lt;<span class="tp">td</span>&gt;<span class="kw">@</span>(product.InStock ? <span class="str">"Yes ✅"</span> : <span class="str">"No ❌"</span>)&lt;/<span class="tp">td</span>&gt;
+                &lt;<span class="tp">td</span>&gt;
+                    <span class="cmt">&lt;!-- asp-action and asp-route are TAG HELPERS --&gt;</span>
+                    &lt;<span class="tp">a</span> <span class="fn">asp-action</span>=<span class="str">"Details"</span> <span class="fn">asp-route-id</span>=<span class="str">"@product.Id"</span>&gt;
+                        View Details
+                    &lt;/<span class="tp">a</span>&gt;
+                &lt;/<span class="tp">td</span>&gt;
+            &lt;/<span class="tp">tr</span>&gt;
+        }
+    &lt;/<span class="tp">tbody</span>&gt;
+&lt;/<span class="tp">table</span>&gt;</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">@model (lowercase 'm')</div>
+      <div class="vocab-def">A directive at the TOP of a Razor file that declares what type of data this View expects to receive from the Controller. It's like saying "I'm expecting a List of Products to be delivered to me."</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Model (uppercase 'M')</div>
+      <div class="vocab-def">The actual data that was passed from the Controller. After you declare <code style="color:var(--accent)">@model List&lt;Product&gt;</code>, you use <code style="color:var(--accent)">Model</code> to access the data. Think: <code style="color:var(--accent)">@model</code> = the type declaration, <code style="color:var(--accent)">Model</code> = the actual data.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Tag Helpers (asp-action, asp-route-id)</div>
+      <div class="vocab-def">Special HTML attributes that start with <code style="color:var(--accent)">asp-</code>. They let you generate URLs and forms without manually typing URLs. <code style="color:var(--accent)">asp-action="Details"</code> generates the correct link to the Details action. ASP.NET processes these on the server before sending HTML to the browser.</div>
+    </div>
+
+    <h4>📄 Views/Products/Details.cshtml — Single Product</h4>
+
+<pre><span class="kw">@model</span> ProductStore.Web.Models.<span class="tp">Product</span>
+
+&lt;<span class="tp">h1</span>&gt;<span class="kw">@</span>Model.Name&lt;/<span class="tp">h1</span>&gt;
+
+&lt;<span class="tp">div</span>&gt;
+    &lt;<span class="tp">p</span>&gt;&lt;<span class="tp">strong</span>&gt;Price:&lt;/<span class="tp">strong</span>&gt; ₹<span class="kw">@</span>Model.Price&lt;/<span class="tp">p</span>&gt;
+    &lt;<span class="tp">p</span>&gt;&lt;<span class="tp">strong</span>&gt;Category:&lt;/<span class="tp">strong</span>&gt; <span class="kw">@</span>Model.Category&lt;/<span class="tp">p</span>&gt;
+    &lt;<span class="tp">p</span>&gt;&lt;<span class="tp">strong</span>&gt;In Stock:&lt;/<span class="tp">strong</span>&gt; <span class="kw">@</span>(Model.InStock ? <span class="str">"Yes ✅"</span> : <span class="str">"No ❌"</span>)&lt;/<span class="tp">p</span>&gt;
+&lt;/<span class="tp">div</span>&gt;
+
+&lt;<span class="tp">a</span> <span class="fn">asp-action</span>=<span class="str">"Index"</span>&gt;← Back to all products&lt;/<span class="tp">a</span>&gt;</pre>
+
+    <h4>📄 Program.cs (View Version)</h4>
+
+<pre><span class="kw">using</span> ProductStore.Web.Interfaces;
+<span class="kw">using</span> ProductStore.Web.Services;
+
+<span class="kw">var</span> builder = WebApplication.<span class="fn">CreateBuilder</span>(args);
+
+<span class="cmt">// Register services (DI)</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="tp">IProductService</span>, <span class="tp">ProductService</span>&gt;();
+
+<span class="cmt">// 👇 AddControllersWithViews() instead of AddControllers()</span>
+<span class="cmt">// This tells ASP.NET: "I'm using BOTH controllers AND Razor views"</span>
+builder.Services.<span class="fn">AddControllersWithViews</span>();
+
+<span class="kw">var</span> app = builder.<span class="fn">Build</span>();
+
+app.<span class="fn">UseRouting</span>();
+
+<span class="cmt">// 👇 Default route pattern: Controller/Action/Id</span>
+<span class="cmt">// Example: /Products/Details/5</span>
+app.<span class="fn">MapControllerRoute</span>(
+    name: <span class="str">"default"</span>,
+    pattern: <span class="str">"{controller=Home}/{action=Index}/{id?}"</span>
+);
+<span class="cmt">// The '?' after id means it's OPTIONAL</span>
+<span class="cmt">// Defaults: controller=Home, action=Index</span>
+<span class="cmt">// So "/" goes to HomeController.Index()</span>
+
+app.<span class="fn">Run</span>();</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">{controller=Home}/{action=Index}/{id?}</div>
+      <div class="vocab-def">This is a <strong>route template</strong>. It defines the URL structure:
+      <br>• <code style="color:var(--accent)">{controller=Home}</code> = first part of URL is the controller name (defaults to "Home")
+      <br>• <code style="color:var(--accent)">{action=Index}</code> = second part is the method name (defaults to "Index")
+      <br>• <code style="color:var(--accent)">{id?}</code> = optional third part for passing an ID
+      <br>So <code style="color:var(--accent)">/Products/Details/5</code> means: ProductsController → Details method → id=5</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- API vs VIEWS COMPARISON -->
+    <span class="section-label">Comparison</span>
+    <h2>API vs Views — When to Use Which?</h2>
+
+    <div class="compare">
+      <div class="compare-good" style="border-top-color: var(--accent3);">
+        <div class="compare-label" style="color:var(--accent3);">🔌 USE WEB API WHEN:</div>
+        <p style="font-size:0.88rem;color:var(--text-dim)">Your frontend is a <strong>separate app</strong> (React, Angular, Vue, Flutter, mobile app)</p>
+        <p style="font-size:0.88rem;color:var(--text-dim)">You're building a <strong>microservice</strong></p>
+        <p style="font-size:0.88rem;color:var(--text-dim)">Multiple clients (web + mobile) need the same data</p>
+        <p style="font-size:0.88rem;color:var(--text-dim);margin:0"><strong>This is the modern standard</strong> — most new projects use this</p>
+      </div>
+      <div class="compare-good" style="border-top-color: var(--accent);">
+        <div class="compare-label" style="color:var(--accent);">🌐 USE MVC + VIEWS WHEN:</div>
+        <p style="font-size:0.88rem;color:var(--text-dim)">You want a <strong>simple full-stack app</strong> (server generates HTML)</p>
+        <p style="font-size:0.88rem;color:var(--text-dim)">Building an <strong>admin panel</strong> or internal tool</p>
+        <p style="font-size:0.88rem;color:var(--text-dim)">SEO is important (server-rendered pages index better)</p>
+        <p style="font-size:0.88rem;color:var(--text-dim);margin:0">You don't need a separate frontend framework</p>
+      </div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Microservice</div>
+      <div class="vocab-def">Instead of one big application doing everything, you break it into many SMALL, independent services. One service handles payments, another handles users, another handles notifications. Each is a separate API. They talk to each other through HTTP requests.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">SEO (Search Engine Optimization)</div>
+      <div class="vocab-def">Making your website appear higher in Google search results. Server-rendered HTML pages are easier for Google to read and index, compared to JavaScript-heavy single-page apps.</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- THE GOLDEN RULES -->
+    <span class="section-label">Best Practices</span>
+    <h2>MVC Golden Rules</h2>
+
+    <div class="card warn">
+      <div class="card-title">📝 Rules Every Developer Should Follow</div>
+      <p><strong>1. Keep Controllers THIN (skinny).</strong><br>
+      Controllers should NOT contain business logic. They should only: receive requests → call a service → return a response. All the real work happens in Services.</p>
+
+      <p><strong>2. Models should NOT know about Views.</strong><br>
+      Your data classes should never contain HTML or UI-related code. They're pure data.</p>
+
+      <p><strong>3. Views should NOT call the database.</strong><br>
+      Views only DISPLAY data. They should never contain database queries, API calls, or complex logic.</p>
+
+      <p><strong>4. Use DI to inject services into Controllers.</strong><br>
+      Never use <code class="inline-code">new MyService()</code> inside a controller. Always inject through the constructor (Pattern #1!).</p>
+
+      <p style="margin:0"><strong>5. One Controller per "resource" or "feature".</strong><br>
+      Have a <code class="inline-code">ProductsController</code> for products, <code class="inline-code">OrdersController</code> for orders, etc. Don't put everything in one giant controller.</p>
+    </div>
+
+    <!-- FAT vs THIN controller -->
+    <h3>Fat Controller vs Thin Controller</h3>
+
+    <div class="compare">
+      <div class="compare-bad">
+        <div class="compare-label">❌ FAT CONTROLLER (Bad)</div>
+<pre style="border:none;margin:0;padding:12px;font-size:0.75rem">[<span class="tp">HttpPost</span>]
+<span class="kw">public</span> <span class="tp">IActionResult</span> <span class="fn">Create</span>(<span class="tp">Product</span> p)
+{
+    <span class="cmt">// ❌ Business logic IN controller</span>
+    <span class="kw">if</span> (p.Price &lt; <span class="num">0</span>)
+        <span class="kw">return</span> <span class="fn">BadRequest</span>();
+
+    p.Id = _db.Products.<span class="fn">Max</span>(x => x.Id) + <span class="num">1</span>;
+    p.CreatedAt = <span class="tp">DateTime</span>.Now;
+    p.InStock = <span class="kw">true</span>;
+
+    <span class="cmt">// ❌ Database call IN controller</span>
+    _db.Products.<span class="fn">Add</span>(p);
+    _db.<span class="fn">SaveChanges</span>();
+
+    <span class="cmt">// ❌ Email sending IN controller</span>
+    <span class="kw">var</span> smtp = <span class="kw">new</span> <span class="tp">SmtpClient</span>();
+    smtp.<span class="fn">Send</span>(<span class="str">"New product added"</span>);
+
+    <span class="kw">return</span> <span class="fn">Ok</span>(p);
+}</pre>
+        <p style="font-size:0.8rem;color:var(--text-dim);margin:6px 0 0">Validation, DB, email, logic — everything crammed into the controller. Messy and hard to test.</p>
+      </div>
+      <div class="compare-good">
+        <div class="compare-label">✅ THIN CONTROLLER (Good)</div>
+<pre style="border:none;margin:0;padding:12px;font-size:0.75rem">[<span class="tp">HttpPost</span>]
+<span class="kw">public</span> <span class="tp">IActionResult</span> <span class="fn">Create</span>(<span class="tp">Product</span> p)
+{
+    <span class="cmt">// ✅ Controller only COORDINATES</span>
+    <span class="kw">var</span> result = _productService
+        .<span class="fn">CreateProduct</span>(p);
+
+    <span class="kw">if</span> (!result.Success)
+        <span class="kw">return</span> <span class="fn">BadRequest</span>(result.Error);
+
+    <span class="kw">return</span> <span class="fn">CreatedAtAction</span>(
+        <span class="kw">nameof</span>(<span class="fn">GetById</span>),
+        <span class="kw">new</span> { id = result.Data.Id },
+        result.Data
+    );
+}
+
+<span class="cmt">// All logic is in the SERVICE</span>
+<span class="cmt">// Controller is clean & simple</span></pre>
+        <p style="font-size:0.8rem;color:var(--text-dim);margin:6px 0 0">Controller only calls the service and returns the result. All logic lives in ProductService. Clean!</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- HOW MVC CONNECTS TO DI -->
+    <span class="section-label">Connecting the Dots</span>
+    <h2>How MVC Connects to DI (Pattern #1)</h2>
+
+    <p>MVC and DI work together beautifully. Here's the relationship:</p>
+
+    <div class="flow">
+      <div class="flow-box" style="border-color: var(--accent2);">
+        <span style="color:var(--accent2);">Controller</span><br>
+        <small style="color:var(--text-dim)">Receives request</small>
+      </div>
+      <span class="flow-arrow">— needs →</span>
+      <div class="flow-box" style="border-color: var(--accent3);">
+        <span style="color:var(--accent3);">Service</span><br>
+        <small style="color:var(--text-dim)">Business logic</small>
+      </div>
+      <span class="flow-arrow">— needs →</span>
+      <div class="flow-box" style="border-color: var(--accent);">
+        <span style="color:var(--accent);">Repository</span><br>
+        <small style="color:var(--text-dim)">Data access</small>
+      </div>
+    </div>
+
+    <p><strong>DI connects all the pieces.</strong> The Controller doesn't create Services. The Service doesn't create Repositories. Instead, DI injects everything automatically. This is why DI was Pattern #1 — you need it for everything else to work cleanly.</p>
+
+    <div class="card success">
+      <div class="card-title">✅ What You've Learned So Far</div>
+      <p style="margin:0"><strong>Pattern #1 (DI)</strong> taught you HOW to connect pieces loosely.</p>
+      <p style="margin:4px 0 0"><strong>Pattern #2 (MVC)</strong> taught you HOW to structure your entire application.</p>
+      <p style="margin:4px 0 0">Next, we'll learn about the <strong>Repository Pattern</strong> — which gives you a clean way to handle database operations.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="card" style="text-align:center;background:linear-gradient(135deg, rgba(167,139,250,0.08), rgba(96,165,250,0.08));">
+      <p style="font-size:1.1rem;margin:0"><strong>Pattern #2: MVC ✅ Done!</strong></p>
+      <p style="color:var(--text-dim);margin:8px 0 0">Ask for the next pattern whenever you're ready.<br>Next up: <strong>Pattern #3 — Repository Pattern</strong></p>
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>

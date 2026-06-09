@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RESTful API in ASP.NET Core — Part 2: HTTP Communication, JSON & Layered Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;500;700&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f7f4ee;
+    --bg-2: #efeae0;
+    --ink: #1a1a1a;
+    --ink-soft: #3a3a3a;
+    --muted: #6b6b6b;
+    --accent: #c0392b;
+    --accent-2: #1e3a5f;
+    --accent-3: #d4a017;
+    --green: #2d5a3d;
+    --line: #1a1a1a;
+    --paper: #fffdf7;
+    --code-bg: #1c1c1c;
+    --code-ink: #f2e9d8;
+    --code-keyword: #ff8a65;
+    --code-string: #b5e48c;
+    --code-comment: #7d7d7d;
+    --code-type: #82b1ff;
+    --code-method: #ffd166;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 17px;
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(192,57,43,0.04), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(30,58,95,0.05), transparent 40%);
+  }
+
+  /* HERO */
+  .hero {
+    border-bottom: 2px solid var(--line);
+    padding: 60px 8% 50px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "PART 02";
+    position: absolute;
+    top: -30px;
+    right: -10px;
+    font-family: 'Fraunces', serif;
+    font-size: 320px;
+    font-weight: 800;
+    color: var(--ink);
+    opacity: 0.04;
+    letter-spacing: -0.05em;
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    background: var(--accent);
+    color: var(--bg);
+    padding: 6px 14px;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(38px, 5.5vw, 72px);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+    max-width: 1000px;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 300;
+  }
+  .hero-sub {
+    font-size: 19px;
+    color: var(--ink-soft);
+    max-width: 780px;
+    margin-bottom: 32px;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding-top: 24px;
+    border-top: 1px solid rgba(0,0,0,0.1);
+  }
+  .hero-meta span strong {
+    color: var(--ink);
+    display: block;
+    font-size: 16px;
+    font-family: 'Fraunces', serif;
+    text-transform: none;
+    letter-spacing: 0;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* TOC */
+  .toc {
+    background: var(--paper);
+    border-bottom: 2px solid var(--line);
+    padding: 50px 8%;
+  }
+  .toc-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .toc-item {
+    padding: 20px 24px 20px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    border-right: 1px solid rgba(0,0,0,0.08);
+    text-decoration: none;
+    color: var(--ink);
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    transition: all 0.25s ease;
+  }
+  .toc-item:hover {
+    background: var(--bg-2);
+    padding-left: 16px;
+  }
+  .toc-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 700;
+    min-width: 30px;
+  }
+  .toc-text {
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  /* MAIN */
+  main { padding: 0 8%; }
+  section {
+    padding: 80px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    font-weight: 700;
+  }
+  .section-label::before {
+    content: "";
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+  }
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin-bottom: 28px;
+    max-width: 900px;
+  }
+  h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 25px;
+    font-weight: 600;
+    margin: 40px 0 16px;
+    color: var(--accent-2);
+  }
+  h4 {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 24px 0 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+  }
+  p {
+    margin-bottom: 18px;
+    max-width: 820px;
+    color: var(--ink-soft);
+  }
+  p strong { color: var(--ink); font-weight: 600; }
+
+  .lead {
+    font-family: 'Fraunces', serif;
+    font-size: 21px;
+    line-height: 1.5;
+    color: var(--ink);
+    font-weight: 400;
+    margin-bottom: 32px;
+    max-width: 820px;
+    border-left: 3px solid var(--accent);
+    padding-left: 22px;
+  }
+
+  ul, ol {
+    margin: 0 0 24px 22px;
+    max-width: 820px;
+    color: var(--ink-soft);
+  }
+  li { margin-bottom: 8px; }
+  ul li::marker { color: var(--accent); }
+
+  /* CODE */
+  .code-wrap {
+    margin: 24px 0 32px;
+    background: var(--code-bg);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+  }
+  .code-header {
+    background: #2a2a2a;
+    color: #aaa;
+    padding: 10px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    border-bottom: 1px solid #111;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .code-header .lang { color: var(--code-method); font-weight: 600; }
+  pre {
+    margin: 0;
+    padding: 22px 24px;
+    overflow-x: auto;
+    background: var(--code-bg);
+  }
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--code-ink);
+  }
+  p code, li code, td code {
+    background: rgba(192, 57, 43, 0.08);
+    color: var(--accent);
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 0.88em;
+    font-weight: 500;
+  }
+  .tok-k { color: var(--code-keyword); font-weight: 500; }
+  .tok-s { color: var(--code-string); }
+  .tok-c { color: var(--code-comment); font-style: italic; }
+  .tok-t { color: var(--code-type); }
+  .tok-m { color: var(--code-method); }
+  .tok-n { color: #c8d3ff; }
+  .tok-num { color: #f3a0bc; }
+
+  /* ANALOGY */
+  .analogy {
+    background: var(--bg-2);
+    border-left: 4px solid var(--accent-3);
+    padding: 22px 26px;
+    margin: 28px 0;
+    max-width: 820px;
+  }
+  .analogy-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-3);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .analogy p { color: var(--ink); margin: 0; }
+
+  /* CALLOUTS */
+  .callout {
+    margin: 28px 0;
+    padding: 22px 26px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    max-width: 820px;
+  }
+  .callout.tip { border-left: 5px solid var(--green); }
+  .callout.warn { border-left: 5px solid var(--accent); }
+  .callout.note { border-left: 5px solid var(--accent-2); }
+  .callout-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .callout.tip .callout-label { color: var(--green); }
+  .callout.warn .callout-label { color: var(--accent); }
+  .callout.note .callout-label { color: var(--accent-2); }
+  .callout p { margin: 0; color: var(--ink); }
+
+  /* FLOW */
+  .flow {
+    margin: 32px 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0;
+    border: 1px solid var(--line);
+  }
+  .flow-step {
+    padding: 20px;
+    border-right: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .flow-step:last-child { border-right: none; }
+  .flow-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .flow-title {
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .flow-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* TABLES */
+  .table-wrap {
+    margin: 24px 0 32px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    background: var(--paper);
+  }
+  th {
+    background: var(--ink);
+    color: var(--bg);
+    text-align: left;
+    padding: 14px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  td {
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg-2); }
+
+  /* ARCHITECTURE DIAGRAM */
+  .arch {
+    margin: 32px 0;
+    padding: 30px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    overflow-x: auto;
+  }
+  .arch-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .arch-row:last-child { margin-bottom: 0; }
+  .arch-box {
+    border: 1.5px solid var(--ink);
+    padding: 14px 20px;
+    background: var(--bg);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    flex: 1;
+    min-width: 140px;
+    text-align: center;
+  }
+  .arch-box.client { background: var(--accent-2); color: white; border-color: var(--accent-2); }
+  .arch-box.api    { background: var(--accent); color: white; border-color: var(--accent); }
+  .arch-box.svc    { background: var(--accent-3); color: var(--ink); border-color: var(--accent-3); }
+  .arch-box.db     { background: var(--green); color: white; border-color: var(--green); }
+  .arch-arrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--muted);
+    font-size: 18px;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 60px 8%;
+    text-align: center;
+  }
+  footer h3 {
+    font-family: 'Fraunces', serif;
+    color: var(--bg);
+    font-size: 28px;
+    margin-bottom: 12px;
+  }
+  footer p {
+    color: rgba(255,255,255,0.7);
+    margin: 0 auto;
+    max-width: 600px;
+  }
+  footer .signature {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-top: 30px;
+  }
+
+  @media (max-width: 768px) {
+    .hero { padding: 40px 6% 36px; }
+    .hero::before { font-size: 180px; }
+    main { padding: 0 6%; }
+    section { padding: 50px 0; }
+    pre { padding: 16px 14px; }
+    code { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <span class="hero-tag">Part 02 · The Missing Half</span>
+  <h1>HTTP communication, <em>API-to-API calls</em>, JSON serialization & layered architecture.</h1>
+  <p class="hero-sub">
+    Part 1 covered the rules of REST. Part 2 answers the questions you actually run into when
+    you start building: How do I call another API? How does my object become JSON? How do the
+    layers — controller, service, repository — actually fit together? Every line of code, fully
+    spelled out, nothing hidden.
+  </p>
+  <div class="hero-meta">
+    <span>Focus<strong>Real-World Wiring</strong></span>
+    <span>Level<strong>Beginner → Intermediate</strong></span>
+    <span>Style<strong>End-to-End, No Skipping</strong></span>
+    <span>Sections<strong>9 Chapters</strong></span>
+  </div>
+</header>
+
+<!-- TOC -->
+<nav class="toc">
+  <div class="toc-title">In This Part</div>
+  <div class="toc-grid">
+    <a class="toc-item" href="#clearing-up"><span class="toc-num">01</span><span class="toc-text">Clearing up the confusion</span></a>
+    <a class="toc-item" href="#http-everywhere"><span class="toc-num">02</span><span class="toc-text">Where exactly does HTTP live?</span></a>
+    <a class="toc-item" href="#json-magic"><span class="toc-num">03</span><span class="toc-text">Object → JSON: who does the conversion?</span></a>
+    <a class="toc-item" href="#manual-json"><span class="toc-num">04</span><span class="toc-text">Manual JSON conversion</span></a>
+    <a class="toc-item" href="#httpclient"><span class="toc-num">05</span><span class="toc-text">Calling another API with HttpClient</span></a>
+    <a class="toc-item" href="#jsonplaceholder"><span class="toc-num">06</span><span class="toc-text">Real example: JSONPlaceholder</span></a>
+    <a class="toc-item" href="#two-apis"><span class="toc-num">07</span><span class="toc-text">Web API + Service API + DB (full setup)</span></a>
+    <a class="toc-item" href="#end-to-end"><span class="toc-num">08</span><span class="toc-text">Tracing one full request, end-to-end</span></a>
+    <a class="toc-item" href="#wrap-up"><span class="toc-num">09</span><span class="toc-text">Common mistakes & wrap-up</span></a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============ 01. CLEARING UP ============ -->
+<section id="clearing-up">
+  <div class="section-label">Chapter 01</div>
+  <h2>Clearing up the biggest confusion first</h2>
+
+  <p class="lead">
+    "We're following REST rules, but we're not initiating any HTTP request — is this even
+    REST anymore?" — Yes, it is. And here's why that question is confusing everyone.
+  </p>
+
+  <p>
+    Let's settle this once and for all. There are <strong>two completely separate roles</strong>
+    a piece of code can play with HTTP:
+  </p>
+
+  <h3>Role 1 — The HTTP Server (you're being called)</h3>
+  <p>
+    Your ASP.NET Core Web API is an HTTP <strong>server</strong>. It sits there, listening on
+    a port (say <code>5001</code>), waiting for someone to send it an HTTP request. When the
+    request arrives, ASP.NET Core does <strong>all</strong> the HTTP work for you behind the scenes:
+  </p>
+  <ul>
+    <li>It listens for the connection</li>
+    <li>It reads the raw HTTP bytes from the network</li>
+    <li>It parses the verb, URL, headers, and body</li>
+    <li>It picks the right controller and action</li>
+    <li>It converts JSON → C# object (deserialization)</li>
+    <li>It runs your code</li>
+    <li>It converts your C# return value → JSON (serialization)</li>
+    <li>It writes the HTTP response back</li>
+  </ul>
+
+  <p>
+    <strong>That's why you never see HTTP code inside your controller.</strong> You just write
+    <code>return Ok(product);</code> — the framework wraps it in an HTTP 200 response with
+    JSON body and ships it back. The HTTP <em>is</em> there, just invisible to you. The
+    controller → service → repository chain is all running <strong>inside</strong> one HTTP
+    request.
+  </p>
+
+  <h3>Role 2 — The HTTP Client (you're calling someone else)</h3>
+  <p>
+    If your API needs to call <strong>another</strong> API (like JSONPlaceholder, a payment
+    gateway, or another service in your company), then your code becomes the HTTP
+    <strong>client</strong>. <strong>That's</strong> when you actually write code that initiates
+    an HTTP request — using <code>HttpClient</code>. We'll cover this in detail in chapters 5–7.
+  </p>
+
+  <div class="callout note">
+    <div class="callout-label">The mental model</div>
+    <p>
+      One application can be both at the same time. Your Web API can <strong>receive</strong>
+      an HTTP request from a browser (acting as server) and, inside that same request,
+      <strong>send</strong> an HTTP request to another API (acting as client). Both are REST.
+    </p>
+  </div>
+</section>
+
+<!-- ============ 02. HTTP EVERYWHERE ============ -->
+<section id="http-everywhere">
+  <div class="section-label">Chapter 02</div>
+  <h2>Where exactly does HTTP live in your code?</h2>
+
+  <p>Let's trace it visually. Here's a typical request to your Web API:</p>
+
+  <div class="arch">
+    <div class="arch-row">
+      <div class="arch-box client">Browser / Postman</div>
+      <div class="arch-arrow">— HTTP →</div>
+      <div class="arch-box api">Controller</div>
+      <div class="arch-arrow">→ C# call →</div>
+      <div class="arch-box svc">Service</div>
+      <div class="arch-arrow">→ C# call →</div>
+      <div class="arch-box svc">Repository</div>
+      <div class="arch-arrow">→ SQL →</div>
+      <div class="arch-box db">Database</div>
+    </div>
+  </div>
+
+  <p>Notice:</p>
+  <ul>
+    <li><strong>Only the first arrow is HTTP.</strong> That's the one you don't write code for — ASP.NET Core handles it.</li>
+    <li><strong>Controller → Service → Repository are just C# method calls</strong>, all inside the same process and memory. No HTTP, no network.</li>
+    <li><strong>Repository → Database</strong> is a SQL connection (TCP, but not HTTP).</li>
+  </ul>
+
+  <p>Now compare that to when your API calls <strong>another</strong> API:</p>
+
+  <div class="arch">
+    <div class="arch-row">
+      <div class="arch-box client">Browser</div>
+      <div class="arch-arrow">— HTTP →</div>
+      <div class="arch-box api">Your API<br>(Controller)</div>
+      <div class="arch-arrow">→ C# →</div>
+      <div class="arch-box svc">Service<br>(uses HttpClient)</div>
+      <div class="arch-arrow">— HTTP →</div>
+      <div class="arch-box api">Another API<br>(e.g. JSONPlaceholder)</div>
+    </div>
+  </div>
+
+  <p>
+    <strong>Two HTTP hops now.</strong> The browser → your API hop is still handled by ASP.NET Core.
+    But the your-API → other-API hop is something <strong>you</strong> code, using
+    <code>HttpClient</code>.
+  </p>
+
+  <h3>So when do you write HTTP code?</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Scenario</th><th>Who initiates the HTTP request?</th><th>You write HTTP code?</th></tr></thead>
+    <tbody>
+      <tr><td>Receiving a request from a client</td><td>The client (browser, mobile app)</td><td>No — ASP.NET handles it</td></tr>
+      <tr><td>Controller → Service → Repo → DB</td><td>Nobody (all in-memory C# calls)</td><td>No HTTP involved</td></tr>
+      <tr><td>Calling JSONPlaceholder API</td><td>Your code</td><td><strong>Yes — use HttpClient</strong></td></tr>
+      <tr><td>Calling your own internal Service API</td><td>Your code</td><td><strong>Yes — use HttpClient</strong></td></tr>
+      <tr><td>Calling a payment gateway like Stripe</td><td>Your code</td><td><strong>Yes — use HttpClient</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============ 03. JSON MAGIC ============ -->
+<section id="json-magic">
+  <div class="section-label">Chapter 03</div>
+  <h2>Object → JSON: who actually does the conversion?</h2>
+
+  <p class="lead">
+    Your repository returns a C# <code>Product</code> object. Your controller returns that object too.
+    But the client receives JSON. So where did the conversion happen? Short answer: ASP.NET Core
+    did it for you, automatically.
+  </p>
+
+  <h3>The full journey of a piece of data</h3>
+
+  <p>Imagine you have this in your database:</p>
+
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Id</th><th>Name</th><th>Price</th><th>InStock</th></tr></thead>
+    <tbody><tr><td>1</td><td>Headphones</td><td>79.99</td><td>1 (true)</td></tr></tbody>
+  </table>
+  </div>
+
+  <p>Step by step, here's what happens:</p>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-num">STEP 01</div>
+      <div class="flow-title">DB row</div>
+      <div class="flow-desc">A row in the SQL Products table.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">STEP 02</div>
+      <div class="flow-title">EF Core maps it</div>
+      <div class="flow-desc">Entity Framework turns the row into a Product C# object.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">STEP 03</div>
+      <div class="flow-title">Repo returns it</div>
+      <div class="flow-desc">Repository returns the Product object to the service.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">STEP 04</div>
+      <div class="flow-title">Controller returns it</div>
+      <div class="flow-desc">Controller does <code>return Ok(product);</code>.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">STEP 05</div>
+      <div class="flow-title">ASP.NET serializes</div>
+      <div class="flow-desc">Framework converts Product → JSON automatically.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">STEP 06</div>
+      <div class="flow-title">Client gets JSON</div>
+      <div class="flow-desc">Response body arrives as JSON text.</div>
+    </div>
+  </div>
+
+  <h3>Where exactly does ASP.NET Core do the conversion?</h3>
+  <p>
+    Inside the framework there's a component called the <strong>output formatter</strong>. When
+    you return an object from a controller, ASP.NET Core checks the request's <code>Accept</code>
+    header. If it's <code>application/json</code> (the default), it hands your object to the
+    built-in <code>System.Text.Json</code> serializer, which converts it into a JSON string and
+    writes it to the response body.
+  </p>
+
+  <p>
+    This was configured the moment you called <code>builder.Services.AddControllers()</code> in
+    <code>Program.cs</code>. JSON is the default formatter; you didn't have to set it up.
+  </p>
+
+  <h3>What if you just return the raw object — does it work?</h3>
+  <p>
+    <strong>Yes.</strong> Returning a plain object works perfectly. ASP.NET Core wraps it in a
+    <code>200 OK</code> response automatically and serializes it to JSON.
+  </p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Both of these work identically</span><span class="lang">C#</span></div>
+<pre><code>[<span class="tok-t">HttpGet</span>(<span class="tok-s">"{id}"</span>)]
+<span class="tok-k">public</span> <span class="tok-t">Product</span> <span class="tok-m">GetById_Way1</span>(<span class="tok-k">int</span> id)
+{
+    <span class="tok-k">var</span> product = _service.GetById(id);
+    <span class="tok-k">return</span> product;            <span class="tok-c">// returned directly — still becomes JSON, 200 OK</span>
+}
+
+[<span class="tok-t">HttpGet</span>(<span class="tok-s">"{id}"</span>)]
+<span class="tok-k">public</span> <span class="tok-t">IActionResult</span> <span class="tok-m">GetById_Way2</span>(<span class="tok-k">int</span> id)
+{
+    <span class="tok-k">var</span> product = _service.GetById(id);
+    <span class="tok-k">return</span> Ok(product);        <span class="tok-c">// explicit 200 OK wrap — also becomes JSON</span>
+}</code></pre>
+  </div>
+
+  <p>
+    The difference: <code>IActionResult</code> lets you return different status codes
+    (<code>NotFound()</code>, <code>BadRequest()</code>, etc.). Returning the raw type works
+    but locks you into 200 OK. Most teams use <code>IActionResult</code> or
+    <code>ActionResult&lt;T&gt;</code> for flexibility.
+  </p>
+
+  <div class="callout tip">
+    <div class="callout-label">Answer to your question</div>
+    <p>
+      You asked: "if we return the object data without converting, what will happen?" — Answer:
+      ASP.NET Core converts it to JSON automatically. You don't need to do anything. The framework
+      takes care of it inside its output-formatter pipeline using <code>System.Text.Json</code>.
+    </p>
+  </div>
+
+  <h3>What if I want to customize the JSON output?</h3>
+  <p>You can configure the JSON serializer globally in <code>Program.cs</code>:</p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Program.cs — JSON customization</span><span class="lang">C#</span></div>
+<pre><code>builder.Services.AddControllers()
+    .AddJsonOptions(options =&gt;
+    {
+        <span class="tok-c">// Use camelCase: "productName" instead of "ProductName"</span>
+        options.JsonSerializerOptions.PropertyNamingPolicy =
+            <span class="tok-t">JsonNamingPolicy</span>.CamelCase;
+
+        <span class="tok-c">// Ignore null properties when writing JSON</span>
+        options.JsonSerializerOptions.DefaultIgnoreCondition =
+            <span class="tok-t">JsonIgnoreCondition</span>.WhenWritingNull;
+
+        <span class="tok-c">// Pretty-print JSON (useful in dev, not prod)</span>
+        options.JsonSerializerOptions.WriteIndented = <span class="tok-k">true</span>;
+    });</code></pre>
+  </div>
+
+  <p>And on a per-property basis with attributes:</p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Models/Product.cs</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">using</span> <span class="tok-t">System.Text.Json.Serialization</span>;
+
+<span class="tok-k">public class</span> <span class="tok-t">Product</span>
+{
+    <span class="tok-k">public int</span> Id { <span class="tok-k">get</span>; <span class="tok-k">set</span>; }
+
+    [<span class="tok-t">JsonPropertyName</span>(<span class="tok-s">"product_name"</span>)]  <span class="tok-c">// rename in JSON</span>
+    <span class="tok-k">public string</span> Name { <span class="tok-k">get</span>; <span class="tok-k">set</span>; } = <span class="tok-s">""</span>;
+
+    <span class="tok-k">public decimal</span> Price { <span class="tok-k">get</span>; <span class="tok-k">set</span>; }
+
+    [<span class="tok-t">JsonIgnore</span>]                          <span class="tok-c">// never serialize this field</span>
+    <span class="tok-k">public string</span> InternalSku { <span class="tok-k">get</span>; <span class="tok-k">set</span>; } = <span class="tok-s">""</span>;
+}</code></pre>
+  </div>
+</section>
+
+<!-- ============ 04. MANUAL JSON ============ -->
+<section id="manual-json">
+  <div class="section-label">Chapter 04</div>
+  <h2>Manual JSON conversion — when and how</h2>
+
+  <p>
+    99% of the time you don't need to convert manually. But sometimes you do — for example,
+    when logging, when sending to a third-party that wants raw JSON strings, or when reading
+    a JSON string from a file. ASP.NET Core uses <code>System.Text.Json</code>, which has two
+    main methods:
+  </p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Manual serialization &amp; deserialization</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">using</span> <span class="tok-t">System.Text.Json</span>;
+
+<span class="tok-c">// ============ Object → JSON string (serialize) ============</span>
+<span class="tok-k">var</span> product = <span class="tok-k">new</span> <span class="tok-t">Product</span>
+{
+    Id = <span class="tok-num">1</span>,
+    Name = <span class="tok-s">"Headphones"</span>,
+    Price = <span class="tok-num">79.99m</span>,
+    InStock = <span class="tok-k">true</span>
+};
+
+<span class="tok-k">string</span> json = <span class="tok-t">JsonSerializer</span>.Serialize(product);
+<span class="tok-c">// Result: {"Id":1,"Name":"Headphones","Price":79.99,"InStock":true}</span>
+
+<span class="tok-c">// Pretty-printed with camelCase:</span>
+<span class="tok-k">var</span> options = <span class="tok-k">new</span> <span class="tok-t">JsonSerializerOptions</span>
+{
+    PropertyNamingPolicy = <span class="tok-t">JsonNamingPolicy</span>.CamelCase,
+    WriteIndented = <span class="tok-k">true</span>
+};
+<span class="tok-k">string</span> prettyJson = <span class="tok-t">JsonSerializer</span>.Serialize(product, options);
+
+<span class="tok-c">// ============ JSON string → Object (deserialize) ============</span>
+<span class="tok-k">string</span> incoming = <span class="tok-s">"""{"Id":1,"Name":"Headphones","Price":79.99,"InStock":true}"""</span>;
+<span class="tok-t">Product</span>? back = <span class="tok-t">JsonSerializer</span>.Deserialize&lt;<span class="tok-t">Product</span>&gt;(incoming);
+
+<span class="tok-t">Console</span>.WriteLine(back.Name);   <span class="tok-c">// "Headphones"</span></code></pre>
+  </div>
+
+  <p>Whenever a tutorial says "convert your object to JSON," that's the method they mean.</p>
+
+  <h3>The other library you might see: Newtonsoft.Json</h3>
+  <p>
+    Before .NET Core 3, the standard was <strong>Newtonsoft.Json</strong> (also called Json.NET).
+    Many older codebases still use it. The methods are nearly identical:
+  </p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Newtonsoft.Json equivalent</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">using</span> <span class="tok-t">Newtonsoft.Json</span>;
+
+<span class="tok-k">string</span> json = <span class="tok-t">JsonConvert</span>.SerializeObject(product);
+<span class="tok-t">Product</span> back = <span class="tok-t">JsonConvert</span>.DeserializeObject&lt;<span class="tok-t">Product</span>&gt;(json);</code></pre>
+  </div>
+
+  <p>
+    For new projects, prefer <code>System.Text.Json</code> — it's built in, faster, and doesn't
+    require an extra NuGet package.
+  </p>
+</section>
+
+<!-- ============ 05. HTTPCLIENT ============ -->
+<section id="httpclient">
+  <div class="section-label">Chapter 05</div>
+  <h2>Calling another API with HttpClient — finally, real HTTP code</h2>
+
+  <p class="lead">
+    This is the part you were asking about. When your API needs to call another API, the
+    tool you use is <code>HttpClient</code>. It's the .NET class that knows how to make HTTP
+    requests across the network.
+  </p>
+
+  <h3>The wrong way (don't do this)</h3>
+  <div class="code-wrap">
+    <div class="code-header"><span>The naive approach — has problems</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-c">// DON'T do this — creates a new socket every call, exhausts ports</span>
+<span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-k">string</span>&gt; <span class="tok-m">BadFetch</span>()
+{
+    <span class="tok-k">var</span> client = <span class="tok-k">new</span> <span class="tok-t">HttpClient</span>();
+    <span class="tok-k">return await</span> client.GetStringAsync(<span class="tok-s">"https://example.com"</span>);
+}</code></pre>
+  </div>
+
+  <p>
+    Creating a new <code>HttpClient</code> every time you need to make a call exhausts socket
+    handles under load. Instead, ASP.NET Core gives you a built-in factory:
+    <code>IHttpClientFactory</code>.
+  </p>
+
+  <h3>The right way — IHttpClientFactory</h3>
+
+  <p>Step 1 — Register it in <code>Program.cs</code>:</p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Program.cs</span><span class="lang">C#</span></div>
+<pre><code>builder.Services.AddHttpClient();   <span class="tok-c">// adds IHttpClientFactory</span></code></pre>
+  </div>
+
+  <p>Step 2 — Inject it into your service:</p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Services/ExternalApiService.cs</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">public class</span> <span class="tok-t">ExternalApiService</span>
+{
+    <span class="tok-k">private readonly</span> <span class="tok-t">IHttpClientFactory</span> _factory;
+
+    <span class="tok-k">public</span> <span class="tok-m">ExternalApiService</span>(<span class="tok-t">IHttpClientFactory</span> factory)
+    {
+        _factory = factory;
+    }
+
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-k">string</span>&gt; <span class="tok-m">GetSomeDataAsync</span>()
+    {
+        <span class="tok-k">var</span> client = _factory.CreateClient();
+        <span class="tok-k">var</span> response = <span class="tok-k">await</span> client.GetAsync(<span class="tok-s">"https://example.com/data"</span>);
+        response.EnsureSuccessStatusCode();
+        <span class="tok-k">return await</span> response.Content.ReadAsStringAsync();
+    }
+}</code></pre>
+  </div>
+
+  <h3>The HttpClient methods you'll actually use</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Method</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>GetAsync(url)</code></td><td>Send a GET request, get back an HttpResponseMessage.</td></tr>
+      <tr><td><code>GetStringAsync(url)</code></td><td>GET and return the response body as string (shortcut).</td></tr>
+      <tr><td><code>GetFromJsonAsync&lt;T&gt;(url)</code></td><td>GET + auto-deserialize the JSON response into T.</td></tr>
+      <tr><td><code>PostAsJsonAsync(url, obj)</code></td><td>Serialize obj to JSON and POST it.</td></tr>
+      <tr><td><code>PutAsJsonAsync(url, obj)</code></td><td>Same but PUT.</td></tr>
+      <tr><td><code>DeleteAsync(url)</code></td><td>Send a DELETE request.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============ 06. JSONPLACEHOLDER ============ -->
+<section id="jsonplaceholder">
+  <div class="section-label">Chapter 06</div>
+  <h2>Real example — pulling data from JSONPlaceholder</h2>
+
+  <p>
+    <a href="https://jsonplaceholder.typicode.com" style="color:var(--accent);">JSONPlaceholder</a>
+    is a free fake REST API perfect for learning. Let's build a full ASP.NET Core endpoint that
+    fetches posts from it.
+  </p>
+
+  <h3>Step 1 — Look at what JSONPlaceholder returns</h3>
+  <p>If you visit <code>https://jsonplaceholder.typicode.com/posts/1</code> in your browser, you see:</p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Response from JSONPlaceholder</span><span class="lang">JSON</span></div>
+<pre><code>{
+  <span class="tok-s">"userId"</span>: <span class="tok-num">1</span>,
+  <span class="tok-s">"id"</span>: <span class="tok-num">1</span>,
+  <span class="tok-s">"title"</span>: <span class="tok-s">"sunt aut facere..."</span>,
+  <span class="tok-s">"body"</span>: <span class="tok-s">"quia et suscipit..."</span>
+}</code></pre>
+  </div>
+
+  <h3>Step 2 — Create a C# class that matches</h3>
+  <div class="code-wrap">
+    <div class="code-header"><span>Models/Post.cs</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">namespace</span> <span class="tok-t">DemoApi.Models</span>;
+
+<span class="tok-k">public class</span> <span class="tok-t">Post</span>
+{
+    <span class="tok-k">public int</span> UserId { <span class="tok-k">get</span>; <span class="tok-k">set</span>; }
+    <span class="tok-k">public int</span> Id { <span class="tok-k">get</span>; <span class="tok-k">set</span>; }
+    <span class="tok-k">public string</span> Title { <span class="tok-k">get</span>; <span class="tok-k">set</span>; } = <span class="tok-s">""</span>;
+    <span class="tok-k">public string</span> Body { <span class="tok-k">get</span>; <span class="tok-k">set</span>; } = <span class="tok-s">""</span>;
+}</code></pre>
+  </div>
+
+  <p>
+    Property names need to match the JSON keys (case-insensitive by default).
+    <code>System.Text.Json</code> will map <code>"userId"</code> → <code>UserId</code> automatically.
+  </p>
+
+  <h3>Step 3 — Register a typed HttpClient in Program.cs</h3>
+  <div class="code-wrap">
+    <div class="code-header"><span>Program.cs</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">using</span> <span class="tok-t">DemoApi.Services</span>;
+
+<span class="tok-k">var</span> builder = <span class="tok-t">WebApplication</span>.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+<span class="tok-c">// Register a "named" HttpClient pre-configured for JSONPlaceholder</span>
+builder.Services.AddHttpClient(<span class="tok-s">"jsonplaceholder"</span>, client =&gt;
+{
+    client.BaseAddress = <span class="tok-k">new</span> <span class="tok-t">Uri</span>(<span class="tok-s">"https://jsonplaceholder.typicode.com/"</span>);
+    client.Timeout = <span class="tok-t">TimeSpan</span>.FromSeconds(<span class="tok-num">10</span>);
+});
+
+builder.Services.AddScoped&lt;<span class="tok-t">IPostService</span>, <span class="tok-t">PostService</span>&gt;();
+
+<span class="tok-k">var</span> app = builder.Build();
+
+app.UseSwagger();
+app.UseSwaggerUI();
+app.UseHttpsRedirection();
+app.MapControllers();
+app.Run();</code></pre>
+  </div>
+
+  <h3>Step 4 — Create the service that calls JSONPlaceholder</h3>
+  <div class="code-wrap">
+    <div class="code-header"><span>Services/IPostService.cs</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">using</span> <span class="tok-t">DemoApi.Models</span>;
+
+<span class="tok-k">namespace</span> <span class="tok-t">DemoApi.Services</span>;
+
+<span class="tok-k">public interface</span> <span class="tok-t">IPostService</span>
+{
+    <span class="tok-t">Task</span>&lt;<span class="tok-t">List</span>&lt;<span class="tok-t">Post</span>&gt;&gt; GetAllAsync();
+    <span class="tok-t">Task</span>&lt;<span class="tok-t">Post</span>?&gt; GetByIdAsync(<span class="tok-k">int</span> id);
+    <span class="tok-t">Task</span>&lt;<span class="tok-t">Post</span>?&gt; CreateAsync(<span class="tok-t">Post</span> post);
+}</code></pre>
+  </div>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Services/PostService.cs</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">using</span> <span class="tok-t">System.Net.Http.Json</span>;
+<span class="tok-k">using</span> <span class="tok-t">DemoApi.Models</span>;
+
+<span class="tok-k">namespace</span> <span class="tok-t">DemoApi.Services</span>;
+
+<span class="tok-k">public class</span> <span class="tok-t">PostService</span> : <span class="tok-t">IPostService</span>
+{
+    <span class="tok-k">private readonly</span> <span class="tok-t">IHttpClientFactory</span> _factory;
+
+    <span class="tok-k">public</span> <span class="tok-m">PostService</span>(<span class="tok-t">IHttpClientFactory</span> factory)
+    {
+        _factory = factory;
+    }
+
+    <span class="tok-c">// GET https://jsonplaceholder.typicode.com/posts</span>
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-t">List</span>&lt;<span class="tok-t">Post</span>&gt;&gt; <span class="tok-m">GetAllAsync</span>()
+    {
+        <span class="tok-k">var</span> client = _factory.CreateClient(<span class="tok-s">"jsonplaceholder"</span>);
+        <span class="tok-k">var</span> posts = <span class="tok-k">await</span> client.GetFromJsonAsync&lt;<span class="tok-t">List</span>&lt;<span class="tok-t">Post</span>&gt;&gt;(<span class="tok-s">"posts"</span>);
+        <span class="tok-k">return</span> posts ?? <span class="tok-k">new</span> <span class="tok-t">List</span>&lt;<span class="tok-t">Post</span>&gt;();
+    }
+
+    <span class="tok-c">// GET https://jsonplaceholder.typicode.com/posts/{id}</span>
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-t">Post</span>?&gt; <span class="tok-m">GetByIdAsync</span>(<span class="tok-k">int</span> id)
+    {
+        <span class="tok-k">var</span> client = _factory.CreateClient(<span class="tok-s">"jsonplaceholder"</span>);
+        <span class="tok-k">var</span> response = <span class="tok-k">await</span> client.GetAsync($<span class="tok-s">"posts/{id}"</span>);
+
+        <span class="tok-k">if</span> (response.StatusCode == <span class="tok-t">System.Net.HttpStatusCode</span>.NotFound)
+            <span class="tok-k">return null</span>;
+
+        response.EnsureSuccessStatusCode();
+        <span class="tok-k">return await</span> response.Content.ReadFromJsonAsync&lt;<span class="tok-t">Post</span>&gt;();
+    }
+
+    <span class="tok-c">// POST https://jsonplaceholder.typicode.com/posts</span>
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-t">Post</span>?&gt; <span class="tok-m">CreateAsync</span>(<span class="tok-t">Post</span> post)
+    {
+        <span class="tok-k">var</span> client = _factory.CreateClient(<span class="tok-s">"jsonplaceholder"</span>);
+        <span class="tok-k">var</span> response = <span class="tok-k">await</span> client.PostAsJsonAsync(<span class="tok-s">"posts"</span>, post);
+        response.EnsureSuccessStatusCode();
+        <span class="tok-k">return await</span> response.Content.ReadFromJsonAsync&lt;<span class="tok-t">Post</span>&gt;();
+    }
+}</code></pre>
+  </div>
+
+  <h3>Step 5 — Create the controller that exposes these</h3>
+  <div class="code-wrap">
+    <div class="code-header"><span>Controllers/PostsController.cs</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">using</span> <span class="tok-t">Microsoft.AspNetCore.Mvc</span>;
+<span class="tok-k">using</span> <span class="tok-t">DemoApi.Models</span>;
+<span class="tok-k">using</span> <span class="tok-t">DemoApi.Services</span>;
+
+<span class="tok-k">namespace</span> <span class="tok-t">DemoApi.Controllers</span>;
+
+[<span class="tok-t">ApiController</span>]
+[<span class="tok-t">Route</span>(<span class="tok-s">"api/[controller]"</span>)]
+<span class="tok-k">public class</span> <span class="tok-t">PostsController</span> : <span class="tok-t">ControllerBase</span>
+{
+    <span class="tok-k">private readonly</span> <span class="tok-t">IPostService</span> _service;
+
+    <span class="tok-k">public</span> <span class="tok-m">PostsController</span>(<span class="tok-t">IPostService</span> service)
+    {
+        _service = service;
+    }
+
+    [<span class="tok-t">HttpGet</span>]
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-t">IActionResult</span>&gt; <span class="tok-m">GetAll</span>()
+    {
+        <span class="tok-k">var</span> posts = <span class="tok-k">await</span> _service.GetAllAsync();
+        <span class="tok-k">return</span> Ok(posts);
+    }
+
+    [<span class="tok-t">HttpGet</span>(<span class="tok-s">"{id}"</span>)]
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-t">IActionResult</span>&gt; <span class="tok-m">GetById</span>(<span class="tok-k">int</span> id)
+    {
+        <span class="tok-k">var</span> post = <span class="tok-k">await</span> _service.GetByIdAsync(id);
+        <span class="tok-k">return</span> post is <span class="tok-k">null</span> ? NotFound() : Ok(post);
+    }
+
+    [<span class="tok-t">HttpPost</span>]
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-t">IActionResult</span>&gt; <span class="tok-m">Create</span>([<span class="tok-t">FromBody</span>] <span class="tok-t">Post</span> post)
+    {
+        <span class="tok-k">var</span> created = <span class="tok-k">await</span> _service.CreateAsync(post);
+        <span class="tok-k">return</span> created is <span class="tok-k">null</span> ? BadRequest() : Ok(created);
+    }
+}</code></pre>
+  </div>
+
+  <h3>Step 6 — Test it</h3>
+  <p>Run <code>dotnet run</code>, then in Swagger or Postman call:</p>
+  <ul>
+    <li><code>GET https://localhost:5001/api/posts</code> → returns 100 posts pulled from JSONPlaceholder</li>
+    <li><code>GET https://localhost:5001/api/posts/1</code> → returns just post #1</li>
+  </ul>
+
+  <div class="callout tip">
+    <div class="callout-label">What just happened (super important to grasp)</div>
+    <p>
+      Your browser hit <strong>your</strong> API. Your controller called your service. Your service
+      used <code>HttpClient</code> to call <strong>another</strong> API (JSONPlaceholder). That
+      other API returned JSON. <code>GetFromJsonAsync</code> deserialized the JSON back into a
+      C# <code>List&lt;Post&gt;</code>. The list bubbled up to the controller. ASP.NET Core
+      serialized it back into JSON and sent it to your browser. <strong>Two REST API calls
+      happened, in series, to fulfill one request.</strong>
+    </p>
+  </div>
+</section>
+
+<!-- ============ 07. TWO APIS ============ -->
+<section id="two-apis">
+  <div class="section-label">Chapter 07</div>
+  <h2>Full setup — Web API + Service API + Database</h2>
+
+  <p class="lead">
+    You described a real architecture: a Web API that handles client requests, calling a Service
+    API that owns the database via a Repository. Let's build it end to end. No code skipped.
+  </p>
+
+  <h3>The big picture</h3>
+
+  <div class="arch">
+    <div class="arch-row">
+      <div class="arch-box client">Browser</div>
+      <div class="arch-arrow">— HTTP →</div>
+      <div class="arch-box api">Web API<br>:5001</div>
+      <div class="arch-arrow">— HTTP →</div>
+      <div class="arch-box api">Service API<br>:5002</div>
+      <div class="arch-arrow">→ C# →</div>
+      <div class="arch-box svc">Repository</div>
+      <div class="arch-arrow">→ EF Core →</div>
+      <div class="arch-box db">SQL Server</div>
+    </div>
+  </div>
+
+  <p>Two separate ASP.NET Core projects, two HTTP hops, one database. Let's build them.</p>
+
+  <h3>Project structure</h3>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>Solution layout</span><span class="lang">tree</span></div>
+<pre><code>MyApp/
+├── MyApp.Shared/                  <span class="tok-c"># Shared DTOs (same shapes both projects use)</span>
+│   └── Dtos/ProductDto.cs
+├── MyApp.ServiceApi/              <span class="tok-c"># Talks to DB</span>
+│   ├── Controllers/ProductsController.cs
+│   ├── Repositories/ProductRepository.cs
+│   ├── Models/Product.cs
+│   ├── Data/AppDbContext.cs
+│   └── Program.cs
+└── MyApp.WebApi/                  <span class="tok-c"># Talks to Service API, exposed to browsers</span>
+    ├── Controllers/ProductsController.cs
+    ├── Clients/ProductServiceClient.cs
+    └── Program.cs</code></pre>
+  </div>
+
+  <hr style="margin: 40px 0; border: none; border-top: 1px solid var(--line);">
+  <h3>Part A — The shared DTO</h3>
+  <p>
+    Both APIs need to agree on the shape of <code>ProductDto</code>. We put it in a shared
+    project so they both reference it.
+  </p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>MyApp.Shared/Dtos/ProductDto.cs</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">namespace</span> <span class="tok-t">MyApp.Shared.Dtos</span>;
+
+<span class="tok-k">public class</span> <span class="tok-t">ProductDto</span>
+{
+    <span class="tok-k">public int</span> Id { <span class="tok-k">get</span>; <span class="tok-k">set</span>; }
+    <span class="tok-k">public string</span> Name { <span class="tok-k">get</span>; <span class="tok-k">set</span>; } = <span class="tok-s">""</span>;
+    <span class="tok-k">public decimal</span> Price { <span class="tok-k">get</span>; <span class="tok-k">set</span>; }
+    <span class="tok-k">public bool</span> InStock { <span class="tok-k">get</span>; <span class="tok-k">set</span>; }
+}</code></pre>
+  </div>
+
+  <hr style="margin: 40px 0; border: none; border-top: 1px solid var(--line);">
+  <h3>Part B — The Service API (owns the database)</h3>
+
+  <h4>B.1 — The database entity</h4>
+  <div class="code-wrap">
+    <div class="code-header"><span>MyApp.ServiceApi/Models/Product.cs</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">namespace</span> <span class="tok-t">MyApp.ServiceApi.Models</span>;
+
+<span class="tok-k">public class</span> <span class="tok-t">Product</span>
+{
+    <span class="tok-k">public int</span> Id { <span class="tok-k">get</span>; <span class="tok-k">set</span>; }
+    <span class="tok-k">public string</span> Name { <span class="tok-k">get</span>; <span class="tok-k">set</span>; } = <span class="tok-s">""</span>;
+    <span class="tok-k">public decimal</span> Price { <span class="tok-k">get</span>; <span class="tok-k">set</span>; }
+    <span class="tok-k">public bool</span> InStock { <span class="tok-k">get</span>; <span class="tok-k">set</span>; }
+    <span class="tok-k">public</span> <span class="tok-t">DateTime</span> CreatedAt { <span class="tok-k">get</span>; <span class="tok-k">set</span>; } = <span class="tok-t">DateTime</span>.UtcNow;
+}</code></pre>
+  </div>
+
+  <h4>B.2 — The DbContext</h4>
+  <div class="code-wrap">
+    <div class="code-header"><span>MyApp.ServiceApi/Data/AppDbContext.cs</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">using</span> <span class="tok-t">Microsoft.EntityFrameworkCore</span>;
+<span class="tok-k">using</span> <span class="tok-t">MyApp.ServiceApi.Models</span>;
+
+<span class="tok-k">namespace</span> <span class="tok-t">MyApp.ServiceApi.Data</span>;
+
+<span class="tok-k">public class</span> <span class="tok-t">AppDbContext</span> : <span class="tok-t">DbContext</span>
+{
+    <span class="tok-k">public</span> <span class="tok-m">AppDbContext</span>(<span class="tok-t">DbContextOptions</span>&lt;<span class="tok-t">AppDbContext</span>&gt; opts) : <span class="tok-k">base</span>(opts) { }
+
+    <span class="tok-k">public</span> <span class="tok-t">DbSet</span>&lt;<span class="tok-t">Product</span>&gt; Products =&gt; Set&lt;<span class="tok-t">Product</span>&gt;();
+}</code></pre>
+  </div>
+
+  <h4>B.3 — The repository (talks to the DB)</h4>
+  <div class="code-wrap">
+    <div class="code-header"><span>MyApp.ServiceApi/Repositories/IProductRepository.cs</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">using</span> <span class="tok-t">MyApp.ServiceApi.Models</span>;
+
+<span class="tok-k">namespace</span> <span class="tok-t">MyApp.ServiceApi.Repositories</span>;
+
+<span class="tok-k">public interface</span> <span class="tok-t">IProductRepository</span>
+{
+    <span class="tok-t">Task</span>&lt;<span class="tok-t">List</span>&lt;<span class="tok-t">Product</span>&gt;&gt; GetAllAsync();
+    <span class="tok-t">Task</span>&lt;<span class="tok-t">Product</span>?&gt; GetByIdAsync(<span class="tok-k">int</span> id);
+    <span class="tok-t">Task</span>&lt;<span class="tok-t">Product</span>&gt; AddAsync(<span class="tok-t">Product</span> product);
+}</code></pre>
+  </div>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>MyApp.ServiceApi/Repositories/ProductRepository.cs</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">using</span> <span class="tok-t">Microsoft.EntityFrameworkCore</span>;
+<span class="tok-k">using</span> <span class="tok-t">MyApp.ServiceApi.Data</span>;
+<span class="tok-k">using</span> <span class="tok-t">MyApp.ServiceApi.Models</span>;
+
+<span class="tok-k">namespace</span> <span class="tok-t">MyApp.ServiceApi.Repositories</span>;
+
+<span class="tok-k">public class</span> <span class="tok-t">ProductRepository</span> : <span class="tok-t">IProductRepository</span>
+{
+    <span class="tok-k">private readonly</span> <span class="tok-t">AppDbContext</span> _db;
+
+    <span class="tok-k">public</span> <span class="tok-m">ProductRepository</span>(<span class="tok-t">AppDbContext</span> db)
+    {
+        _db = db;
+    }
+
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-t">List</span>&lt;<span class="tok-t">Product</span>&gt;&gt; <span class="tok-m">GetAllAsync</span>()
+        =&gt; <span class="tok-k">await</span> _db.Products.ToListAsync();
+
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-t">Product</span>?&gt; <span class="tok-m">GetByIdAsync</span>(<span class="tok-k">int</span> id)
+        =&gt; <span class="tok-k">await</span> _db.Products.FindAsync(id);
+
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-t">Product</span>&gt; <span class="tok-m">AddAsync</span>(<span class="tok-t">Product</span> product)
+    {
+        _db.Products.Add(product);
+        <span class="tok-k">await</span> _db.SaveChangesAsync();
+        <span class="tok-k">return</span> product;
+    }
+}</code></pre>
+  </div>
+
+  <h4>B.4 — The controller (the HTTP-facing layer)</h4>
+  <p>
+    Notice — the controller doesn't return the raw <code>Product</code> entity. It maps to a
+    <code>ProductDto</code> first. This is the proper pattern: never expose your DB shape directly.
+  </p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>MyApp.ServiceApi/Controllers/ProductsController.cs</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">using</span> <span class="tok-t">Microsoft.AspNetCore.Mvc</span>;
+<span class="tok-k">using</span> <span class="tok-t">MyApp.ServiceApi.Models</span>;
+<span class="tok-k">using</span> <span class="tok-t">MyApp.ServiceApi.Repositories</span>;
+<span class="tok-k">using</span> <span class="tok-t">MyApp.Shared.Dtos</span>;
+
+<span class="tok-k">namespace</span> <span class="tok-t">MyApp.ServiceApi.Controllers</span>;
+
+[<span class="tok-t">ApiController</span>]
+[<span class="tok-t">Route</span>(<span class="tok-s">"api/[controller]"</span>)]
+<span class="tok-k">public class</span> <span class="tok-t">ProductsController</span> : <span class="tok-t">ControllerBase</span>
+{
+    <span class="tok-k">private readonly</span> <span class="tok-t">IProductRepository</span> _repo;
+
+    <span class="tok-k">public</span> <span class="tok-m">ProductsController</span>(<span class="tok-t">IProductRepository</span> repo)
+    {
+        _repo = repo;
+    }
+
+    [<span class="tok-t">HttpGet</span>]
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-t">IActionResult</span>&gt; <span class="tok-m">GetAll</span>()
+    {
+        <span class="tok-k">var</span> products = <span class="tok-k">await</span> _repo.GetAllAsync();
+        <span class="tok-c">// Map DB entity → DTO</span>
+        <span class="tok-k">var</span> dtos = products.Select(p =&gt; <span class="tok-k">new</span> <span class="tok-t">ProductDto</span>
+        {
+            Id = p.Id, Name = p.Name, Price = p.Price, InStock = p.InStock
+        });
+        <span class="tok-k">return</span> Ok(dtos);
+    }
+
+    [<span class="tok-t">HttpGet</span>(<span class="tok-s">"{id}"</span>)]
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-t">IActionResult</span>&gt; <span class="tok-m">GetById</span>(<span class="tok-k">int</span> id)
+    {
+        <span class="tok-k">var</span> p = <span class="tok-k">await</span> _repo.GetByIdAsync(id);
+        <span class="tok-k">if</span> (p is <span class="tok-k">null</span>) <span class="tok-k">return</span> NotFound();
+
+        <span class="tok-k">return</span> Ok(<span class="tok-k">new</span> <span class="tok-t">ProductDto</span>
+        {
+            Id = p.Id, Name = p.Name, Price = p.Price, InStock = p.InStock
+        });
+    }
+
+    [<span class="tok-t">HttpPost</span>]
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-t">IActionResult</span>&gt; <span class="tok-m">Create</span>([<span class="tok-t">FromBody</span>] <span class="tok-t">ProductDto</span> dto)
+    {
+        <span class="tok-c">// Map DTO → DB entity</span>
+        <span class="tok-k">var</span> entity = <span class="tok-k">new</span> <span class="tok-t">Product</span>
+        {
+            Name = dto.Name, Price = dto.Price, InStock = dto.InStock
+        };
+
+        <span class="tok-k">var</span> saved = <span class="tok-k">await</span> _repo.AddAsync(entity);
+
+        <span class="tok-k">return</span> CreatedAtAction(<span class="tok-k">nameof</span>(GetById), <span class="tok-k">new</span> { id = saved.Id },
+            <span class="tok-k">new</span> <span class="tok-t">ProductDto</span>
+            {
+                Id = saved.Id, Name = saved.Name,
+                Price = saved.Price, InStock = saved.InStock
+            });
+    }
+}</code></pre>
+  </div>
+
+  <h4>B.5 — Program.cs for the Service API</h4>
+  <div class="code-wrap">
+    <div class="code-header"><span>MyApp.ServiceApi/Program.cs</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">using</span> <span class="tok-t">Microsoft.EntityFrameworkCore</span>;
+<span class="tok-k">using</span> <span class="tok-t">MyApp.ServiceApi.Data</span>;
+<span class="tok-k">using</span> <span class="tok-t">MyApp.ServiceApi.Repositories</span>;
+
+<span class="tok-k">var</span> builder = <span class="tok-t">WebApplication</span>.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+builder.Services.AddDbContext&lt;<span class="tok-t">AppDbContext</span>&gt;(opts =&gt;
+    opts.UseSqlServer(builder.Configuration.GetConnectionString(<span class="tok-s">"Default"</span>)));
+
+builder.Services.AddScoped&lt;<span class="tok-t">IProductRepository</span>, <span class="tok-t">ProductRepository</span>&gt;();
+
+<span class="tok-k">var</span> app = builder.Build();
+
+app.UseSwagger();
+app.UseSwaggerUI();
+app.UseHttpsRedirection();
+app.MapControllers();
+app.Run();</code></pre>
+  </div>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>MyApp.ServiceApi/appsettings.json</span><span class="lang">JSON</span></div>
+<pre><code>{
+  <span class="tok-s">"ConnectionStrings"</span>: {
+    <span class="tok-s">"Default"</span>: <span class="tok-s">"Server=localhost;Database=MyAppDb;Trusted_Connection=True;TrustServerCertificate=True"</span>
+  },
+  <span class="tok-s">"Urls"</span>: <span class="tok-s">"https://localhost:5002"</span>
+}</code></pre>
+  </div>
+
+  <hr style="margin: 40px 0; border: none; border-top: 1px solid var(--line);">
+  <h3>Part C — The Web API (calls the Service API)</h3>
+
+  <h4>C.1 — The HTTP client wrapper</h4>
+  <p>
+    This is the heart of API-to-API communication. The Web API uses <code>HttpClient</code> to
+    call the Service API.
+  </p>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>MyApp.WebApi/Clients/IProductServiceClient.cs</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">using</span> <span class="tok-t">MyApp.Shared.Dtos</span>;
+
+<span class="tok-k">namespace</span> <span class="tok-t">MyApp.WebApi.Clients</span>;
+
+<span class="tok-k">public interface</span> <span class="tok-t">IProductServiceClient</span>
+{
+    <span class="tok-t">Task</span>&lt;<span class="tok-t">List</span>&lt;<span class="tok-t">ProductDto</span>&gt;&gt; GetAllAsync();
+    <span class="tok-t">Task</span>&lt;<span class="tok-t">ProductDto</span>?&gt; GetByIdAsync(<span class="tok-k">int</span> id);
+    <span class="tok-t">Task</span>&lt;<span class="tok-t">ProductDto</span>?&gt; CreateAsync(<span class="tok-t">ProductDto</span> dto);
+}</code></pre>
+  </div>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>MyApp.WebApi/Clients/ProductServiceClient.cs</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">using</span> <span class="tok-t">System.Net.Http.Json</span>;
+<span class="tok-k">using</span> <span class="tok-t">MyApp.Shared.Dtos</span>;
+
+<span class="tok-k">namespace</span> <span class="tok-t">MyApp.WebApi.Clients</span>;
+
+<span class="tok-k">public class</span> <span class="tok-t">ProductServiceClient</span> : <span class="tok-t">IProductServiceClient</span>
+{
+    <span class="tok-k">private readonly</span> <span class="tok-t">HttpClient</span> _http;
+
+    <span class="tok-k">public</span> <span class="tok-m">ProductServiceClient</span>(<span class="tok-t">HttpClient</span> http)
+    {
+        _http = http;
+    }
+
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-t">List</span>&lt;<span class="tok-t">ProductDto</span>&gt;&gt; <span class="tok-m">GetAllAsync</span>()
+    {
+        <span class="tok-k">var</span> list = <span class="tok-k">await</span> _http.GetFromJsonAsync&lt;<span class="tok-t">List</span>&lt;<span class="tok-t">ProductDto</span>&gt;&gt;(<span class="tok-s">"api/products"</span>);
+        <span class="tok-k">return</span> list ?? <span class="tok-k">new</span>();
+    }
+
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-t">ProductDto</span>?&gt; <span class="tok-m">GetByIdAsync</span>(<span class="tok-k">int</span> id)
+    {
+        <span class="tok-k">var</span> response = <span class="tok-k">await</span> _http.GetAsync($<span class="tok-s">"api/products/{id}"</span>);
+        <span class="tok-k">if</span> (response.StatusCode == <span class="tok-t">System.Net.HttpStatusCode</span>.NotFound)
+            <span class="tok-k">return null</span>;
+        response.EnsureSuccessStatusCode();
+        <span class="tok-k">return await</span> response.Content.ReadFromJsonAsync&lt;<span class="tok-t">ProductDto</span>&gt;();
+    }
+
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-t">ProductDto</span>?&gt; <span class="tok-m">CreateAsync</span>(<span class="tok-t">ProductDto</span> dto)
+    {
+        <span class="tok-k">var</span> response = <span class="tok-k">await</span> _http.PostAsJsonAsync(<span class="tok-s">"api/products"</span>, dto);
+        response.EnsureSuccessStatusCode();
+        <span class="tok-k">return await</span> response.Content.ReadFromJsonAsync&lt;<span class="tok-t">ProductDto</span>&gt;();
+    }
+}</code></pre>
+  </div>
+
+  <h4>C.2 — The Web API controller (very thin)</h4>
+  <div class="code-wrap">
+    <div class="code-header"><span>MyApp.WebApi/Controllers/ProductsController.cs</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">using</span> <span class="tok-t">Microsoft.AspNetCore.Mvc</span>;
+<span class="tok-k">using</span> <span class="tok-t">MyApp.Shared.Dtos</span>;
+<span class="tok-k">using</span> <span class="tok-t">MyApp.WebApi.Clients</span>;
+
+<span class="tok-k">namespace</span> <span class="tok-t">MyApp.WebApi.Controllers</span>;
+
+[<span class="tok-t">ApiController</span>]
+[<span class="tok-t">Route</span>(<span class="tok-s">"api/[controller]"</span>)]
+<span class="tok-k">public class</span> <span class="tok-t">ProductsController</span> : <span class="tok-t">ControllerBase</span>
+{
+    <span class="tok-k">private readonly</span> <span class="tok-t">IProductServiceClient</span> _client;
+
+    <span class="tok-k">public</span> <span class="tok-m">ProductsController</span>(<span class="tok-t">IProductServiceClient</span> client)
+    {
+        _client = client;
+    }
+
+    [<span class="tok-t">HttpGet</span>]
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-t">IActionResult</span>&gt; <span class="tok-m">GetAll</span>()
+        =&gt; Ok(<span class="tok-k">await</span> _client.GetAllAsync());
+
+    [<span class="tok-t">HttpGet</span>(<span class="tok-s">"{id}"</span>)]
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-t">IActionResult</span>&gt; <span class="tok-m">GetById</span>(<span class="tok-k">int</span> id)
+    {
+        <span class="tok-k">var</span> p = <span class="tok-k">await</span> _client.GetByIdAsync(id);
+        <span class="tok-k">return</span> p is <span class="tok-k">null</span> ? NotFound() : Ok(p);
+    }
+
+    [<span class="tok-t">HttpPost</span>]
+    <span class="tok-k">public async</span> <span class="tok-t">Task</span>&lt;<span class="tok-t">IActionResult</span>&gt; <span class="tok-m">Create</span>([<span class="tok-t">FromBody</span>] <span class="tok-t">ProductDto</span> dto)
+    {
+        <span class="tok-k">var</span> created = <span class="tok-k">await</span> _client.CreateAsync(dto);
+        <span class="tok-k">return</span> Ok(created);
+    }
+}</code></pre>
+  </div>
+
+  <h4>C.3 — Program.cs for the Web API (wires up HttpClient)</h4>
+  <div class="code-wrap">
+    <div class="code-header"><span>MyApp.WebApi/Program.cs</span><span class="lang">C#</span></div>
+<pre><code><span class="tok-k">using</span> <span class="tok-t">MyApp.WebApi.Clients</span>;
+
+<span class="tok-k">var</span> builder = <span class="tok-t">WebApplication</span>.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+<span class="tok-c">// Typed client — DI-friendly, base URL configured once</span>
+builder.Services.AddHttpClient&lt;<span class="tok-t">IProductServiceClient</span>, <span class="tok-t">ProductServiceClient</span>&gt;(client =&gt;
+{
+    client.BaseAddress = <span class="tok-k">new</span> <span class="tok-t">Uri</span>(
+        builder.Configuration[<span class="tok-s">"ServiceApi:BaseUrl"</span>]!);
+    client.Timeout = <span class="tok-t">TimeSpan</span>.FromSeconds(<span class="tok-num">15</span>);
+});
+
+<span class="tok-k">var</span> app = builder.Build();
+
+app.UseSwagger();
+app.UseSwaggerUI();
+app.UseHttpsRedirection();
+app.MapControllers();
+app.Run();</code></pre>
+  </div>
+
+  <div class="code-wrap">
+    <div class="code-header"><span>MyApp.WebApi/appsettings.json</span><span class="lang">JSON</span></div>
+<pre><code>{
+  <span class="tok-s">"ServiceApi"</span>: {
+    <span class="tok-s">"BaseUrl"</span>: <span class="tok-s">"https://localhost:5002/"</span>
+  },
+  <span class="tok-s">"Urls"</span>: <span class="tok-s">"https://localhost:5001"</span>
+}</code></pre>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-label">Typed client vs Named client vs Factory</div>
+    <p>
+      In Chapter 6 we used a <em>named</em> client (<code>CreateClient("jsonplaceholder")</code>).
+      Here we use a <strong>typed</strong> client — even cleaner because the configuration is tied
+      to a specific class and you just inject the interface. Three flavors, same factory under the
+      hood. Typed is preferred for production code.
+    </p>
+  </div>
+</section>
+
+<!-- ============ 08. END TO END ============ -->
+<section id="end-to-end">
+  <div class="section-label">Chapter 08</div>
+  <h2>Tracing one full request — from browser to database and back</h2>
+
+  <p>
+    Let's follow a single request through every line of code. Imagine the browser calls
+    <code>GET https://localhost:5001/api/products/5</code>.
+  </p>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-num">HOP 1 · HTTP</div>
+      <div class="flow-title">Browser → WebApi</div>
+      <div class="flow-desc">Browser sends HTTP GET. ASP.NET Core on Web API receives it.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">HOP 2 · C#</div>
+      <div class="flow-title">Controller</div>
+      <div class="flow-desc">Web API's ProductsController.GetById(5) runs. Calls _client.GetByIdAsync(5).</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">HOP 3 · HTTP</div>
+      <div class="flow-title">WebApi → ServiceApi</div>
+      <div class="flow-desc">HttpClient sends GET https://localhost:5002/api/products/5.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">HOP 4 · C#</div>
+      <div class="flow-title">Service Controller</div>
+      <div class="flow-desc">ServiceApi's ProductsController.GetById(5) runs. Calls _repo.GetByIdAsync(5).</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">HOP 5 · SQL</div>
+      <div class="flow-title">EF Core → DB</div>
+      <div class="flow-desc">EF generates SELECT * FROM Products WHERE Id = 5.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">HOP 6 · Object</div>
+      <div class="flow-title">Row → C# Product</div>
+      <div class="flow-desc">EF maps the row to a Product object.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">HOP 7 · DTO</div>
+      <div class="flow-title">Map to ProductDto</div>
+      <div class="flow-desc">Service controller copies fields into ProductDto.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">HOP 8 · JSON</div>
+      <div class="flow-title">DTO → JSON</div>
+      <div class="flow-desc">ASP.NET serializes ProductDto to JSON, returns HTTP 200.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">HOP 9 · Deserialize</div>
+      <div class="flow-title">WebApi reads JSON</div>
+      <div class="flow-desc">ReadFromJsonAsync converts response back into a ProductDto object.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">HOP 10 · Return</div>
+      <div class="flow-title">WebApi controller</div>
+      <div class="flow-desc">Returns Ok(dto). ASP.NET serializes to JSON again, HTTP 200 to browser.</div>
+    </div>
+  </div>
+
+  <p>
+    Two HTTP hops, two serializations to JSON, two deserializations from JSON, one SQL query —
+    all triggered by a single click in the browser. And the only HTTP code you wrote was inside
+    <code>ProductServiceClient</code>. Everything else is plain C# methods calling other C# methods.
+  </p>
+
+  <div class="callout note">
+    <div class="callout-label">The pattern in one sentence</div>
+    <p>
+      <strong>HTTP only crosses process/network boundaries.</strong> Inside a single process,
+      C# code talks to C# code directly. The moment you need to cross into another process — a
+      different API, a third-party service — that's when HTTP (and <code>HttpClient</code>)
+      enters the picture.
+    </p>
+  </div>
+</section>
+
+<!-- ============ 09. WRAP-UP ============ -->
+<section id="wrap-up">
+  <div class="section-label">Chapter 09</div>
+  <h2>Common mistakes & answers to your specific questions</h2>
+
+  <h3>Direct answers to everything you asked</h3>
+
+  <div class="callout tip">
+    <div class="callout-label">Q1 — Is it still REST if we don't initiate an HTTP request?</div>
+    <p>
+      <strong>Yes.</strong> Your API <em>receives</em> HTTP requests — that's the REST part. The
+      controller → service → repository chain inside is just internal organization; it's still
+      under the umbrella of one REST API. REST doesn't say "every layer must use HTTP" — it says
+      "your API speaks HTTP at its boundary."
+    </p>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-label">Q2 — How do I call another API from my API?</div>
+    <p>
+      Use <code>HttpClient</code>, registered via <code>builder.Services.AddHttpClient&lt;T&gt;()</code>.
+      Inject it into your service, then call <code>GetFromJsonAsync&lt;T&gt;()</code>,
+      <code>PostAsJsonAsync(url, obj)</code>, etc. See Chapter 7 for the full template.
+    </p>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-label">Q3 — How do I fetch from JSONPlaceholder using REST?</div>
+    <p>
+      Same way as Q2 — register an <code>HttpClient</code> pointing at
+      <code>https://jsonplaceholder.typicode.com/</code>, create a C# class matching the JSON
+      shape, and call <code>GetFromJsonAsync&lt;Post&gt;("posts/1")</code>. Full example in Chapter 6.
+    </p>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-label">Q4 — My repository returns object data. Do I need to convert it to JSON?</div>
+    <p>
+      <strong>No.</strong> The repository returns a C# object. The controller returns a C# object.
+      ASP.NET Core's output formatter automatically converts that object to JSON before sending
+      it as the HTTP response body. You don't write any JSON conversion code.
+    </p>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-label">Q5 — Where does the auto-conversion happen?</div>
+    <p>
+      Inside the ASP.NET Core MVC pipeline, in the output formatter
+      (<code>SystemTextJsonOutputFormatter</code>). It's wired up the moment you call
+      <code>AddControllers()</code> in <code>Program.cs</code>.
+    </p>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-label">Q6 — Can I convert manually? How?</div>
+    <p>
+      Yes — use <code>JsonSerializer.Serialize(obj)</code> for object → JSON and
+      <code>JsonSerializer.Deserialize&lt;T&gt;(json)</code> for JSON → object, both from the
+      <code>System.Text.Json</code> namespace. See Chapter 4.
+    </p>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-label">Q7 — If I return raw object without converting, what happens?</div>
+    <p>
+      The framework converts it for you. Returning <code>return product;</code> works perfectly
+      and produces a JSON response. The client never sees a C# object — it always receives JSON.
+      The conversion is automatic, invisible, and uses <code>System.Text.Json</code> under the hood.
+    </p>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-label">Q8 — Is the framework REST-friendly with raw object returns?</div>
+    <p>
+      Yes. Returning a raw object is still RESTful because the framework wraps it in a proper
+      HTTP response with the correct <code>Content-Type: application/json</code> header and a
+      JSON body. From the client's perspective, the response is identical to one wrapped in
+      <code>Ok(product)</code>.
+    </p>
+  </div>
+
+  <h3>Common mistakes to avoid</h3>
+  <ul>
+    <li><strong>Creating new HttpClient() everywhere.</strong> Always use IHttpClientFactory or typed clients.</li>
+    <li><strong>Exposing DB entities directly.</strong> Always map to DTOs at the controller boundary.</li>
+    <li><strong>Forgetting <code>EnsureSuccessStatusCode()</code> after an HttpClient call.</strong> Without it, a 500 from the other API silently becomes a successful empty response on your side.</li>
+    <li><strong>Forgetting <code>await</code> on async calls.</strong> Returns a Task without actually running it.</li>
+    <li><strong>Manually doing <code>JsonSerializer.Serialize()</code> inside a controller</strong> when ASP.NET already does it for you. Wastes CPU and clutters code.</li>
+    <li><strong>Hardcoding URLs.</strong> Put base URLs in <code>appsettings.json</code> and inject via configuration.</li>
+    <li><strong>Sharing a Newtonsoft.Json/System.Text.Json mismatch.</strong> Pick one library per project and stick with it.</li>
+  </ul>
+
+  <h3>The mental summary</h3>
+  <p>
+    <strong>REST is a contract spoken at HTTP boundaries.</strong> Inside your application,
+    layers talk to each other in plain C#. When you cross a process boundary — to another API,
+    a third party, an internal microservice — that's when HTTP shows up, and that's when you
+    pull out <code>HttpClient</code>. The framework handles JSON conversion in both directions
+    automatically, so your application code stays focused on logic, not plumbing.
+  </p>
+</section>
+
+</main>
+
+<footer>
+  <h3>You now have the full mental model.</h3>
+  <p>
+    You understand where HTTP lives, why your controller-service-repo chain isn't HTTP,
+    how ASP.NET Core handles JSON automatically, how to call other APIs with HttpClient,
+    and how to architect a two-API system end to end. Build with confidence.
+  </p>
+  <div class="signature">End of Part 02 · Keep Building</div>
+</footer>
+
+</body>
+</html>

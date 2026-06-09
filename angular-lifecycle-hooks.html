@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Angular Lifecycle Hooks — A Complete Beginner's Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,800;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf7f2;
+  --bg-alt: #f3eee5;
+  --ink: #1a1814;
+  --ink-soft: #4a4640;
+  --accent: #c8472f;
+  --accent-soft: #e8a394;
+  --gold: #b88a3e;
+  --green: #4a7a4a;
+  --rule: #d8d0c2;
+  --code-bg: #1e1c1a;
+  --code-panel: #15130f;
+  --code-tab: #2a2723;
+  --code-text: #e8e1d2;
+  --code-comment: #7a7466;
+  --code-keyword: #e09b6a;
+  --code-string: #a3b88f;
+  --code-fn: #d8a85a;
+  --code-decorator: #b88a3e;
+  --code-tag: #c8a368;
+  --code-attr: #a3b88f;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.65;
+  font-size: 16px;
+}
+
+/* ============== TYPOGRAPHY ============== */
+h1, h2, h3, h4 { font-family: 'Fraunces', serif; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
+
+h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 800; letter-spacing: -0.03em; }
+h2 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); margin: 3.5rem 0 1.2rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.5rem; margin: 2rem 0 0.8rem; color: var(--accent); }
+h4 { font-size: 1.15rem; margin: 1.4rem 0 0.6rem; font-family: 'Inter', sans-serif; font-weight: 700; }
+
+p { margin-bottom: 1rem; color: var(--ink-soft); }
+strong { color: var(--ink); font-weight: 600; }
+em { font-family: 'Fraunces', serif; font-style: italic; color: var(--ink); }
+
+/* ============== HERO ============== */
+.hero {
+  padding: 5rem 2rem 3rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  text-align: center;
+  position: relative;
+}
+
+.hero::before {
+  content: 'NG';
+  position: absolute;
+  top: 1rem;
+  right: 2rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+
+.hero h1 span { font-style: italic; color: var(--accent); font-family: 'Fraunces', serif; }
+
+.hero p.subtitle {
+  max-width: 650px;
+  margin: 1.5rem auto 0;
+  font-size: 1.15rem;
+  color: var(--ink-soft);
+}
+
+/* ============== CONTAINER ============== */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+/* ============== TOC ============== */
+.toc {
+  background: var(--bg-alt);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 2rem;
+  margin: 2rem 0 4rem;
+}
+
+.toc h3 { color: var(--ink); margin: 0 0 1rem; }
+
+.toc ol {
+  list-style: none;
+  counter-reset: hook-counter;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.5rem 1.5rem;
+}
+
+.toc li {
+  counter-increment: hook-counter;
+  padding: 0.5rem 0;
+  border-bottom: 1px dotted var(--rule);
+}
+
+.toc li::before {
+  content: counter(hook-counter, decimal-leading-zero);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--accent);
+  margin-right: 0.8rem;
+  font-weight: 600;
+}
+
+.toc a { color: var(--ink); text-decoration: none; transition: color 0.2s; }
+.toc a:hover { color: var(--accent); }
+
+/* ============== CALLOUT BOXES ============== */
+.callout {
+  background: var(--bg-alt);
+  border-left: 3px solid var(--accent);
+  padding: 1rem 1.4rem;
+  margin: 1.2rem 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.callout.tech {
+  border-left-color: var(--gold);
+  background: #f7f0e0;
+}
+
+.callout.tech::before {
+  content: '◆ TECHNICAL TERM';
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.callout.warning {
+  border-left-color: var(--accent);
+  background: #fbe8e2;
+}
+
+.callout.warning::before {
+  content: '⚠ IMPORTANT';
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.callout.tip {
+  border-left-color: var(--green);
+  background: #ecf2ec;
+}
+
+.callout.tip::before {
+  content: '✓ TIP';
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: var(--green);
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.callout p:last-child { margin-bottom: 0; }
+
+/* ============== HOOK SECTION ============== */
+.hook-section {
+  margin: 4rem 0;
+  padding-bottom: 2rem;
+}
+
+.hook-header {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.hook-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.hook-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ============== ORDER DIAGRAM ============== */
+.order-diagram {
+  background: var(--code-panel);
+  color: var(--code-text);
+  padding: 2rem;
+  border-radius: 6px;
+  margin: 2rem 0;
+  font-family: 'JetBrains Mono', monospace;
+  overflow-x: auto;
+}
+
+.order-diagram h4 { color: var(--code-fn); margin-bottom: 1rem; font-family: 'JetBrains Mono', monospace; }
+
+.timeline {
+  list-style: none;
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0.5rem;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 2px;
+  background: var(--code-decorator);
+}
+
+.timeline li {
+  position: relative;
+  padding: 0.6rem 0 0.6rem 1.5rem;
+  font-size: 0.9rem;
+}
+
+.timeline li::before {
+  content: '';
+  position: absolute;
+  left: -1rem;
+  top: 1rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--code-fn);
+  box-shadow: 0 0 0 3px var(--code-panel);
+}
+
+.timeline li.phase-init::before { background: var(--code-string); }
+.timeline li.phase-update::before { background: var(--code-keyword); }
+.timeline li.phase-destroy::before { background: var(--accent-soft); }
+
+.phase-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: var(--code-comment);
+  margin-left: 0.5rem;
+}
+
+/* ============== IDE-STYLE CODE VIEWER ============== */
+.code-ide {
+  margin: 2rem 0;
+  border: 1px solid #2a2723;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  background: var(--code-bg);
+}
+
+.ide-header {
+  background: #2a2723;
+  padding: 0.6rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid #15130f;
+}
+
+.ide-header .dots { display: flex; gap: 0.4rem; }
+.ide-header .dot { width: 12px; height: 12px; border-radius: 50%; }
+.ide-header .dot.r { background: #e74c3c; }
+.ide-header .dot.y { background: #f1c40f; }
+.ide-header .dot.g { background: #2ecc71; }
+.ide-header .filename {
+  margin-left: 1rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: #7a7466;
+}
+
+.ide-body {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: 400px;
+}
+
+.ide-sidebar {
+  background: var(--code-panel);
+  border-right: 1px solid #2a2723;
+  padding: 1rem 0;
+}
+
+.ide-sidebar-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  color: #7a7466;
+  padding: 0 1.2rem 0.8rem;
+  border-bottom: 1px solid #2a2723;
+  margin-bottom: 0.5rem;
+}
+
+.file-tab {
+  padding: 0.55rem 1rem 0.55rem 2.4rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  color: #b8b1a3;
+  cursor: pointer;
+  transition: all 0.15s;
+  border-left: 2px solid transparent;
+  position: relative;
+  user-select: none;
+}
+
+.file-tab::before {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+.file-tab[data-ext="ts"]::before { content: 'TS'; font-size: 0.65rem; color: #3178c6; font-weight: 700; background: none; }
+.file-tab[data-ext="html"]::before { content: '〈〉'; color: #e34c26; background: none; font-size: 0.85rem; }
+.file-tab[data-ext="scss"]::before { content: '#'; color: #cc6699; background: none; font-size: 0.95rem; font-weight: 700; }
+.file-tab[data-ext="ts-child"]::before { content: 'TS'; font-size: 0.65rem; color: #6ab9ff; font-weight: 700; background: none; }
+
+.file-tab:hover { background: #1f1d1a; color: #e8e1d2; }
+
+.file-tab.active {
+  background: var(--code-bg);
+  color: #e8e1d2;
+  border-left-color: var(--accent);
+}
+
+.ide-main { background: var(--code-bg); padding: 0; overflow-x: auto; position: relative; }
+
+.code-content { display: none; }
+.code-content.active { display: block; }
+
+.code-content pre {
+  margin: 0;
+  padding: 1.2rem 1.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--code-text);
+  white-space: pre;
+  overflow-x: auto;
+}
+
+/* Syntax highlighting */
+.tok-c { color: var(--code-comment); font-style: italic; }
+.tok-k { color: var(--code-keyword); }
+.tok-s { color: var(--code-string); }
+.tok-f { color: var(--code-fn); }
+.tok-d { color: var(--code-decorator); }
+.tok-t { color: var(--code-tag); }
+.tok-a { color: var(--code-attr); }
+.tok-n { color: #b88a3e; }
+.tok-p { color: #d8d0c2; }
+.tok-i { color: #e8e1d2; }
+.tok-v { color: #d8a85a; }
+
+/* ============== TABLE ============== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.95rem;
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+th {
+  background: var(--ink);
+  color: var(--bg);
+  text-align: left;
+  padding: 0.9rem 1rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+td { padding: 0.85rem 1rem; border-top: 1px solid var(--rule); vertical-align: top; }
+tr:nth-child(even) td { background: var(--bg-alt); }
+
+td code {
+  background: var(--bg-alt);
+  padding: 0.15rem 0.4rem;
+  border-radius: 3px;
+  font-size: 0.85rem;
+  color: var(--accent);
+}
+
+tr:nth-child(even) td code { background: white; }
+
+/* ============== INLINE CODE ============== */
+p code, li code {
+  background: var(--bg-alt);
+  color: var(--accent);
+  padding: 0.1rem 0.45rem;
+  border-radius: 3px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88em;
+  font-weight: 500;
+}
+
+/* ============== LISTS ============== */
+ul, ol { margin: 0.8rem 0 1.2rem 1.5rem; }
+li { margin-bottom: 0.4rem; color: var(--ink-soft); }
+li strong { color: var(--ink); }
+
+/* ============== INTERVIEW Q ============== */
+.interview-q {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 1.2rem 1.5rem;
+  margin: 1rem 0;
+}
+
+.interview-q h4 {
+  color: var(--accent);
+  margin: 0 0 0.6rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 1rem;
+}
+
+.interview-q h4::before {
+  content: 'Q ';
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  color: var(--gold);
+  margin-right: 0.3rem;
+}
+
+.interview-q p::before {
+  content: 'A: ';
+  color: var(--green);
+  font-weight: 600;
+}
+
+/* ============== FOOTER ============== */
+.footer {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 3rem 2rem;
+  text-align: center;
+  margin-top: 5rem;
+}
+
+.footer p { color: var(--bg-alt); margin: 0.5rem 0; }
+
+/* ============== RESPONSIVE ============== */
+@media (max-width: 768px) {
+  .ide-body { grid-template-columns: 1fr; }
+  .ide-sidebar { border-right: none; border-bottom: 1px solid #2a2723; padding: 0.5rem 0; }
+  .ide-sidebar-title { padding-bottom: 0.5rem; }
+  .file-tab { display: inline-block; }
+  .container { padding: 1rem; }
+  table { font-size: 0.85rem; }
+  th, td { padding: 0.6rem; }
+  .toc ol { grid-template-columns: 1fr; }
+}
+
+/* Smooth scroll for nav */
+html { scroll-padding-top: 1rem; }
+
+/* Scrollbar styling for code */
+.code-content pre::-webkit-scrollbar { height: 8px; }
+.code-content pre::-webkit-scrollbar-track { background: var(--code-panel); }
+.code-content pre::-webkit-scrollbar-thumb { background: #3a3530; border-radius: 4px; }
+.code-content pre::-webkit-scrollbar-thumb:hover { background: #4a4540; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">Angular · Component Lifecycle · Beginner Guide</div>
+  <h1>The <span>Lifecycle</span> Hooks</h1>
+  <p class="subtitle">Every Angular component is born, lives, updates, and eventually dies. Lifecycle hooks let you "hook into" each of these moments and run your code at exactly the right time. This guide explains all 8 hooks — clearly, in order, with full working code.</p>
+</header>
+
+<div class="container">
+
+<section class="callout">
+<h3 style="color:var(--ink); margin-top:0;">What is a Lifecycle Hook?</h3>
+<p>Imagine a component as a person. They are <em>born</em> (created), they <em>grow</em> (receive data, render on screen), they <em>change</em> (data updates, user interacts), and eventually they <em>die</em> (removed from screen). At each of these moments, Angular gives you a special method called a <strong>lifecycle hook</strong> — a function Angular calls automatically at the right time so you can run custom code there.</p>
+
+<div class="callout tech" style="margin-top:1rem;">
+<p><strong>Hook:</strong> A "hook" in programming is a place where you can attach (hook in) your own code so it runs at a specific moment, controlled by the framework. You don't call it yourself — Angular calls it for you.</p>
+</div>
+
+<div class="callout tech" style="margin-top:1rem;">
+<p><strong>Component:</strong> A reusable building block of an Angular application. It consists of three files — a <code>.ts</code> file (logic), an <code>.html</code> file (template/view), and a <code>.scss</code> or <code>.css</code> file (styles).</p>
+</div>
+</section>
+
+<div class="toc">
+<h3>The 8 Lifecycle Hooks</h3>
+<ol>
+  <li><a href="#oc">ngOnChanges</a></li>
+  <li><a href="#oi">ngOnInit</a></li>
+  <li><a href="#dc">ngDoCheck</a></li>
+  <li><a href="#aci">ngAfterContentInit</a></li>
+  <li><a href="#acc">ngAfterContentChecked</a></li>
+  <li><a href="#avi">ngAfterViewInit</a></li>
+  <li><a href="#avc">ngAfterViewChecked</a></li>
+  <li><a href="#od">ngOnDestroy</a></li>
+</ol>
+</div>
+
+<h2>The Big Picture: Order of Execution</h2>
+
+<p>Before diving into each hook individually, let's see the order Angular calls them. This is one of the most asked interview topics.</p>
+
+<div class="order-diagram">
+<h4>// Component Lifecycle Timeline</h4>
+<ul class="timeline">
+  <li class="phase-init"><strong>constructor()</strong> <span class="phase-label">— BEFORE LIFECYCLE</span><br/><span style="color:#7a7466;">Component class is instantiated. Inputs are NOT yet available.</span></li>
+  <li class="phase-init"><strong>ngOnChanges()</strong> <span class="phase-label">— PHASE 1: CREATION</span><br/><span style="color:#7a7466;">Runs first if component has @Input properties. Skipped if no inputs.</span></li>
+  <li class="phase-init"><strong>ngOnInit()</strong> <span class="phase-label">— PHASE 1: CREATION</span><br/><span style="color:#7a7466;">Runs ONCE. Inputs are now available. Best place for initialization logic.</span></li>
+  <li class="phase-update"><strong>ngDoCheck()</strong> <span class="phase-label">— PHASE 2: CHANGE DETECTION</span><br/><span style="color:#7a7466;">Runs on every change detection cycle. Used for custom change detection.</span></li>
+  <li class="phase-init"><strong>ngAfterContentInit()</strong> <span class="phase-label">— PHASE 1: CREATION</span><br/><span style="color:#7a7466;">Runs ONCE after projected content (ng-content) is initialized.</span></li>
+  <li class="phase-update"><strong>ngAfterContentChecked()</strong> <span class="phase-label">— PHASE 2: CHANGE DETECTION</span><br/><span style="color:#7a7466;">Runs after every check of projected content.</span></li>
+  <li class="phase-init"><strong>ngAfterViewInit()</strong> <span class="phase-label">— PHASE 1: CREATION</span><br/><span style="color:#7a7466;">Runs ONCE after the component's own view + child views are ready.</span></li>
+  <li class="phase-update"><strong>ngAfterViewChecked()</strong> <span class="phase-label">— PHASE 2: CHANGE DETECTION</span><br/><span style="color:#7a7466;">Runs after every check of the view.</span></li>
+  <li class="phase-destroy"><strong>ngOnDestroy()</strong> <span class="phase-label">— PHASE 3: CLEANUP</span><br/><span style="color:#7a7466;">Runs ONCE just before the component is removed. Clean up here!</span></li>
+</ul>
+</div>
+
+<h3>Three Phases at a Glance</h3>
+
+<table>
+<thead>
+<tr><th>Phase</th><th>What happens</th><th>Hooks involved</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Creation</strong></td><td>Component is born and rendered for the first time</td><td>OnChanges, OnInit, AfterContentInit, AfterViewInit</td></tr>
+<tr><td><strong>Change Detection</strong></td><td>Angular checks if any data changed and updates the screen</td><td>OnChanges (again), DoCheck, AfterContentChecked, AfterViewChecked</td></tr>
+<tr><td><strong>Destruction</strong></td><td>Component is removed (user navigates away, *ngIf becomes false)</td><td>OnDestroy</td></tr>
+</tbody>
+</table>
+
+<div class="callout tech">
+<p><strong>Change Detection:</strong> Angular's process of checking what data changed and updating the UI accordingly. It runs automatically whenever something might have changed — a button click, an HTTP response, a timer firing, etc.</p>
+</div>
+
+<div class="callout tech">
+<p><strong>Decorator:</strong> A special TypeScript symbol starting with <code>@</code> (like <code>@Component</code>, <code>@Input</code>) that adds special behavior or metadata to a class or property.</p>
+</div>
+
+<div class="callout tech">
+<p><strong>@Input():</strong> A decorator that lets a parent component pass data into a child component. Like a function parameter, but for components.</p>
+</div>
+
+<div class="callout tech">
+<p><strong>Interface:</strong> In TypeScript, a contract that says "any class implementing me must have these methods." Each lifecycle hook has an interface (e.g., <code>OnInit</code>) — implementing it is optional but recommended for type safety.</p>
+</div>
+
+<!-- ===================================================== -->
+<!-- HOOK 1: ngOnChanges -->
+<!-- ===================================================== -->
+<section class="hook-section" id="oc">
+<div class="hook-header">
+  <span class="hook-number">HOOK 01</span>
+  <span class="hook-name">ngOnChanges()</span>
+</div>
+
+<h3>What it does</h3>
+<p>Runs whenever an <strong>@Input property</strong> receives a new value from the parent component. It runs <strong>before ngOnInit</strong> on the first call, and then again every time the parent passes a new input value.</p>
+
+<h3>When it executes</h3>
+<ul>
+  <li><strong>First time:</strong> Right before <code>ngOnInit</code>, when the component is being created with its first input values.</li>
+  <li><strong>Every time after:</strong> Whenever the parent component sends a new value to any <code>@Input</code> property.</li>
+  <li><strong>Skipped:</strong> If your component has no <code>@Input</code> properties, this hook will never fire.</li>
+</ul>
+
+<h3>What it receives</h3>
+<p>It receives one parameter — a <code>SimpleChanges</code> object — which contains the previous value, current value, and a flag telling you if it's the first change for every input that changed.</p>
+
+<div class="callout tech">
+<p><strong>SimpleChanges:</strong> A special object that maps each changed input name to a <code>SimpleChange</code> object containing <code>previousValue</code>, <code>currentValue</code>, and <code>firstChange</code> (boolean).</p>
+</div>
+
+<h3>Real-world use cases</h3>
+<ul>
+  <li>React to a parent passing new data (e.g., user selected a different product, refresh the details)</li>
+  <li>Reset internal state when an input changes</li>
+  <li>Re-fetch data from a server when an ID input changes</li>
+  <li>Validate or transform input values before using them</li>
+</ul>
+
+<h3>Code Example</h3>
+<p>We'll build a parent component that passes a <code>userId</code> to a child component. The child uses <code>ngOnChanges</code> to detect when the ID changes and react accordingly.</p>
+
+<div class="code-ide" data-ide="oc">
+  <div class="ide-header">
+    <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+    <span class="filename">~/src/app/on-changes-demo/</span>
+  </div>
+  <div class="ide-body">
+    <div class="ide-sidebar">
+      <div class="ide-sidebar-title">EXPLORER</div>
+      <div class="file-tab active" data-ext="ts" data-target="oc-1">parent.component.ts</div>
+      <div class="file-tab" data-ext="html" data-target="oc-2">parent.component.html</div>
+      <div class="file-tab" data-ext="ts-child" data-target="oc-3">child.component.ts</div>
+      <div class="file-tab" data-ext="html" data-target="oc-4">child.component.html</div>
+      <div class="file-tab" data-ext="scss" data-target="oc-5">child.component.scss</div>
+    </div>
+    <div class="ide-main">
+      <div class="code-content active" id="oc-1"><pre><span class="tok-c">// parent.component.ts</span>
+<span class="tok-c">// The PARENT controls what userId is passed to the child.</span>
+
+<span class="tok-k">import</span> { <span class="tok-i">Component</span> } <span class="tok-k">from</span> <span class="tok-s">'@angular/core'</span>;
+
+<span class="tok-d">@Component</span>({
+  <span class="tok-i">selector</span>: <span class="tok-s">'app-parent'</span>,
+  <span class="tok-i">templateUrl</span>: <span class="tok-s">'./parent.component.html'</span>
+})
+<span class="tok-k">export class</span> <span class="tok-f">ParentComponent</span> {
+  <span class="tok-c">// This value will be SENT to the child as an @Input</span>
+  <span class="tok-i">currentUserId</span>: <span class="tok-k">number</span> = <span class="tok-n">101</span>;
+
+  <span class="tok-c">// Method called when the user clicks a button</span>
+  <span class="tok-f">changeUser</span>(<span class="tok-i">newId</span>: <span class="tok-k">number</span>): <span class="tok-k">void</span> {
+    <span class="tok-i">this</span>.<span class="tok-i">currentUserId</span> = <span class="tok-i">newId</span>;
+    <span class="tok-c">// When this value changes, Angular will trigger</span>
+    <span class="tok-c">// ngOnChanges in the child component automatically!</span>
+  }
+}</pre></div>
+
+      <div class="code-content" id="oc-2"><pre><span class="tok-c">&lt;!-- parent.component.html --&gt;</span>
+<span class="tok-c">&lt;!-- We bind currentUserId to the child's [userId] input --&gt;</span>
+
+<span class="tok-p">&lt;</span><span class="tok-t">div</span> <span class="tok-a">class</span>=<span class="tok-s">"parent-box"</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">h2</span><span class="tok-p">&gt;</span>Parent Component<span class="tok-p">&lt;/</span><span class="tok-t">h2</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">p</span><span class="tok-p">&gt;</span>Currently selected User ID: {{ currentUserId }}<span class="tok-p">&lt;/</span><span class="tok-t">p</span><span class="tok-p">&gt;</span>
+
+  <span class="tok-c">&lt;!-- Buttons that change the userId --&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">button</span> (<span class="tok-a">click</span>)=<span class="tok-s">"changeUser(101)"</span><span class="tok-p">&gt;</span>User 101<span class="tok-p">&lt;/</span><span class="tok-t">button</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">button</span> (<span class="tok-a">click</span>)=<span class="tok-s">"changeUser(202)"</span><span class="tok-p">&gt;</span>User 202<span class="tok-p">&lt;/</span><span class="tok-t">button</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">button</span> (<span class="tok-a">click</span>)=<span class="tok-s">"changeUser(303)"</span><span class="tok-p">&gt;</span>User 303<span class="tok-p">&lt;/</span><span class="tok-t">button</span><span class="tok-p">&gt;</span>
+
+  <span class="tok-c">&lt;!-- The CHILD receives currentUserId via [userId] binding --&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">app-child</span> [<span class="tok-a">userId</span>]=<span class="tok-s">"currentUserId"</span><span class="tok-p">&gt;&lt;/</span><span class="tok-t">app-child</span><span class="tok-p">&gt;</span>
+<span class="tok-p">&lt;/</span><span class="tok-t">div</span><span class="tok-p">&gt;</span></pre></div>
+
+      <div class="code-content" id="oc-3"><pre><span class="tok-c">// child.component.ts</span>
+<span class="tok-c">// THIS is where ngOnChanges lives.</span>
+
+<span class="tok-k">import</span> { <span class="tok-i">Component</span>, <span class="tok-i">Input</span>, <span class="tok-i">OnChanges</span>, <span class="tok-i">SimpleChanges</span> }
+  <span class="tok-k">from</span> <span class="tok-s">'@angular/core'</span>;
+
+<span class="tok-d">@Component</span>({
+  <span class="tok-i">selector</span>: <span class="tok-s">'app-child'</span>,
+  <span class="tok-i">templateUrl</span>: <span class="tok-s">'./child.component.html'</span>,
+  <span class="tok-i">styleUrls</span>: [<span class="tok-s">'./child.component.scss'</span>]
+})
+<span class="tok-c">// 'implements OnChanges' tells TypeScript:</span>
+<span class="tok-c">// "this class MUST have an ngOnChanges method"</span>
+<span class="tok-k">export class</span> <span class="tok-f">ChildComponent</span> <span class="tok-k">implements</span> <span class="tok-i">OnChanges</span> {
+
+  <span class="tok-c">// @Input means: parent can pass a value to this property</span>
+  <span class="tok-d">@Input</span>() <span class="tok-i">userId</span>!: <span class="tok-k">number</span>;
+
+  <span class="tok-i">log</span>: <span class="tok-k">string</span>[] = [];
+
+  <span class="tok-c">// 🪝 THE LIFECYCLE HOOK</span>
+  <span class="tok-c">// Angular calls this AUTOMATICALLY whenever an @Input changes.</span>
+  <span class="tok-f">ngOnChanges</span>(<span class="tok-i">changes</span>: <span class="tok-i">SimpleChanges</span>): <span class="tok-k">void</span> {
+
+    <span class="tok-c">// 'changes' is an object like:</span>
+    <span class="tok-c">// {</span>
+    <span class="tok-c">//   userId: {</span>
+    <span class="tok-c">//     previousValue: 101,</span>
+    <span class="tok-c">//     currentValue: 202,</span>
+    <span class="tok-c">//     firstChange: false</span>
+    <span class="tok-c">//   }</span>
+    <span class="tok-c">// }</span>
+
+    <span class="tok-k">if</span> (<span class="tok-i">changes</span>[<span class="tok-s">'userId'</span>]) {
+      <span class="tok-k">const</span> <span class="tok-i">prev</span> = <span class="tok-i">changes</span>[<span class="tok-s">'userId'</span>].<span class="tok-i">previousValue</span>;
+      <span class="tok-k">const</span> <span class="tok-i">curr</span> = <span class="tok-i">changes</span>[<span class="tok-s">'userId'</span>].<span class="tok-i">currentValue</span>;
+      <span class="tok-k">const</span> <span class="tok-i">first</span> = <span class="tok-i">changes</span>[<span class="tok-s">'userId'</span>].<span class="tok-i">firstChange</span>;
+
+      <span class="tok-k">if</span> (<span class="tok-i">first</span>) {
+        <span class="tok-i">this</span>.<span class="tok-i">log</span>.<span class="tok-f">push</span>(<span class="tok-s">`First time! userId set to </span>${<span class="tok-i">curr</span>}<span class="tok-s">`</span>);
+      } <span class="tok-k">else</span> {
+        <span class="tok-i">this</span>.<span class="tok-i">log</span>.<span class="tok-f">push</span>(
+          <span class="tok-s">`Changed: </span>${<span class="tok-i">prev</span>}<span class="tok-s"> → </span>${<span class="tok-i">curr</span>}<span class="tok-s">`</span>
+        );
+      }
+
+      <span class="tok-c">// 👉 Real use case: re-fetch user details from API</span>
+      <span class="tok-c">// this.fetchUserDetails(curr);</span>
+    }
+  }
+}</pre></div>
+
+      <div class="code-content" id="oc-4"><pre><span class="tok-c">&lt;!-- child.component.html --&gt;</span>
+
+<span class="tok-p">&lt;</span><span class="tok-t">div</span> <span class="tok-a">class</span>=<span class="tok-s">"child-box"</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">h3</span><span class="tok-p">&gt;</span>Child Component<span class="tok-p">&lt;/</span><span class="tok-t">h3</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">p</span><span class="tok-p">&gt;</span>Received userId: <span class="tok-p">&lt;</span><span class="tok-t">strong</span><span class="tok-p">&gt;</span>{{ userId }}<span class="tok-p">&lt;/</span><span class="tok-t">strong</span><span class="tok-p">&gt;&lt;/</span><span class="tok-t">p</span><span class="tok-p">&gt;</span>
+
+  <span class="tok-p">&lt;</span><span class="tok-t">h4</span><span class="tok-p">&gt;</span>ngOnChanges Log:<span class="tok-p">&lt;/</span><span class="tok-t">h4</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">ul</span><span class="tok-p">&gt;</span>
+    <span class="tok-p">&lt;</span><span class="tok-t">li</span> <span class="tok-a">*ngFor</span>=<span class="tok-s">"let entry of log"</span><span class="tok-p">&gt;</span>{{ entry }}<span class="tok-p">&lt;/</span><span class="tok-t">li</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;/</span><span class="tok-t">ul</span><span class="tok-p">&gt;</span>
+<span class="tok-p">&lt;/</span><span class="tok-t">div</span><span class="tok-p">&gt;</span></pre></div>
+
+      <div class="code-content" id="oc-5"><pre><span class="tok-c">// child.component.scss</span>
+
+.<span class="tok-i">child-box</span> {
+  <span class="tok-a">background</span>: <span class="tok-v">#fff8ee</span>;
+  <span class="tok-a">border</span>: <span class="tok-n">2px</span> <span class="tok-v">solid</span> <span class="tok-v">#c8472f</span>;
+  <span class="tok-a">border-radius</span>: <span class="tok-n">6px</span>;
+  <span class="tok-a">padding</span>: <span class="tok-n">1rem</span>;
+  <span class="tok-a">margin-top</span>: <span class="tok-n">1rem</span>;
+
+  <span class="tok-i">h3</span> { <span class="tok-a">color</span>: <span class="tok-v">#c8472f</span>; }
+
+  <span class="tok-i">ul</span> {
+    <span class="tok-a">background</span>: <span class="tok-v">#1e1c1a</span>;
+    <span class="tok-a">color</span>: <span class="tok-v">#e8e1d2</span>;
+    <span class="tok-a">font-family</span>: <span class="tok-s">'JetBrains Mono'</span>, <span class="tok-v">monospace</span>;
+    <span class="tok-a">padding</span>: <span class="tok-n">1rem</span> <span class="tok-n">1rem</span> <span class="tok-n">1rem</span> <span class="tok-n">2rem</span>;
+    <span class="tok-a">font-size</span>: <span class="tok-n">0.85rem</span>;
+    <span class="tok-a">border-radius</span>: <span class="tok-n">4px</span>;
+  }
+}</pre></div>
+    </div>
+  </div>
+</div>
+
+<h3>Step-by-step trace with sample data</h3>
+<p>Let's trace what happens line by line when the user interacts with our app:</p>
+<ol>
+  <li><strong>Page loads</strong> → Parent's <code>currentUserId</code> = 101 → passed to child as <code>userId</code></li>
+  <li><strong>Child's ngOnChanges fires</strong> with: <code>{ userId: { previousValue: undefined, currentValue: 101, firstChange: true } }</code></li>
+  <li>Log entry: <em>"First time! userId set to 101"</em></li>
+  <li><strong>User clicks "User 202" button</strong> → Parent updates <code>currentUserId</code> = 202</li>
+  <li><strong>Child's ngOnChanges fires again</strong> with: <code>{ userId: { previousValue: 101, currentValue: 202, firstChange: false } }</code></li>
+  <li>Log entry: <em>"Changed: 101 → 202"</em></li>
+</ol>
+
+<div class="callout warning">
+<p><strong>Watch out!</strong> ngOnChanges only detects changes to <strong>primitive values</strong> (numbers, strings, booleans) by reference. If you mutate an object's property without replacing the entire object, it won't fire. Example: <code>this.user.name = 'Bob'</code> won't trigger ngOnChanges, but <code>this.user = {...this.user, name: 'Bob'}</code> will.</p>
+</div>
+</section>
+
+<!-- ===================================================== -->
+<!-- HOOK 2: ngOnInit -->
+<!-- ===================================================== -->
+<section class="hook-section" id="oi">
+<div class="hook-header">
+  <span class="hook-number">HOOK 02</span>
+  <span class="hook-name">ngOnInit()</span>
+</div>
+
+<h3>What it does</h3>
+<p>This is the <strong>most commonly used</strong> lifecycle hook. It runs <strong>exactly once</strong>, right after the first <code>ngOnChanges</code>, when the component is being initialized. By this point, all <code>@Input</code> properties have their initial values.</p>
+
+<h3>When it executes</h3>
+<ul>
+  <li>Runs <strong>once per component instance</strong></li>
+  <li>Runs <strong>after the constructor</strong> and after the first <code>ngOnChanges</code></li>
+  <li>Runs <strong>before the view is rendered</strong> on screen</li>
+</ul>
+
+<h3>Why not just use the constructor?</h3>
+<p>This is a classic interview question! Here's why:</p>
+
+<div class="callout warning">
+<p>The <strong>constructor</strong> runs when JavaScript creates the object — at that moment, Angular has NOT yet set up the <code>@Input</code> properties. So if you try to use them in the constructor, they'll be <code>undefined</code>. The constructor should only be used for <strong>dependency injection</strong> (receiving services), not for any logic.</p>
+</div>
+
+<div class="callout tech">
+<p><strong>Dependency Injection (DI):</strong> A design pattern where Angular automatically provides (injects) services your component needs. You declare them in the constructor's parameters, and Angular hands them to you.</p>
+</div>
+
+<h3>Real-world use cases</h3>
+<ul>
+  <li><strong>Fetch initial data</strong> from a backend API (most common!)</li>
+  <li><strong>Initialize forms</strong> with default values</li>
+  <li><strong>Subscribe to observables</strong> (like route parameters, data streams)</li>
+  <li><strong>Set up timers</strong> or intervals</li>
+  <li><strong>Read query parameters</strong> from the URL</li>
+</ul>
+
+<div class="callout tech">
+<p><strong>Observable:</strong> A stream of data over time, from RxJS library. Used for HTTP requests, user events, route changes, etc. You "subscribe" to it to receive values as they arrive.</p>
+</div>
+
+<h3>Code Example</h3>
+<p>A user profile component that fetches user data from a service when it loads.</p>
+
+<div class="code-ide" data-ide="oi">
+  <div class="ide-header">
+    <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+    <span class="filename">~/src/app/user-profile/</span>
+  </div>
+  <div class="ide-body">
+    <div class="ide-sidebar">
+      <div class="ide-sidebar-title">EXPLORER</div>
+      <div class="file-tab active" data-ext="ts" data-target="oi-1">user-profile.component.ts</div>
+      <div class="file-tab" data-ext="html" data-target="oi-2">user-profile.component.html</div>
+      <div class="file-tab" data-ext="scss" data-target="oi-3">user-profile.component.scss</div>
+    </div>
+    <div class="ide-main">
+      <div class="code-content active" id="oi-1"><pre><span class="tok-c">// user-profile.component.ts</span>
+
+<span class="tok-k">import</span> { <span class="tok-i">Component</span>, <span class="tok-i">OnInit</span>, <span class="tok-i">Input</span> } <span class="tok-k">from</span> <span class="tok-s">'@angular/core'</span>;
+<span class="tok-k">import</span> { <span class="tok-i">UserService</span> } <span class="tok-k">from</span> <span class="tok-s">'./user.service'</span>;
+
+<span class="tok-d">@Component</span>({
+  <span class="tok-i">selector</span>: <span class="tok-s">'app-user-profile'</span>,
+  <span class="tok-i">templateUrl</span>: <span class="tok-s">'./user-profile.component.html'</span>,
+  <span class="tok-i">styleUrls</span>: [<span class="tok-s">'./user-profile.component.scss'</span>]
+})
+<span class="tok-k">export class</span> <span class="tok-f">UserProfileComponent</span> <span class="tok-k">implements</span> <span class="tok-i">OnInit</span> {
+
+  <span class="tok-d">@Input</span>() <span class="tok-i">userId</span>!: <span class="tok-k">number</span>;
+
+  <span class="tok-i">user</span>: <span class="tok-k">any</span> = <span class="tok-k">null</span>;
+  <span class="tok-i">isLoading</span>: <span class="tok-k">boolean</span> = <span class="tok-k">true</span>;
+  <span class="tok-i">errorMessage</span>: <span class="tok-k">string</span> = <span class="tok-s">''</span>;
+
+  <span class="tok-c">// 1️⃣ CONSTRUCTOR — only for dependency injection</span>
+  <span class="tok-c">// At this point: this.userId is UNDEFINED!</span>
+  <span class="tok-f">constructor</span>(<span class="tok-k">private</span> <span class="tok-i">userService</span>: <span class="tok-i">UserService</span>) {
+    <span class="tok-i">console</span>.<span class="tok-f">log</span>(<span class="tok-s">'Constructor: userId is'</span>, <span class="tok-i">this</span>.<span class="tok-i">userId</span>);
+    <span class="tok-c">// Output: Constructor: userId is undefined</span>
+  }
+
+  <span class="tok-c">// 2️⃣ ngOnInit — runs after inputs are set</span>
+  <span class="tok-c">// At this point: this.userId HAS a real value!</span>
+  <span class="tok-f">ngOnInit</span>(): <span class="tok-k">void</span> {
+    <span class="tok-i">console</span>.<span class="tok-f">log</span>(<span class="tok-s">'ngOnInit: userId is'</span>, <span class="tok-i">this</span>.<span class="tok-i">userId</span>);
+    <span class="tok-c">// Output: ngOnInit: userId is 101</span>
+
+    <span class="tok-c">// ✅ This is the perfect place to fetch initial data</span>
+    <span class="tok-i">this</span>.<span class="tok-f">loadUser</span>();
+  }
+
+  <span class="tok-f">loadUser</span>(): <span class="tok-k">void</span> {
+    <span class="tok-i">this</span>.<span class="tok-i">isLoading</span> = <span class="tok-k">true</span>;
+
+    <span class="tok-c">// Subscribe to the API call</span>
+    <span class="tok-i">this</span>.<span class="tok-i">userService</span>.<span class="tok-f">getUser</span>(<span class="tok-i">this</span>.<span class="tok-i">userId</span>).<span class="tok-f">subscribe</span>({
+      <span class="tok-i">next</span>: (<span class="tok-i">data</span>) =&gt; {
+        <span class="tok-i">this</span>.<span class="tok-i">user</span> = <span class="tok-i">data</span>;
+        <span class="tok-i">this</span>.<span class="tok-i">isLoading</span> = <span class="tok-k">false</span>;
+      },
+      <span class="tok-i">error</span>: (<span class="tok-i">err</span>) =&gt; {
+        <span class="tok-i">this</span>.<span class="tok-i">errorMessage</span> = <span class="tok-s">'Failed to load user'</span>;
+        <span class="tok-i">this</span>.<span class="tok-i">isLoading</span> = <span class="tok-k">false</span>;
+      }
+    });
+  }
+}</pre></div>
+
+      <div class="code-content" id="oi-2"><pre><span class="tok-c">&lt;!-- user-profile.component.html --&gt;</span>
+
+<span class="tok-p">&lt;</span><span class="tok-t">div</span> <span class="tok-a">class</span>=<span class="tok-s">"profile-card"</span><span class="tok-p">&gt;</span>
+
+  <span class="tok-c">&lt;!-- Show loading spinner while data is being fetched --&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">div</span> <span class="tok-a">*ngIf</span>=<span class="tok-s">"isLoading"</span> <span class="tok-a">class</span>=<span class="tok-s">"loading"</span><span class="tok-p">&gt;</span>
+    Loading user data...
+  <span class="tok-p">&lt;/</span><span class="tok-t">div</span><span class="tok-p">&gt;</span>
+
+  <span class="tok-c">&lt;!-- Show error if API call failed --&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">div</span> <span class="tok-a">*ngIf</span>=<span class="tok-s">"errorMessage"</span> <span class="tok-a">class</span>=<span class="tok-s">"error"</span><span class="tok-p">&gt;</span>
+    {{ errorMessage }}
+  <span class="tok-p">&lt;/</span><span class="tok-t">div</span><span class="tok-p">&gt;</span>
+
+  <span class="tok-c">&lt;!-- Show user data once it's loaded --&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">div</span> <span class="tok-a">*ngIf</span>=<span class="tok-s">"user &amp;&amp; !isLoading"</span><span class="tok-p">&gt;</span>
+    <span class="tok-p">&lt;</span><span class="tok-t">h2</span><span class="tok-p">&gt;</span>{{ user.name }}<span class="tok-p">&lt;/</span><span class="tok-t">h2</span><span class="tok-p">&gt;</span>
+    <span class="tok-p">&lt;</span><span class="tok-t">p</span><span class="tok-p">&gt;</span>Email: {{ user.email }}<span class="tok-p">&lt;/</span><span class="tok-t">p</span><span class="tok-p">&gt;</span>
+    <span class="tok-p">&lt;</span><span class="tok-t">p</span><span class="tok-p">&gt;</span>City: {{ user.city }}<span class="tok-p">&lt;/</span><span class="tok-t">p</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;/</span><span class="tok-t">div</span><span class="tok-p">&gt;</span>
+<span class="tok-p">&lt;/</span><span class="tok-t">div</span><span class="tok-p">&gt;</span></pre></div>
+
+      <div class="code-content" id="oi-3"><pre><span class="tok-c">// user-profile.component.scss</span>
+
+.<span class="tok-i">profile-card</span> {
+  <span class="tok-a">background</span>: <span class="tok-v">white</span>;
+  <span class="tok-a">border-radius</span>: <span class="tok-n">8px</span>;
+  <span class="tok-a">padding</span>: <span class="tok-n">1.5rem</span>;
+  <span class="tok-a">box-shadow</span>: <span class="tok-n">0</span> <span class="tok-n">2px</span> <span class="tok-n">8px</span> <span class="tok-v">rgba</span>(<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">0.1</span>);
+
+  .<span class="tok-i">loading</span> {
+    <span class="tok-a">color</span>: <span class="tok-v">#888</span>;
+    <span class="tok-a">font-style</span>: <span class="tok-v">italic</span>;
+  }
+
+  .<span class="tok-i">error</span> {
+    <span class="tok-a">color</span>: <span class="tok-v">#c8472f</span>;
+    <span class="tok-a">background</span>: <span class="tok-v">#fbe8e2</span>;
+    <span class="tok-a">padding</span>: <span class="tok-n">0.75rem</span>;
+    <span class="tok-a">border-radius</span>: <span class="tok-n">4px</span>;
+  }
+
+  <span class="tok-i">h2</span> {
+    <span class="tok-a">color</span>: <span class="tok-v">#1a1814</span>;
+    <span class="tok-a">margin-bottom</span>: <span class="tok-n">0.5rem</span>;
+  }
+}</pre></div>
+    </div>
+  </div>
+</div>
+
+<h3>Step-by-step trace with userId = 101</h3>
+<ol>
+  <li><strong>Angular creates the component</strong> → calls <code>constructor()</code></li>
+  <li>Constructor logs: <em>"Constructor: userId is undefined"</em> — because inputs aren't set yet!</li>
+  <li><strong>Angular sets userId = 101</strong> → calls <code>ngOnChanges</code> (we don't define it here)</li>
+  <li><strong>Angular calls ngOnInit()</strong> → logs: <em>"ngOnInit: userId is 101"</em></li>
+  <li><code>loadUser()</code> is called → <code>isLoading = true</code> → template shows "Loading user data..."</li>
+  <li>HTTP request completes → <code>user = {name: 'Alice', email: 'a@x.com', city: 'NYC'}</code></li>
+  <li><code>isLoading = false</code> → template now shows the user details</li>
+</ol>
+</section>
+
+<!-- ===================================================== -->
+<!-- HOOK 3: ngDoCheck -->
+<!-- ===================================================== -->
+<section class="hook-section" id="dc">
+<div class="hook-header">
+  <span class="hook-number">HOOK 03</span>
+  <span class="hook-name">ngDoCheck()</span>
+</div>
+
+<h3>What it does</h3>
+<p>This hook runs during <strong>every change detection cycle</strong>. It's used when you need to detect changes that Angular's default change detection misses — like changes inside an object or array.</p>
+
+<h3>When it executes</h3>
+<ul>
+  <li>Runs <strong>after every ngOnChanges</strong> (and the first ngOnInit)</li>
+  <li>Runs <strong>very frequently</strong> — every time Angular checks for changes</li>
+  <li>This means it runs on basically every user interaction, HTTP response, timer, etc.</li>
+</ul>
+
+<div class="callout warning">
+<p><strong>Use with caution!</strong> Because it runs so often, putting heavy logic inside ngDoCheck can slow down your app significantly. Keep the code inside fast and simple.</p>
+</div>
+
+<h3>Why does it exist?</h3>
+<p>Remember from <code>ngOnChanges</code>: Angular only detects changes when an <code>@Input</code> reference changes. If you change a property <em>inside</em> an object, ngOnChanges won't fire. <code>ngDoCheck</code> lets you write your own custom comparison logic to detect those deep changes.</p>
+
+<h3>Real-world use cases</h3>
+<ul>
+  <li>Detect changes inside arrays or objects (e.g., a new item pushed to a list)</li>
+  <li>Manually compare current vs previous state of complex inputs</li>
+  <li>Debugging — log every change detection run</li>
+</ul>
+
+<h3>Code Example</h3>
+<p>A todo list component that detects when items are added/removed inside an array input.</p>
+
+<div class="code-ide" data-ide="dc">
+  <div class="ide-header">
+    <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+    <span class="filename">~/src/app/todo-tracker/</span>
+  </div>
+  <div class="ide-body">
+    <div class="ide-sidebar">
+      <div class="ide-sidebar-title">EXPLORER</div>
+      <div class="file-tab active" data-ext="ts" data-target="dc-1">todo-tracker.component.ts</div>
+      <div class="file-tab" data-ext="html" data-target="dc-2">todo-tracker.component.html</div>
+      <div class="file-tab" data-ext="scss" data-target="dc-3">todo-tracker.component.scss</div>
+    </div>
+    <div class="ide-main">
+      <div class="code-content active" id="dc-1"><pre><span class="tok-c">// todo-tracker.component.ts</span>
+
+<span class="tok-k">import</span> { <span class="tok-i">Component</span>, <span class="tok-i">Input</span>, <span class="tok-i">DoCheck</span> } <span class="tok-k">from</span> <span class="tok-s">'@angular/core'</span>;
+
+<span class="tok-d">@Component</span>({
+  <span class="tok-i">selector</span>: <span class="tok-s">'app-todo-tracker'</span>,
+  <span class="tok-i">templateUrl</span>: <span class="tok-s">'./todo-tracker.component.html'</span>,
+  <span class="tok-i">styleUrls</span>: [<span class="tok-s">'./todo-tracker.component.scss'</span>]
+})
+<span class="tok-k">export class</span> <span class="tok-f">TodoTrackerComponent</span> <span class="tok-k">implements</span> <span class="tok-i">DoCheck</span> {
+
+  <span class="tok-d">@Input</span>() <span class="tok-i">todos</span>: <span class="tok-k">string</span>[] = [];
+
+  <span class="tok-c">// We track the previous length manually</span>
+  <span class="tok-k">private</span> <span class="tok-i">previousLength</span>: <span class="tok-k">number</span> = <span class="tok-n">0</span>;
+
+  <span class="tok-i">changeLog</span>: <span class="tok-k">string</span>[] = [];
+  <span class="tok-i">checkCount</span>: <span class="tok-k">number</span> = <span class="tok-n">0</span>;
+
+  <span class="tok-c">// 🪝 ngDoCheck runs on EVERY change detection cycle</span>
+  <span class="tok-f">ngDoCheck</span>(): <span class="tok-k">void</span> {
+    <span class="tok-i">this</span>.<span class="tok-i">checkCount</span>++;
+
+    <span class="tok-c">// Custom comparison: did the array length change?</span>
+    <span class="tok-k">if</span> (<span class="tok-i">this</span>.<span class="tok-i">todos</span>.<span class="tok-i">length</span> !== <span class="tok-i">this</span>.<span class="tok-i">previousLength</span>) {
+
+      <span class="tok-k">if</span> (<span class="tok-i">this</span>.<span class="tok-i">todos</span>.<span class="tok-i">length</span> &gt; <span class="tok-i">this</span>.<span class="tok-i">previousLength</span>) {
+        <span class="tok-i">this</span>.<span class="tok-i">changeLog</span>.<span class="tok-f">push</span>(
+          <span class="tok-s">`✅ Item ADDED. Total: </span>${<span class="tok-i">this</span>.<span class="tok-i">todos</span>.<span class="tok-i">length</span>}<span class="tok-s">`</span>
+        );
+      } <span class="tok-k">else</span> {
+        <span class="tok-i">this</span>.<span class="tok-i">changeLog</span>.<span class="tok-f">push</span>(
+          <span class="tok-s">`❌ Item REMOVED. Total: </span>${<span class="tok-i">this</span>.<span class="tok-i">todos</span>.<span class="tok-i">length</span>}<span class="tok-s">`</span>
+        );
+      }
+
+      <span class="tok-c">// Update the previous length so next check works</span>
+      <span class="tok-i">this</span>.<span class="tok-i">previousLength</span> = <span class="tok-i">this</span>.<span class="tok-i">todos</span>.<span class="tok-i">length</span>;
+    }
+  }
+}</pre></div>
+
+      <div class="code-content" id="dc-2"><pre><span class="tok-c">&lt;!-- todo-tracker.component.html --&gt;</span>
+
+<span class="tok-p">&lt;</span><span class="tok-t">div</span> <span class="tok-a">class</span>=<span class="tok-s">"tracker"</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">h3</span><span class="tok-p">&gt;</span>Todo Tracker<span class="tok-p">&lt;/</span><span class="tok-t">h3</span><span class="tok-p">&gt;</span>
+
+  <span class="tok-p">&lt;</span><span class="tok-t">p</span><span class="tok-p">&gt;</span>Total todos: <span class="tok-p">&lt;</span><span class="tok-t">strong</span><span class="tok-p">&gt;</span>{{ todos.length }}<span class="tok-p">&lt;/</span><span class="tok-t">strong</span><span class="tok-p">&gt;&lt;/</span><span class="tok-t">p</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">p</span><span class="tok-p">&gt;</span>ngDoCheck has run: <span class="tok-p">&lt;</span><span class="tok-t">strong</span><span class="tok-p">&gt;</span>{{ checkCount }}<span class="tok-p">&lt;/</span><span class="tok-t">strong</span><span class="tok-p">&gt;</span> times<span class="tok-p">&lt;/</span><span class="tok-t">p</span><span class="tok-p">&gt;</span>
+
+  <span class="tok-p">&lt;</span><span class="tok-t">ul</span><span class="tok-p">&gt;</span>
+    <span class="tok-p">&lt;</span><span class="tok-t">li</span> <span class="tok-a">*ngFor</span>=<span class="tok-s">"let item of todos"</span><span class="tok-p">&gt;</span>{{ item }}<span class="tok-p">&lt;/</span><span class="tok-t">li</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;/</span><span class="tok-t">ul</span><span class="tok-p">&gt;</span>
+
+  <span class="tok-p">&lt;</span><span class="tok-t">h4</span><span class="tok-p">&gt;</span>Detected Changes:<span class="tok-p">&lt;/</span><span class="tok-t">h4</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">ol</span> <span class="tok-a">class</span>=<span class="tok-s">"log"</span><span class="tok-p">&gt;</span>
+    <span class="tok-p">&lt;</span><span class="tok-t">li</span> <span class="tok-a">*ngFor</span>=<span class="tok-s">"let entry of changeLog"</span><span class="tok-p">&gt;</span>{{ entry }}<span class="tok-p">&lt;/</span><span class="tok-t">li</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;/</span><span class="tok-t">ol</span><span class="tok-p">&gt;</span>
+<span class="tok-p">&lt;/</span><span class="tok-t">div</span><span class="tok-p">&gt;</span></pre></div>
+
+      <div class="code-content" id="dc-3"><pre><span class="tok-c">// todo-tracker.component.scss</span>
+
+.<span class="tok-i">tracker</span> {
+  <span class="tok-a">background</span>: <span class="tok-v">#f3eee5</span>;
+  <span class="tok-a">padding</span>: <span class="tok-n">1.5rem</span>;
+  <span class="tok-a">border-left</span>: <span class="tok-n">4px</span> <span class="tok-v">solid</span> <span class="tok-v">#b88a3e</span>;
+
+  <span class="tok-i">h3</span> { <span class="tok-a">color</span>: <span class="tok-v">#b88a3e</span>; }
+
+  .<span class="tok-i">log</span> {
+    <span class="tok-a">background</span>: <span class="tok-v">#1e1c1a</span>;
+    <span class="tok-a">color</span>: <span class="tok-v">#a3b88f</span>;
+    <span class="tok-a">font-family</span>: <span class="tok-v">monospace</span>;
+    <span class="tok-a">padding</span>: <span class="tok-n">1rem</span> <span class="tok-n">1.5rem</span>;
+    <span class="tok-a">font-size</span>: <span class="tok-n">0.85rem</span>;
+  }
+}</pre></div>
+    </div>
+  </div>
+</div>
+
+<h3>Trace with sample data</h3>
+<p>Suppose the parent passes <code>todos = ['Buy milk']</code>, then later does <code>todos.push('Walk dog')</code>:</p>
+<ol>
+  <li>Initial render: <code>todos = ['Buy milk']</code> (length 1) → ngDoCheck fires → 1 ≠ 0 → log: <em>"Item ADDED. Total: 1"</em></li>
+  <li>User clicks somewhere → ngDoCheck fires → 1 = 1 → no log entry, but <code>checkCount</code> still increments</li>
+  <li>Parent calls <code>todos.push('Walk dog')</code> → ngOnChanges does NOT fire (same array reference!)</li>
+  <li>ngDoCheck fires → 2 ≠ 1 → log: <em>"Item ADDED. Total: 2"</em></li>
+</ol>
+</section>
+
+<!-- ===================================================== -->
+<!-- HOOK 4 & 5: ngAfterContentInit / ngAfterContentChecked -->
+<!-- ===================================================== -->
+<section class="hook-section" id="aci">
+<div class="hook-header">
+  <span class="hook-number">HOOK 04 & 05</span>
+  <span class="hook-name">ngAfterContentInit() & ngAfterContentChecked()</span>
+</div>
+
+<h3>What "Content" means</h3>
+<p>Before understanding these hooks, you need to understand <strong>content projection</strong>.</p>
+
+<div class="callout tech">
+<p><strong>Content Projection (ng-content):</strong> A pattern where a parent component places HTML <em>inside</em> a child component's tags, and the child uses <code>&lt;ng-content&gt;&lt;/ng-content&gt;</code> to display it. Like passing children into a wrapper.</p>
+</div>
+
+<p>Example of projected content:</p>
+<pre style="background:var(--code-bg);color:var(--code-text);padding:1rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:0.85rem;overflow-x:auto;">&lt;app-card&gt;
+  &lt;h2&gt;This h2 is "projected" content&lt;/h2&gt;  &lt;!-- Lives in parent, displayed inside child --&gt;
+  &lt;p&gt;So is this paragraph&lt;/p&gt;
+&lt;/app-card&gt;</pre>
+
+<h3 id="aci-h">ngAfterContentInit()</h3>
+<ul>
+  <li>Runs <strong>once</strong>, after Angular has projected external content into the component</li>
+  <li>Use it to access projected content via <code>@ContentChild</code> or <code>@ContentChildren</code></li>
+</ul>
+
+<h3 id="acc-h">ngAfterContentChecked()</h3>
+<ul>
+  <li>Runs <strong>after every check</strong> of the projected content</li>
+  <li>Use it to react to changes in projected content</li>
+</ul>
+
+<div class="callout tech">
+<p><strong>@ContentChild / @ContentChildren:</strong> Decorators that grab a reference to a single (or multiple) projected element/component, so you can interact with it from your TypeScript code.</p>
+</div>
+
+<h3>Real-world use cases</h3>
+<ul>
+  <li>Building reusable wrapper components (cards, modals, accordions, tabs)</li>
+  <li>Validating that the user passed correct projected content</li>
+  <li>Connecting projected child components together (e.g., a tabs container managing tab items)</li>
+</ul>
+
+<h3>Code Example</h3>
+<p>A reusable card component where the parent projects a title and body into it.</p>
+
+<div class="code-ide" data-ide="aci">
+  <div class="ide-header">
+    <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+    <span class="filename">~/src/app/card-demo/</span>
+  </div>
+  <div class="ide-body">
+    <div class="ide-sidebar">
+      <div class="ide-sidebar-title">EXPLORER</div>
+      <div class="file-tab active" data-ext="ts" data-target="aci-1">card.component.ts</div>
+      <div class="file-tab" data-ext="html" data-target="aci-2">card.component.html</div>
+      <div class="file-tab" data-ext="ts-child" data-target="aci-3">parent.component.ts</div>
+      <div class="file-tab" data-ext="html" data-target="aci-4">parent.component.html</div>
+    </div>
+    <div class="ide-main">
+      <div class="code-content active" id="aci-1"><pre><span class="tok-c">// card.component.ts — the WRAPPER component</span>
+
+<span class="tok-k">import</span> {
+  <span class="tok-i">Component</span>, <span class="tok-i">AfterContentInit</span>, <span class="tok-i">AfterContentChecked</span>,
+  <span class="tok-i">ContentChild</span>, <span class="tok-i">ElementRef</span>
+} <span class="tok-k">from</span> <span class="tok-s">'@angular/core'</span>;
+
+<span class="tok-d">@Component</span>({
+  <span class="tok-i">selector</span>: <span class="tok-s">'app-card'</span>,
+  <span class="tok-i">templateUrl</span>: <span class="tok-s">'./card.component.html'</span>
+})
+<span class="tok-k">export class</span> <span class="tok-f">CardComponent</span>
+  <span class="tok-k">implements</span> <span class="tok-i">AfterContentInit</span>, <span class="tok-i">AfterContentChecked</span> {
+
+  <span class="tok-c">// Grab a reference to projected element with #cardTitle</span>
+  <span class="tok-d">@ContentChild</span>(<span class="tok-s">'cardTitle'</span>) <span class="tok-i">titleEl</span>!: <span class="tok-i">ElementRef</span>;
+
+  <span class="tok-i">titleText</span>: <span class="tok-k">string</span> = <span class="tok-s">''</span>;
+  <span class="tok-i">checkedCount</span>: <span class="tok-k">number</span> = <span class="tok-n">0</span>;
+
+  <span class="tok-c">// 🪝 Runs ONCE after projected content is initialized</span>
+  <span class="tok-f">ngAfterContentInit</span>(): <span class="tok-k">void</span> {
+    <span class="tok-i">console</span>.<span class="tok-f">log</span>(<span class="tok-s">'AfterContentInit fired'</span>);
+
+    <span class="tok-c">// NOW we can access the projected element</span>
+    <span class="tok-k">if</span> (<span class="tok-i">this</span>.<span class="tok-i">titleEl</span>) {
+      <span class="tok-i">this</span>.<span class="tok-i">titleText</span> = <span class="tok-i">this</span>.<span class="tok-i">titleEl</span>.<span class="tok-i">nativeElement</span>.<span class="tok-i">textContent</span>;
+      <span class="tok-i">console</span>.<span class="tok-f">log</span>(<span class="tok-s">'Projected title:'</span>, <span class="tok-i">this</span>.<span class="tok-i">titleText</span>);
+    }
+  }
+
+  <span class="tok-c">// 🪝 Runs after EVERY check of projected content</span>
+  <span class="tok-f">ngAfterContentChecked</span>(): <span class="tok-k">void</span> {
+    <span class="tok-i">this</span>.<span class="tok-i">checkedCount</span>++;
+    <span class="tok-c">// Useful to detect when projected content might have changed</span>
+  }
+}</pre></div>
+
+      <div class="code-content" id="aci-2"><pre><span class="tok-c">&lt;!-- card.component.html --&gt;</span>
+<span class="tok-c">&lt;!-- The wrapper TEMPLATE with a slot for projected content --&gt;</span>
+
+<span class="tok-p">&lt;</span><span class="tok-t">div</span> <span class="tok-a">class</span>=<span class="tok-s">"card"</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">div</span> <span class="tok-a">class</span>=<span class="tok-s">"card-header"</span><span class="tok-p">&gt;</span>
+    <span class="tok-c">&lt;!-- ng-content is the SLOT where parent's content goes --&gt;</span>
+    <span class="tok-p">&lt;</span><span class="tok-t">ng-content</span><span class="tok-p">&gt;&lt;/</span><span class="tok-t">ng-content</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;/</span><span class="tok-t">div</span><span class="tok-p">&gt;</span>
+
+  <span class="tok-p">&lt;</span><span class="tok-t">div</span> <span class="tok-a">class</span>=<span class="tok-s">"card-meta"</span><span class="tok-p">&gt;</span>
+    <span class="tok-p">&lt;</span><span class="tok-t">small</span><span class="tok-p">&gt;</span>Detected title: {{ titleText }}<span class="tok-p">&lt;/</span><span class="tok-t">small</span><span class="tok-p">&gt;&lt;</span><span class="tok-t">br</span><span class="tok-p">&gt;</span>
+    <span class="tok-p">&lt;</span><span class="tok-t">small</span><span class="tok-p">&gt;</span>Content checked: {{ checkedCount }} times<span class="tok-p">&lt;/</span><span class="tok-t">small</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;/</span><span class="tok-t">div</span><span class="tok-p">&gt;</span>
+<span class="tok-p">&lt;/</span><span class="tok-t">div</span><span class="tok-p">&gt;</span></pre></div>
+
+      <div class="code-content" id="aci-3"><pre><span class="tok-c">// parent.component.ts — uses the card</span>
+
+<span class="tok-k">import</span> { <span class="tok-i">Component</span> } <span class="tok-k">from</span> <span class="tok-s">'@angular/core'</span>;
+
+<span class="tok-d">@Component</span>({
+  <span class="tok-i">selector</span>: <span class="tok-s">'app-parent'</span>,
+  <span class="tok-i">templateUrl</span>: <span class="tok-s">'./parent.component.html'</span>
+})
+<span class="tok-k">export class</span> <span class="tok-f">ParentComponent</span> {
+  <span class="tok-i">articleTitle</span>: <span class="tok-k">string</span> = <span class="tok-s">'Welcome to Angular'</span>;
+}</pre></div>
+
+      <div class="code-content" id="aci-4"><pre><span class="tok-c">&lt;!-- parent.component.html --&gt;</span>
+<span class="tok-c">&lt;!-- We PROJECT content INSIDE the &lt;app-card&gt; tags --&gt;</span>
+
+<span class="tok-p">&lt;</span><span class="tok-t">app-card</span><span class="tok-p">&gt;</span>
+  <span class="tok-c">&lt;!-- This h2 is projected. #cardTitle gives the child a reference --&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">h2</span> <span class="tok-a">#cardTitle</span><span class="tok-p">&gt;</span>{{ articleTitle }}<span class="tok-p">&lt;/</span><span class="tok-t">h2</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">p</span><span class="tok-p">&gt;</span>This paragraph is also projected into the card body.<span class="tok-p">&lt;/</span><span class="tok-t">p</span><span class="tok-p">&gt;</span>
+<span class="tok-p">&lt;/</span><span class="tok-t">app-card</span><span class="tok-p">&gt;</span></pre></div>
+    </div>
+  </div>
+</div>
+
+<h3>Trace</h3>
+<ol>
+  <li>Parent component renders → it tries to render <code>&lt;app-card&gt;</code></li>
+  <li>Card component is created → constructor runs → ngOnInit runs (titleEl is still undefined here!)</li>
+  <li>Angular projects the <code>&lt;h2&gt;</code> and <code>&lt;p&gt;</code> from parent into card's <code>&lt;ng-content&gt;</code></li>
+  <li><strong>ngAfterContentInit fires</strong> → titleEl is now available → logs "Welcome to Angular"</li>
+  <li>ngAfterContentChecked fires → checkedCount = 1</li>
+  <li>On every subsequent change detection → ngAfterContentChecked fires again</li>
+</ol>
+</section>
+
+<!-- ===================================================== -->
+<!-- HOOK 6 & 7: ngAfterViewInit / ngAfterViewChecked -->
+<!-- ===================================================== -->
+<section class="hook-section" id="avi">
+<div class="hook-header">
+  <span class="hook-number">HOOK 06 & 07</span>
+  <span class="hook-name">ngAfterViewInit() & ngAfterViewChecked()</span>
+</div>
+
+<h3>"View" vs "Content" — what's the difference?</h3>
+
+<table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Content</strong></td><td>HTML PROJECTED INTO the component from the parent (via <code>ng-content</code>)</td></tr>
+<tr><td><strong>View</strong></td><td>The component's OWN template — its own HTML file + any child components used in it</td></tr>
+</tbody>
+</table>
+
+<h3 id="avi-h">ngAfterViewInit()</h3>
+<ul>
+  <li>Runs <strong>once</strong>, after the component's view AND all its child views are fully initialized</li>
+  <li>Use it to access elements via <code>@ViewChild</code> or <code>@ViewChildren</code></li>
+  <li>Best place to interact with the DOM directly (focus an input, measure dimensions, integrate non-Angular libraries)</li>
+</ul>
+
+<div class="callout tech">
+<p><strong>DOM (Document Object Model):</strong> The browser's representation of the HTML page as a tree of objects. JavaScript uses the DOM to read or change what's on the page.</p>
+</div>
+
+<div class="callout tech">
+<p><strong>@ViewChild / @ViewChildren:</strong> Decorators that get a reference to an element or child component <em>inside the component's own template</em>. Different from <code>@ContentChild</code>, which gets projected content.</p>
+</div>
+
+<h3 id="avc-h">ngAfterViewChecked()</h3>
+<ul>
+  <li>Runs <strong>after every check</strong> of the component's view</li>
+  <li>Use it to react when the view has been updated by change detection</li>
+</ul>
+
+<div class="callout warning">
+<p><strong>Common mistake:</strong> Don't change properties bound to the template inside ngAfterViewChecked! It can cause an infinite loop and trigger Angular's <em>"Expression has changed after it was checked"</em> error.</p>
+</div>
+
+<h3>Real-world use cases</h3>
+<ul>
+  <li>Auto-focus on an input field when a form opens</li>
+  <li>Initialize third-party JavaScript libraries (charts, sliders, maps)</li>
+  <li>Measure element dimensions for custom layouts</li>
+  <li>Manipulate child components via their methods</li>
+</ul>
+
+<h3>Code Example</h3>
+<p>A login form that auto-focuses the username input when it loads.</p>
+
+<div class="code-ide" data-ide="avi">
+  <div class="ide-header">
+    <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+    <span class="filename">~/src/app/login-form/</span>
+  </div>
+  <div class="ide-body">
+    <div class="ide-sidebar">
+      <div class="ide-sidebar-title">EXPLORER</div>
+      <div class="file-tab active" data-ext="ts" data-target="avi-1">login-form.component.ts</div>
+      <div class="file-tab" data-ext="html" data-target="avi-2">login-form.component.html</div>
+      <div class="file-tab" data-ext="scss" data-target="avi-3">login-form.component.scss</div>
+    </div>
+    <div class="ide-main">
+      <div class="code-content active" id="avi-1"><pre><span class="tok-c">// login-form.component.ts</span>
+
+<span class="tok-k">import</span> {
+  <span class="tok-i">Component</span>, <span class="tok-i">AfterViewInit</span>, <span class="tok-i">AfterViewChecked</span>,
+  <span class="tok-i">ViewChild</span>, <span class="tok-i">ElementRef</span>
+} <span class="tok-k">from</span> <span class="tok-s">'@angular/core'</span>;
+
+<span class="tok-d">@Component</span>({
+  <span class="tok-i">selector</span>: <span class="tok-s">'app-login-form'</span>,
+  <span class="tok-i">templateUrl</span>: <span class="tok-s">'./login-form.component.html'</span>,
+  <span class="tok-i">styleUrls</span>: [<span class="tok-s">'./login-form.component.scss'</span>]
+})
+<span class="tok-k">export class</span> <span class="tok-f">LoginFormComponent</span>
+  <span class="tok-k">implements</span> <span class="tok-i">AfterViewInit</span>, <span class="tok-i">AfterViewChecked</span> {
+
+  <span class="tok-c">// @ViewChild grabs a reference to the input element</span>
+  <span class="tok-c">// inside THIS component's own template</span>
+  <span class="tok-d">@ViewChild</span>(<span class="tok-s">'usernameInput'</span>) <span class="tok-i">usernameRef</span>!: <span class="tok-i">ElementRef</span>;
+
+  <span class="tok-i">username</span>: <span class="tok-k">string</span> = <span class="tok-s">''</span>;
+  <span class="tok-i">password</span>: <span class="tok-k">string</span> = <span class="tok-s">''</span>;
+  <span class="tok-i">viewCheckedCount</span>: <span class="tok-k">number</span> = <span class="tok-n">0</span>;
+
+  <span class="tok-c">// 🪝 Runs ONCE after view (own template) is initialized</span>
+  <span class="tok-f">ngAfterViewInit</span>(): <span class="tok-k">void</span> {
+    <span class="tok-i">console</span>.<span class="tok-f">log</span>(<span class="tok-s">'AfterViewInit: view is ready'</span>);
+
+    <span class="tok-c">// Now we can safely manipulate the DOM</span>
+    <span class="tok-c">// Focus the username input automatically</span>
+    <span class="tok-i">this</span>.<span class="tok-i">usernameRef</span>.<span class="tok-i">nativeElement</span>.<span class="tok-f">focus</span>();
+  }
+
+  <span class="tok-c">// 🪝 Runs after EVERY view check</span>
+  <span class="tok-f">ngAfterViewChecked</span>(): <span class="tok-k">void</span> {
+    <span class="tok-i">this</span>.<span class="tok-i">viewCheckedCount</span>++;
+    <span class="tok-c">// ⚠️ DO NOT change view-bound properties here!</span>
+    <span class="tok-c">// e.g., this.username = 'something' would cause issues</span>
+  }
+
+  <span class="tok-f">submit</span>(): <span class="tok-k">void</span> {
+    <span class="tok-i">console</span>.<span class="tok-f">log</span>(<span class="tok-s">'Login:'</span>, <span class="tok-i">this</span>.<span class="tok-i">username</span>);
+  }
+}</pre></div>
+
+      <div class="code-content" id="avi-2"><pre><span class="tok-c">&lt;!-- login-form.component.html --&gt;</span>
+
+<span class="tok-p">&lt;</span><span class="tok-t">div</span> <span class="tok-a">class</span>=<span class="tok-s">"login-form"</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">h2</span><span class="tok-p">&gt;</span>Sign In<span class="tok-p">&lt;/</span><span class="tok-t">h2</span><span class="tok-p">&gt;</span>
+
+  <span class="tok-p">&lt;</span><span class="tok-t">label</span><span class="tok-p">&gt;</span>
+    Username
+    <span class="tok-c">&lt;!-- #usernameInput is a TEMPLATE REFERENCE VARIABLE --&gt;</span>
+    <span class="tok-c">&lt;!-- It lets us access this element via @ViewChild --&gt;</span>
+    <span class="tok-p">&lt;</span><span class="tok-t">input</span>
+      <span class="tok-a">#usernameInput</span>
+      <span class="tok-a">type</span>=<span class="tok-s">"text"</span>
+      [(<span class="tok-a">ngModel</span>)]=<span class="tok-s">"username"</span>
+      <span class="tok-a">placeholder</span>=<span class="tok-s">"Enter username"</span> /<span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;/</span><span class="tok-t">label</span><span class="tok-p">&gt;</span>
+
+  <span class="tok-p">&lt;</span><span class="tok-t">label</span><span class="tok-p">&gt;</span>
+    Password
+    <span class="tok-p">&lt;</span><span class="tok-t">input</span>
+      <span class="tok-a">type</span>=<span class="tok-s">"password"</span>
+      [(<span class="tok-a">ngModel</span>)]=<span class="tok-s">"password"</span> /<span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;/</span><span class="tok-t">label</span><span class="tok-p">&gt;</span>
+
+  <span class="tok-p">&lt;</span><span class="tok-t">button</span> (<span class="tok-a">click</span>)=<span class="tok-s">"submit()"</span><span class="tok-p">&gt;</span>Login<span class="tok-p">&lt;/</span><span class="tok-t">button</span><span class="tok-p">&gt;</span>
+
+  <span class="tok-p">&lt;</span><span class="tok-t">p</span> <span class="tok-a">class</span>=<span class="tok-s">"meta"</span><span class="tok-p">&gt;</span>
+    View checked: {{ viewCheckedCount }} times
+  <span class="tok-p">&lt;/</span><span class="tok-t">p</span><span class="tok-p">&gt;</span>
+<span class="tok-p">&lt;/</span><span class="tok-t">div</span><span class="tok-p">&gt;</span></pre></div>
+
+      <div class="code-content" id="avi-3"><pre><span class="tok-c">// login-form.component.scss</span>
+
+.<span class="tok-i">login-form</span> {
+  <span class="tok-a">max-width</span>: <span class="tok-n">320px</span>;
+  <span class="tok-a">padding</span>: <span class="tok-n">2rem</span>;
+  <span class="tok-a">background</span>: <span class="tok-v">white</span>;
+  <span class="tok-a">border</span>: <span class="tok-n">1px</span> <span class="tok-v">solid</span> <span class="tok-v">#d8d0c2</span>;
+  <span class="tok-a">border-radius</span>: <span class="tok-n">6px</span>;
+
+  <span class="tok-i">label</span> {
+    <span class="tok-a">display</span>: <span class="tok-v">block</span>;
+    <span class="tok-a">margin-bottom</span>: <span class="tok-n">1rem</span>;
+    <span class="tok-a">font-size</span>: <span class="tok-n">0.85rem</span>;
+    <span class="tok-a">color</span>: <span class="tok-v">#4a4640</span>;
+  }
+
+  <span class="tok-i">input</span> {
+    <span class="tok-a">display</span>: <span class="tok-v">block</span>;
+    <span class="tok-a">width</span>: <span class="tok-n">100%</span>;
+    <span class="tok-a">padding</span>: <span class="tok-n">0.6rem</span>;
+    <span class="tok-a">border</span>: <span class="tok-n">1px</span> <span class="tok-v">solid</span> <span class="tok-v">#d8d0c2</span>;
+    <span class="tok-a">border-radius</span>: <span class="tok-n">4px</span>;
+    <span class="tok-a">margin-top</span>: <span class="tok-n">0.3rem</span>;
+
+    &amp;:<span class="tok-i">focus</span> {
+      <span class="tok-a">outline</span>: <span class="tok-n">2px</span> <span class="tok-v">solid</span> <span class="tok-v">#c8472f</span>;
+    }
+  }
+
+  <span class="tok-i">button</span> {
+    <span class="tok-a">background</span>: <span class="tok-v">#c8472f</span>;
+    <span class="tok-a">color</span>: <span class="tok-v">white</span>;
+    <span class="tok-a">padding</span>: <span class="tok-n">0.7rem</span> <span class="tok-n">1.5rem</span>;
+    <span class="tok-a">border</span>: <span class="tok-v">none</span>;
+    <span class="tok-a">border-radius</span>: <span class="tok-n">4px</span>;
+    <span class="tok-a">cursor</span>: <span class="tok-v">pointer</span>;
+  }
+}</pre></div>
+    </div>
+  </div>
+</div>
+
+<h3>Trace</h3>
+<ol>
+  <li>Component is created → constructor → ngOnInit (usernameRef is undefined!)</li>
+  <li>Angular renders the template → input element exists in the DOM</li>
+  <li><strong>ngAfterViewInit fires</strong> → usernameRef is now valid → <code>focus()</code> is called → cursor blinks in the input</li>
+  <li>User types in the username field → change detection runs → ngAfterViewChecked fires</li>
+  <li>Each keystroke increments viewCheckedCount</li>
+</ol>
+</section>
+
+<!-- ===================================================== -->
+<!-- HOOK 8: ngOnDestroy -->
+<!-- ===================================================== -->
+<section class="hook-section" id="od">
+<div class="hook-header">
+  <span class="hook-number">HOOK 08</span>
+  <span class="hook-name">ngOnDestroy()</span>
+</div>
+
+<h3>What it does</h3>
+<p>Runs <strong>once</strong>, just before Angular destroys (removes) the component from the DOM. This is your <strong>cleanup opportunity</strong> — release any resources you allocated.</p>
+
+<h3>When it executes</h3>
+<ul>
+  <li>When the user navigates to a different route</li>
+  <li>When a parent component removes this component (e.g., <code>*ngIf="false"</code>)</li>
+  <li>When the page is closing (in some scenarios)</li>
+</ul>
+
+<h3>Why it matters: Memory Leaks</h3>
+
+<div class="callout tech">
+<p><strong>Memory Leak:</strong> When your app holds onto memory it no longer needs, slowing down or crashing over time. Common cause: subscriptions or timers that keep running even after the component is gone.</p>
+</div>
+
+<p>Imagine you set up a timer with <code>setInterval</code> or subscribe to an Observable. If you don't stop them when the component is destroyed, they'll keep running forever in the background. Multiply that by every page the user visits — your app will get slower and slower.</p>
+
+<h3>Real-world use cases</h3>
+<ul>
+  <li><strong>Unsubscribe from observables</strong> (the #1 use case!)</li>
+  <li>Clear <code>setInterval</code> and <code>setTimeout</code> timers</li>
+  <li>Disconnect WebSocket connections</li>
+  <li>Remove DOM event listeners added manually</li>
+  <li>Save unsaved data before leaving</li>
+</ul>
+
+<h3>Code Example</h3>
+<p>A live timer component that updates every second — and properly cleans up when destroyed.</p>
+
+<div class="code-ide" data-ide="od">
+  <div class="ide-header">
+    <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+    <span class="filename">~/src/app/live-timer/</span>
+  </div>
+  <div class="ide-body">
+    <div class="ide-sidebar">
+      <div class="ide-sidebar-title">EXPLORER</div>
+      <div class="file-tab active" data-ext="ts" data-target="od-1">live-timer.component.ts</div>
+      <div class="file-tab" data-ext="html" data-target="od-2">live-timer.component.html</div>
+      <div class="file-tab" data-ext="scss" data-target="od-3">live-timer.component.scss</div>
+    </div>
+    <div class="ide-main">
+      <div class="code-content active" id="od-1"><pre><span class="tok-c">// live-timer.component.ts</span>
+
+<span class="tok-k">import</span> {
+  <span class="tok-i">Component</span>, <span class="tok-i">OnInit</span>, <span class="tok-i">OnDestroy</span>
+} <span class="tok-k">from</span> <span class="tok-s">'@angular/core'</span>;
+<span class="tok-k">import</span> { <span class="tok-i">interval</span>, <span class="tok-i">Subscription</span> } <span class="tok-k">from</span> <span class="tok-s">'rxjs'</span>;
+
+<span class="tok-d">@Component</span>({
+  <span class="tok-i">selector</span>: <span class="tok-s">'app-live-timer'</span>,
+  <span class="tok-i">templateUrl</span>: <span class="tok-s">'./live-timer.component.html'</span>,
+  <span class="tok-i">styleUrls</span>: [<span class="tok-s">'./live-timer.component.scss'</span>]
+})
+<span class="tok-k">export class</span> <span class="tok-f">LiveTimerComponent</span>
+  <span class="tok-k">implements</span> <span class="tok-i">OnInit</span>, <span class="tok-i">OnDestroy</span> {
+
+  <span class="tok-i">seconds</span>: <span class="tok-k">number</span> = <span class="tok-n">0</span>;
+
+  <span class="tok-c">// We store the subscription so we can cancel it later</span>
+  <span class="tok-k">private</span> <span class="tok-i">timerSubscription</span>!: <span class="tok-i">Subscription</span>;
+  <span class="tok-k">private</span> <span class="tok-i">intervalId</span>!: <span class="tok-i">any</span>;
+
+  <span class="tok-f">ngOnInit</span>(): <span class="tok-k">void</span> {
+    <span class="tok-i">console</span>.<span class="tok-f">log</span>(<span class="tok-s">'Timer component created'</span>);
+
+    <span class="tok-c">// EXAMPLE 1: RxJS subscription</span>
+    <span class="tok-i">this</span>.<span class="tok-i">timerSubscription</span> = <span class="tok-f">interval</span>(<span class="tok-n">1000</span>).<span class="tok-f">subscribe</span>(() =&gt; {
+      <span class="tok-i">this</span>.<span class="tok-i">seconds</span>++;
+      <span class="tok-i">console</span>.<span class="tok-f">log</span>(<span class="tok-s">'Tick:'</span>, <span class="tok-i">this</span>.<span class="tok-i">seconds</span>);
+    });
+
+    <span class="tok-c">// EXAMPLE 2: setInterval (browser timer)</span>
+    <span class="tok-i">this</span>.<span class="tok-i">intervalId</span> = <span class="tok-f">setInterval</span>(() =&gt; {
+      <span class="tok-c">// Some background work</span>
+    }, <span class="tok-n">5000</span>);
+
+    <span class="tok-c">// EXAMPLE 3: native event listener</span>
+    <span class="tok-i">window</span>.<span class="tok-f">addEventListener</span>(<span class="tok-s">'resize'</span>, <span class="tok-i">this</span>.<span class="tok-i">handleResize</span>);
+  }
+
+  <span class="tok-f">handleResize</span> = (): <span class="tok-k">void</span> =&gt; {
+    <span class="tok-i">console</span>.<span class="tok-f">log</span>(<span class="tok-s">'Window resized'</span>);
+  };
+
+  <span class="tok-c">// 🪝 THE CLEANUP HOOK — runs right before destruction</span>
+  <span class="tok-f">ngOnDestroy</span>(): <span class="tok-k">void</span> {
+    <span class="tok-i">console</span>.<span class="tok-f">log</span>(<span class="tok-s">'Timer destroyed — cleaning up!'</span>);
+
+    <span class="tok-c">// 1. Unsubscribe from RxJS observable</span>
+    <span class="tok-k">if</span> (<span class="tok-i">this</span>.<span class="tok-i">timerSubscription</span>) {
+      <span class="tok-i">this</span>.<span class="tok-i">timerSubscription</span>.<span class="tok-f">unsubscribe</span>();
+    }
+
+    <span class="tok-c">// 2. Clear the browser interval</span>
+    <span class="tok-k">if</span> (<span class="tok-i">this</span>.<span class="tok-i">intervalId</span>) {
+      <span class="tok-f">clearInterval</span>(<span class="tok-i">this</span>.<span class="tok-i">intervalId</span>);
+    }
+
+    <span class="tok-c">// 3. Remove the event listener</span>
+    <span class="tok-i">window</span>.<span class="tok-f">removeEventListener</span>(<span class="tok-s">'resize'</span>, <span class="tok-i">this</span>.<span class="tok-i">handleResize</span>);
+
+    <span class="tok-c">// ✅ All resources released! No memory leaks.</span>
+  }
+}</pre></div>
+
+      <div class="code-content" id="od-2"><pre><span class="tok-c">&lt;!-- live-timer.component.html --&gt;</span>
+
+<span class="tok-p">&lt;</span><span class="tok-t">div</span> <span class="tok-a">class</span>=<span class="tok-s">"timer"</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">h3</span><span class="tok-p">&gt;</span>Live Timer<span class="tok-p">&lt;/</span><span class="tok-t">h3</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">div</span> <span class="tok-a">class</span>=<span class="tok-s">"display"</span><span class="tok-p">&gt;</span>{{ seconds }}s<span class="tok-p">&lt;/</span><span class="tok-t">div</span><span class="tok-p">&gt;</span>
+  <span class="tok-p">&lt;</span><span class="tok-t">p</span><span class="tok-p">&gt;</span>Open the console — when this component is destroyed,<span class="tok-p">&lt;</span><span class="tok-t">br</span><span class="tok-p">&gt;</span>
+     you'll see "cleaning up" and the ticking will STOP.<span class="tok-p">&lt;/</span><span class="tok-t">p</span><span class="tok-p">&gt;</span>
+<span class="tok-p">&lt;/</span><span class="tok-t">div</span><span class="tok-p">&gt;</span></pre></div>
+
+      <div class="code-content" id="od-3"><pre><span class="tok-c">// live-timer.component.scss</span>
+
+.<span class="tok-i">timer</span> {
+  <span class="tok-a">background</span>: <span class="tok-v">#1e1c1a</span>;
+  <span class="tok-a">color</span>: <span class="tok-v">#e8e1d2</span>;
+  <span class="tok-a">padding</span>: <span class="tok-n">2rem</span>;
+  <span class="tok-a">border-radius</span>: <span class="tok-n">8px</span>;
+  <span class="tok-a">text-align</span>: <span class="tok-v">center</span>;
+
+  <span class="tok-i">h3</span> {
+    <span class="tok-a">color</span>: <span class="tok-v">#e09b6a</span>;
+    <span class="tok-a">font-family</span>: <span class="tok-v">monospace</span>;
+    <span class="tok-a">letter-spacing</span>: <span class="tok-n">0.2em</span>;
+    <span class="tok-a">text-transform</span>: <span class="tok-v">uppercase</span>;
+    <span class="tok-a">font-size</span>: <span class="tok-n">0.85rem</span>;
+  }
+
+  .<span class="tok-i">display</span> {
+    <span class="tok-a">font-family</span>: <span class="tok-v">monospace</span>;
+    <span class="tok-a">font-size</span>: <span class="tok-n">4rem</span>;
+    <span class="tok-a">color</span>: <span class="tok-v">#a3b88f</span>;
+    <span class="tok-a">font-weight</span>: <span class="tok-v">bold</span>;
+    <span class="tok-a">margin</span>: <span class="tok-n">1rem</span> <span class="tok-n">0</span>;
+  }
+
+  <span class="tok-i">p</span> {
+    <span class="tok-a">color</span>: <span class="tok-v">#7a7466</span>;
+    <span class="tok-a">font-size</span>: <span class="tok-n">0.85rem</span>;
+  }
+}</pre></div>
+    </div>
+  </div>
+</div>
+
+<h3>Trace</h3>
+<ol>
+  <li>User navigates to the timer page → component is created</li>
+  <li>ngOnInit fires → 3 resources are set up: RxJS subscription, setInterval, resize listener</li>
+  <li>Console: "Tick: 1", "Tick: 2", ... every second</li>
+  <li>User navigates away → Angular destroys the component</li>
+  <li><strong>ngOnDestroy fires</strong> → all 3 resources are released</li>
+  <li>The ticking stops, no more memory leaks ✅</li>
+</ol>
+
+<div class="callout tip">
+<p><strong>Best practice:</strong> Many developers use the <code>takeUntil</code> pattern with a <code>Subject</code> for cleaner subscription management, or the modern <code>takeUntilDestroyed()</code> operator (Angular 16+). For beginners, manual unsubscribe is the clearest approach to learn first.</p>
+</div>
+</section>
+
+<!-- ===================================================== -->
+<!-- COMPLETE COMPARISON TABLE -->
+<!-- ===================================================== -->
+<h2>Complete Comparison Table</h2>
+
+<table>
+<thead>
+<tr><th>#</th><th>Hook</th><th>How often</th><th>Main use</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td><code>ngOnChanges</code></td><td>Every input change</td><td>React to @Input changes</td></tr>
+<tr><td>2</td><td><code>ngOnInit</code></td><td>Once</td><td>Initialization, fetch initial data</td></tr>
+<tr><td>3</td><td><code>ngDoCheck</code></td><td>Every CD cycle</td><td>Custom change detection</td></tr>
+<tr><td>4</td><td><code>ngAfterContentInit</code></td><td>Once</td><td>Access projected (ng-content) elements</td></tr>
+<tr><td>5</td><td><code>ngAfterContentChecked</code></td><td>Every CD cycle</td><td>React after projected content checks</td></tr>
+<tr><td>6</td><td><code>ngAfterViewInit</code></td><td>Once</td><td>Access view children, DOM manipulation</td></tr>
+<tr><td>7</td><td><code>ngAfterViewChecked</code></td><td>Every CD cycle</td><td>React after view checks</td></tr>
+<tr><td>8</td><td><code>ngOnDestroy</code></td><td>Once</td><td>Cleanup (unsubscribe, clear timers)</td></tr>
+</tbody>
+</table>
+
+<!-- ===================================================== -->
+<!-- INTERVIEW QUESTIONS -->
+<!-- ===================================================== -->
+<h2>Interview Questions You Should Expect</h2>
+
+<div class="interview-q">
+<h4>What are Angular lifecycle hooks?</h4>
+<p>Lifecycle hooks are special methods Angular calls automatically at specific moments during a component's life — creation, change detection, and destruction. They let us run our custom logic at those exact moments. There are 8 hooks total.</p>
+</div>
+
+<div class="interview-q">
+<h4>What is the order in which lifecycle hooks execute?</h4>
+<p>The order is: constructor → ngOnChanges → ngOnInit → ngDoCheck → ngAfterContentInit → ngAfterContentChecked → ngAfterViewInit → ngAfterViewChecked → (changes/updates trigger Do/Check/Checked again) → ngOnDestroy at the end.</p>
+</div>
+
+<div class="interview-q">
+<h4>What's the difference between constructor and ngOnInit?</h4>
+<p>The constructor is part of the TypeScript class and runs when the object is created — at that point, Angular has not yet set up @Input properties or done any Angular-specific work. ngOnInit runs after Angular has fully initialized the component, so all inputs are available. Use the constructor only for dependency injection. Use ngOnInit for actual initialization logic.</p>
+</div>
+
+<div class="interview-q">
+<h4>When does ngOnChanges fire and when does it NOT fire?</h4>
+<p>It fires whenever an @Input property reference changes. It does NOT fire when you mutate a property inside an object/array without changing the reference (e.g., <code>this.user.name = 'Bob'</code>), or if your component has no @Input properties at all.</p>
+</div>
+
+<div class="interview-q">
+<h4>Why should we unsubscribe from observables in ngOnDestroy?</h4>
+<p>If we don't, the subscription keeps running in memory even after the component is destroyed. This causes memory leaks and can also lead to bugs where destroyed components still receive data and throw errors trying to update non-existent UI.</p>
+</div>
+
+<div class="interview-q">
+<h4>What's the difference between ngAfterViewInit and ngAfterContentInit?</h4>
+<p>ngAfterContentInit fires after content PROJECTED INTO the component (via ng-content from the parent) is initialized. ngAfterViewInit fires after the component's OWN template view (and its child components) is initialized. Use @ContentChild with the first, @ViewChild with the second.</p>
+</div>
+
+<div class="interview-q">
+<h4>Can we use async/await in ngOnInit?</h4>
+<p>Yes. We can mark ngOnInit as <code>async</code> and use <code>await</code> inside, but Angular won't wait for it to finish before rendering. So it works for any async work that doesn't need to block rendering.</p>
+</div>
+
+<div class="interview-q">
+<h4>What is ngDoCheck and when should we use it?</h4>
+<p>ngDoCheck runs on every change detection cycle and is used to detect changes that Angular's default detection misses — like changes inside an object/array. We use it sparingly because it runs very frequently and can hurt performance.</p>
+</div>
+
+<div class="interview-q">
+<h4>Are all 8 lifecycle hooks mandatory to implement?</h4>
+<p>No, none are mandatory. We only implement the ones we need. We add them by implementing the corresponding interface (e.g., <code>implements OnInit</code>) and writing the matching method.</p>
+</div>
+
+<div class="interview-q">
+<h4>What's the difference between ngOnInit and ngAfterViewInit?</h4>
+<p>ngOnInit runs before the view is rendered — so DOM elements and @ViewChild references are not yet available. ngAfterViewInit runs after the component's view is fully rendered — that's when we can safely access DOM elements and @ViewChild references.</p>
+</div>
+
+<div class="interview-q">
+<h4>What error does Angular throw if you change a view-bound property in ngAfterViewChecked?</h4>
+<p>"ExpressionChangedAfterItHasBeenCheckedError" — Angular sees the value changed after the view was already checked, causing inconsistency. This typically happens in development mode only.</p>
+</div>
+
+<!-- ===================================================== -->
+<!-- REAL-TIME PROJECT USAGE -->
+<!-- ===================================================== -->
+<h2>How These Are Used in Real Projects</h2>
+
+<p>In a real Angular project, you don't use all 8 hooks in every component. Here's the reality:</p>
+
+<table>
+<thead>
+<tr><th>Hook</th><th>Frequency in real projects</th><th>Common scenario</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ngOnInit</code></td><td>★★★★★ Almost every component</td><td>Loading initial data, setting up forms</td></tr>
+<tr><td><code>ngOnDestroy</code></td><td>★★★★★ Whenever you have subscriptions</td><td>Cleaning up subscriptions and timers</td></tr>
+<tr><td><code>ngOnChanges</code></td><td>★★★☆☆ Components that take @Input</td><td>Reacting to parent data changes</td></tr>
+<tr><td><code>ngAfterViewInit</code></td><td>★★★☆☆ When you need DOM access</td><td>Auto-focus, integrating chart libraries</td></tr>
+<tr><td><code>ngAfterContentInit</code></td><td>★★☆☆☆ Reusable wrapper components</td><td>Building card/modal/tab components</td></tr>
+<tr><td><code>ngDoCheck</code></td><td>★☆☆☆☆ Rare, advanced cases</td><td>Custom deep-change detection</td></tr>
+<tr><td><code>ngAfterContentChecked</code></td><td>★☆☆☆☆ Very rare</td><td>Reacting to projected content updates</td></tr>
+<tr><td><code>ngAfterViewChecked</code></td><td>★☆☆☆☆ Very rare</td><td>Post-render measurements</td></tr>
+</tbody>
+</table>
+
+<h3>Typical real-world component skeleton</h3>
+
+<div class="code-ide" data-ide="real">
+  <div class="ide-header">
+    <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+    <span class="filename">~/src/app/product-list/</span>
+  </div>
+  <div class="ide-body">
+    <div class="ide-sidebar">
+      <div class="ide-sidebar-title">EXPLORER</div>
+      <div class="file-tab active" data-ext="ts" data-target="real-1">product-list.component.ts</div>
+    </div>
+    <div class="ide-main">
+      <div class="code-content active" id="real-1"><pre><span class="tok-c">// A typical production component uses 2-3 hooks</span>
+
+<span class="tok-k">import</span> { <span class="tok-i">Component</span>, <span class="tok-i">OnInit</span>, <span class="tok-i">OnDestroy</span> } <span class="tok-k">from</span> <span class="tok-s">'@angular/core'</span>;
+<span class="tok-k">import</span> { <span class="tok-i">Subscription</span> } <span class="tok-k">from</span> <span class="tok-s">'rxjs'</span>;
+
+<span class="tok-d">@Component</span>({
+  <span class="tok-i">selector</span>: <span class="tok-s">'app-product-list'</span>,
+  <span class="tok-i">templateUrl</span>: <span class="tok-s">'./product-list.component.html'</span>
+})
+<span class="tok-k">export class</span> <span class="tok-f">ProductListComponent</span>
+  <span class="tok-k">implements</span> <span class="tok-i">OnInit</span>, <span class="tok-i">OnDestroy</span> {
+
+  <span class="tok-i">products</span>: <span class="tok-i">Product</span>[] = [];
+  <span class="tok-k">private</span> <span class="tok-i">subscriptions</span>: <span class="tok-i">Subscription</span>[] = [];
+
+  <span class="tok-f">constructor</span>(
+    <span class="tok-k">private</span> <span class="tok-i">productService</span>: <span class="tok-i">ProductService</span>,
+    <span class="tok-k">private</span> <span class="tok-i">router</span>: <span class="tok-i">Router</span>
+  ) {}
+
+  <span class="tok-c">// Initialize: load data, subscribe to events</span>
+  <span class="tok-f">ngOnInit</span>(): <span class="tok-k">void</span> {
+    <span class="tok-k">const</span> <span class="tok-i">sub</span> = <span class="tok-i">this</span>.<span class="tok-i">productService</span>.<span class="tok-f">getAll</span>()
+      .<span class="tok-f">subscribe</span>(<span class="tok-i">data</span> =&gt; <span class="tok-i">this</span>.<span class="tok-i">products</span> = <span class="tok-i">data</span>);
+
+    <span class="tok-i">this</span>.<span class="tok-i">subscriptions</span>.<span class="tok-f">push</span>(<span class="tok-i">sub</span>);
+  }
+
+  <span class="tok-c">// Cleanup: unsubscribe everything</span>
+  <span class="tok-f">ngOnDestroy</span>(): <span class="tok-k">void</span> {
+    <span class="tok-i">this</span>.<span class="tok-i">subscriptions</span>.<span class="tok-f">forEach</span>(<span class="tok-i">s</span> =&gt; <span class="tok-i">s</span>.<span class="tok-f">unsubscribe</span>());
+  }
+}</pre></div>
+    </div>
+  </div>
+</div>
+
+<h2>Quick Cheat Sheet</h2>
+
+<div class="callout tip">
+<p><strong>Need to load data when component opens?</strong> → ngOnInit</p>
+<p><strong>Need to react when parent passes new data?</strong> → ngOnChanges</p>
+<p><strong>Need to access a DOM element with @ViewChild?</strong> → ngAfterViewInit</p>
+<p><strong>Need to access projected content with @ContentChild?</strong> → ngAfterContentInit</p>
+<p><strong>Need to clean up subscriptions/timers?</strong> → ngOnDestroy</p>
+<p><strong>Need to detect deep changes Angular missed?</strong> → ngDoCheck (carefully!)</p>
+</div>
+
+<h2>Final Summary</h2>
+
+<p>Lifecycle hooks are the <strong>backbone of every Angular component</strong>. Master them in this order of importance: <strong>ngOnInit</strong> first, <strong>ngOnDestroy</strong> second, <strong>ngOnChanges</strong> third, <strong>ngAfterViewInit</strong> fourth — those four cover roughly 95% of real-world scenarios. The rest are useful in specific advanced cases.</p>
+
+<p>Remember the golden rules:</p>
+<ul>
+  <li>Use the <strong>constructor</strong> only for dependency injection</li>
+  <li>Use <strong>ngOnInit</strong> for initialization (especially API calls)</li>
+  <li>Use <strong>ngOnDestroy</strong> to clean up — always</li>
+  <li>Don't put heavy logic inside <em>Checked</em> hooks — they run very often</li>
+  <li>Implement the matching interface (<code>OnInit</code>, <code>OnDestroy</code>, etc.) for type safety</li>
+</ul>
+
+</div>
+
+<footer class="footer">
+  <p>End of guide · Angular Lifecycle Hooks · Beginner Edition</p>
+  <p style="font-size:0.85rem;opacity:0.7;">Click any file in the explorer panels above to switch views</p>
+</footer>
+
+<script>
+// IDE-style file switching
+document.querySelectorAll('.code-ide').forEach(ide => {
+  const tabs = ide.querySelectorAll('.file-tab');
+  const contents = ide.querySelectorAll('.code-content');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const targetId = tab.getAttribute('data-target');
+
+      tabs.forEach(t => t.classList.remove('active'));
+      contents.forEach(c => c.classList.remove('active'));
+
+      tab.classList.add('active');
+      const targetContent = ide.querySelector('#' + targetId);
+      if (targetContent) targetContent.classList.add('active');
+    });
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Networks Explained From Zero — Filling the Missing Gap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbf9f5;
+    --bg-alt: #ede8db;
+    --ink: #1a1a1a;
+    --ink-soft: #4a4a4a;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --warm: #ea580c;
+    --warm-soft: #fed7aa;
+    --green: #16a34a;
+    --green-soft: #d1fae5;
+    --purple: #7c3aed;
+    --purple-soft: #ede9fe;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --rule: #d4cfc0;
+    --highlight: #fff3a8;
+    --display: 'Fraunces', Georgia, serif;
+    --body: 'Manrope', -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ================ HERO ================ */
+  .hero {
+    padding: 70px 7vw 80px;
+    border-bottom: 1px solid var(--rule);
+    background:
+      radial-gradient(ellipse at 90% 10%, var(--accent-soft) 0%, transparent 55%),
+      radial-gradient(ellipse at 10% 90%, var(--warm-soft) 0%, transparent 55%),
+      var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, var(--rule) 1px, transparent 1px);
+    background-size: 30px 30px;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--warm);
+    margin-bottom: 24px;
+    display: inline-block;
+    padding: 8px 16px;
+    background: white;
+    border: 1px solid var(--warm);
+    border-radius: 100px;
+    font-weight: 600;
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(38px, 6.5vw, 76px);
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+    max-width: 18ch;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--warm);
+    font-weight: 400;
+  }
+  .lede {
+    font-size: 19px;
+    max-width: 60ch;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  /* ================ THE GAP CALLOUT ================ */
+  .gap-callout {
+    margin: 36px 0 0;
+    background: white;
+    border: 2px solid var(--warm);
+    border-radius: 14px;
+    padding: 28px 32px;
+    max-width: 720px;
+  }
+  .gap-callout .label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--warm);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .gap-callout p {
+    font-family: var(--display);
+    font-size: 22px;
+    font-style: italic;
+    line-height: 1.35;
+    margin: 0;
+    color: var(--ink);
+  }
+  .gap-callout p strong {
+    font-style: normal;
+    color: var(--warm);
+  }
+
+  /* ================ BIG IDEA ================ */
+  .big-idea {
+    padding: 70px 7vw;
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+    border-bottom: 1px solid var(--rule);
+  }
+  .big-idea .label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--warm-soft);
+    margin-bottom: 24px;
+  }
+  .big-idea h2 {
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(26px, 4vw, 42px);
+    line-height: 1.3;
+    max-width: 32ch;
+    margin: 0 auto;
+    color: var(--bg);
+  }
+  .big-idea h2 strong {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--warm-soft);
+  }
+
+  /* ================ MAIN ================ */
+  main {
+    padding: 0 7vw;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  section {
+    padding: 70px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  section:last-of-type { border-bottom: none; }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    margin-bottom: 14px;
+    display: block;
+    font-weight: 600;
+  }
+
+  h2.section-title {
+    font-family: var(--display);
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 28px;
+    max-width: 24ch;
+  }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 600;
+    margin-top: 40px;
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+  }
+
+  h4 {
+    font-family: var(--body);
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 24px;
+    margin-bottom: 10px;
+  }
+
+  p {
+    margin-bottom: 18px;
+    max-width: 70ch;
+  }
+
+  strong { font-weight: 700; color: var(--ink); }
+  em { font-style: italic; }
+
+  .highlight {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 2px;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--bg-alt);
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    color: var(--accent);
+  }
+
+  ul.plain {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 18px;
+  }
+  ul.plain li {
+    padding-left: 28px;
+    position: relative;
+    margin-bottom: 12px;
+    max-width: 70ch;
+  }
+  ul.plain li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ================ MISCONCEPTION VS REALITY ================ */
+  .myth-reality {
+    margin: 32px 0;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+  }
+  .myth, .reality {
+    padding: 26px 30px;
+  }
+  .myth {
+    background: var(--red-soft);
+    border-bottom: 1px solid var(--rule);
+  }
+  .reality {
+    background: var(--green-soft);
+  }
+  .myth .label, .reality .label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .myth .label { color: var(--red); }
+  .reality .label { color: var(--green); }
+  .myth p, .reality p {
+    margin-bottom: 0;
+    font-size: 17px;
+  }
+
+  /* ================ CALLOUT BOXES ================ */
+  .analogy {
+    background: var(--warm-soft);
+    border-left: 4px solid var(--warm);
+    padding: 22px 26px;
+    margin: 24px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .analogy::before {
+    content: '🏠 Picture this';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--warm);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .analogy p:last-child { margin-bottom: 0; }
+
+  .key {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 22px 26px;
+    margin: 24px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .key::before {
+    content: '💡 Lock this in';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .key p:last-child { margin-bottom: 0; }
+
+  .clarify {
+    background: var(--purple-soft);
+    border-left: 4px solid var(--purple);
+    padding: 22px 26px;
+    margin: 24px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .clarify::before {
+    content: '⚠️ Common confusion';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--purple);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .clarify p:last-child { margin-bottom: 0; }
+
+  /* ================ DIAGRAM ================ */
+  .diagram {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 28px;
+    margin: 32px 0;
+    overflow-x: auto;
+  }
+  .diagram pre {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.65;
+    white-space: pre;
+    color: var(--ink);
+  }
+  .diagram .h1 { color: var(--accent); font-weight: 700; }
+  .diagram .h2 { color: var(--warm); font-weight: 700; }
+  .diagram .h3 { color: var(--green); font-weight: 700; }
+  .diagram .h4 { color: var(--purple); font-weight: 700; }
+  .diagram .lbl { color: var(--ink-soft); font-style: italic; }
+
+  /* ================ STORY ================ */
+  .story {
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+    margin: 32px 0;
+    border: 1px solid var(--rule);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+  }
+  .story h4 {
+    margin-top: 0;
+    font-family: var(--display);
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+  .story ol {
+    counter-reset: story;
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
+  }
+  .story ol li {
+    counter-increment: story;
+    padding-left: 50px;
+    position: relative;
+    margin-bottom: 16px;
+    max-width: 70ch;
+  }
+  .story ol li::before {
+    content: counter(story);
+    position: absolute;
+    left: 0;
+    top: -2px;
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  /* ================ PULL QUOTE ================ */
+  .pullquote {
+    font-family: var(--display);
+    font-size: clamp(22px, 3vw, 32px);
+    line-height: 1.25;
+    font-weight: 400;
+    font-style: italic;
+    border-left: 4px solid var(--warm);
+    padding: 14px 0 14px 30px;
+    margin: 36px 0;
+    max-width: 32ch;
+  }
+
+  /* ================ TABLE ================ */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    font-size: 15px;
+  }
+  .compare-table th, .compare-table td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .compare-table th {
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table td:first-child {
+    font-weight: 700;
+    width: 25%;
+  }
+
+  /* ================ STEP REVEAL ================ */
+  .step-reveal {
+    margin: 36px 0;
+  }
+  .step-reveal .step {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 18px;
+    position: relative;
+    padding-left: 80px;
+  }
+  .step-reveal .step .num {
+    position: absolute;
+    left: 24px;
+    top: 24px;
+    width: 40px;
+    height: 40px;
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .step-reveal .step h4 {
+    margin-top: 0;
+    font-family: var(--display);
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+  .step-reveal .step p:last-child { margin-bottom: 0; }
+
+  /* ================ FOOTER ================ */
+  footer {
+    padding: 60px 7vw;
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+  }
+  footer p {
+    color: var(--bg);
+    margin: 0 auto 8px;
+    max-width: none;
+  }
+  footer .small {
+    font-family: var(--mono);
+    font-size: 12px;
+    opacity: 0.6;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 720px) {
+    body { font-size: 16px; }
+    .hero { padding: 50px 6vw 60px; }
+    section { padding: 50px 0; }
+    .diagram { padding: 16px; font-size: 11px; }
+    .step-reveal .step { padding-left: 24px; padding-top: 70px; }
+    .step-reveal .step .num { left: 24px; top: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== HERO ========== -->
+<header class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">Filling the missing piece</span>
+    <h1>You're <em>not wrong</em> — you're just missing one piece.</h1>
+    <p class="lede">You said: "one IP is one data center address." That's the gap. The truth is much more interesting — and once you see it, VNets and subnets will finally click. Let's rebuild your mental picture from scratch.</p>
+
+    <div class="gap-callout">
+      <div class="label">The missing piece</div>
+      <p>One data center has <strong>millions</strong> of servers. Each server has its <strong>own private IP</strong>. They're connected by a <strong>private network inside the data center</strong>. That private network is what we mean by VNet.</p>
+    </div>
+  </div>
+</header>
+
+<!-- ========== BIG IDEA ========== -->
+<section class="big-idea">
+  <div class="label">— Reset your mental picture —</div>
+  <h2>An IP doesn't point to a data center. It points to <strong>one specific server inside</strong> a data center.</h2>
+</section>
+
+<main>
+
+<!-- ========== SECTION 1: YOUR CURRENT UNDERSTANDING ========== -->
+<section>
+  <span class="section-num">— 01 —</span>
+  <h2 class="section-title">Let's check your current mental picture</h2>
+
+  <p>You said two things that are <strong>partially right</strong>:</p>
+
+  <ul class="plain">
+    <li>"Network means group of devices connected and communicating" — <strong>✓ Correct!</strong></li>
+    <li>"Internet means these groups talk globally with data centers" — <strong>Partly right</strong></li>
+    <li>"IP means address to that data center" — <strong>❌ This is the wrong piece</strong></li>
+    <li>"Port means entry for that particular server" — <strong>✓ Correct!</strong></li>
+  </ul>
+
+  <p>The misconception is treating "data center" and "server" as the same thing. They're not. Let me show you with a comparison:</p>
+
+  <div class="myth-reality">
+    <div class="myth">
+      <div class="label">❌ Your current picture</div>
+      <p>"There's a data center somewhere. It has an IP address. When I send a request to that IP, it reaches the data center, which IS my server."</p>
+    </div>
+    <div class="reality">
+      <div class="label">✓ The actual reality</div>
+      <p>"A data center is a giant building containing MILLIONS of servers. Each server has its own private IP. Only a few of them have public IPs that outside users can reach. The IP in your URL points to ONE specific server in that building — not the building itself."</p>
+    </div>
+  </div>
+
+  <p class="pullquote">A data center is not a computer. It's a city full of computers.</p>
+</section>
+
+<!-- ========== SECTION 2: THE DATA CENTER FROM THE INSIDE ========== -->
+<section>
+  <span class="section-num">— 02 —</span>
+  <h2 class="section-title">What's actually inside a data center</h2>
+
+  <p>Let's go inside an Azure data center for a moment. Here's what's really there:</p>
+
+  <div class="diagram">
+<pre>
+  ┌─────────────────────────────────────────────────────────────────┐
+  │                                                                 │
+  │         <span class="h1">MICROSOFT AZURE DATA CENTER (one building)</span>             │
+  │         in Hyderabad, India                                     │
+  │                                                                 │
+  │   ┌────────┐  ┌────────┐  ┌────────┐  ┌────────┐  ┌────────┐    │
+  │   │ Rack 1 │  │ Rack 2 │  │ Rack 3 │  │ Rack 4 │  │ Rack 5 │    │
+  │   │        │  │        │  │        │  │        │  │        │    │
+  │   │ Server │  │ Server │  │ Server │  │ Server │  │ Server │    │
+  │   │ Server │  │ Server │  │ Server │  │ Server │  │ Server │    │
+  │   │ Server │  │ Server │  │ Server │  │ Server │  │ Server │    │
+  │   │ Server │  │ Server │  │ Server │  │ Server │  │ Server │    │
+  │   │ Server │  │ Server │  │ Server │  │ Server │  │ Server │    │
+  │   │  ...   │  │  ...   │  │  ...   │  │  ...   │  │  ...   │    │
+  │   └────────┘  └────────┘  └────────┘  └────────┘  └────────┘    │
+  │                                                                 │
+  │   ... and thousands more racks like these ...                   │
+  │                                                                 │
+  │   Total: <span class="h2">hundreds of thousands of physical servers</span>             │
+  │                                                                 │
+  └─────────────────────────────────────────────────────────────────┘
+</pre>
+  </div>
+
+  <p>That's the truth. One building, hundreds of rows, each row full of racks, each rack containing dozens of physical servers. Each server runs many virtual machines for many customers.</p>
+
+  <h4>Now think about what this means</h4>
+
+  <p>If all those servers need to talk to each other (and they do — they form websites, databases, file storage, etc.), they need a <strong>network INSIDE the data center</strong>. That's the missing piece.</p>
+
+  <ul class="plain">
+    <li>Each server has its own private IP address (like <code>10.0.2.5</code>)</li>
+    <li>Servers in the same rack can talk to each other</li>
+    <li>Servers in different racks can talk through the building's internal network cables</li>
+    <li>Only specific "gateway" servers can talk to the public internet</li>
+  </ul>
+
+  <div class="key">
+    <p>When I say "VNet," I mean the <strong>internal network INSIDE the data center where your servers live</strong>. It's not connected to the internet by default. It's a private playground for your servers to talk to each other.</p>
+  </div>
+</section>
+
+<!-- ========== SECTION 3: TWO KINDS OF NETWORK COMMUNICATION ========== -->
+<section>
+  <span class="section-num">— 03 —</span>
+  <h2 class="section-title">Two kinds of communication you need to picture</h2>
+
+  <p>Here's the insight that unlocks everything. There are <strong>TWO kinds of network communication</strong> happening in any cloud setup:</p>
+
+  <div class="step-reveal">
+    <div class="step">
+      <div class="num">A</div>
+      <h4>Outside → Inside (user reaches your app)</h4>
+      <p>A user in Hyderabad opens their browser, types your website URL. DNS converts the URL to an IP. The request travels through the public internet, into the Azure data center, and reaches your specific server.</p>
+      <p><strong>This is what you already understood.</strong> URL → DNS → IP → server. Correct.</p>
+    </div>
+    <div class="step">
+      <div class="num">B</div>
+      <h4>Inside ↔ Inside (your servers talk to each other)</h4>
+      <p>Your web server receives the request. To answer it, it needs data from your database server. Both servers are inside the same data center. They talk to each other using their PRIVATE IPs, without ever going through the public internet.</p>
+      <p><strong>This is what you were missing.</strong> Your app isn't just one server — it's usually MANY servers working together, and they need to talk privately.</p>
+    </div>
+  </div>
+
+  <div class="diagram">
+<pre>
+  <span class="lbl">User in Hyderabad</span>                        <span class="lbl">Azure data center (one building)</span>
+
+       🧑 ───────────────────────────────▶  <span class="h1">Web Server</span>
+        public internet                      (public IP: 40.112.45.78)
+        (kind A: outside → inside)           (private IP: 10.0.1.5)
+                                                    │
+                                                    │ <span class="h2">private network</span>
+                                                    │ (kind B: inside ↔ inside)
+                                                    ▼
+                                              <span class="h3">Database Server</span>
+                                              (NO public IP)
+                                              (private IP: 10.0.2.7)
+</pre>
+  </div>
+
+  <h4>This is why we need VNets</h4>
+
+  <p>The VNet is the <strong>private network where kind-B communication happens</strong>. When your web server talks to your database, the conversation flows through the VNet, never touching the public internet. That's safer (no one outside can intercept) and faster (shorter path).</p>
+
+  <div class="analogy">
+    <p>Imagine a big company office. Customers walk in through the front door (kind A — public internet entrance). But once they're in the lobby, all the conversations between departments happen inside the building, through internal phone lines (kind B — VNet). The accountants don't pick up a public phone and dial the salespeople's public number. They use the office's internal extensions.</p>
+  </div>
+</section>
+
+<!-- ========== SECTION 4: WHY YOU NEED VNet ========== -->
+<section>
+  <span class="section-num">— 04 —</span>
+  <h2 class="section-title">So now, what is a VNet, really?</h2>
+
+  <p>With that picture in mind, here's the proper definition:</p>
+
+  <p class="pullquote">A VNet is your private slice of the data center's network. It's where YOUR servers live and talk to each other.</p>
+
+  <h4>Why does it need to be YOUR private slice?</h4>
+
+  <p>Because the data center has servers belonging to thousands of different customers. Microsoft owns the data center, but you're renting some servers. Coca-Cola is renting other servers in the same building. Netflix is renting yet others.</p>
+
+  <p>You don't want your servers accidentally able to talk to Coca-Cola's servers, right? So Azure creates an <strong>isolated network space for each customer</strong>. That's a VNet.</p>
+
+  <div class="diagram">
+<pre>
+  <span class="lbl">Same Azure data center, but separated by VNets:</span>
+
+  ┌────────────────────────────────────────────────────────────────┐
+  │                                                                │
+  │   <span class="h1">YOUR VNet</span>             <span class="h2">Coca-Cola's VNet</span>      <span class="h3">Netflix's VNet</span>    │
+  │   (10.0.0.0/16)         (10.0.0.0/16)         (10.0.0.0/16)    │
+  │                                                                │
+  │   ┌──────────────┐      ┌──────────────┐      ┌──────────────┐ │
+  │   │ Web Server   │      │ Web Server   │      │ Web Server   │ │
+  │   │ DB Server    │      │ DB Server    │      │ DB Server    │ │
+  │   │ App Server   │      │ App Server   │      │ App Server   │ │
+  │   └──────────────┘      └──────────────┘      └──────────────┘ │
+  │                                                                │
+  │   These servers       These servers        These servers       │
+  │   ONLY talk to        ONLY talk to         ONLY talk to        │
+  │   each other          each other           each other          │
+  │                                                                │
+  └────────────────────────────────────────────────────────────────┘
+</pre>
+  </div>
+
+  <p>Notice something interesting: all three VNets use the same private IP range (<code>10.0.0.0/16</code>). That's allowed because they're isolated — your <code>10.0.1.5</code> and Coca-Cola's <code>10.0.1.5</code> are completely different servers, on completely different VNets, that can't see each other.</p>
+
+  <div class="key">
+    <p>A VNet is not a physical thing. It's <strong>a software boundary</strong> Azure creates around your servers. The actual servers might be sitting next to Coca-Cola's servers in the same rack — but software-defined networking makes them invisible to each other.</p>
+  </div>
+</section>
+
+<!-- ========== SECTION 5: WHY SUBNETS ========== -->
+<section>
+  <span class="section-num">— 05 —</span>
+  <h2 class="section-title">And now — why subnets inside a VNet?</h2>
+
+  <p>OK, so a VNet is your private slice of the data center. Why split it further into subnets? Same reason you have rooms in a house instead of one giant open space.</p>
+
+  <h4>A typical web app has multiple types of servers</h4>
+
+  <p>When you build a real web application, you usually have at least three different KINDS of servers:</p>
+
+  <ul class="plain">
+    <li><strong>Web servers</strong> — handle requests from users on the internet. Must be reachable from outside.</li>
+    <li><strong>Application servers</strong> — handle business logic. Should only be reachable from web servers.</li>
+    <li><strong>Database servers</strong> — store sensitive data. Should NEVER be reachable from the internet.</li>
+  </ul>
+
+  <p>Each group has different security needs. You want different rules for each group. So you put them in different subnets.</p>
+
+  <div class="diagram">
+<pre>
+  <span class="h1">Your VNet (10.0.0.0/16) — your private slice</span>
+  ┌─────────────────────────────────────────────────────────────┐
+  │                                                             │
+  │  <span class="h2">Subnet 1: Web</span>              <span class="h3">Subnet 2: App</span>        <span class="h4">Subnet 3: DB</span>     │
+  │  (10.0.1.0/24)             (10.0.2.0/24)         (10.0.3.0/24)│
+  │  ┌─────────────┐          ┌─────────────┐       ┌──────────┐│
+  │  │ Web VM 1    │          │ App VM 1    │       │ DB VM 1  ││
+  │  │ (10.0.1.5)  │          │ (10.0.2.5)  │       │(10.0.3.5)││
+  │  │ Web VM 2    │          │ App VM 2    │       │ DB VM 2  ││
+  │  │ (10.0.1.6)  │          │ (10.0.2.6)  │       │(10.0.3.6)││
+  │  └─────────────┘          └─────────────┘       └──────────┘│
+  │       ▲                         ▲                    ▲      │
+  │       │                         │                    │      │
+  │  <span class="lbl">Open to</span>                  <span class="lbl">Only from</span>          <span class="lbl">Only from</span>    │
+  │  <span class="lbl">internet on</span>              <span class="lbl">Web subnet</span>           <span class="lbl">App subnet</span>   │
+  │  <span class="lbl">port 443</span>                 <span class="lbl">on port 8080</span>         <span class="lbl">on port 3306</span> │
+  │                                                             │
+  └─────────────────────────────────────────────────────────────┘
+                  ▲
+                  │ Only Subnet 1 talks to the public internet
+                  │
+            🌍 Internet
+</pre>
+  </div>
+
+  <h4>Now the rules make sense</h4>
+
+  <ul class="plain">
+    <li><strong>Web subnet</strong> — Can receive traffic from the internet on port 443. Can talk OUT to the App subnet.</li>
+    <li><strong>App subnet</strong> — Cannot be reached from the internet. Can only receive from Web subnet. Can talk to DB subnet.</li>
+    <li><strong>DB subnet</strong> — Cannot be reached from the internet. Cannot be reached from Web subnet. Only the App subnet can talk to it.</li>
+  </ul>
+
+  <p>This is called <strong>defense in depth</strong>. If an attacker breaks into the web server, they don't have direct access to the database — they'd have to also break into the app server. Multiple walls, multiple security layers.</p>
+
+  <p class="pullquote">Subnets are how you group servers by trust level, so you can apply different security rules to each group.</p>
+</section>
+
+<!-- ========== SECTION 6: NOW NSG AND ROUTE TABLE ========== -->
+<section>
+  <span class="section-num">— 06 —</span>
+  <h2 class="section-title">Now NSG and Route Table make sense</h2>
+
+  <p>With this fuller picture, let's revisit NSG and Route Table — they're about controlling these <em>internal</em> conversations between subnets, plus the boundary with the internet.</p>
+
+  <h4>NSG — the rulebook for each subnet</h4>
+
+  <p>An NSG attached to a subnet says things like:</p>
+
+  <ul class="plain">
+    <li>"For the Web subnet — allow traffic from the internet on port 443. Allow all outbound."</li>
+    <li>"For the App subnet — only allow traffic from the Web subnet on port 8080. Block everything else from the internet."</li>
+    <li>"For the DB subnet — only allow traffic from the App subnet on port 3306. Block everything else."</li>
+  </ul>
+
+  <p>These rules are checked for <strong>every packet</strong> that tries to enter or leave a subnet. NSG says <strong>WHO can talk to WHOM, and ON WHICH PORTS</strong>.</p>
+
+  <h4>Route Table — the road map for traffic</h4>
+
+  <p>Route tables come in only when you want to override Azure's default routing. By default:</p>
+
+  <ul class="plain">
+    <li>Traffic within the VNet stays inside the VNet (subnets can reach each other)</li>
+    <li>Traffic to public IPs goes out to the internet</li>
+  </ul>
+
+  <p>You only define custom routes when you want to force traffic through a specific path. Common case: <em>"Send all internet-bound traffic from the App subnet through a firewall VM first."</em></p>
+
+  <div class="key">
+    <p>For 90% of beginner setups, you'll never touch route tables — Azure's defaults are correct. NSGs you'll definitely use. Subnets and VNets you'll definitely use. Route tables are advanced.</p>
+  </div>
+</section>
+
+<!-- ========== SECTION 7: REAL EXAMPLE FROM SCRATCH ========== -->
+<section>
+  <span class="section-num">— 07 —</span>
+  <h2 class="section-title">A complete example — your real web app on Azure</h2>
+
+  <p>Let's walk through a real scenario from start to finish, so all of this clicks together. Suppose you build a shopping website. Here's what's happening:</p>
+
+  <div class="story">
+    <h4>Your shopping website on Azure — the full picture</h4>
+    <ol>
+      <li>You create a <strong>VNet</strong> in the Hyderabad Azure data center. IP range: <code>10.0.0.0/16</code>. This is your private slice of that building.</li>
+      <li>Inside the VNet, you create three <strong>subnets</strong>:
+        <br>• Web subnet (10.0.1.0/24) — for web servers
+        <br>• App subnet (10.0.2.0/24) — for application logic
+        <br>• DB subnet (10.0.3.0/24) — for the database
+      </li>
+      <li>You create <strong>VMs</strong> in each subnet. Each VM gets a private IP from its subnet's range. The web VMs also get public IPs because they need to face the internet.</li>
+      <li>You attach <strong>NSGs</strong> to each subnet:
+        <br>• Web NSG: allow port 443 from internet
+        <br>• App NSG: allow port 8080 only from Web subnet
+        <br>• DB NSG: allow port 3306 only from App subnet
+      </li>
+      <li>You register a domain (e.g., <code>myshop.com</code>) and point its DNS to the web VMs' public IP.</li>
+      <li><strong>Now a user shops:</strong>
+        <br>1. User's browser: "I want myshop.com"
+        <br>2. DNS converts that to the public IP of your web VM
+        <br>3. Request hits the Web subnet — NSG allows port 443 in
+        <br>4. Web server receives the request, needs product data
+        <br>5. Web server calls the App server on its PRIVATE IP, port 8080
+        <br>6. App subnet's NSG: "From Web subnet on 8080? Allowed." ✓
+        <br>7. App server processes logic, needs to query database
+        <br>8. App server calls DB server on its PRIVATE IP, port 3306
+        <br>9. DB subnet's NSG: "From App subnet on 3306? Allowed." ✓
+        <br>10. Database returns the data → App server → Web server → user's browser
+      </li>
+    </ol>
+  </div>
+
+  <p>Every step uses concepts you now understand: <strong>public IP, private IP, ports, subnets, NSGs, VNet</strong>. None of it is mysterious anymore.</p>
+</section>
+
+<!-- ========== SECTION 8: WHY YOUR EARLIER UNDERSTANDING WASN'T WRONG ========== -->
+<section>
+  <span class="section-num">— 08 —</span>
+  <h2 class="section-title">Your earlier understanding wasn't wrong — it was incomplete</h2>
+
+  <p>Let me restate what you originally said, and show what was right and what to update:</p>
+
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>You said</th>
+        <th>The full picture</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>"Network = group of devices communicating"</td>
+        <td>✓ Yes. And there are networks inside networks. The internet is a network of networks. Each data center has its own internal network. Inside that, each VNet is a smaller private network.</td>
+      </tr>
+      <tr>
+        <td>"Internet = data centers globally connected"</td>
+        <td>✓ Yes. Plus all the ISPs, undersea cables, and intermediate routers that connect them.</td>
+      </tr>
+      <tr>
+        <td>"IP = address to a data center"</td>
+        <td>✗ IP = address to ONE specific server. A data center has millions of servers, each with its own IP.</td>
+      </tr>
+      <tr>
+        <td>"Port = entry to a specific server"</td>
+        <td>✓ Yes. Each server can have many ports, each running a different service.</td>
+      </tr>
+      <tr>
+        <td>"URL → DNS → IP → reaches that address"</td>
+        <td>✓ Correct for traffic coming FROM the internet. But once inside the data center, your servers also talk to each other using private IPs — that's the part you hadn't seen yet.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>So your foundation was solid. You just hadn't seen what happens <strong>after</strong> a request arrives at the data center. That's where VNets, subnets, NSGs, and routes live.</p>
+
+  <div class="clarify">
+    <p>The reason this is confusing for beginners is that most tutorials skip this layer entirely. They say "DNS → IP → server" and then jump straight to "VNets are for security." They never explain the part in between: <em>why is there a network INSIDE the data center, and why do you need a private one?</em></p>
+  </div>
+</section>
+
+<!-- ========== SECTION 9: THE FINAL MENTAL MODEL ========== -->
+<section>
+  <span class="section-num">— 09 —</span>
+  <h2 class="section-title">The complete mental model — read this twice</h2>
+
+  <p>If you can hold these five layers in your head, you're done. Network everything will make sense from now on.</p>
+
+  <div class="diagram">
+<pre>
+  <span class="lbl">Zoom out → Zoom in</span>
+
+  <span class="h1">1. THE INTERNET</span>
+     Global network of networks. Connects billions of devices.
+
+       │
+       ▼
+
+  <span class="h2">2. ONE DATA CENTER</span>
+     A building containing hundreds of thousands of physical servers.
+     Has external connections to the internet (via undersea cables, fiber, etc.)
+
+       │
+       ▼
+
+  <span class="h3">3. ONE VNet</span>
+     Your private slice of the data center's network. Isolated from other
+     customers. Created with software — it's a virtual boundary, not physical.
+
+       │
+       ▼
+
+  <span class="h4">4. ONE SUBNET</span>
+     A smaller group inside your VNet. Used to organize servers with similar
+     trust levels (web servers together, databases together).
+
+       │
+       ▼
+
+  <span class="h1">5. ONE VM (Server)</span>
+     A single virtual machine running your code. Has a private IP from its
+     subnet, and maybe a public IP for internet access. Has ports for services.
+</pre>
+  </div>
+
+  <h4>Going OUT (request from outside):</h4>
+  <p>Internet → Data Center → VNet → Subnet → VM → Port → Your App</p>
+
+  <h4>Going IN (server-to-server inside Azure):</h4>
+  <p>Your App → Port → Another VM → through Subnet → through VNet → Another App → Database</p>
+
+  <p class="pullquote">Once you see networks as <em>nested boxes inside other boxes</em>, the rest is just rules about who can enter which box.</p>
+</section>
+
+<!-- ========== SECTION 10: TRY EXPLAINING IT BACK ========== -->
+<section>
+  <span class="section-num">— Self-check —</span>
+  <h2 class="section-title">Now try explaining it back</h2>
+
+  <p>If you can answer these in your own words, you've truly got it. Don't move on until you can:</p>
+
+  <ul class="plain">
+    <li>What's inside a data center? <em>(Hundreds of thousands of servers, organized in racks, all connected by an internal network)</em></li>
+    <li>Why does a server need a private IP inside the data center? <em>(So it can talk to other servers in the data center without going through the public internet)</em></li>
+    <li>Why do we need a VNet? <em>(To create an isolated private network for our servers, separate from other customers' servers in the same data center)</em></li>
+    <li>Why split a VNet into subnets? <em>(To group servers by purpose/trust level and apply different security rules to each group)</em></li>
+    <li>Can two different VNets use the same IP range (like both using 10.0.0.0/16)? <em>(Yes — they're isolated, so the same private IP in one VNet is a completely different thing from the same IP in another VNet)</em></li>
+    <li>If my web server (in the Web subnet) wants to talk to my database (in the DB subnet), does the traffic leave the data center? <em>(No — it stays inside the VNet, traveling through the data center's internal network)</em></li>
+    <li>What's the difference between a public IP and a private IP? <em>(Public IPs are reachable from the internet. Private IPs only work inside the VNet)</em></li>
+    <li>What's an NSG controlling — security or routing? <em>(Security — which traffic is allowed in or out)</em></li>
+  </ul>
+</section>
+
+<!-- ========== SECTION 11: WHAT'S NEXT ========== -->
+<section>
+  <span class="section-num">— Where to go next —</span>
+  <h2 class="section-title">What to do with this new understanding</h2>
+
+  <p>Now that the networking picture makes sense, here's the practical next move:</p>
+
+  <ul class="plain">
+    <li><strong>Re-read the previous networking guide.</strong> It'll make a lot more sense now. The NSG rules, the route table entries, the diagram you uploaded — all of it should feel familiar.</li>
+    <li><strong>Don't try to memorize specific IP ranges or rule formats yet.</strong> The mental model is what matters. The syntax you'll learn naturally as you click through Azure.</li>
+    <li><strong>For your first real web app, just use Azure App Service.</strong> It handles all this networking invisibly. You'll only need to think about VNets and subnets when you graduate to bigger setups.</li>
+    <li><strong>Look for "Azure Networking Fundamentals" videos</strong> on YouTube now that you have the base. They'll suddenly feel doable.</li>
+  </ul>
+
+  <div class="key">
+    <p>The pattern you've discovered — that asking "why?" reveals missing pieces — is exactly the right way to learn. Most tutorials give you definitions without context. You're now training yourself to demand the context. Keep doing that.</p>
+  </div>
+
+  <p class="pullquote">Definitions tell you WHAT. Understanding tells you WHY. You want the WHY.</p>
+</section>
+
+</main>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <p style="font-family: var(--display); font-size: 24px; font-style: italic; margin-bottom: 16px;">A data center is a city. Servers are buildings. VNets are neighborhoods. Subnets are streets.</p>
+  <p class="small">Filling the missing network piece · Built for absolute beginners</p>
+</footer>
+
+</body>
+</html>

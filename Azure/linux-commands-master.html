@@ -1,0 +1,2663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Linux Commands Master Reference — Every Command, Every Flag, Explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafaf6;
+    --bg-alt: #ece8db;
+    --ink: #14181f;
+    --ink-soft: #4a5364;
+    --accent: #0e7a5f;
+    --accent-soft: #d0ebe1;
+    --nav: #0d4a8d;
+    --nav-soft: #d6e3f5;
+    --files: #0e7a5f;
+    --files-soft: #d0ebe1;
+    --view: #b45309;
+    --view-soft: #fde68a;
+    --search: #7c3aed;
+    --search-soft: #ede9fe;
+    --perm: #db2777;
+    --perm-soft: #fce7f3;
+    --system: #475569;
+    --system-soft: #e2e8f0;
+    --net: #0284c7;
+    --net-soft: #dbeafe;
+    --package: #c026d3;
+    --package-soft: #fae8ff;
+    --process: #ea580c;
+    --process-soft: #fed7aa;
+    --ssh: #16a34a;
+    --ssh-soft: #d1fae5;
+    --azure: #2563eb;
+    --azure-soft: #dbeafe;
+    --terminal: #0d1117;
+    --terminal-text: #c9d1d9;
+    --terminal-green: #6ee787;
+    --terminal-yellow: #f1d77a;
+    --terminal-blue: #79c0ff;
+    --terminal-pink: #ff7b72;
+    --warm: #d97706;
+    --warm-soft: #fde8c6;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --rule: #d4cfc0;
+    --highlight: #fff3a8;
+    --display: 'Fraunces', Georgia, serif;
+    --body: 'Manrope', -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ================ HERO ================ */
+  .hero {
+    padding: 70px 7vw 80px;
+    border-bottom: 1px solid var(--rule);
+    background:
+      radial-gradient(ellipse at 90% 10%, var(--accent-soft) 0%, transparent 55%),
+      radial-gradient(ellipse at 10% 90%, var(--nav-soft) 0%, transparent 55%),
+      var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.2;
+    pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    display: inline-block;
+    padding: 8px 16px;
+    background: white;
+    border: 1px solid var(--accent);
+    border-radius: 100px;
+    font-weight: 600;
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(38px, 6.5vw, 76px);
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+    max-width: 18ch;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+  }
+  .lede {
+    font-size: 19px;
+    max-width: 64ch;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  /* ================ HOW TO READ ================ */
+  .how-to-read {
+    margin-top: 32px;
+    background: white;
+    border: 2px solid var(--accent);
+    border-radius: 14px;
+    padding: 24px 28px;
+    max-width: 720px;
+  }
+  .how-to-read .label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .how-to-read p {
+    font-size: 15px;
+    margin-bottom: 0;
+  }
+  .how-to-read code {
+    background: var(--bg-alt);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+    color: var(--accent);
+  }
+
+  /* ================ TOC ================ */
+  .toc {
+    padding: 50px 7vw;
+    background: var(--bg-alt);
+    border-bottom: 1px solid var(--rule);
+  }
+  .toc h2 {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .toc-card {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 18px 20px;
+    text-decoration: none;
+    color: var(--ink);
+    transition: all 0.2s;
+    border-left: 4px solid;
+  }
+  .toc-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+  }
+  .toc-card .num {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .toc-card .title {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .toc-card .desc {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+  .toc-card.nav { border-left-color: var(--nav); }
+  .toc-card.nav .num { color: var(--nav); }
+  .toc-card.files { border-left-color: var(--files); }
+  .toc-card.files .num { color: var(--files); }
+  .toc-card.view { border-left-color: var(--view); }
+  .toc-card.view .num { color: var(--view); }
+  .toc-card.search { border-left-color: var(--search); }
+  .toc-card.search .num { color: var(--search); }
+  .toc-card.perm { border-left-color: var(--perm); }
+  .toc-card.perm .num { color: var(--perm); }
+  .toc-card.system { border-left-color: var(--system); }
+  .toc-card.system .num { color: var(--system); }
+  .toc-card.net { border-left-color: var(--net); }
+  .toc-card.net .num { color: var(--net); }
+  .toc-card.package { border-left-color: var(--package); }
+  .toc-card.package .num { color: var(--package); }
+  .toc-card.process { border-left-color: var(--process); }
+  .toc-card.process .num { color: var(--process); }
+  .toc-card.ssh { border-left-color: var(--ssh); }
+  .toc-card.ssh .num { color: var(--ssh); }
+  .toc-card.azure { border-left-color: var(--azure); }
+  .toc-card.azure .num { color: var(--azure); }
+
+  /* ================ MAIN ================ */
+  main {
+    padding: 0 5vw;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  section {
+    padding: 70px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  section:last-of-type { border-bottom: none; }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    margin-bottom: 14px;
+    display: block;
+    font-weight: 600;
+  }
+
+  h2.section-title {
+    font-family: var(--display);
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 18px;
+    max-width: 28ch;
+  }
+
+  .section-intro {
+    font-size: 18px;
+    color: var(--ink-soft);
+    margin-bottom: 32px;
+    max-width: 70ch;
+  }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 24px;
+    font-weight: 600;
+    margin-top: 40px;
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+  }
+
+  h4 {
+    font-family: var(--body);
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: 22px;
+    margin-bottom: 10px;
+  }
+
+  p {
+    margin-bottom: 16px;
+    max-width: 70ch;
+  }
+
+  strong { font-weight: 700; color: var(--ink); }
+  em { font-style: italic; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--bg-alt);
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    color: var(--accent);
+  }
+
+  /* ================ COMMAND CARDS ================ */
+  .cmd-card {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    border-left: 5px solid;
+  }
+  .cmd-card.nav { border-left-color: var(--nav); }
+  .cmd-card.files { border-left-color: var(--files); }
+  .cmd-card.view { border-left-color: var(--view); }
+  .cmd-card.search { border-left-color: var(--search); }
+  .cmd-card.perm { border-left-color: var(--perm); }
+  .cmd-card.system { border-left-color: var(--system); }
+  .cmd-card.net { border-left-color: var(--net); }
+  .cmd-card.package { border-left-color: var(--package); }
+  .cmd-card.process { border-left-color: var(--process); }
+  .cmd-card.ssh { border-left-color: var(--ssh); }
+  .cmd-card.azure { border-left-color: var(--azure); }
+
+  .cmd-head {
+    padding: 22px 28px;
+    background: var(--bg-alt);
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .cmd-name {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 700;
+  }
+  .cmd-card.nav .cmd-name { color: var(--nav); }
+  .cmd-card.files .cmd-name { color: var(--files); }
+  .cmd-card.view .cmd-name { color: var(--view); }
+  .cmd-card.search .cmd-name { color: var(--search); }
+  .cmd-card.perm .cmd-name { color: var(--perm); }
+  .cmd-card.system .cmd-name { color: var(--system); }
+  .cmd-card.net .cmd-name { color: var(--net); }
+  .cmd-card.package .cmd-name { color: var(--package); }
+  .cmd-card.process .cmd-name { color: var(--process); }
+  .cmd-card.ssh .cmd-name { color: var(--ssh); }
+  .cmd-card.azure .cmd-name { color: var(--azure); }
+
+  .cmd-meaning {
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 18px;
+    color: var(--ink-soft);
+    margin-left: 12px;
+  }
+
+  .cmd-body {
+    padding: 24px 28px;
+  }
+  .cmd-body p:first-child { margin-top: 0; }
+  .cmd-body .what-it-does {
+    background: var(--bg);
+    padding: 14px 18px;
+    border-radius: 8px;
+    border-left: 3px solid var(--accent);
+    margin: 14px 0 20px;
+    font-size: 15px;
+  }
+  .cmd-body .what-it-does strong {
+    color: var(--accent);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--mono);
+  }
+
+  /* ================ FLAGS TABLE ================ */
+  .flags-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .flags-table th, .flags-table td {
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .flags-table th {
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .flags-table tr:last-child td { border-bottom: none; }
+  .flags-table td.flag {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+    width: 18%;
+  }
+  .flags-table td.usage {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink);
+    width: 30%;
+  }
+
+  /* ================ TERMINAL ================ */
+  .terminal {
+    background: var(--terminal);
+    color: var(--terminal-text);
+    border-radius: 10px;
+    margin: 16px 0;
+    overflow: hidden;
+  }
+  .terminal-header {
+    background: #1c2128;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid #2d333b;
+  }
+  .terminal-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .terminal-dot.red { background: #ff5f56; }
+  .terminal-dot.yellow { background: #ffbd2e; }
+  .terminal-dot.green { background: #27c93f; }
+  .terminal-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #8a90a0;
+    margin-left: 10px;
+  }
+  .terminal-body {
+    padding: 16px 20px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .terminal-body pre {
+    white-space: pre;
+    color: var(--terminal-text);
+  }
+  .prompt { color: var(--terminal-green); font-weight: 700; }
+  .cmd { color: var(--terminal-blue); }
+  .arg { color: var(--terminal-yellow); }
+  .out { color: #aab1c0; }
+  .comment { color: #6b7388; font-style: italic; }
+  .err { color: var(--terminal-pink); }
+
+  /* ================ CALLOUTS ================ */
+  .key {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 10px 10px 0;
+    font-size: 14px;
+  }
+  .key::before {
+    content: '💡 ';
+  }
+
+  .clarify {
+    background: var(--red-soft);
+    border-left: 4px solid var(--red);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 10px 10px 0;
+    font-size: 14px;
+  }
+  .clarify::before {
+    content: '⚠️ ';
+  }
+
+  /* ================ DECODE BOX ================ */
+  .decode {
+    background: linear-gradient(135deg, var(--warm-soft), white);
+    border: 1px solid var(--warm);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 20px 0;
+  }
+  .decode .label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--warm);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .decode .cmd-line {
+    font-family: var(--mono);
+    font-size: 16px;
+    background: var(--terminal);
+    color: var(--terminal-green);
+    padding: 8px 14px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    display: inline-block;
+  }
+  .decode .breakdown {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 10px 16px;
+    font-size: 14px;
+    margin-top: 12px;
+  }
+  .decode .breakdown .piece {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--warm);
+    background: white;
+    padding: 6px 10px;
+    border-radius: 5px;
+    text-align: center;
+    border: 1px solid var(--rule);
+  }
+  .decode .breakdown .desc {
+    align-self: center;
+    color: var(--ink);
+  }
+
+  /* ================ QUICK REF ================ */
+  .quick-ref {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin: 24px 0;
+  }
+  .quick-ref h4 {
+    margin-top: 0;
+    color: var(--accent);
+    font-family: var(--display);
+    font-size: 20px;
+  }
+  .quick-ref .ref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 8px 24px;
+    margin-top: 12px;
+  }
+  .quick-ref .ref-item {
+    font-size: 13px;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--rule);
+  }
+  .quick-ref .ref-item:last-child { border-bottom: none; }
+  .quick-ref .ref-item code {
+    font-size: 0.9em;
+    padding: 1px 5px;
+  }
+
+  /* ================ FOOTER ================ */
+  footer {
+    padding: 60px 7vw;
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+  }
+  footer p {
+    color: var(--bg);
+    margin: 0 auto 8px;
+    max-width: none;
+  }
+  footer .small {
+    font-family: var(--mono);
+    font-size: 12px;
+    opacity: 0.6;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ================ FLOATING TOC BUTTON ================ */
+  .top-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--accent);
+    color: white;
+    padding: 12px 18px;
+    border-radius: 100px;
+    font-family: var(--body);
+    font-weight: 600;
+    font-size: 13px;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(14, 122, 95, 0.4);
+    z-index: 100;
+    transition: transform 0.2s;
+  }
+  .top-btn:hover { transform: translateY(-2px); }
+
+  @media (max-width: 720px) {
+    body { font-size: 15px; }
+    .hero { padding: 50px 6vw 60px; }
+    section { padding: 50px 0; }
+    main { padding: 0 5vw; }
+    .cmd-head { padding: 18px; }
+    .cmd-body { padding: 18px; }
+    .cmd-name { font-size: 22px; }
+    .cmd-meaning { font-size: 15px; margin-left: 0; }
+    .terminal-body { padding: 14px; font-size: 12px; }
+    .flags-table th, .flags-table td { padding: 8px 10px; font-size: 13px; }
+    .flags-table td.flag { width: 22%; }
+    .flags-table td.usage { width: 36%; }
+    .decode .breakdown { grid-template-columns: 80px 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== HERO ========== -->
+<header class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">Master reference · Every command, every flag</span>
+    <h1>Linux commands, <em>fully decoded</em>.</h1>
+    <p class="lede">When someone types <code>ls -la</code>, what is <code>ls</code>? What is <code>-la</code>? Why those letters? What else can follow <code>ls</code>? This guide answers all of that, for every command you'll meet in Azure. Organized by category, with every flag explained, and concrete "what you can achieve" use cases.</p>
+
+    <div class="how-to-read">
+      <div class="label">📖 How to read this guide</div>
+      <p>Each command shows: what the name <em>means</em>, what it <em>does</em>, the <em>flags</em> (those <code>-x</code> things after the command), and what you can <em>achieve</em>. Bookmark this — return to specific sections as you need them. You don't need to memorize everything. Type-when-you-need is fine.</p>
+    </div>
+  </div>
+</header>
+
+<!-- ========== TOC ========== -->
+<nav class="toc">
+  <h2>What's inside · 11 categories of commands</h2>
+
+  <div class="toc-grid">
+    <a href="#sec1" class="toc-card nav">
+      <div class="num">01 · Navigation</div>
+      <div class="title">Moving around</div>
+      <div class="desc">pwd, cd, ls — where am I, what's here, how do I get somewhere</div>
+    </a>
+    <a href="#sec2" class="toc-card files">
+      <div class="num">02 · Files & Folders</div>
+      <div class="title">Creating, copying, deleting</div>
+      <div class="desc">mkdir, touch, cp, mv, rm, ln</div>
+    </a>
+    <a href="#sec3" class="toc-card view">
+      <div class="num">03 · Viewing files</div>
+      <div class="title">Reading file content</div>
+      <div class="desc">cat, less, more, head, tail, nano, vim</div>
+    </a>
+    <a href="#sec4" class="toc-card search">
+      <div class="num">04 · Search & Find</div>
+      <div class="title">Finding files and text</div>
+      <div class="desc">find, grep, locate, which, whereis</div>
+    </a>
+    <a href="#sec5" class="toc-card perm">
+      <div class="num">05 · Permissions</div>
+      <div class="title">Who can do what</div>
+      <div class="desc">chmod, chown, sudo, whoami</div>
+    </a>
+    <a href="#sec6" class="toc-card system">
+      <div class="num">06 · System info</div>
+      <div class="title">Disk, memory, CPU</div>
+      <div class="desc">df, du, free, uname, uptime, hostname, date</div>
+    </a>
+    <a href="#sec7" class="toc-card process">
+      <div class="num">07 · Processes</div>
+      <div class="title">Running programs</div>
+      <div class="desc">ps, top, htop, kill, jobs, bg, fg</div>
+    </a>
+    <a href="#sec8" class="toc-card net">
+      <div class="num">08 · Network</div>
+      <div class="title">Network testing & info</div>
+      <div class="desc">ping, curl, wget, ip, netstat, ss, nslookup</div>
+    </a>
+    <a href="#sec9" class="toc-card package">
+      <div class="num">09 · Package management</div>
+      <div class="title">Installing software</div>
+      <div class="desc">apt, apt-get, snap, dpkg</div>
+    </a>
+    <a href="#sec10" class="toc-card ssh">
+      <div class="num">10 · SSH commands</div>
+      <div class="title">Remote connections</div>
+      <div class="desc">ssh, scp, sftp, ssh-keygen, ssh-copy-id</div>
+    </a>
+    <a href="#sec11" class="toc-card azure">
+      <div class="num">11 · Azure CLI</div>
+      <div class="title">Managing Azure from CLI</div>
+      <div class="desc">az login, az vm, az group, etc.</div>
+    </a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ========== SEC 1: NAVIGATION ========== -->
+<section id="sec1">
+  <span class="section-num" style="color: var(--nav);">— 01 —</span>
+  <h2 class="section-title">Navigation — where am I, what's here, how do I move</h2>
+  <p class="section-intro">The first three commands every Linux user learns. They answer three simple questions: <em>Where am I now? What's in this folder? How do I go somewhere else?</em></p>
+
+  <!-- pwd -->
+  <div class="cmd-card nav">
+    <div class="cmd-head">
+      <div class="cmd-name">pwd</div>
+      <div class="cmd-meaning">"Print Working Directory"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Shows the full path of the folder you're currently in. Use it when you're lost or want to confirm your location.
+      </div>
+
+      <p><strong>The name decoded:</strong> "Print" = display, "Working Directory" = the folder you're currently working in. So <code>pwd</code> literally means "show me my current folder."</p>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">pwd</span>
+        </div>
+        <div class="terminal-body"><pre><span class="prompt">azureuser@vm:~$</span> <span class="cmd">pwd</span>
+<span class="out">/home/azureuser</span></pre></div>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Confirm where you are before doing something destructive (like deleting files). Useful in scripts to know which folder you're operating from.</p>
+    </div>
+  </div>
+
+  <!-- ls -->
+  <div class="cmd-card nav">
+    <div class="cmd-head">
+      <div class="cmd-name">ls</div>
+      <div class="cmd-meaning">"List"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Lists all files and folders inside the current directory (or one you specify). The most-used command in Linux.
+      </div>
+
+      <p><strong>The name decoded:</strong> Short for "list." That's it. Linux command names are deliberately short because you type them constantly.</p>
+
+      <h4>Flags — what you can put after <code>ls</code></h4>
+      <table class="flags-table">
+        <thead>
+          <tr><th>Flag</th><th>Usage</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="flag">-l</td>
+            <td class="usage">ls -l</td>
+            <td>"Long" format — shows permissions, owner, size, date for each file</td>
+          </tr>
+          <tr>
+            <td class="flag">-a</td>
+            <td class="usage">ls -a</td>
+            <td>"All" — includes hidden files (those starting with a dot, like <code>.bashrc</code>)</td>
+          </tr>
+          <tr>
+            <td class="flag">-la</td>
+            <td class="usage">ls -la</td>
+            <td>Combine both: long format AND hidden files. The famous combo.</td>
+          </tr>
+          <tr>
+            <td class="flag">-h</td>
+            <td class="usage">ls -lh</td>
+            <td>"Human-readable" sizes (KB, MB, GB instead of raw bytes)</td>
+          </tr>
+          <tr>
+            <td class="flag">-t</td>
+            <td class="usage">ls -lt</td>
+            <td>Sort by modification time (newest first)</td>
+          </tr>
+          <tr>
+            <td class="flag">-r</td>
+            <td class="usage">ls -lr</td>
+            <td>Reverse the sort order</td>
+          </tr>
+          <tr>
+            <td class="flag">-S</td>
+            <td class="usage">ls -lS</td>
+            <td>Sort by file size (largest first)</td>
+          </tr>
+          <tr>
+            <td class="flag">-R</td>
+            <td class="usage">ls -R</td>
+            <td>"Recursive" — list contents of subdirectories too</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="decode">
+        <div class="label">Decoding <code>ls -la</code></div>
+        <div class="cmd-line">ls -la</div>
+        <div class="breakdown">
+          <div class="piece">ls</div>
+          <div class="desc">The "list" command itself</div>
+          <div class="piece">-l</div>
+          <div class="desc">Long format (permissions, owner, size, date)</div>
+          <div class="piece">-a</div>
+          <div class="desc">Show All files including hidden ones</div>
+        </div>
+        <p style="margin-top: 12px; font-size: 14px; margin-bottom: 0;">When you write <code>-la</code>, you're combining two flags. <code>-l</code> + <code>-a</code> = <code>-la</code>. You can stack short flags like this.</p>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">ls examples</span>
+        </div>
+        <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">ls</span>
+<span class="out">app.js  package.json  README.md  src</span>
+
+<span class="prompt">$</span> <span class="cmd">ls</span> <span class="arg">-la</span>
+<span class="out">drwxr-xr-x  4 priya priya 4096 May 18 10:00 .
+drwxr-xr-x 12 priya priya 4096 May 18 09:55 ..
+-rw-r--r--  1 priya priya  124 May 18 10:00 .gitignore
+-rw-r--r--  1 priya priya 1245 May 18 10:00 app.js
+-rw-r--r--  1 priya priya  362 May 18 09:58 package.json
+-rw-r--r--  1 priya priya  890 May 18 09:55 README.md
+drwxr-xr-x  2 priya priya 4096 May 18 10:00 src</span>
+
+<span class="prompt">$</span> <span class="cmd">ls</span> <span class="arg">-lh /var/log</span>
+<span class="out">-rw-r-----  1 syslog adm  15K May 18 10:00 auth.log
+-rw-r-----  1 syslog adm 234M May 18 10:00 syslog</span></pre></div>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Check what files exist before opening them; verify a deployment uploaded everything; find the biggest files (with <code>-lhS</code>); see hidden config files (with <code>-a</code>); look at log file sizes (with <code>-lh</code>).</p>
+    </div>
+  </div>
+
+  <!-- cd -->
+  <div class="cmd-card nav">
+    <div class="cmd-head">
+      <div class="cmd-name">cd</div>
+      <div class="cmd-meaning">"Change Directory"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Moves you into a different folder. Your "current location" changes.
+      </div>
+
+      <p><strong>The name decoded:</strong> "Change Directory." Two letters, one word each. Pure Linux.</p>
+
+      <h4>Common uses</h4>
+      <table class="flags-table">
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="flag">cd /var/log</td>
+            <td>Go to a specific absolute path (starts with <code>/</code>)</td>
+          </tr>
+          <tr>
+            <td class="flag">cd src</td>
+            <td>Go into a subfolder of current directory (relative path)</td>
+          </tr>
+          <tr>
+            <td class="flag">cd ..</td>
+            <td>Go UP one level (to the parent folder)</td>
+          </tr>
+          <tr>
+            <td class="flag">cd ../..</td>
+            <td>Go up TWO levels</td>
+          </tr>
+          <tr>
+            <td class="flag">cd ~</td>
+            <td>Go to your home folder (<code>/home/yourname</code>)</td>
+          </tr>
+          <tr>
+            <td class="flag">cd</td>
+            <td>Same as <code>cd ~</code> — also goes home</td>
+          </tr>
+          <tr>
+            <td class="flag">cd /</td>
+            <td>Go to the root of the file system</td>
+          </tr>
+          <tr>
+            <td class="flag">cd -</td>
+            <td>Go BACK to the previous folder you were in (toggle)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p><strong>What you can achieve:</strong> Navigate the file system; jump between deeply nested folders; quickly return home or to your last location.</p>
+    </div>
+  </div>
+
+  <div class="key">
+    Three navigation tricks: (1) Press <strong>Tab</strong> after typing part of a folder name — Linux auto-completes it. (2) Press <strong>Up arrow</strong> to recall previous commands. (3) Type <code>cd ~/projects/myapp</code> directly — you don't have to walk step by step.
+  </div>
+</section>
+
+<!-- ========== SEC 2: FILES & FOLDERS ========== -->
+<section id="sec2">
+  <span class="section-num" style="color: var(--files);">— 02 —</span>
+  <h2 class="section-title">Files & folders — creating, copying, moving, deleting</h2>
+  <p class="section-intro">Everything you do on a Linux server eventually involves files. These commands let you create, copy, rename, and delete them.</p>
+
+  <!-- mkdir -->
+  <div class="cmd-card files">
+    <div class="cmd-head">
+      <div class="cmd-name">mkdir</div>
+      <div class="cmd-meaning">"Make Directory"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Creates a new folder (directory) in the current location.
+      </div>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Flag</th><th>Usage</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="flag">-p</td>
+            <td class="usage">mkdir -p a/b/c</td>
+            <td>Create nested folders. Creates <code>a</code>, then <code>b</code> inside, then <code>c</code> — all at once</td>
+          </tr>
+          <tr>
+            <td class="flag">-v</td>
+            <td class="usage">mkdir -v new-folder</td>
+            <td>Verbose — print what was created</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">mkdir</span>
+        </div>
+        <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">mkdir</span> <span class="arg">myproject</span>
+<span class="prompt">$</span> <span class="cmd">mkdir</span> <span class="arg">-p src/components/buttons</span>
+<span class="comment"># Creates src/, components/ inside it, buttons/ inside that — all in one command</span></pre></div>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Create folders for new projects; build out nested directory structures in one command.</p>
+    </div>
+  </div>
+
+  <!-- touch -->
+  <div class="cmd-card files">
+    <div class="cmd-head">
+      <div class="cmd-name">touch</div>
+      <div class="cmd-meaning">"Touch / update timestamp"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Creates an empty file (if it doesn't exist). If the file already exists, updates its "last modified" timestamp.
+      </div>
+
+      <p><strong>The name decoded:</strong> Originally designed to "touch" a file to update its timestamp without changing the content. Got widely used for creating empty files as a side benefit.</p>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">touch</span>
+        </div>
+        <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">touch</span> <span class="arg">README.md</span>
+<span class="prompt">$</span> <span class="cmd">touch</span> <span class="arg">file1.txt file2.txt file3.txt</span>
+<span class="comment"># Creates three empty files at once</span></pre></div>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Create placeholder files; prepare files before adding content; refresh modification dates.</p>
+    </div>
+  </div>
+
+  <!-- cp -->
+  <div class="cmd-card files">
+    <div class="cmd-head">
+      <div class="cmd-name">cp</div>
+      <div class="cmd-meaning">"Copy"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Makes a copy of a file or folder. The original stays where it was; a new identical copy is created.
+      </div>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Flag</th><th>Usage</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="flag">(no flag)</td>
+            <td class="usage">cp file.txt backup.txt</td>
+            <td>Copy a single file</td>
+          </tr>
+          <tr>
+            <td class="flag">-r</td>
+            <td class="usage">cp -r src/ dest/</td>
+            <td>"Recursive" — required to copy folders and their contents</td>
+          </tr>
+          <tr>
+            <td class="flag">-v</td>
+            <td class="usage">cp -v file.txt backup.txt</td>
+            <td>Verbose — show what was copied</td>
+          </tr>
+          <tr>
+            <td class="flag">-i</td>
+            <td class="usage">cp -i src dest</td>
+            <td>Interactive — ask before overwriting existing files</td>
+          </tr>
+          <tr>
+            <td class="flag">-p</td>
+            <td class="usage">cp -p file.txt backup.txt</td>
+            <td>Preserve attributes (permissions, timestamps)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p><strong>What you can achieve:</strong> Back up files before editing them; duplicate folders for testing; copy config templates.</p>
+    </div>
+  </div>
+
+  <!-- mv -->
+  <div class="cmd-card files">
+    <div class="cmd-head">
+      <div class="cmd-name">mv</div>
+      <div class="cmd-meaning">"Move" (also renames!)</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Moves a file or folder to a new location. ALSO used to rename files — Linux treats moving and renaming as the same operation.
+      </div>
+
+      <p><strong>Important insight:</strong> <code>mv old-name.txt new-name.txt</code> renames the file. <code>mv file.txt /tmp/</code> moves it to /tmp. Same command, different behavior based on destination.</p>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">mv</span>
+        </div>
+        <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">mv</span> <span class="arg">draft.txt final.txt</span>
+<span class="comment"># Renames the file</span>
+
+<span class="prompt">$</span> <span class="cmd">mv</span> <span class="arg">report.pdf ~/Documents/</span>
+<span class="comment"># Moves report.pdf into Documents folder</span>
+
+<span class="prompt">$</span> <span class="cmd">mv</span> <span class="arg">app.js src/app.js</span>
+<span class="comment"># Moves AND renames (combined)</span></pre></div>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Rename files; organize files into folders; relocate large files without copying (it's instant since it just changes the file's address, not the data).</p>
+    </div>
+  </div>
+
+  <!-- rm -->
+  <div class="cmd-card files">
+    <div class="cmd-head">
+      <div class="cmd-name">rm</div>
+      <div class="cmd-meaning">"Remove" — DANGEROUS, no undo</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Deletes files or folders. Permanently. There is NO Recycle Bin — once deleted, it's gone.
+      </div>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Flag</th><th>Usage</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="flag">(no flag)</td>
+            <td class="usage">rm file.txt</td>
+            <td>Delete a single file</td>
+          </tr>
+          <tr>
+            <td class="flag">-r</td>
+            <td class="usage">rm -r folder/</td>
+            <td>"Recursive" — delete a folder and everything inside it</td>
+          </tr>
+          <tr>
+            <td class="flag">-f</td>
+            <td class="usage">rm -f file.txt</td>
+            <td>"Force" — don't ask for confirmation; ignore errors for non-existent files</td>
+          </tr>
+          <tr>
+            <td class="flag">-rf</td>
+            <td class="usage">rm -rf folder/</td>
+            <td>Combined: recursive AND force. The "nuclear" delete.</td>
+          </tr>
+          <tr>
+            <td class="flag">-i</td>
+            <td class="usage">rm -i file.txt</td>
+            <td>Interactive — ask before each delete (safer)</td>
+          </tr>
+          <tr>
+            <td class="flag">-v</td>
+            <td class="usage">rm -v file.txt</td>
+            <td>Verbose — show what was deleted</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="clarify">
+        NEVER run <code>rm -rf /</code> or <code>rm -rf /*</code> — these would attempt to delete EVERY file on the system. Always read your <code>rm</code> commands twice before pressing Enter. There is no undelete.
+      </div>
+
+      <p><strong>What you can achieve:</strong> Clean up old files; remove failed deployments; remove temp files. Just be careful.</p>
+    </div>
+  </div>
+
+  <!-- rmdir -->
+  <div class="cmd-card files">
+    <div class="cmd-head">
+      <div class="cmd-name">rmdir</div>
+      <div class="cmd-meaning">"Remove Directory" — safer version</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Removes ONLY empty directories. Safer than <code>rm -r</code> because it refuses to delete folders containing anything.
+      </div>
+
+      <p><strong>What you can achieve:</strong> Delete empty folders without risk of accidentally removing important contents.</p>
+    </div>
+  </div>
+
+  <!-- ln -->
+  <div class="cmd-card files">
+    <div class="cmd-head">
+      <div class="cmd-name">ln</div>
+      <div class="cmd-meaning">"Link"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Creates a "link" — a shortcut/alias that points to another file or folder. Like a Windows shortcut, but more powerful.
+      </div>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Flag</th><th>Usage</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="flag">-s</td>
+            <td class="usage">ln -s target linkname</td>
+            <td>Create a "symbolic link" (most common kind)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p><strong>What you can achieve:</strong> Create shortcuts to important files; make a frequently-accessed deep folder reachable from your home directory; have a stable name pointing to a versioned folder (e.g., <code>current</code> → <code>release-v2.5.1</code>).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SEC 3: VIEWING FILES ========== -->
+<section id="sec3">
+  <span class="section-num" style="color: var(--view);">— 03 —</span>
+  <h2 class="section-title">Viewing files — reading content from the terminal</h2>
+  <p class="section-intro">You'll often need to look inside files without opening a graphical editor. These commands let you read, search, and watch file contents.</p>
+
+  <!-- cat -->
+  <div class="cmd-card view">
+    <div class="cmd-head">
+      <div class="cmd-name">cat</div>
+      <div class="cmd-meaning">"Concatenate"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Prints the entire contents of a file to the screen. Good for short files.
+      </div>
+
+      <p><strong>The name decoded:</strong> Short for "concatenate" — its original purpose was joining multiple files together. The most common usage now is just displaying one file.</p>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Flag</th><th>Usage</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="flag">-n</td>
+            <td class="usage">cat -n file.txt</td>
+            <td>Show line numbers</td>
+          </tr>
+          <tr>
+            <td class="flag">(combine files)</td>
+            <td class="usage">cat a.txt b.txt &gt; combined.txt</td>
+            <td>Join two files into a new one</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p><strong>What you can achieve:</strong> Quickly view config files, logs, scripts. <strong>Don't use cat on huge files</strong> — they'll flood your terminal. Use <code>less</code> instead.</p>
+    </div>
+  </div>
+
+  <!-- less -->
+  <div class="cmd-card view">
+    <div class="cmd-head">
+      <div class="cmd-name">less</div>
+      <div class="cmd-meaning">"Less is more"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Lets you view a file one page at a time. Use arrow keys to scroll, <code>/</code> to search, <code>q</code> to quit. Best for long files.
+      </div>
+
+      <p><strong>The name decoded:</strong> It's a joke. There used to be a command called <code>more</code> for showing more of a file. Then someone made a better version and called it <code>less</code> (as in, "less is more").</p>
+
+      <h4>Inside less — keyboard shortcuts</h4>
+      <table class="flags-table">
+        <thead>
+          <tr><th>Key</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="flag">Space</td><td>Next page</td></tr>
+          <tr><td class="flag">b</td><td>Previous page</td></tr>
+          <tr><td class="flag">↑ ↓</td><td>Scroll one line</td></tr>
+          <tr><td class="flag">G</td><td>Jump to end of file</td></tr>
+          <tr><td class="flag">g</td><td>Jump to beginning</td></tr>
+          <tr><td class="flag">/word</td><td>Search for "word" (press Enter)</td></tr>
+          <tr><td class="flag">n</td><td>Next search match</td></tr>
+          <tr><td class="flag">q</td><td>Quit</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>What you can achieve:</strong> Read long log files; search within files for specific text; navigate large config files without overwhelming the terminal.</p>
+    </div>
+  </div>
+
+  <!-- head -->
+  <div class="cmd-card view">
+    <div class="cmd-head">
+      <div class="cmd-name">head</div>
+      <div class="cmd-meaning">"Head" — top of file</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Shows the first 10 lines of a file by default.
+      </div>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Flag</th><th>Usage</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="flag">-n</td>
+            <td class="usage">head -n 20 file.txt</td>
+            <td>Show first 20 lines</td>
+          </tr>
+          <tr>
+            <td class="flag">-c</td>
+            <td class="usage">head -c 100 file.txt</td>
+            <td>Show first 100 bytes</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p><strong>What you can achieve:</strong> Peek at the top of huge files; check log file headers; preview data files.</p>
+    </div>
+  </div>
+
+  <!-- tail -->
+  <div class="cmd-card view">
+    <div class="cmd-head">
+      <div class="cmd-name">tail</div>
+      <div class="cmd-meaning">"Tail" — end of file (essential for logs!)</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Shows the LAST 10 lines of a file. Most useful command for log debugging.
+      </div>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Flag</th><th>Usage</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="flag">-n</td>
+            <td class="usage">tail -n 50 log.txt</td>
+            <td>Show last 50 lines</td>
+          </tr>
+          <tr>
+            <td class="flag">-f</td>
+            <td class="usage">tail -f app.log</td>
+            <td>"Follow" — keep watching the file. New lines appear in real time!</td>
+          </tr>
+          <tr>
+            <td class="flag">-F</td>
+            <td class="usage">tail -F app.log</td>
+            <td>Same as -f but reopens the file if it gets rotated</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="key">
+        <code>tail -f /var/log/myapp.log</code> is THE command for debugging cloud apps. Run it and you'll see every new log entry as it happens. Press Ctrl+C to stop watching.
+      </div>
+
+      <p><strong>What you can achieve:</strong> Watch app logs in real time; debug why your deployed app crashed; monitor errors during a deployment.</p>
+    </div>
+  </div>
+
+  <!-- nano -->
+  <div class="cmd-card view">
+    <div class="cmd-head">
+      <div class="cmd-name">nano</div>
+      <div class="cmd-meaning">Beginner-friendly text editor</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Opens a simple text editor inside the terminal. You can type, edit, save, exit. Easiest editor for beginners.
+      </div>
+
+      <p><strong>Keyboard shortcuts (shown at the bottom of nano):</strong></p>
+      <table class="flags-table">
+        <thead>
+          <tr><th>Key</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="flag">Ctrl+O</td><td>Save (write Out)</td></tr>
+          <tr><td class="flag">Ctrl+X</td><td>Exit</td></tr>
+          <tr><td class="flag">Ctrl+W</td><td>Search (Where is)</td></tr>
+          <tr><td class="flag">Ctrl+K</td><td>Cut line</td></tr>
+          <tr><td class="flag">Ctrl+U</td><td>Paste line</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>What you can achieve:</strong> Edit config files; write scripts; modify code directly on the server. Use this until you learn vim.</p>
+    </div>
+  </div>
+
+  <!-- vim -->
+  <div class="cmd-card view">
+    <div class="cmd-head">
+      <div class="cmd-name">vim / vi</div>
+      <div class="cmd-meaning">Powerful (but tricky) text editor</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        A more advanced text editor — incredibly powerful once you learn it, famously confusing at first. <code>vi</code> is the older, simpler version; <code>vim</code> is "vi improved."
+      </div>
+
+      <div class="clarify">
+        Vim is famously hard to even EXIT for beginners. If you're stuck inside vim, press <kbd>Esc</kbd> first, then type <code>:q!</code> and press Enter. That forces an exit without saving.
+      </div>
+
+      <p><strong>What you can achieve:</strong> Edit files much faster than nano once you're trained. Most Linux admins eventually learn it because it's everywhere. <strong>For now, stick with nano.</strong></p>
+    </div>
+  </div>
+
+  <!-- wc -->
+  <div class="cmd-card view">
+    <div class="cmd-head">
+      <div class="cmd-name">wc</div>
+      <div class="cmd-meaning">"Word Count"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Counts lines, words, and characters in a file.
+      </div>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Flag</th><th>Usage</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="flag">-l</td><td class="usage">wc -l file.txt</td><td>Count lines only</td></tr>
+          <tr><td class="flag">-w</td><td class="usage">wc -w file.txt</td><td>Count words only</td></tr>
+          <tr><td class="flag">-c</td><td class="usage">wc -c file.txt</td><td>Count characters/bytes</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>What you can achieve:</strong> Count log entries; check size of code files; verify file integrity.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SEC 4: SEARCH & FIND ========== -->
+<section id="sec4">
+  <span class="section-num" style="color: var(--search);">— 04 —</span>
+  <h2 class="section-title">Search & find — locating files and text content</h2>
+  <p class="section-intro">When you're hunting for something — a specific file, a particular error message in logs, a config setting — these commands are your best friends.</p>
+
+  <!-- find -->
+  <div class="cmd-card search">
+    <div class="cmd-head">
+      <div class="cmd-name">find</div>
+      <div class="cmd-meaning">Search for files by name, type, size, etc.</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Searches the file system for files matching criteria. Extremely flexible — name, type, size, age, all combinable.
+      </div>
+
+      <p><strong>Basic structure:</strong> <code>find &lt;where&gt; &lt;what to match&gt;</code></p>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Flag</th><th>Usage</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="flag">-name</td>
+            <td class="usage">find . -name "*.log"</td>
+            <td>Find files matching a name pattern (* is wildcard)</td>
+          </tr>
+          <tr>
+            <td class="flag">-iname</td>
+            <td class="usage">find . -iname "readme*"</td>
+            <td>Case-insensitive name match</td>
+          </tr>
+          <tr>
+            <td class="flag">-type f</td>
+            <td class="usage">find . -type f</td>
+            <td>Find only files (not folders)</td>
+          </tr>
+          <tr>
+            <td class="flag">-type d</td>
+            <td class="usage">find . -type d</td>
+            <td>Find only directories</td>
+          </tr>
+          <tr>
+            <td class="flag">-size</td>
+            <td class="usage">find . -size +100M</td>
+            <td>Find files larger than 100 MB</td>
+          </tr>
+          <tr>
+            <td class="flag">-mtime</td>
+            <td class="usage">find . -mtime -7</td>
+            <td>Modified in last 7 days</td>
+          </tr>
+          <tr>
+            <td class="flag">-user</td>
+            <td class="usage">find / -user priya</td>
+            <td>Files owned by user "priya"</td>
+          </tr>
+          <tr>
+            <td class="flag">-delete</td>
+            <td class="usage">find . -name "*.tmp" -delete</td>
+            <td>Delete matched files (be careful!)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p><strong>What you can achieve:</strong> Hunt for forgotten log files; find biggest files eating disk space; locate config files anywhere on the system; clean up old temp files.</p>
+    </div>
+  </div>
+
+  <!-- grep -->
+  <div class="cmd-card search">
+    <div class="cmd-head">
+      <div class="cmd-name">grep</div>
+      <div class="cmd-meaning">"Global Regular Expression Print"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Searches INSIDE files for matching text. Like Ctrl+F, but for files in the terminal.
+      </div>
+
+      <p><strong>Basic structure:</strong> <code>grep &lt;pattern&gt; &lt;file&gt;</code></p>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Flag</th><th>Usage</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="flag">(no flag)</td>
+            <td class="usage">grep "error" app.log</td>
+            <td>Find lines containing "error"</td>
+          </tr>
+          <tr>
+            <td class="flag">-i</td>
+            <td class="usage">grep -i "error" app.log</td>
+            <td>Case-insensitive (matches Error, ERROR, eRRoR)</td>
+          </tr>
+          <tr>
+            <td class="flag">-r</td>
+            <td class="usage">grep -r "TODO" .</td>
+            <td>Recursive — search inside ALL files in folder</td>
+          </tr>
+          <tr>
+            <td class="flag">-n</td>
+            <td class="usage">grep -n "error" app.log</td>
+            <td>Show line numbers</td>
+          </tr>
+          <tr>
+            <td class="flag">-v</td>
+            <td class="usage">grep -v "DEBUG" app.log</td>
+            <td>Invert — show lines NOT matching</td>
+          </tr>
+          <tr>
+            <td class="flag">-c</td>
+            <td class="usage">grep -c "error" app.log</td>
+            <td>Count matching lines</td>
+          </tr>
+          <tr>
+            <td class="flag">-l</td>
+            <td class="usage">grep -l "TODO" *.js</td>
+            <td>List only filenames that contain match</td>
+          </tr>
+          <tr>
+            <td class="flag">-A 3</td>
+            <td class="usage">grep -A 3 "error" log</td>
+            <td>Show 3 lines AFTER each match</td>
+          </tr>
+          <tr>
+            <td class="flag">-B 3</td>
+            <td class="usage">grep -B 3 "error" log</td>
+            <td>Show 3 lines BEFORE each match</td>
+          </tr>
+          <tr>
+            <td class="flag">-C 3</td>
+            <td class="usage">grep -C 3 "error" log</td>
+            <td>Show 3 lines AROUND each match (context)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p><strong>What you can achieve:</strong> Find errors in log files; search code for a function name; filter command output. <code>grep</code> is probably the second most-used command after <code>ls</code>.</p>
+    </div>
+  </div>
+
+  <!-- which / whereis -->
+  <div class="cmd-card search">
+    <div class="cmd-head">
+      <div class="cmd-name">which / whereis</div>
+      <div class="cmd-meaning">Find where a command lives</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Tells you where on the file system a command is installed. Useful for checking if something is installed and where.
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">which</span>
+        </div>
+        <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">which</span> <span class="arg">node</span>
+<span class="out">/usr/local/bin/node</span>
+
+<span class="prompt">$</span> <span class="cmd">which</span> <span class="arg">python3</span>
+<span class="out">/usr/bin/python3</span>
+
+<span class="prompt">$</span> <span class="cmd">whereis</span> <span class="arg">git</span>
+<span class="out">git: /usr/bin/git /usr/share/man/man1/git.1.gz</span></pre></div>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Verify a tool is installed before using it; debug "command not found" errors; check which version of Python/Node/etc. will run.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SEC 5: PERMISSIONS ========== -->
+<section id="sec5">
+  <span class="section-num" style="color: var(--perm);">— 05 —</span>
+  <h2 class="section-title">Permissions — who can do what</h2>
+  <p class="section-intro">Linux is strict about who can read, write, or execute files. These commands let you check and change permissions.</p>
+
+  <!-- whoami -->
+  <div class="cmd-card perm">
+    <div class="cmd-head">
+      <div class="cmd-name">whoami</div>
+      <div class="cmd-meaning">"Who am I?"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Prints the username of the currently logged-in user.
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">whoami</span>
+        </div>
+        <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">whoami</span>
+<span class="out">azureuser</span></pre></div>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Confirm which user account you're acting as; useful in scripts.</p>
+    </div>
+  </div>
+
+  <!-- sudo -->
+  <div class="cmd-card perm">
+    <div class="cmd-head">
+      <div class="cmd-name">sudo</div>
+      <div class="cmd-meaning">"Super User DO"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Runs a command with administrator (root) privileges. The "Run as Administrator" of Linux. Asks for your password the first time.
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">sudo</span>
+        </div>
+        <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">sudo</span> <span class="arg">apt update</span>
+<span class="out">[sudo] password for azureuser:</span> <span class="arg">(type password)</span>
+<span class="out">Reading package lists... Done</span>
+
+<span class="prompt">$</span> <span class="cmd">sudo</span> <span class="arg">systemctl restart nginx</span>
+<span class="comment"># Restart a service (requires admin)</span></pre></div>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Install software; restart services; edit system config files; do anything that affects the whole system.</p>
+
+      <div class="clarify">
+        <code>sudo</code> is powerful. Everything you do with it can affect the entire system. Be especially careful with <code>sudo rm</code> — you can break your VM.
+      </div>
+    </div>
+  </div>
+
+  <!-- chmod -->
+  <div class="cmd-card perm">
+    <div class="cmd-head">
+      <div class="cmd-name">chmod</div>
+      <div class="cmd-meaning">"Change Mode" (permissions)</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Changes the read/write/execute permissions on a file or folder.
+      </div>
+
+      <p><strong>Linux permissions have three levels:</strong></p>
+      <ul style="padding-left: 24px;">
+        <li><strong>User (owner)</strong> — the person who owns the file</li>
+        <li><strong>Group</strong> — users in the file's group</li>
+        <li><strong>Other</strong> — everyone else</li>
+      </ul>
+
+      <p>Each level can have three permissions: read (r=4), write (w=2), execute (x=1). Add them up for a number.</p>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="flag">chmod +x script.sh</td>
+            <td>Make file executable (add execute permission for all)</td>
+          </tr>
+          <tr>
+            <td class="flag">chmod -x script.sh</td>
+            <td>Remove execute permission</td>
+          </tr>
+          <tr>
+            <td class="flag">chmod 755 script.sh</td>
+            <td>Owner: rwx (4+2+1=7), Group: r-x (4+0+1=5), Other: r-x (5). Standard for executables.</td>
+          </tr>
+          <tr>
+            <td class="flag">chmod 644 file.txt</td>
+            <td>Owner: rw-, Group: r--, Other: r--. Standard for text files.</td>
+          </tr>
+          <tr>
+            <td class="flag">chmod 600 secret.key</td>
+            <td>Owner: rw-, Group: nothing, Other: nothing. For SSH keys.</td>
+          </tr>
+          <tr>
+            <td class="flag">chmod -R 755 folder/</td>
+            <td>Recursive — apply to folder and everything inside</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p><strong>What you can achieve:</strong> Make a script runnable; lock down sensitive files; share files with team members.</p>
+    </div>
+  </div>
+
+  <!-- chown -->
+  <div class="cmd-card perm">
+    <div class="cmd-head">
+      <div class="cmd-name">chown</div>
+      <div class="cmd-meaning">"Change Owner"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Changes who owns a file or folder.
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">chown</span>
+        </div>
+        <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">sudo chown</span> <span class="arg">priya file.txt</span>
+<span class="comment"># Now priya owns file.txt</span>
+
+<span class="prompt">$</span> <span class="cmd">sudo chown</span> <span class="arg">priya:developers file.txt</span>
+<span class="comment"># Owner = priya, group = developers</span>
+
+<span class="prompt">$</span> <span class="cmd">sudo chown</span> <span class="arg">-R www-data:www-data /var/www</span>
+<span class="comment"># Recursively change ownership of a web folder</span></pre></div>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Fix file ownership when deploying apps; give a specific service ownership of its files; transfer files between users.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SEC 6: SYSTEM INFO ========== -->
+<section id="sec6">
+  <span class="section-num" style="color: var(--system);">— 06 —</span>
+  <h2 class="section-title">System info — disk, memory, CPU, uptime</h2>
+  <p class="section-intro">When debugging "why is the server slow?", these commands give you the answers about disk, memory, and CPU.</p>
+
+  <!-- df -->
+  <div class="cmd-card system">
+    <div class="cmd-head">
+      <div class="cmd-name">df</div>
+      <div class="cmd-meaning">"Disk Free"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Shows how much disk space is used and how much is free on each disk/partition.
+      </div>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Flag</th><th>Usage</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="flag">-h</td><td class="usage">df -h</td><td>"Human-readable" — show in GB, MB instead of blocks</td></tr>
+          <tr><td class="flag">-T</td><td class="usage">df -hT</td><td>Show filesystem type too (ext4, xfs, etc.)</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>What you can achieve:</strong> Check if your VM's disk is filling up; find out which disk is which; debug "no space left on device" errors.</p>
+    </div>
+  </div>
+
+  <!-- du -->
+  <div class="cmd-card system">
+    <div class="cmd-head">
+      <div class="cmd-name">du</div>
+      <div class="cmd-meaning">"Disk Usage"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Shows how much disk space a specific folder/file uses. Helps find what's eating your storage.
+      </div>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Flag</th><th>Usage</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="flag">-h</td><td class="usage">du -h</td><td>Human-readable sizes</td></tr>
+          <tr><td class="flag">-s</td><td class="usage">du -sh folder/</td><td>"Summary" — total size of folder only</td></tr>
+          <tr><td class="flag">-a</td><td class="usage">du -ah</td><td>Include files (not just folders)</td></tr>
+          <tr><td class="flag">--max-depth=1</td><td class="usage">du -h --max-depth=1</td><td>Only show top-level folders</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>What you can achieve:</strong> Find which folders are using the most space; clean up before running out of disk.</p>
+    </div>
+  </div>
+
+  <!-- free -->
+  <div class="cmd-card system">
+    <div class="cmd-head">
+      <div class="cmd-name">free</div>
+      <div class="cmd-meaning">RAM usage</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Shows how much RAM is used, free, and being used as cache.
+      </div>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Flag</th><th>Usage</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="flag">-h</td><td class="usage">free -h</td><td>Human-readable (MB/GB)</td></tr>
+          <tr><td class="flag">-m</td><td class="usage">free -m</td><td>Show in megabytes</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>What you can achieve:</strong> Check if a VM needs a bigger size; debug "out of memory" errors.</p>
+    </div>
+  </div>
+
+  <!-- uname / hostname / uptime / date -->
+  <div class="cmd-card system">
+    <div class="cmd-head">
+      <div class="cmd-name">uname, hostname, uptime, date</div>
+      <div class="cmd-meaning">System identity & status</div>
+    </div>
+    <div class="cmd-body">
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">system info commands</span>
+        </div>
+        <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">uname</span> <span class="arg">-a</span>
+<span class="out">Linux myUbuntuVM 5.15.0-azure #145 SMP x86_64 GNU/Linux</span>
+<span class="comment"># OS, kernel version, architecture</span>
+
+<span class="prompt">$</span> <span class="cmd">hostname</span>
+<span class="out">myUbuntuVM</span>
+<span class="comment"># The name of this computer</span>
+
+<span class="prompt">$</span> <span class="cmd">uptime</span>
+<span class="out">10:42:15 up 5 days, 3:14, 2 users, load average: 0.15, 0.10, 0.05</span>
+<span class="comment"># How long server has been running, current load</span>
+
+<span class="prompt">$</span> <span class="cmd">date</span>
+<span class="out">Mon May 18 10:42:15 UTC 2026</span>
+<span class="comment"># Current date and time</span></pre></div>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Identify which VM you're on (helpful when SSH'd into multiple); check how long since last reboot; verify timezone settings.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SEC 7: PROCESSES ========== -->
+<section id="sec7">
+  <span class="section-num" style="color: var(--process);">— 07 —</span>
+  <h2 class="section-title">Processes — managing running programs</h2>
+  <p class="section-intro">Every running program is a "process" with an ID number. These commands let you see what's running and stop misbehaving programs.</p>
+
+  <!-- ps -->
+  <div class="cmd-card process">
+    <div class="cmd-head">
+      <div class="cmd-name">ps</div>
+      <div class="cmd-meaning">"Process Status"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Lists currently running processes with their IDs.
+      </div>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Flag</th><th>Usage</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="flag">aux</td><td class="usage">ps aux</td><td>Show ALL processes from all users with full info. Most common.</td></tr>
+          <tr><td class="flag">-ef</td><td class="usage">ps -ef</td><td>Similar to aux but different format</td></tr>
+        </tbody>
+      </table>
+
+      <p>Use <code>ps aux | grep nginx</code> to find a specific process.</p>
+
+      <p><strong>What you can achieve:</strong> See what's running; find the process ID (PID) of a program you want to stop.</p>
+    </div>
+  </div>
+
+  <!-- top / htop -->
+  <div class="cmd-card process">
+    <div class="cmd-head">
+      <div class="cmd-name">top / htop</div>
+      <div class="cmd-meaning">Live process monitor</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Shows live, updating list of running processes ordered by CPU usage. <code>htop</code> is a prettier version of <code>top</code> (install with <code>sudo apt install htop</code>).
+      </div>
+
+      <p>Press <code>q</code> to quit. In htop, you can scroll, search, and even kill processes interactively.</p>
+
+      <p><strong>What you can achieve:</strong> See what's using the most CPU/RAM; find runaway processes hogging resources.</p>
+    </div>
+  </div>
+
+  <!-- kill -->
+  <div class="cmd-card process">
+    <div class="cmd-head">
+      <div class="cmd-name">kill</div>
+      <div class="cmd-meaning">Stop a process</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Stops a running process by its ID (PID). Get the PID from <code>ps</code> or <code>top</code>.
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">kill</span>
+        </div>
+        <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">ps aux</span> | <span class="cmd">grep</span> <span class="arg">node</span>
+<span class="out">priya  12345  ...  node app.js</span>
+
+<span class="prompt">$</span> <span class="cmd">kill</span> <span class="arg">12345</span>
+<span class="comment"># Politely asks the process to stop</span>
+
+<span class="prompt">$</span> <span class="cmd">kill</span> <span class="arg">-9 12345</span>
+<span class="comment"># Force-kill (only if it won't stop normally)</span>
+
+<span class="prompt">$</span> <span class="cmd">killall</span> <span class="arg">node</span>
+<span class="comment"># Stop all processes named "node"</span></pre></div>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Stop a frozen app; kill a process that's using too much CPU; restart a service by stopping then re-starting it.</p>
+    </div>
+  </div>
+
+  <!-- systemctl -->
+  <div class="cmd-card process">
+    <div class="cmd-head">
+      <div class="cmd-name">systemctl</div>
+      <div class="cmd-meaning">Manage system services</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Controls system services (like nginx, mysql, docker). Start, stop, restart, enable, disable.
+      </div>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="flag">sudo systemctl start nginx</td><td>Start the nginx service</td></tr>
+          <tr><td class="flag">sudo systemctl stop nginx</td><td>Stop it</td></tr>
+          <tr><td class="flag">sudo systemctl restart nginx</td><td>Restart (most common!)</td></tr>
+          <tr><td class="flag">sudo systemctl status nginx</td><td>Check if it's running, see recent logs</td></tr>
+          <tr><td class="flag">sudo systemctl enable nginx</td><td>Auto-start on boot</td></tr>
+          <tr><td class="flag">sudo systemctl disable nginx</td><td>Don't auto-start on boot</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>What you can achieve:</strong> Manage web servers, databases, any background service. Critical for production VMs.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SEC 8: NETWORK ========== -->
+<section id="sec8">
+  <span class="section-num" style="color: var(--net);">— 08 —</span>
+  <h2 class="section-title">Network — testing, downloading, debugging connectivity</h2>
+  <p class="section-intro">When something can't reach something, these commands tell you why.</p>
+
+  <!-- ping -->
+  <div class="cmd-card net">
+    <div class="cmd-head">
+      <div class="cmd-name">ping</div>
+      <div class="cmd-meaning">Test if a server is reachable</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Sends a tiny test packet to a server and measures response time. Like asking "are you there?"
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">ping</span>
+        </div>
+        <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">ping</span> <span class="arg">google.com</span>
+<span class="out">PING google.com: 56 data bytes
+64 bytes: time=12.3 ms
+64 bytes: time=11.8 ms
+64 bytes: time=12.1 ms</span>
+<span class="comment"># Press Ctrl+C to stop</span></pre></div>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Check internet connectivity; measure latency to a server; verify DNS resolution works.</p>
+    </div>
+  </div>
+
+  <!-- curl / wget -->
+  <div class="cmd-card net">
+    <div class="cmd-head">
+      <div class="cmd-name">curl / wget</div>
+      <div class="cmd-meaning">Download files or test APIs</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        <code>curl</code> = make HTTP requests (test APIs, see headers, download files). <code>wget</code> = simpler downloader. Both incredibly useful.
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">curl examples</span>
+        </div>
+        <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">curl</span> <span class="arg">https://api.github.com</span>
+<span class="comment"># GET request — shows response body</span>
+
+<span class="prompt">$</span> <span class="cmd">curl</span> <span class="arg">-I https://google.com</span>
+<span class="comment"># -I = show headers only (HEAD request)</span>
+
+<span class="prompt">$</span> <span class="cmd">curl</span> <span class="arg">-o file.zip https://example.com/file.zip</span>
+<span class="comment"># Download to a file</span>
+
+<span class="prompt">$</span> <span class="cmd">curl</span> <span class="arg">-X POST -d "name=Priya" https://api.example.com/users</span>
+<span class="comment"># Send a POST request with data</span>
+
+<span class="prompt">$</span> <span class="cmd">wget</span> <span class="arg">https://example.com/file.zip</span>
+<span class="comment"># Simpler way to download</span></pre></div>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Test if your API is responding correctly; download files from the internet; debug HTTP issues; automate web requests in scripts.</p>
+    </div>
+  </div>
+
+  <!-- ip / ifconfig -->
+  <div class="cmd-card net">
+    <div class="cmd-head">
+      <div class="cmd-name">ip / ifconfig</div>
+      <div class="cmd-meaning">Show network interfaces</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Shows the IP addresses and network info of your VM. <code>ip</code> is modern; <code>ifconfig</code> is older.
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">ip</span>
+        </div>
+        <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">ip</span> <span class="arg">a</span>
+<span class="comment"># Shows all network interfaces with their IPs</span>
+
+<span class="prompt">$</span> <span class="cmd">ip</span> <span class="arg">route</span>
+<span class="comment"># Shows routing table</span>
+
+<span class="prompt">$</span> <span class="cmd">hostname</span> <span class="arg">-I</span>
+<span class="comment"># Just print this server's IPs</span></pre></div>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Find your VM's private IP; debug networking; check which network interfaces exist.</p>
+    </div>
+  </div>
+
+  <!-- netstat / ss -->
+  <div class="cmd-card net">
+    <div class="cmd-head">
+      <div class="cmd-name">netstat / ss</div>
+      <div class="cmd-meaning">Show network connections &amp; listening ports</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Shows what ports are open and what's listening on them. <code>ss</code> is the modern replacement for <code>netstat</code>.
+      </div>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="flag">ss -tlnp</td><td>List all TCP ports listening, with process names</td></tr>
+          <tr><td class="flag">ss -tnp</td><td>List active TCP connections</td></tr>
+          <tr><td class="flag">netstat -tlnp</td><td>Same as ss -tlnp (older systems)</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>What you can achieve:</strong> Verify your app is listening on the right port; debug "address already in use" errors; see who's connected to your server.</p>
+    </div>
+  </div>
+
+  <!-- nslookup / dig -->
+  <div class="cmd-card net">
+    <div class="cmd-head">
+      <div class="cmd-name">nslookup / dig</div>
+      <div class="cmd-meaning">DNS lookup tools</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Look up the IP address of a domain name. Useful for debugging DNS.
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">dns lookup</span>
+        </div>
+        <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">nslookup</span> <span class="arg">google.com</span>
+<span class="out">Server:    127.0.0.53
+Address:   127.0.0.53#53
+Non-authoritative answer:
+Name:      google.com
+Address:   142.250.182.78</span>
+
+<span class="prompt">$</span> <span class="cmd">dig</span> <span class="arg">google.com</span>
+<span class="comment"># More detailed DNS info</span></pre></div>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Check DNS is working; verify your domain points to the right IP; debug "host not found" errors.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SEC 9: PACKAGE MANAGEMENT ========== -->
+<section id="sec9">
+  <span class="section-num" style="color: var(--package);">— 09 —</span>
+  <h2 class="section-title">Package management — installing software</h2>
+  <p class="section-intro">On Ubuntu (the default Azure Linux), you install software with <code>apt</code>. Think of it like an app store for the command line.</p>
+
+  <!-- apt -->
+  <div class="cmd-card package">
+    <div class="cmd-head">
+      <div class="cmd-name">apt</div>
+      <div class="cmd-meaning">"Advanced Package Tool"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        The Ubuntu/Debian package manager. Install, update, remove software.
+      </div>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="flag">sudo apt update</td>
+            <td>Update list of available packages (always run first!)</td>
+          </tr>
+          <tr>
+            <td class="flag">sudo apt upgrade</td>
+            <td>Upgrade all installed packages to latest version</td>
+          </tr>
+          <tr>
+            <td class="flag">sudo apt install nginx</td>
+            <td>Install a package called "nginx"</td>
+          </tr>
+          <tr>
+            <td class="flag">sudo apt install -y nginx</td>
+            <td>Install without asking for confirmation</td>
+          </tr>
+          <tr>
+            <td class="flag">sudo apt remove nginx</td>
+            <td>Uninstall a package</td>
+          </tr>
+          <tr>
+            <td class="flag">sudo apt purge nginx</td>
+            <td>Remove package AND its config files</td>
+          </tr>
+          <tr>
+            <td class="flag">sudo apt autoremove</td>
+            <td>Remove packages no longer needed</td>
+          </tr>
+          <tr>
+            <td class="flag">apt search nginx</td>
+            <td>Search for packages</td>
+          </tr>
+          <tr>
+            <td class="flag">apt list --installed</td>
+            <td>Show what's installed</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="key">
+        Common workflow on a new Ubuntu VM:
+        <br><code>sudo apt update</code> → <code>sudo apt upgrade -y</code> → <code>sudo apt install -y nginx nodejs git</code>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Install any software your app needs; keep packages up to date with security patches; manage what's installed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SEC 10: SSH COMMANDS ========== -->
+<section id="sec10">
+  <span class="section-num" style="color: var(--ssh);">— 10 —</span>
+  <h2 class="section-title">SSH commands — connecting to remote servers</h2>
+  <p class="section-intro">You learned the basics in the SSH guide. Here's a complete command reference.</p>
+
+  <!-- ssh -->
+  <div class="cmd-card ssh">
+    <div class="cmd-head">
+      <div class="cmd-name">ssh</div>
+      <div class="cmd-meaning">"Secure Shell"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Connect to a remote server's command line over an encrypted connection.
+      </div>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="flag">ssh user@ip</td>
+            <td>Standard connection</td>
+          </tr>
+          <tr>
+            <td class="flag">ssh -i key.pem user@ip</td>
+            <td>Use a specific private key file</td>
+          </tr>
+          <tr>
+            <td class="flag">ssh -p 2222 user@ip</td>
+            <td>Connect on a non-default port</td>
+          </tr>
+          <tr>
+            <td class="flag">ssh user@ip "command"</td>
+            <td>Run a single command, then exit</td>
+          </tr>
+          <tr>
+            <td class="flag">ssh -v user@ip</td>
+            <td>Verbose — show connection details for debugging</td>
+          </tr>
+          <tr>
+            <td class="flag">ssh -L 5432:localhost:5432 user@ip</td>
+            <td>Port forwarding — tunnel local port to remote</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p><strong>What you can achieve:</strong> Log into any Linux server; run one-off commands remotely; tunnel network traffic securely.</p>
+    </div>
+  </div>
+
+  <!-- scp -->
+  <div class="cmd-card ssh">
+    <div class="cmd-head">
+      <div class="cmd-name">scp</div>
+      <div class="cmd-meaning">"Secure Copy"</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Copy files between your laptop and a remote server (or between two servers) over SSH.
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">scp</span>
+        </div>
+        <div class="terminal-body"><pre><span class="comment"># Upload a file FROM laptop TO server</span>
+<span class="prompt">$</span> <span class="cmd">scp</span> <span class="arg">app.zip azureuser@20.83.156.42:/home/azureuser/</span>
+
+<span class="comment"># Download a file FROM server TO laptop</span>
+<span class="prompt">$</span> <span class="cmd">scp</span> <span class="arg">azureuser@20.83.156.42:/var/log/app.log ./</span>
+
+<span class="comment"># Copy a folder (note -r)</span>
+<span class="prompt">$</span> <span class="cmd">scp</span> <span class="arg">-r ./myproject/ azureuser@20.83.156.42:/var/www/</span>
+
+<span class="comment"># Use a specific key file</span>
+<span class="prompt">$</span> <span class="cmd">scp</span> <span class="arg">-i mykey.pem file.txt user@ip:/path/</span></pre></div>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Deploy code to a server; pull logs from a server; backup files; transfer config between machines.</p>
+    </div>
+  </div>
+
+  <!-- ssh-keygen -->
+  <div class="cmd-card ssh">
+    <div class="cmd-head">
+      <div class="cmd-name">ssh-keygen</div>
+      <div class="cmd-meaning">Generate SSH key pair</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Creates a public + private key pair you can use for password-less SSH login.
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">ssh-keygen</span>
+        </div>
+        <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">ssh-keygen</span> <span class="arg">-t ed25519 -C "you@example.com"</span>
+<span class="comment"># Creates ~/.ssh/id_ed25519 (private) and id_ed25519.pub (public)</span></pre></div>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Set up password-less SSH; secure your access; create different keys for different servers.</p>
+    </div>
+  </div>
+
+  <!-- ssh-copy-id -->
+  <div class="cmd-card ssh">
+    <div class="cmd-head">
+      <div class="cmd-name">ssh-copy-id</div>
+      <div class="cmd-meaning">Install your key on a remote server</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Copies your public key to a server's authorized_keys file so you can SSH in without a password.
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">ssh-copy-id</span>
+        </div>
+        <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">ssh-copy-id</span> <span class="arg">azureuser@20.83.156.42</span>
+<span class="comment"># Enter password ONE last time; now passwordless</span></pre></div>
+      </div>
+
+      <p><strong>What you can achieve:</strong> Enable passwordless login; automate deployments that need SSH access.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SEC 11: AZURE CLI ========== -->
+<section id="sec11">
+  <span class="section-num" style="color: var(--azure);">— 11 —</span>
+  <h2 class="section-title">Azure CLI — managing Azure from the command line</h2>
+  <p class="section-intro">The Azure portal is great, but for scripting and automation you use <code>az</code> — the Azure Command Line Interface. Install with <code>curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash</code>.</p>
+
+  <!-- az login -->
+  <div class="cmd-card azure">
+    <div class="cmd-head">
+      <div class="cmd-name">az login</div>
+      <div class="cmd-meaning">Authenticate to Azure</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Logs you into Azure. Opens a browser window for sign-in. After this, all <code>az</code> commands run as you.
+      </div>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="flag">az login</td><td>Interactive browser login</td></tr>
+          <tr><td class="flag">az logout</td><td>Sign out</td></tr>
+          <tr><td class="flag">az account show</td><td>Show currently active subscription</td></tr>
+          <tr><td class="flag">az account list</td><td>List all subscriptions you have access to</td></tr>
+          <tr><td class="flag">az account set --subscription "Name"</td><td>Switch to a different subscription</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- az group -->
+  <div class="cmd-card azure">
+    <div class="cmd-head">
+      <div class="cmd-name">az group</div>
+      <div class="cmd-meaning">Manage Resource Groups</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Create, list, delete resource groups (the folders that hold related Azure resources).
+      </div>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="flag">az group create --name myRG --location eastus</td><td>Create a new resource group</td></tr>
+          <tr><td class="flag">az group list</td><td>List all resource groups</td></tr>
+          <tr><td class="flag">az group show --name myRG</td><td>Show details of a specific group</td></tr>
+          <tr><td class="flag">az group delete --name myRG --yes</td><td>Delete a group (and ALL resources in it!)</td></tr>
+        </tbody>
+      </table>
+
+      <div class="key">
+        <code>az group delete</code> is the ULTIMATE cleanup command. It deletes everything in the group at once. Great for tearing down test environments.
+      </div>
+    </div>
+  </div>
+
+  <!-- az vm -->
+  <div class="cmd-card azure">
+    <div class="cmd-head">
+      <div class="cmd-name">az vm</div>
+      <div class="cmd-meaning">Manage Virtual Machines</div>
+    </div>
+    <div class="cmd-body">
+      <div class="what-it-does">
+        <strong>What it does</strong>
+        Create, start, stop, restart, delete VMs from the command line.
+      </div>
+
+      <table class="flags-table">
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="flag">az vm create --resource-group myRG --name myVM --image Ubuntu2204 --generate-ssh-keys</td>
+            <td>Create a new Ubuntu VM</td>
+          </tr>
+          <tr><td class="flag">az vm list -o table</td><td>List all your VMs in a table</td></tr>
+          <tr><td class="flag">az vm show --resource-group myRG --name myVM</td><td>Show full details of a VM</td></tr>
+          <tr><td class="flag">az vm start --resource-group myRG --name myVM</td><td>Start a stopped VM</td></tr>
+          <tr><td class="flag">az vm stop --resource-group myRG --name myVM</td><td>Stop a VM (still pay for storage)</td></tr>
+          <tr><td class="flag">az vm deallocate --resource-group myRG --name myVM</td><td>Deallocate (stop billing for compute)</td></tr>
+          <tr><td class="flag">az vm restart --resource-group myRG --name myVM</td><td>Restart</td></tr>
+          <tr><td class="flag">az vm delete --resource-group myRG --name myVM --yes</td><td>Delete the VM</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>What you can achieve:</strong> Automate VM creation in scripts; stop dev VMs at night to save money; manage many VMs at scale.</p>
+    </div>
+  </div>
+
+  <!-- az storage -->
+  <div class="cmd-card azure">
+    <div class="cmd-head">
+      <div class="cmd-name">az storage</div>
+      <div class="cmd-meaning">Manage Storage Accounts</div>
+    </div>
+    <div class="cmd-body">
+      <table class="flags-table">
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="flag">az storage account create --name mystorage --resource-group myRG --location eastus --sku Standard_LRS</td><td>Create storage account</td></tr>
+          <tr><td class="flag">az storage account list -o table</td><td>List all storage accounts</td></tr>
+          <tr><td class="flag">az storage blob upload --account-name x --container-name y --name z --file path</td><td>Upload a file to blob</td></tr>
+          <tr><td class="flag">az storage blob list --account-name x --container-name y -o table</td><td>List blobs</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- az network -->
+  <div class="cmd-card azure">
+    <div class="cmd-head">
+      <div class="cmd-name">az network</div>
+      <div class="cmd-meaning">Manage VNets, NSGs, IPs</div>
+    </div>
+    <div class="cmd-body">
+      <table class="flags-table">
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="flag">az network vnet create --resource-group myRG --name myVnet --address-prefix 10.0.0.0/16</td><td>Create a VNet</td></tr>
+          <tr><td class="flag">az network vnet subnet create --resource-group myRG --vnet-name myVnet --name mySubnet --address-prefix 10.0.1.0/24</td><td>Add a subnet</td></tr>
+          <tr><td class="flag">az network nsg create --resource-group myRG --name myNsg</td><td>Create NSG</td></tr>
+          <tr><td class="flag">az network public-ip list -o table</td><td>List public IPs</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- az webapp -->
+  <div class="cmd-card azure">
+    <div class="cmd-head">
+      <div class="cmd-name">az webapp</div>
+      <div class="cmd-meaning">Manage App Service apps</div>
+    </div>
+    <div class="cmd-body">
+      <table class="flags-table">
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="flag">az webapp create --name myApp --resource-group myRG --plan myPlan</td><td>Create a web app</td></tr>
+          <tr><td class="flag">az webapp list -o table</td><td>List all your web apps</td></tr>
+          <tr><td class="flag">az webapp restart --name myApp --resource-group myRG</td><td>Restart a web app</td></tr>
+          <tr><td class="flag">az webapp log tail --name myApp --resource-group myRG</td><td>Stream live logs</td></tr>
+          <tr><td class="flag">az webapp deployment source config --name myApp --resource-group myRG --repo-url URL</td><td>Set up deployment from a Git repo</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Useful az tricks -->
+  <div class="cmd-card azure">
+    <div class="cmd-head">
+      <div class="cmd-name">az tricks</div>
+      <div class="cmd-meaning">Common patterns</div>
+    </div>
+    <div class="cmd-body">
+      <table class="flags-table">
+        <thead>
+          <tr><th>Flag</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="flag">-o table</td><td>Pretty table output (instead of JSON)</td></tr>
+          <tr><td class="flag">-o json</td><td>JSON output (great for scripts)</td></tr>
+          <tr><td class="flag">-o tsv</td><td>Tab-separated — easy to parse in scripts</td></tr>
+          <tr><td class="flag">--query "[?location=='eastus']"</td><td>Filter results with JMESPath (like SQL WHERE)</td></tr>
+          <tr><td class="flag">az ... --help</td><td>Show help for any command</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SHORTCUTS & TRICKS ========== -->
+<section>
+  <span class="section-num" style="color: var(--accent);">— Bonus —</span>
+  <h2 class="section-title">Shortcuts &amp; tricks every Linux user knows</h2>
+  <p class="section-intro">These aren't commands per se — they're tricks that make using the terminal much faster.</p>
+
+  <div class="quick-ref">
+    <h4>Terminal shortcuts</h4>
+    <div class="ref-grid">
+      <div class="ref-item"><code>Tab</code> — auto-complete filenames/commands</div>
+      <div class="ref-item"><code>↑ / ↓</code> — cycle through previous commands</div>
+      <div class="ref-item"><code>Ctrl+C</code> — cancel the current running command</div>
+      <div class="ref-item"><code>Ctrl+D</code> — exit / log out</div>
+      <div class="ref-item"><code>Ctrl+L</code> — clear the screen (or type <code>clear</code>)</div>
+      <div class="ref-item"><code>Ctrl+R</code> — search through command history</div>
+      <div class="ref-item"><code>Ctrl+A</code> — jump to start of line</div>
+      <div class="ref-item"><code>Ctrl+E</code> — jump to end of line</div>
+      <div class="ref-item"><code>Ctrl+U</code> — clear current line</div>
+      <div class="ref-item"><code>Ctrl+K</code> — clear from cursor to end</div>
+      <div class="ref-item"><code>Ctrl+Z</code> — pause current command (resume with <code>fg</code>)</div>
+      <div class="ref-item"><code>!!</code> — repeat the last command</div>
+    </div>
+  </div>
+
+  <div class="quick-ref">
+    <h4>Special characters and operators</h4>
+    <div class="ref-grid">
+      <div class="ref-item"><code>|</code> (pipe) — feed output into another command. <code>ls | grep app</code></div>
+      <div class="ref-item"><code>&gt;</code> — save output to a file (overwrite). <code>ls &gt; out.txt</code></div>
+      <div class="ref-item"><code>&gt;&gt;</code> — append output to a file. <code>echo "log" &gt;&gt; app.log</code></div>
+      <div class="ref-item"><code>&amp;&amp;</code> — run next command only if first succeeds. <code>cd app &amp;&amp; npm start</code></div>
+      <div class="ref-item"><code>||</code> — run next command only if first fails</div>
+      <div class="ref-item"><code>;</code> — separate commands. <code>echo hi; echo bye</code></div>
+      <div class="ref-item"><code>&amp;</code> at end — run in background. <code>node app.js &amp;</code></div>
+      <div class="ref-item"><code>$()</code> — substitute command output. <code>echo "today is $(date)"</code></div>
+      <div class="ref-item"><code>*</code> — wildcard (any characters). <code>ls *.log</code></div>
+      <div class="ref-item"><code>?</code> — wildcard (single character). <code>ls file?.txt</code></div>
+    </div>
+  </div>
+
+  <div class="quick-ref">
+    <h4>Real-world combined commands</h4>
+    <div class="ref-grid">
+      <div class="ref-item"><code>tail -f log.txt | grep ERROR</code> — watch logs, only show errors</div>
+      <div class="ref-item"><code>ps aux | grep nginx</code> — find nginx processes</div>
+      <div class="ref-item"><code>du -h --max-depth=1 | sort -h</code> — find largest folders</div>
+      <div class="ref-item"><code>history | grep ssh</code> — find old ssh commands</div>
+      <div class="ref-item"><code>find . -name "*.log" -mtime +30 -delete</code> — delete old logs</div>
+      <div class="ref-item"><code>grep -r "TODO" . | wc -l</code> — count TODOs in code</div>
+      <div class="ref-item"><code>curl ifconfig.me</code> — show your public IP</div>
+      <div class="ref-item"><code>date &amp;&amp; uname -a</code> — quick "what + when" check</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== ESSENTIAL FOR AZURE ========== -->
+<section>
+  <span class="section-num" style="color: var(--azure);">— For your Azure journey —</span>
+  <h2 class="section-title">The essential commands for Azure VM work</h2>
+  <p class="section-intro">If you only memorize 20 commands, make it these. Everything else you can look up.</p>
+
+  <div class="quick-ref">
+    <h4>Top 20 commands you'll use most often on an Azure Linux VM</h4>
+    <div class="ref-grid">
+      <div class="ref-item">1. <code>ssh user@ip</code> — connect to VM</div>
+      <div class="ref-item">2. <code>ls -la</code> — list files (detailed)</div>
+      <div class="ref-item">3. <code>cd path</code> — change folder</div>
+      <div class="ref-item">4. <code>pwd</code> — where am I</div>
+      <div class="ref-item">5. <code>cat file</code> — view file</div>
+      <div class="ref-item">6. <code>tail -f log</code> — watch log live</div>
+      <div class="ref-item">7. <code>grep pattern file</code> — search inside</div>
+      <div class="ref-item">8. <code>nano file</code> — edit file</div>
+      <div class="ref-item">9. <code>sudo apt update &amp;&amp; sudo apt install X</code> — install</div>
+      <div class="ref-item">10. <code>sudo systemctl restart X</code> — restart service</div>
+      <div class="ref-item">11. <code>sudo systemctl status X</code> — check service</div>
+      <div class="ref-item">12. <code>ps aux | grep X</code> — find process</div>
+      <div class="ref-item">13. <code>kill PID</code> — stop process</div>
+      <div class="ref-item">14. <code>df -h</code> — disk space</div>
+      <div class="ref-item">15. <code>free -h</code> — RAM usage</div>
+      <div class="ref-item">16. <code>top</code> or <code>htop</code> — live monitor</div>
+      <div class="ref-item">17. <code>scp file user@ip:</code> — copy file to VM</div>
+      <div class="ref-item">18. <code>curl URL</code> — test API/download</div>
+      <div class="ref-item">19. <code>chmod +x file</code> — make executable</div>
+      <div class="ref-item">20. <code>history</code> — see past commands</div>
+    </div>
+  </div>
+
+  <div class="key">
+    <strong>Realistic learning advice:</strong> Don't try to memorize all of this. Open this guide alongside your Azure work. Use commands. When you need one you don't remember, search this guide. After a few weeks of real usage, the most-used 20 commands become second nature. The rest stay in this reference.
+  </div>
+</section>
+
+<!-- ========== WRAP UP ========== -->
+<section>
+  <span class="section-num">— Wrap up —</span>
+  <h2 class="section-title">How to actually use this guide</h2>
+
+  <p>Don't read this guide cover-to-cover and try to memorize everything. That's not how anyone learns Linux. Instead:</p>
+
+  <ol style="padding-left: 24px; margin-bottom: 20px;">
+    <li><strong>Skim once</strong> to know what categories exist.</li>
+    <li><strong>Bookmark this file</strong> for daily reference.</li>
+    <li><strong>Start with the Top 20</strong> in the previous section.</li>
+    <li><strong>Practice on a free Azure VM</strong> — create a small Ubuntu VM, SSH in, and use these commands for real.</li>
+    <li><strong>When stuck, come back here</strong> — look up the specific command, copy the flag, learn by doing.</li>
+  </ol>
+
+  <p>Linux fluency comes from repetition, not memorization. Every command you type 10 times becomes muscle memory. The other 90% stays in references like this one.</p>
+
+  <p style="font-family: var(--display); font-size: 22px; font-style: italic; border-left: 4px solid var(--accent); padding: 12px 0 12px 24px; margin: 32px 0;">A great Linux user isn't one who has memorized every command. It's one who knows what's possible and where to look up the rest.</p>
+</section>
+
+</main>
+
+<a href="#top" class="top-btn">↑ Top</a>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <p style="font-family: var(--display); font-size: 24px; font-style: italic; margin-bottom: 16px;">Type. Run. Read. Repeat. That's Linux.</p>
+  <p class="small">Complete Linux commands reference · For Azure beginners</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure Backup & Storage — Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg2: #181c27;
+    --bg3: #1e2333;
+    --border: #2a3050;
+    --border2: #3a4570;
+    --text: #e8eaf6;
+    --text2: #9aa3c8;
+    --text3: #5a6490;
+    --accent: #4f8ef7;
+    --accent2: #7c3aed;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --teal: #14b8a6;
+    --pink: #ec4899;
+    --purple: #a78bfa;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0f1117 0%, #1a1040 50%, #0f1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 60px 40px 50px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(79,142,247,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(79,142,247,0.12);
+    border: 1px solid rgba(79,142,247,0.3);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #e8eaf6 0%, #4f8ef7 60%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    color: var(--text2);
+    font-size: 17px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* LAYOUT */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 32px 80px;
+  }
+
+  /* FLOW DIAGRAM */
+  .flow-section {
+    padding: 48px 0 40px;
+    text-align: center;
+  }
+  .flow-section h2 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 32px;
+  }
+  .flow-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .flow-node {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    text-align: center;
+    min-width: 110px;
+  }
+  .flow-node .icon { font-size: 22px; margin-bottom: 6px; }
+  .flow-node .label { font-size: 12px; font-weight: 600; color: var(--text); }
+  .flow-node .sub { font-size: 10px; color: var(--text3); margin-top: 2px; }
+  .flow-node.accent-blue { border-color: rgba(79,142,247,0.5); background: rgba(79,142,247,0.07); }
+  .flow-node.accent-purple { border-color: rgba(167,139,250,0.5); background: rgba(167,139,250,0.07); }
+  .flow-node.accent-green { border-color: rgba(34,197,94,0.5); background: rgba(34,197,94,0.07); }
+  .flow-node.accent-amber { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.07); }
+  .flow-node.accent-teal { border-color: rgba(20,184,166,0.5); background: rgba(20,184,166,0.07); }
+  .flow-arrow {
+    color: var(--text3);
+    font-size: 18px;
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+
+  /* CONCEPT CARDS */
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 56px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px; height: 32px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .section-intro {
+    color: var(--text2);
+    font-size: 15px;
+    margin-bottom: 24px;
+    padding-left: 44px;
+  }
+
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .card-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .ci-blue { background: rgba(79,142,247,0.15); }
+  .ci-purple { background: rgba(167,139,250,0.15); }
+  .ci-green { background: rgba(34,197,94,0.15); }
+  .ci-amber { background: rgba(245,158,11,0.15); }
+  .ci-teal { background: rgba(20,184,166,0.15); }
+  .ci-pink { background: rgba(236,72,153,0.15); }
+  .ci-red { background: rgba(239,68,68,0.15); }
+
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .card-abbr {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text3);
+    letter-spacing: 0.05em;
+  }
+
+  .card p { color: var(--text2); margin-bottom: 12px; font-size: 14.5px; }
+  .card p:last-child { margin-bottom: 0; }
+
+  .highlight-box {
+    background: var(--bg3);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 14px;
+    color: var(--text2);
+  }
+  .highlight-box.green { border-left-color: var(--green); }
+  .highlight-box.amber { border-left-color: var(--amber); }
+  .highlight-box.purple { border-left-color: var(--purple); }
+  .highlight-box.teal { border-left-color: var(--teal); }
+  .highlight-box strong { color: var(--text); display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; }
+
+  /* TAGS */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .tag {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .tag-blue { background: rgba(79,142,247,0.12); color: #7ab0fa; border: 1px solid rgba(79,142,247,0.2); }
+  .tag-green { background: rgba(34,197,94,0.12); color: #4ade80; border: 1px solid rgba(34,197,94,0.2); }
+  .tag-amber { background: rgba(245,158,11,0.12); color: #fbbf24; border: 1px solid rgba(245,158,11,0.2); }
+  .tag-purple { background: rgba(167,139,250,0.12); color: #c4b5fd; border: 1px solid rgba(167,139,250,0.2); }
+  .tag-teal { background: rgba(20,184,166,0.12); color: #2dd4bf; border: 1px solid rgba(20,184,166,0.2); }
+  .tag-pink { background: rgba(236,72,153,0.12); color: #f472b6; border: 1px solid rgba(236,72,153,0.2); }
+
+  /* GLOSSARY */
+  .glossary-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 56px 0 20px;
+    color: var(--text);
+  }
+  .glossary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .glossary-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .glossary-item .term {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .glossary-item .def {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  /* COMPARISON TABLE */
+  .comp-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 56px 0 20px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th {
+    background: var(--bg3);
+    color: var(--text2);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text2);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  td:first-child { color: var(--text); font-weight: 500; }
+  .check { color: var(--green); }
+  .cross { color: var(--red); }
+
+  /* ANALOGY BOX */
+  .analogy {
+    background: linear-gradient(135deg, rgba(124,58,237,0.08), rgba(79,142,247,0.08));
+    border: 1px solid rgba(167,139,250,0.2);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin: 24px 0;
+  }
+  .analogy-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 10px;
+  }
+  .analogy p {
+    color: var(--text2);
+    font-size: 14.5px;
+    font-style: italic;
+  }
+  .analogy strong { color: var(--text); font-style: normal; }
+
+  /* STEPS */
+  .steps { list-style: none; margin: 16px 0; }
+  .steps li {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: var(--text2);
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text3);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* FOOTER */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 40px;
+    text-align: center;
+    color: var(--text3);
+    font-size: 13px;
+  }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 28px; }
+    .container { padding: 0 16px 60px; }
+    .flow-diagram { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+    .glossary-grid { grid-template-columns: 1fr; }
+    .card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">Microsoft Azure — Complete Beginner Guide</div>
+  <h1>Azure Backup &amp; Storage<br>Explained Simply</h1>
+  <p>SAN, DPM, MARS, MABS, Tape Drive, Snapshots, Scheduled Backups &amp; DR — all explained from scratch with real-world examples.</p>
+</div>
+
+<div class="container">
+
+  <!-- FLOW DIAGRAM -->
+  <div class="flow-section">
+    <h2>The Big Picture — Data Flow</h2>
+    <div class="flow-diagram">
+      <div class="flow-node accent-blue">
+        <div class="icon">🖥️</div>
+        <div class="label">Your Servers / VMs</div>
+        <div class="sub">Primary data source</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node accent-blue">
+        <div class="icon">💾</div>
+        <div class="label">SAN</div>
+        <div class="sub">Fast storage</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node accent-amber">
+        <div class="icon">📼</div>
+        <div class="label">Tape Drive</div>
+        <div class="sub">Cheap archival</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node accent-purple">
+        <div class="icon">☁️</div>
+        <div class="label">RSV (Azure Cloud)</div>
+        <div class="sub">Recovery vault</div>
+      </div>
+    </div>
+    <div style="margin-top: 20px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+      <span style="font-size: 13px; color: var(--text3);">Backup agents:</span>
+      <span class="tag tag-teal">DPM → SAN</span>
+      <span class="tag tag-green">MARS → RSV</span>
+      <span class="tag tag-pink">MABS → RSV (free)</span>
+    </div>
+  </div>
+
+  <!-- ===== CONCEPT 1: SAN ===== -->
+  <div class="section-title"><span class="num">1</span> SAN — Storage Area Network</div>
+  <p class="section-intro">The main fast storage system. Think of it like a giant hard disk that many computers can access at the same time.</p>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon ci-blue">💾</div>
+      <div>
+        <div class="card-title">SAN — Storage Area Network</div>
+        <div class="card-abbr">STORAGE AREA NETWORK</div>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-label">🔍 Real-world analogy</div>
+      <p>Imagine a <strong>giant shared hard disk</strong> kept in the server room. Multiple computers in your office can all plug into it and save/read data very fast — like a shared USB drive but 1000x faster and for entire companies.</p>
+    </div>
+
+    <p><strong style="color:var(--text)">What it is:</strong> SAN is a high-speed dedicated storage network that connects servers to storage devices. It stores the actual data your company works with — databases, files, virtual machine (VM) data, etc.</p>
+
+    <div class="highlight-box">
+      <strong>💡 Technical word — Virtual Machine (VM):</strong>
+      A virtual machine is a <em>computer inside a computer</em>. Instead of buying 10 physical computers, companies create 10 "virtual" ones on a single powerful machine. Each VM acts like its own independent computer.
+    </div>
+
+    <p><strong style="color:var(--text)">When SAN gets full:</strong> Just like your phone running out of storage, SAN also has a limit. When it fills up, you have two choices — buy more SAN (expensive!) or move older data to cheaper storage (Tape Drives).</p>
+
+    <div class="tags">
+      <span class="tag tag-blue">Fast read/write</span>
+      <span class="tag tag-blue">Shared across servers</span>
+      <span class="tag tag-amber">Expensive</span>
+      <span class="tag tag-blue">Primary storage</span>
+    </div>
+
+    <div class="highlight-box" style="margin-top:16px;">
+      <strong>🎯 What you achieve with SAN:</strong>
+      Fast, reliable, centralized storage that all your servers can use simultaneously without lag.
+    </div>
+  </div>
+
+  <!-- ===== CONCEPT 2: DPM ===== -->
+  <div class="section-title"><span class="num">2</span> DPM — Data Protection Manager</div>
+  <p class="section-intro">Microsoft's backup software that takes copies of your data and stores it — either in SAN or sends it to the cloud.</p>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon ci-teal">🛡️</div>
+      <div>
+        <div class="card-title">DPM — Data Protection Manager</div>
+        <div class="card-abbr">MICROSOFT SYSTEM CENTER DPM</div>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-label">🔍 Real-world analogy</div>
+      <p>DPM is like a <strong>dedicated backup employee</strong> who works silently in the background. Every few hours, they make a copy of all your important files and store them safely. If anything goes wrong, they have your backup ready.</p>
+    </div>
+
+    <p><strong style="color:var(--text)">What it does:</strong> DPM is an agent (software) installed on your Windows servers. It automatically takes backups of your servers, databases, virtual machines, and files — and stores those backups in your SAN or pushes them to Azure cloud (RSV).</p>
+
+    <div class="highlight-box amber">
+      <strong>💡 Technical word — Agent:</strong>
+      An "agent" in IT means a small background software program running silently on a machine. It does its job automatically without you clicking anything. Like background apps on your phone.
+    </div>
+
+    <div class="highlight-box green">
+      <strong>🎯 Main use case:</strong>
+      Used when you have a large on-premises (physical server room) setup and need automated, scheduled backup of Windows machines and Microsoft products like SQL Server, SharePoint, Exchange.
+    </div>
+
+    <div class="tags">
+      <span class="tag tag-teal">Windows servers</span>
+      <span class="tag tag-teal">SQL / SharePoint backup</span>
+      <span class="tag tag-teal">Sends data to SAN or Azure</span>
+      <span class="tag tag-amber">Paid product</span>
+    </div>
+  </div>
+
+  <!-- ===== CONCEPT 3: TAPE DRIVE ===== -->
+  <div class="section-title"><span class="num">3</span> Tape Drive — Cheap Archival Storage</div>
+  <p class="section-intro">When SAN is full, older data gets moved to tape drives — slow but very cheap, like old cassette tapes but for data.</p>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon ci-amber">📼</div>
+      <div>
+        <div class="card-title">Tape Drive</div>
+        <div class="card-abbr">OFFLINE ARCHIVAL STORAGE</div>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-label">🔍 Real-world analogy</div>
+      <p>Think of tape drives like a <strong>warehouse in the outskirts of the city</strong>. Your main office (SAN) is fast and convenient but expensive. When you run out of space, you move old records to the warehouse — it takes more time to retrieve things, but it's very cheap to store.</p>
+    </div>
+
+    <p><strong style="color:var(--text)">What it is:</strong> Tape drives store data on magnetic tape — yes, like old cassette tapes! They are extremely cheap per GB compared to SAN but very slow to access. Perfect for data you rarely need but must keep for legal or compliance reasons.</p>
+
+    <div class="highlight-box">
+      <strong>💡 Technical word — Archival:</strong>
+      Archival means storing data you don't use daily but must keep long-term (months or years). Examples: old financial records, audit logs, historical backups.
+    </div>
+
+    <div class="highlight-box amber">
+      <strong>⚠️ SAN full → Move to Tape:</strong>
+      When SAN reaches capacity → older/less-used data is moved to tape drives → SAN gets free space again → new active data continues to use SAN. This is called <em>tiered storage</em>.
+    </div>
+
+    <div class="tags">
+      <span class="tag tag-amber">Very cheap storage</span>
+      <span class="tag tag-amber">Slow access</span>
+      <span class="tag tag-amber">Long-term archival</span>
+      <span class="tag tag-amber">Offline storage</span>
+    </div>
+  </div>
+
+  <!-- ===== CONCEPT 4: RSV ===== -->
+  <div class="section-title"><span class="num">4</span> RSV — Recovery Services Vault</div>
+  <p class="section-intro">The Azure cloud "safe locker" where all your backups are stored securely in Microsoft's data centers.</p>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon ci-purple">🏛️</div>
+      <div>
+        <div class="card-title">RSV — Recovery Services Vault</div>
+        <div class="card-abbr">AZURE RECOVERY SERVICES VAULT</div>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-label">🔍 Real-world analogy</div>
+      <p>RSV is like a <strong>bank locker</strong> — but in the cloud. Just as you store your most important documents in a bank vault for safekeeping, RSV stores your server/VM backups inside Microsoft's secure data centers. Even if your whole office burns down, your data is safe in Azure.</p>
+    </div>
+
+    <p><strong style="color:var(--text)">What it is:</strong> RSV is a container/resource in Microsoft Azure (Microsoft's cloud platform) that securely holds backup data. Both MARS and MABS push backup data into RSV. When disaster strikes, you restore your data from RSV.</p>
+
+    <div class="highlight-box">
+      <strong>💡 Technical word — Cloud:</strong>
+      "Cloud" simply means servers maintained by a company (like Microsoft, Amazon, or Google) that you access over the internet. You don't own the hardware — you pay to use their infrastructure.
+    </div>
+
+    <div class="highlight-box purple">
+      <strong>🎯 What you achieve:</strong>
+      Off-site backup — your data exists outside your physical location. If your office floods, burns, or is hacked, you can still recover all data from RSV in Azure.
+    </div>
+
+    <div class="tags">
+      <span class="tag tag-purple">Azure cloud vault</span>
+      <span class="tag tag-purple">Off-site storage</span>
+      <span class="tag tag-purple">Disaster recovery</span>
+      <span class="tag tag-purple">MARS + MABS target</span>
+    </div>
+  </div>
+
+  <!-- ===== CONCEPT 5: MARS ===== -->
+  <div class="section-title"><span class="num">5</span> MARS — Microsoft Azure Recovery Services Agent</div>
+  <p class="section-intro">A lightweight agent (software) installed on individual machines that sends backups directly to RSV in Azure.</p>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon ci-green">🚀</div>
+      <div>
+        <div class="card-title">MARS Agent</div>
+        <div class="card-abbr">MICROSOFT AZURE RECOVERY SERVICES</div>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-label">🔍 Real-world analogy</div>
+      <p>MARS is like a <strong>courier service installed on each computer</strong>. Every night it picks up important files from that machine and drives them straight to your bank locker (RSV in Azure) — fully automatic, no human needed.</p>
+    </div>
+
+    <p><strong style="color:var(--text)">What it does:</strong> MARS is a small agent you install on any Windows machine (physical or virtual). It backs up files, folders, and system state directly to RSV in Azure. Unlike DPM, MARS doesn't need a dedicated backup server — it works directly from each machine.</p>
+
+    <ul class="steps">
+      <li><span class="step-num">1</span>You install the MARS agent on your Windows server or PC</li>
+      <li><span class="step-num">2</span>You configure what to backup (files, folders, system) and when</li>
+      <li><span class="step-num">3</span>MARS automatically backs up data to RSV at the scheduled time</li>
+      <li><span class="step-num">4</span>When disaster strikes, you restore from RSV using the same agent</li>
+    </ul>
+
+    <div class="highlight-box green">
+      <strong>🎯 When to use MARS:</strong>
+      Best for small setups — a few individual servers or computers that need cloud backup without a complex infrastructure. Simple to set up, works directly with Azure.
+    </div>
+
+    <div class="tags">
+      <span class="tag tag-green">Individual machines</span>
+      <span class="tag tag-green">Direct to RSV</span>
+      <span class="tag tag-green">File/folder backup</span>
+      <span class="tag tag-green">Simple setup</span>
+    </div>
+  </div>
+
+  <!-- ===== CONCEPT 6: MABS ===== -->
+  <div class="section-title"><span class="num">6</span> MABS — Microsoft Azure Backup Server</div>
+  <p class="section-intro">A FREE alternative to DPM. It's a backup server that collects backups from multiple machines and sends them to RSV.</p>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon ci-pink">🆓</div>
+      <div>
+        <div class="card-title">MABS — Microsoft Azure Backup Server</div>
+        <div class="card-abbr">FREE BACKUP SERVER (NO LICENSE NEEDED)</div>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-label">🔍 Real-world analogy</div>
+      <p>MABS is like a <strong>free team leader who collects documents from 10 employees</strong> and sends them all to the bank locker in one trip. Instead of each employee going individually (MARS), MABS centralizes it. The difference from DPM? MABS is free!</p>
+    </div>
+
+    <p><strong style="color:var(--text)">What it does:</strong> MABS is essentially DPM but without the expensive System Center license. It acts as a centralized backup server — it collects backups from multiple servers/VMs in your network and pushes everything to RSV in Azure.</p>
+
+    <div class="highlight-box">
+      <strong>💡 Key difference — MABS vs DPM:</strong>
+      Both do similar jobs but DPM requires a paid Microsoft System Center license and supports more advanced features. MABS is free and designed specifically for Azure backup scenarios. If you're already using Azure, MABS is the natural choice.
+    </div>
+
+    <div class="highlight-box teal">
+      <strong>🎯 When to use MABS:</strong>
+      When you have multiple VMs/servers in Azure or on-premises and want centralized backup management without paying for DPM. Ideal for medium-sized setups.
+    </div>
+
+    <div class="tags">
+      <span class="tag tag-pink">Free (no license cost)</span>
+      <span class="tag tag-pink">Centralized backup</span>
+      <span class="tag tag-pink">Pushes to RSV</span>
+      <span class="tag tag-pink">DPM alternative</span>
+    </div>
+  </div>
+
+  <!-- ===== CONCEPT 7: INSTANCE SNAPSHOT ===== -->
+  <div class="section-title"><span class="num">7</span> Instance Snapshot</div>
+  <p class="section-intro">A point-in-time photo of your entire virtual machine — taken instantly, used for quick recovery.</p>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon ci-amber">📸</div>
+      <div>
+        <div class="card-title">Instance Snapshot</div>
+        <div class="card-abbr">POINT-IN-TIME VM COPY</div>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-label">🔍 Real-world analogy</div>
+      <p>A snapshot is like taking a <strong>photograph of your VM at a specific moment</strong>. If you later make a mistake — delete something important, install a bad update — you can "go back in time" to exactly how the VM looked in that photo.</p>
+    </div>
+
+    <p><strong style="color:var(--text)">What it is:</strong> A snapshot is an instant copy of a Virtual Machine's entire disk at a specific point in time. Unlike a full backup (which copies everything and takes time), a snapshot happens almost instantly by recording just the differences (what changed).</p>
+
+    <div class="highlight-box">
+      <strong>💡 Technical word — Point-in-time:</strong>
+      "Point-in-time" means a specific moment frozen in time. Like a checkpoint in a video game — you can always go back to exactly that state.
+    </div>
+
+    <p><strong style="color:var(--text)">Snapshot vs Backup:</strong></p>
+    <ul class="steps">
+      <li><span class="step-num">📸</span><strong>Snapshot:</strong> Instant, stored on the same disk/storage, fast restore, short-term use. Not safe if the entire storage fails.</li>
+      <li><span class="step-num">💾</span><strong>Backup:</strong> Takes time, stored separately (RSV/tape), slower restore, long-term, safe even if original storage fails.</li>
+    </ul>
+
+    <div class="highlight-box amber">
+      <strong>🎯 When to use snapshots:</strong>
+      Before making risky changes — like updating software, patching OS, deploying new code. If something breaks, you roll back instantly using the snapshot.
+    </div>
+
+    <div class="tags">
+      <span class="tag tag-amber">Instant capture</span>
+      <span class="tag tag-amber">Short-term safety</span>
+      <span class="tag tag-amber">Pre-change protection</span>
+      <span class="tag tag-amber">Fast restore</span>
+    </div>
+  </div>
+
+  <!-- ===== CONCEPT 8: SCHEDULE BACKUP ===== -->
+  <div class="section-title"><span class="num">8</span> Schedule Backup</div>
+  <p class="section-intro">Automated backups that run at fixed times — daily, weekly, or hourly — without anyone manually doing anything.</p>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon ci-teal">⏰</div>
+      <div>
+        <div class="card-title">Scheduled Backup</div>
+        <div class="card-abbr">AUTOMATED TIMED BACKUP</div>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-label">🔍 Real-world analogy</div>
+      <p>Like setting an <strong>alarm on your phone</strong>. You set it once — "back up every night at 2 AM" — and it runs automatically forever without you remembering each time.</p>
+    </div>
+
+    <p><strong style="color:var(--text)">What it is:</strong> Scheduled backup is configuring backup tools (MARS, MABS, DPM, or Azure's native backup) to automatically run backups at specific times. You define the schedule once, and it runs in the background continuously.</p>
+
+    <div class="highlight-box">
+      <strong>Common schedules used in companies:</strong>
+      Full backup every Sunday night + incremental backup every other night. "Incremental" means only backing up what CHANGED since the last backup — faster and uses less storage.
+    </div>
+
+    <div class="highlight-box green">
+      <strong>🎯 What you achieve:</strong>
+      You never have to manually remember to backup. Even if your team forgets or is on vacation, backups happen automatically. This is the foundation of any good IT policy.
+    </div>
+
+    <div class="highlight-box amber">
+      <strong>⚠️ RPO — Recovery Point Objective (important concept!):</strong>
+      RPO is the maximum amount of data you can afford to lose. If you backup every 24 hours, your RPO = 24 hours (you might lose up to 24h of data if disaster strikes just before backup). More frequent backups = lower RPO = less data loss risk.
+    </div>
+
+    <div class="tags">
+      <span class="tag tag-teal">Fully automatic</span>
+      <span class="tag tag-teal">Set and forget</span>
+      <span class="tag tag-teal">Daily/weekly/hourly</span>
+      <span class="tag tag-teal">Reduces data loss risk</span>
+    </div>
+  </div>
+
+  <!-- ===== CONCEPT 9: REPLICATION (DR) ===== -->
+  <div class="section-title"><span class="num">9</span> Replication — Disaster Recovery (DR)</div>
+  <p class="section-intro">Continuously copying your data to another location so that if your primary site goes down, everything automatically switches to the second site.</p>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon ci-red">🔄</div>
+      <div>
+        <div class="card-title">Replication — DR Scenario</div>
+        <div class="card-abbr">DISASTER RECOVERY</div>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-label">🔍 Real-world analogy</div>
+      <p>Replication is like having a <strong>live shadow copy of your entire office</strong> in another city. Every document, every change, every update is instantly mirrored there in real-time. If your main office burns down tonight, employees show up to the shadow office tomorrow and continue working — nothing lost, zero downtime.</p>
+    </div>
+
+    <p><strong style="color:var(--text)">What it is:</strong> Replication continuously copies data from your primary site (e.g., on-premises data center or Azure Region A) to a secondary site (e.g., another Azure region) in near real-time. This is the foundation of Disaster Recovery (DR).</p>
+
+    <div class="highlight-box">
+      <strong>💡 Technical word — Failover:</strong>
+      When the primary site goes down, traffic automatically "fails over" (switches) to the secondary site. Users often don't even notice — like a phone call that switches towers without dropping.
+    </div>
+
+    <div class="highlight-box">
+      <strong>💡 Technical word — RTO (Recovery Time Objective):</strong>
+      RTO is how quickly you need to be back online after a disaster. Replication enables near-zero RTO — your secondary site takes over in minutes or seconds.
+    </div>
+
+    <div class="highlight-box amber">
+      <strong>🔑 Backup vs Replication — key difference:</strong>
+      Backup = periodic copies (every few hours). You may lose some data (RPO). Replication = continuous mirror. Near-zero data loss. But replication also mirrors mistakes — if you delete something accidentally, it's deleted in the replica too. That's why you need BOTH.
+    </div>
+
+    <div class="highlight-box green">
+      <strong>🎯 Azure Site Recovery (ASR):</strong>
+      Microsoft's tool for replication in Azure. It replicates entire VMs from one Azure region to another. In a DR scenario, you click "Failover" and your workloads start running in the secondary region within minutes.
+    </div>
+
+    <div class="tags">
+      <span class="tag tag-purple">Continuous mirroring</span>
+      <span class="tag tag-purple">Near-zero data loss</span>
+      <span class="tag tag-purple">Automatic failover</span>
+      <span class="tag tag-purple">Azure Site Recovery</span>
+    </div>
+  </div>
+
+  <!-- COMPARISON TABLE -->
+  <div class="comp-title">📊 Quick Comparison — All Concepts</div>
+  <div style="background:var(--bg2); border:1px solid var(--border); border-radius:16px; overflow:hidden; overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Concept</th>
+          <th>Type</th>
+          <th>Cost</th>
+          <th>Speed</th>
+          <th>Use When</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>SAN</td>
+          <td>Primary Storage</td>
+          <td>💰 Expensive</td>
+          <td>⚡ Very Fast</td>
+          <td>Daily active data storage</td>
+        </tr>
+        <tr>
+          <td>Tape Drive</td>
+          <td>Archive Storage</td>
+          <td>✅ Very Cheap</td>
+          <td>🐢 Very Slow</td>
+          <td>Long-term archival, SAN is full</td>
+        </tr>
+        <tr>
+          <td>DPM</td>
+          <td>Backup Software</td>
+          <td>💰 Paid</td>
+          <td>⚡ Fast</td>
+          <td>Large on-prem Windows environments</td>
+        </tr>
+        <tr>
+          <td>MARS</td>
+          <td>Backup Agent</td>
+          <td>✅ Free agent</td>
+          <td>🔄 Scheduled</td>
+          <td>Individual machines → Azure</td>
+        </tr>
+        <tr>
+          <td>MABS</td>
+          <td>Backup Server</td>
+          <td>✅ Free</td>
+          <td>🔄 Scheduled</td>
+          <td>Centralized Azure backup, DPM alternative</td>
+        </tr>
+        <tr>
+          <td>RSV</td>
+          <td>Cloud Vault</td>
+          <td>💰 Pay per GB</td>
+          <td>⚡ Cloud speed</td>
+          <td>Receiving all Azure/on-prem backups</td>
+        </tr>
+        <tr>
+          <td>Instance Snapshot</td>
+          <td>Point-in-time copy</td>
+          <td>✅ Low cost</td>
+          <td>⚡ Instant</td>
+          <td>Before risky changes, quick rollback</td>
+        </tr>
+        <tr>
+          <td>Scheduled Backup</td>
+          <td>Strategy</td>
+          <td>✅ Tool cost</td>
+          <td>🔄 Automated</td>
+          <td>Always — foundation of data protection</td>
+        </tr>
+        <tr>
+          <td>Replication (DR)</td>
+          <td>Continuity</td>
+          <td>💰 Higher cost</td>
+          <td>⚡ Real-time</td>
+          <td>Mission-critical, zero downtime needed</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- GLOSSARY -->
+  <div class="glossary-title">📖 Glossary — Technical Terms Explained</div>
+  <div class="glossary-grid">
+    <div class="glossary-item">
+      <div class="term">On-premises (on-prem)</div>
+      <div class="def">Servers/hardware physically located in your own office or data center — as opposed to cloud.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">VM (Virtual Machine)</div>
+      <div class="def">A simulated computer running inside another computer. Multiple VMs run on one physical server.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">Azure</div>
+      <div class="def">Microsoft's cloud computing platform. Like renting computing power, storage, and services from Microsoft over the internet.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">RPO</div>
+      <div class="def">Recovery Point Objective — the maximum acceptable data loss measured in time. E.g., RPO = 1 hour means you can lose at most 1 hour of data.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">RTO</div>
+      <div class="def">Recovery Time Objective — how fast you must be back online after a disaster. E.g., RTO = 15 minutes.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">Failover</div>
+      <div class="def">Automatic switching to a secondary system when the primary fails. Like call forwarding when your phone is off.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">Incremental Backup</div>
+      <div class="def">Only backs up data that changed since the last backup. Faster and uses less storage than a full backup every time.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">Data Center</div>
+      <div class="def">A large building full of servers, cooling, and power. Microsoft has data centers worldwide where Azure runs.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">Workload</div>
+      <div class="def">Any application or service running on a server. E.g., your website, database, email server are all "workloads."</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">Agent</div>
+      <div class="def">Small background software installed on a machine that performs tasks automatically (like MARS backing up files nightly).</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">Tiered Storage</div>
+      <div class="def">Using different types of storage for different data — fast/expensive for active data (SAN), cheap/slow for old data (Tape).</div>
+    </div>
+    <div class="glossary-item">
+      <div class="term">ASR</div>
+      <div class="def">Azure Site Recovery — Microsoft's DR tool that replicates VMs between Azure regions for disaster recovery.</div>
+    </div>
+  </div>
+
+  <!-- ALTERNATIVES -->
+  <div class="comp-title" style="margin-top:56px;">🔀 Alternative Options</div>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+    <div class="card" style="margin-bottom:0;">
+      <div style="font-size:14px; font-weight:600; color:var(--accent); margin-bottom:8px;">Instead of Tape Drive</div>
+      <p><strong style="color:var(--text)">Azure Archive Storage</strong> — Microsoft's cloud equivalent. Extremely cheap (cheaper than tape), no physical media needed, accessible from anywhere. The modern replacement for tape in cloud setups.</p>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <div style="font-size:14px; font-weight:600; color:var(--accent); margin-bottom:8px;">Instead of DPM/MABS</div>
+      <p><strong style="color:var(--text)">Azure Backup (native)</strong> — Built into Azure portal. No separate server needed. Backs up Azure VMs directly with one click. Simplest option for pure Azure environments.</p>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <div style="font-size:14px; font-weight:600; color:var(--accent); margin-bottom:8px;">Instead of Manual Replication</div>
+      <p><strong style="color:var(--text)">Azure Site Recovery (ASR)</strong> — Microsoft's official DR solution. Replicates VMs automatically between regions. Supports failover with just a few clicks from the Azure portal.</p>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <div style="font-size:14px; font-weight:600; color:var(--accent); margin-bottom:8px;">Instead of SAN</div>
+      <p><strong style="color:var(--text)">Azure Managed Disks</strong> — In a fully cloud setup, you don't need a physical SAN. Azure Managed Disks provide the same high-speed storage for VMs in the cloud.</p>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<div class="footer">
+  Azure Backup &amp; Storage Concepts Guide &nbsp;·&nbsp; Created for beginners &nbsp;·&nbsp; Microsoft Azure
+</div>
+
+</body>
+</html>

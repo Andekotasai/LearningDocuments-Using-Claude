@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Promise vs Observable — Complete Learning Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Fira+Code:wght@400;500&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #111318;
+    --surface: #1a1d25;
+    --surface2: #22262f;
+    --border: #2e3340;
+    --border-hl: #3d4255;
+    --text: #d8dae0;
+    --text-dim: #7d8190;
+    --ember: #e8734a;
+    --ember-light: rgba(232,115,74,0.1);
+    --sky: #4a9fe8;
+    --sky-light: rgba(74,159,232,0.1);
+    --mint: #3ec9a0;
+    --mint-light: rgba(62,201,160,0.1);
+    --violet: #a07ae8;
+    --violet-light: rgba(160,122,232,0.1);
+    --gold: #e0b84a;
+    --gold-light: rgba(224,184,74,0.1);
+    --rose: #e05a6d;
+    --rose-light: rgba(224,90,109,0.08);
+    --code-bg: #0d0f14;
+    --code-text: #cdd0d8;
+    --cm: #5a5f70;
+    --kw: #e8a46b;
+    --st: #8cc88c;
+    --tp: #7ab8e0;
+    --nm: #d4a0d4;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 17px;
+    line-height: 1.78;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #161921 0%, #1e2230 50%, #161921 100%);
+    padding: 64px 24px 52px;
+    text-align: center;
+    border-bottom: 3px solid var(--ember);
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: clamp(1.9rem, 4.8vw, 2.9rem);
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+
+  .hero h1 .p { color: var(--sky); }
+  .hero h1 .o { color: var(--ember); }
+  .hero p { color: var(--text-dim); font-size: 1.05rem; max-width: 640px; margin: 0 auto; }
+
+  .container { max-width: 880px; margin: 0 auto; padding: 0 24px 100px; }
+
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--ember);
+    border-radius: 0 10px 10px 0;
+    padding: 26px 30px;
+    margin: 40px 0 52px;
+  }
+  .toc h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--ember); margin-bottom: 12px; }
+  .toc ol { padding-left: 22px; }
+  .toc li { margin-bottom: 4px; color: var(--text-dim); }
+  .toc a { color: var(--text-dim); text-decoration: none; }
+  .toc a:hover { color: var(--ember); }
+
+  section { margin-bottom: 60px; }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    margin-bottom: 18px;
+    padding-top: 22px;
+    border-top: 2px solid var(--border);
+  }
+  h2 .num {
+    display: inline-block;
+    background: var(--ember);
+    color: #fff;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.75rem;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    position: relative; top: -2px;
+  }
+
+  h3 { font-weight: 700; font-size: 1.08rem; margin: 26px 0 10px; color: var(--sky); }
+  h4 { font-weight: 700; font-size: 1rem; margin: 20px 0 8px; color: var(--violet); }
+  p { margin-bottom: 13px; }
+
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    font-family: 'Fira Code', monospace;
+    font-size: 0.82rem;
+    line-height: 1.8;
+    padding: 20px 22px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 12px 0 16px;
+    border: 1px solid var(--border);
+  }
+
+  .ic {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.85em;
+    color: var(--ember);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 14px 0;
+  }
+  .card.ember  { border-left: 4px solid var(--ember);  background: var(--ember-light); }
+  .card.sky    { border-left: 4px solid var(--sky);    background: var(--sky-light); }
+  .card.mint   { border-left: 4px solid var(--mint);   background: var(--mint-light); }
+  .card.violet { border-left: 4px solid var(--violet); background: var(--violet-light); }
+  .card.gold   { border-left: 4px solid var(--gold);   background: var(--gold-light); }
+  .card.rose   { border-left: 4px solid var(--rose);   background: var(--rose-light); }
+  .card-title { font-weight: 700; margin-bottom: 8px; font-size: 0.98rem; }
+
+  .analogy {
+    background: var(--violet-light);
+    border: 1px dashed var(--violet);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 16px 0;
+  }
+  .analogy::before {
+    content: '💡 Simple Analogy';
+    display: block;
+    font-weight: 700;
+    color: var(--violet);
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+  }
+
+  .key {
+    background: var(--ember-light);
+    border-left: 3px solid var(--ember);
+    padding: 14px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+  }
+  .key strong { color: var(--ember); }
+
+  .diagram {
+    background: var(--code-bg);
+    color: var(--cm);
+    font-family: 'Fira Code', monospace;
+    font-size: 0.8rem;
+    line-height: 1.85;
+    padding: 22px 18px;
+    border-radius: 10px;
+    overflow-x: auto;
+    white-space: pre;
+    margin: 14px 0;
+    border: 1px solid var(--border);
+  }
+  .diagram .hl { color: var(--kw); }
+  .diagram .ok { color: var(--st); }
+  .diagram .tp { color: var(--tp); }
+  .diagram .er { color: #e06060; }
+  .diagram .vl { color: var(--nm); }
+
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.93rem; }
+  th { text-align: left; padding: 11px 14px; background: var(--surface2); border-bottom: 2px solid var(--border-hl); font-weight: 700; color: var(--ember); }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+
+  .interview {
+    background: var(--gold-light);
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 18px 0;
+  }
+  .interview::before {
+    content: '🎯 Interview Question';
+    display: block;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+  }
+
+  .vs-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .vs-box .side {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .vs-box .side.promise { border-top: 3px solid var(--sky); }
+  .vs-box .side.observable { border-top: 3px solid var(--ember); }
+  .vs-box .side-title { font-weight: 700; margin-bottom: 8px; font-size: 0.95rem; }
+  .vs-box .side.promise .side-title { color: var(--sky); }
+  .vs-box .side.observable .side-title { color: var(--ember); }
+
+  @media (max-width: 650px) {
+    .hero { padding: 44px 16px 36px; }
+    .container { padding: 0 14px 60px; }
+    pre { padding: 14px 12px; font-size: 0.76rem; }
+    .card { padding: 16px 18px; }
+    .diagram { font-size: 0.72rem; }
+    .vs-box { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1><span class="p">Promise</span> vs <span class="o">Observable</span></h1>
+  <p>A complete beginner-friendly guide — what they are, how they differ, when to use each, syntax, real examples, and interview questions with answers.</p>
+</div>
+
+<div class="container">
+
+<nav class="toc">
+  <h3>📑 What's Inside</h3>
+  <ol>
+    <li><a href="#s1">First: What is Asynchronous?</a></li>
+    <li><a href="#s2">What is a Callback? (The Old Way)</a></li>
+    <li><a href="#s3">What is a Promise?</a></li>
+    <li><a href="#s4">What is an Observable?</a></li>
+    <li><a href="#s5">Promise vs Observable — Side by Side Comparison</a></li>
+    <li><a href="#s6">Syntax Deep Dive — Promise</a></li>
+    <li><a href="#s7">Syntax Deep Dive — Observable</a></li>
+    <li><a href="#s8">Key Difference 1: Eager vs Lazy</a></li>
+    <li><a href="#s9">Key Difference 2: Single Value vs Multiple Values</a></li>
+    <li><a href="#s10">Key Difference 3: Cancellation</a></li>
+    <li><a href="#s11">Key Difference 4: Operators</a></li>
+    <li><a href="#s12">When to Use Promise vs Observable</a></li>
+    <li><a href="#s13">Real-World Angular Examples</a></li>
+    <li><a href="#s14">Interview Questions &amp; Answers</a></li>
+    <li><a href="#s15">Glossary</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<!-- SECTION 1 -->
+<!-- ============================================================ -->
+<section id="s1">
+  <h2><span class="num">01</span> First: What is Asynchronous?</h2>
+
+  <div class="analogy">
+    You're at a restaurant. <strong>Synchronous</strong> = you order food, stand at the counter, wait 20 minutes doing nothing until food is ready. <strong>Asynchronous</strong> = you order food, go back to your table, chat with friends, and the waiter brings the food when it's ready. You didn't waste 20 minutes waiting — you did other things.
+  </div>
+
+  <p><span class="ic">Synchronous</span> = Code runs line by line. Each line waits for the previous line to finish before executing. If one line takes 5 seconds, everything freezes for 5 seconds.</p>
+
+  <p><span class="ic">Asynchronous</span> = Code that takes time (API calls, file reads, timers) runs in the background. Other code continues executing. When the async operation finishes, a callback/handler runs with the result.</p>
+
+  <pre><span style="color:var(--cm)">// Synchronous — BLOCKS everything</span>
+console.log(<span style="color:var(--st)">"Step 1"</span>);           <span style="color:var(--cm)">// runs immediately</span>
+<span style="color:var(--kw)">const</span> data = fetchFromAPI();      <span style="color:var(--cm)">// ⏳ FREEZES for 2 seconds</span>
+console.log(<span style="color:var(--st)">"Step 2"</span>);           <span style="color:var(--cm)">// runs after 2 seconds</span>
+<span style="color:var(--cm)">// Page is frozen — user can't click anything</span>
+
+<span style="color:var(--cm)">// Asynchronous — DOESN'T block</span>
+console.log(<span style="color:var(--st)">"Step 1"</span>);           <span style="color:var(--cm)">// runs immediately</span>
+fetchFromAPI().then(data => {    <span style="color:var(--cm)">// starts fetching in background</span>
+    console.log(<span style="color:var(--st)">"Got data"</span>);     <span style="color:var(--cm)">// runs LATER when data arrives</span>
+});
+console.log(<span style="color:var(--st)">"Step 2"</span>);           <span style="color:var(--cm)">// runs immediately — doesn't wait!</span>
+
+<span style="color:var(--cm)">// Output order: "Step 1" → "Step 2" → "Got data"</span></pre>
+
+  <p>Both <strong>Promise</strong> and <strong>Observable</strong> are tools for handling asynchronous operations. They solve the same problem but in different ways.</p>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 2 -->
+<!-- ============================================================ -->
+<section id="s2">
+  <h2><span class="num">02</span> What is a Callback? (The Old Way)</h2>
+
+  <p>Before Promise and Observable, we used <strong>callbacks</strong> — functions passed as arguments to other functions, to be called when the async operation finishes.</p>
+
+  <pre><span style="color:var(--cm)">// The old callback way</span>
+<span style="color:var(--kw)">function</span> getUser(id, successCallback, errorCallback) {
+    <span style="color:var(--cm)">// Make API call...</span>
+    <span style="color:var(--kw)">if</span> (success) {
+        successCallback(userData);    <span style="color:var(--cm)">// call this if success</span>
+    } <span style="color:var(--kw)">else</span> {
+        errorCallback(<span style="color:var(--st)">"Failed"</span>);     <span style="color:var(--cm)">// call this if error</span>
+    }
+}
+
+<span style="color:var(--cm)">// Using it:</span>
+getUser(<span style="color:var(--nm)">1</span>,
+    (user) => { console.log(user); },       <span style="color:var(--cm)">// success callback</span>
+    (error) => { console.log(error); }       <span style="color:var(--cm)">// error callback</span>
+);</pre>
+
+  <p><span class="ic">Callback</span> = A function you pass to another function, saying "call this when you're done." It's like leaving your phone number with the restaurant: "Call me when my order is ready."</p>
+
+  <p>The problem with callbacks was <strong>"Callback Hell"</strong> — nesting callbacks inside callbacks:</p>
+
+  <pre><span style="color:var(--cm)">// Callback Hell — hard to read, hard to maintain</span>
+getUser(<span style="color:var(--nm)">1</span>, (user) => {
+    getOrders(user.id, (orders) => {
+        getOrderDetails(orders[<span style="color:var(--nm)">0</span>].id, (details) => {
+            getPayment(details.paymentId, (payment) => {
+                console.log(payment);
+                <span style="color:var(--cm)">// 4 levels deep — nightmare to debug!</span>
+            }, (err) => { });
+        }, (err) => { });
+    }, (err) => { });
+}, (err) => { });</pre>
+
+  <p>Promise and Observable were created to solve this nesting problem and make async code cleaner.</p>
+
+  <p><span class="ic">Callback Hell</span> = When callbacks are nested inside callbacks many levels deep, making code hard to read and debug. Also called "Pyramid of Doom" because of the triangular shape.</p>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 3 -->
+<!-- ============================================================ -->
+<section id="s3">
+  <h2><span class="num">03</span> What is a Promise?</h2>
+
+  <div class="analogy">
+    A Promise is like ordering food at a <strong>counter-service restaurant</strong>. You order → they give you a receipt with a token number → you wait → they call your number → you get ONE meal → done. You can't get more food from that same order. One order = one meal.
+  </div>
+
+  <div class="card sky">
+    <div class="card-title">Definition</div>
+    <p>A <strong>Promise</strong> is a JavaScript object that represents the <strong>eventual completion (or failure) of ONE asynchronous operation</strong>. It will produce a single value in the future — either a resolved value (success) or a rejection reason (error).</p>
+  </div>
+
+  <h3>A Promise has 3 states</h3>
+
+  <div class="diagram"><span class="hl">Promise States:</span>
+══════════════════════════════════════════════════════════════
+
+ <span class="tp">Pending</span>    → The operation is still running. No result yet.
+               Like: "Your food is being prepared..."
+
+ <span class="ok">Fulfilled</span>  → The operation completed successfully. You have data.
+               Like: "Your food is ready! Here it is."
+
+ <span class="er">Rejected</span>   → The operation failed. You have an error.
+               Like: "Sorry, we're out of that dish."
+
+ <span class="vl">Important: Once a Promise settles (fulfilled or rejected),</span>
+ <span class="vl">it can NEVER change state again. It's done. Final.</span>
+
+ Pending ──→ Fulfilled  (can't go back to Pending)
+ Pending ──→ Rejected   (can't go back to Pending)
+ Fulfilled ──→ ???       (can't change — it's DONE)
+ Rejected  ──→ ???       (can't change — it's DONE)</div>
+
+  <h3>Basic Promise syntax</h3>
+
+  <pre><span style="color:var(--cm)">// CREATING a Promise</span>
+<span style="color:var(--kw)">const</span> myPromise = <span style="color:var(--kw)">new</span> Promise((resolve, reject) => {
+    <span style="color:var(--cm)">// Some async operation (API call, timer, etc.)</span>
+    <span style="color:var(--kw)">const</span> success = <span style="color:var(--kw)">true</span>;
+
+    <span style="color:var(--kw)">if</span> (success) {
+        resolve(<span style="color:var(--st)">"Here's your data!"</span>);   <span style="color:var(--cm)">// ✅ Success</span>
+    } <span style="color:var(--kw)">else</span> {
+        reject(<span style="color:var(--st)">"Something went wrong"</span>); <span style="color:var(--cm)">// ❌ Error</span>
+    }
+});
+
+<span style="color:var(--cm)">// USING a Promise</span>
+myPromise
+    .then(data => {
+        console.log(data);   <span style="color:var(--cm)">// "Here's your data!" — runs on success</span>
+    })
+    .catch(error => {
+        console.log(error);  <span style="color:var(--cm)">// "Something went wrong" — runs on error</span>
+    });</pre>
+
+  <p><span class="ic">resolve</span> = A function you call when the operation succeeds. Whatever you pass to resolve() becomes the value in .then().</p>
+  <p><span class="ic">reject</span> = A function you call when the operation fails. Whatever you pass to reject() becomes the value in .catch().</p>
+  <p><span class="ic">.then()</span> = "When the promise is fulfilled, run this code."</p>
+  <p><span class="ic">.catch()</span> = "When the promise is rejected, run this code."</p>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 4 -->
+<!-- ============================================================ -->
+<section id="s4">
+  <h2><span class="num">04</span> What is an Observable?</h2>
+
+  <div class="analogy">
+    An Observable is like a <strong>YouTube channel subscription</strong>. You subscribe to a channel → the channel keeps posting videos over time → you receive each new video → you can unsubscribe anytime → the channel eventually might stop posting (complete). One subscription = potentially MANY videos over time.
+  </div>
+
+  <div class="card ember">
+    <div class="card-title">Definition</div>
+    <p>An <strong>Observable</strong> is an object from the RxJS library that represents a <strong>stream of data that can emit multiple values over time</strong>. Unlike a Promise (which delivers one value), an Observable can deliver zero, one, or many values — and you can cancel your subscription at any time.</p>
+  </div>
+
+  <p><span class="ic">RxJS</span> = Reactive Extensions for JavaScript. A library for reactive programming using Observables. Angular uses RxJS heavily. It comes pre-installed with Angular.</p>
+
+  <p><span class="ic">Stream</span> = A flow of data over time. Like water flowing through a pipe — data keeps coming, one piece after another.</p>
+
+  <h3>An Observable has 3 types of notifications</h3>
+
+  <div class="diagram"><span class="hl">Observable Notifications:</span>
+══════════════════════════════════════════════════════════════
+
+ <span class="ok">next</span>      → A new value has been emitted. (Can happen many times)
+              Like: "New video uploaded!"
+
+ <span class="er">error</span>     → Something went wrong. Observable stops.
+              Like: "Channel got deleted — no more videos."
+
+ <span class="tp">complete</span>  → No more values will be emitted. Observable stops.
+              Like: "Channel announced: final video posted, retiring."
+
+ <span class="vl">Important:</span>
+ <span class="vl">next can happen 0, 1, or MANY times</span>
+ <span class="vl">error OR complete can happen ONCE (whichever comes first)</span>
+ <span class="vl">After error or complete — no more next values</span></div>
+
+  <h3>Basic Observable syntax</h3>
+
+  <pre><span style="color:var(--kw)">import</span> { Observable } <span style="color:var(--kw)">from</span> <span style="color:var(--st)">'rxjs'</span>;
+
+<span style="color:var(--cm)">// CREATING an Observable</span>
+<span style="color:var(--kw)">const</span> myObservable = <span style="color:var(--kw)">new</span> Observable(subscriber => {
+    subscriber.next(<span style="color:var(--st)">"First value"</span>);    <span style="color:var(--cm)">// emit value 1</span>
+    subscriber.next(<span style="color:var(--st)">"Second value"</span>);   <span style="color:var(--cm)">// emit value 2</span>
+    subscriber.next(<span style="color:var(--st)">"Third value"</span>);    <span style="color:var(--cm)">// emit value 3</span>
+    subscriber.complete();              <span style="color:var(--cm)">// done — no more values</span>
+});
+
+<span style="color:var(--cm)">// USING an Observable — nothing happens until subscribe()</span>
+myObservable.subscribe({
+    next: (value) => {
+        console.log(value);   <span style="color:var(--cm)">// called 3 times — once per emitted value</span>
+    },
+    error: (err) => {
+        console.log(err);     <span style="color:var(--cm)">// called if something goes wrong</span>
+    },
+    complete: () => {
+        console.log(<span style="color:var(--st)">"Done!"</span>); <span style="color:var(--cm)">// called when observable completes</span>
+    }
+});
+
+<span style="color:var(--cm)">// Output:</span>
+<span style="color:var(--cm)">// "First value"</span>
+<span style="color:var(--cm)">// "Second value"</span>
+<span style="color:var(--cm)">// "Third value"</span>
+<span style="color:var(--cm)">// "Done!"</span></pre>
+
+  <p><span class="ic">subscriber.next()</span> = Emits a value to anyone who subscribed. Can be called many times.</p>
+  <p><span class="ic">subscriber.complete()</span> = Signals that no more values will be emitted.</p>
+  <p><span class="ic">subscriber.error()</span> = Signals that something went wrong. Observable stops.</p>
+  <p><span class="ic">.subscribe()</span> = "Start listening to this Observable and run my callbacks when data arrives." Nothing happens until you subscribe — the Observable is lazy.</p>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 5 -->
+<!-- ============================================================ -->
+<section id="s5">
+  <h2><span class="num">05</span> Promise vs Observable — Side by Side Comparison</h2>
+
+  <table>
+    <thead>
+      <tr><th>Feature</th><th style="color:var(--sky)">Promise</th><th style="color:var(--ember)">Observable</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Values</strong></td><td>Emits ONE value</td><td>Emits MULTIPLE values over time</td></tr>
+      <tr><td><strong>Execution</strong></td><td>Eager — executes immediately when created</td><td>Lazy — executes only when subscribed</td></tr>
+      <tr><td><strong>Cancellation</strong></td><td>❌ Cannot be cancelled</td><td>✅ Can be cancelled (unsubscribe)</td></tr>
+      <tr><td><strong>Operators</strong></td><td>Limited (then, catch, finally)</td><td>Rich (map, filter, retry, debounce, merge, etc.)</td></tr>
+      <tr><td><strong>Built-in?</strong></td><td>✅ Native JavaScript</td><td>❌ Needs RxJS library</td></tr>
+      <tr><td><strong>Used in Angular?</strong></td><td>Can be used, but not preferred</td><td>Default for HttpClient, Forms, Router, etc.</td></tr>
+      <tr><td><strong>async/await</strong></td><td>✅ Works with async/await</td><td>Must convert with .toPromise() or lastValueFrom()</td></tr>
+      <tr><td><strong>Multicast</strong></td><td>❌ Always runs once per .then()</td><td>Can share one execution among many subscribers</td></tr>
+    </tbody>
+  </table>
+
+  <div class="vs-box">
+    <div class="side promise">
+      <div class="side-title">Promise = Food Delivery Order</div>
+      <p>You place ONE order → you get ONE meal → done. You can't get more food from the same order. If the order is placed, you can't cancel it.</p>
+    </div>
+    <div class="side observable">
+      <div class="side-title">Observable = YouTube Subscription</div>
+      <p>You subscribe to a channel → you get MANY videos over time → you can unsubscribe anytime → channel might eventually stop posting (complete).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 6 -->
+<!-- ============================================================ -->
+<section id="s6">
+  <h2><span class="num">06</span> Syntax Deep Dive — Promise</h2>
+
+  <h3>Creating a Promise</h3>
+  <pre><span style="color:var(--cm)">// Way 1: Using constructor</span>
+<span style="color:var(--kw)">const</span> promise = <span style="color:var(--kw)">new</span> Promise((resolve, reject) => {
+    setTimeout(() => {
+        resolve(<span style="color:var(--st)">"Data after 2 seconds"</span>);
+    }, <span style="color:var(--nm)">2000</span>);
+});
+
+<span style="color:var(--cm)">// Way 2: Quick resolved promise</span>
+<span style="color:var(--kw)">const</span> resolved = Promise.resolve(<span style="color:var(--st)">"Instant data"</span>);
+
+<span style="color:var(--cm)">// Way 3: Quick rejected promise</span>
+<span style="color:var(--kw)">const</span> rejected = Promise.reject(<span style="color:var(--st)">"Instant error"</span>);
+
+<span style="color:var(--cm)">// Way 4: Using fetch (returns a Promise automatically)</span>
+<span style="color:var(--kw)">const</span> fetchPromise = fetch(<span style="color:var(--st)">'https://api.example.com/users'</span>);</pre>
+
+  <h3>Consuming a Promise</h3>
+  <pre><span style="color:var(--cm)">// Way 1: .then() and .catch()</span>
+promise
+    .then(data => {
+        console.log(data);            <span style="color:var(--cm)">// success</span>
+        <span style="color:var(--kw)">return</span> data.toUpperCase();     <span style="color:var(--cm)">// can transform and chain</span>
+    })
+    .then(upper => {
+        console.log(upper);           <span style="color:var(--cm)">// chained — receives transformed data</span>
+    })
+    .catch(error => {
+        console.log(error);           <span style="color:var(--cm)">// handles error from ANY step above</span>
+    })
+    .finally(() => {
+        console.log(<span style="color:var(--st)">"Done"</span>);          <span style="color:var(--cm)">// runs always — success or error</span>
+    });
+
+<span style="color:var(--cm)">// Way 2: async/await (cleaner syntax — same thing underneath)</span>
+<span style="color:var(--kw)">async function</span> getData() {
+    <span style="color:var(--kw)">try</span> {
+        <span style="color:var(--kw)">const</span> data = <span style="color:var(--kw)">await</span> promise;     <span style="color:var(--cm)">// waits for promise to resolve</span>
+        console.log(data);            <span style="color:var(--cm)">// success</span>
+        <span style="color:var(--kw)">const</span> upper = data.toUpperCase();
+        console.log(upper);
+    } <span style="color:var(--kw)">catch</span> (error) {
+        console.log(error);           <span style="color:var(--cm)">// handles error</span>
+    } <span style="color:var(--kw)">finally</span> {
+        console.log(<span style="color:var(--st)">"Done"</span>);          <span style="color:var(--cm)">// runs always</span>
+    }
+}</pre>
+
+  <p><span class="ic">async/await</span> = Syntactic sugar that makes asynchronous code look like synchronous code. <code>await</code> pauses the function (not the page) until the Promise resolves. It's built on top of Promises — just cleaner to read.</p>
+  <p><span class="ic">.finally()</span> = Runs after the Promise settles, whether it succeeded or failed. Like a "cleanup" step.</p>
+  <p><span class="ic">Chaining</span> = Connecting multiple .then() calls. The return value of one .then() becomes the input of the next.</p>
+
+  <h3>Multiple Promises</h3>
+  <pre><span style="color:var(--kw)">const</span> p1 = fetch(<span style="color:var(--st)">'/api/users'</span>);
+<span style="color:var(--kw)">const</span> p2 = fetch(<span style="color:var(--st)">'/api/orders'</span>);
+<span style="color:var(--kw)">const</span> p3 = fetch(<span style="color:var(--st)">'/api/products'</span>);
+
+<span style="color:var(--cm)">// Promise.all — wait for ALL to finish</span>
+Promise.all([p1, p2, p3]).then(([users, orders, products]) => {
+    <span style="color:var(--cm)">// All 3 completed — you get all results at once</span>
+    <span style="color:var(--cm)">// If ANY one fails → entire thing fails</span>
+});
+
+<span style="color:var(--cm)">// Promise.race — wait for the FIRST one to finish</span>
+Promise.race([p1, p2, p3]).then(firstResult => {
+    <span style="color:var(--cm)">// Whichever finishes first — you get that result</span>
+});</pre>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 7 -->
+<!-- ============================================================ -->
+<section id="s7">
+  <h2><span class="num">07</span> Syntax Deep Dive — Observable</h2>
+
+  <h3>Creating an Observable</h3>
+  <pre><span style="color:var(--kw)">import</span> { Observable, of, from, interval } <span style="color:var(--kw)">from</span> <span style="color:var(--st)">'rxjs'</span>;
+
+<span style="color:var(--cm)">// Way 1: Using constructor</span>
+<span style="color:var(--kw)">const</span> obs = <span style="color:var(--kw)">new</span> Observable(subscriber => {
+    subscriber.next(<span style="color:var(--nm)">1</span>);
+    subscriber.next(<span style="color:var(--nm)">2</span>);
+    subscriber.next(<span style="color:var(--nm)">3</span>);
+    subscriber.complete();
+});
+
+<span style="color:var(--cm)">// Way 2: of() — create from fixed values</span>
+<span style="color:var(--kw)">const</span> obs2 = of(<span style="color:var(--nm)">1</span>, <span style="color:var(--nm)">2</span>, <span style="color:var(--nm)">3</span>);  <span style="color:var(--cm)">// emits 1, 2, 3 then completes</span>
+
+<span style="color:var(--cm)">// Way 3: from() — create from array or Promise</span>
+<span style="color:var(--kw)">const</span> obs3 = from([<span style="color:var(--nm)">10</span>, <span style="color:var(--nm)">20</span>, <span style="color:var(--nm)">30</span>]);  <span style="color:var(--cm)">// emits 10, 20, 30 then completes</span>
+<span style="color:var(--kw)">const</span> obs4 = from(promise);          <span style="color:var(--cm)">// converts Promise to Observable</span>
+
+<span style="color:var(--cm)">// Way 4: interval() — emits a number every X milliseconds</span>
+<span style="color:var(--kw)">const</span> obs5 = interval(<span style="color:var(--nm)">1000</span>);  <span style="color:var(--cm)">// emits 0, 1, 2, 3... every 1 second (forever!)</span>
+
+<span style="color:var(--cm)">// Way 5: Angular HttpClient (returns Observable automatically)</span>
+<span style="color:var(--kw)">const</span> obs6 = <span style="color:var(--kw)">this</span>.http.get(<span style="color:var(--st)">'/api/users'</span>);</pre>
+
+  <h3>Consuming an Observable</h3>
+  <pre><span style="color:var(--cm)">// Way 1: subscribe with object</span>
+obs.subscribe({
+    next: (value) => console.log(<span style="color:var(--st)">'Value:'</span>, value),
+    error: (err) => console.log(<span style="color:var(--st)">'Error:'</span>, err),
+    complete: () => console.log(<span style="color:var(--st)">'Complete'</span>)
+});
+
+<span style="color:var(--cm)">// Way 2: subscribe with just the next callback (shorthand)</span>
+obs.subscribe(value => console.log(value));
+
+<span style="color:var(--cm)">// Way 3: Using pipe() with operators — transform data</span>
+<span style="color:var(--kw)">import</span> { map, filter } <span style="color:var(--kw)">from</span> <span style="color:var(--st)">'rxjs/operators'</span>;
+
+obs.pipe(
+    filter(value => value > <span style="color:var(--nm)">1</span>),          <span style="color:var(--cm)">// only values greater than 1</span>
+    map(value => value * <span style="color:var(--nm)">10</span>)             <span style="color:var(--cm)">// multiply each by 10</span>
+).subscribe(result => {
+    console.log(result);                <span style="color:var(--cm)">// 20, 30 (1 was filtered out)</span>
+});</pre>
+
+  <p><span class="ic">pipe()</span> = A method that lets you chain operators together. Data flows through each operator like water through a pipe — each operator transforms it before passing it to the next.</p>
+  <p><span class="ic">Operators</span> = Functions that transform, filter, or combine Observable data. Like adding filters to a water pipe — map changes the data, filter removes some, retry tries again on failure, etc.</p>
+
+  <h3>Unsubscribing (cancellation)</h3>
+  <pre><span style="color:var(--cm)">// subscribe() returns a Subscription object</span>
+<span style="color:var(--kw)">const</span> subscription = interval(<span style="color:var(--nm)">1000</span>).subscribe(count => {
+    console.log(count);  <span style="color:var(--cm)">// 0, 1, 2, 3...</span>
+});
+
+<span style="color:var(--cm)">// After 5 seconds — CANCEL the subscription</span>
+setTimeout(() => {
+    subscription.unsubscribe();  <span style="color:var(--cm)">// Stops! No more values emitted.</span>
+    console.log(<span style="color:var(--st)">"Unsubscribed!"</span>);
+}, <span style="color:var(--nm)">5000</span>);</pre>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 8 -->
+<!-- ============================================================ -->
+<section id="s8">
+  <h2><span class="num">08</span> Key Difference 1: Eager vs Lazy</h2>
+
+  <div class="vs-box">
+    <div class="side promise">
+      <div class="side-title">Promise — EAGER</div>
+      <p>Executes immediately when created. Even before .then() is called.</p>
+    </div>
+    <div class="side observable">
+      <div class="side-title">Observable — LAZY</div>
+      <p>Does NOTHING until .subscribe() is called. No subscribe = no execution.</p>
+    </div>
+  </div>
+
+  <pre><span style="color:var(--cm)">// ─── PROMISE: Eager ───</span>
+<span style="color:var(--kw)">const</span> promise = <span style="color:var(--kw)">new</span> Promise((resolve) => {
+    console.log(<span style="color:var(--st)">"Promise: API call started!"</span>);  <span style="color:var(--cm)">// ← runs IMMEDIATELY</span>
+    resolve(<span style="color:var(--st)">"data"</span>);
+});
+<span style="color:var(--cm)">// Output: "Promise: API call started!"</span>
+<span style="color:var(--cm)">// The code inside ran even though we haven't called .then() yet!</span>
+
+
+<span style="color:var(--cm)">// ─── OBSERVABLE: Lazy ───</span>
+<span style="color:var(--kw)">const</span> obs = <span style="color:var(--kw)">new</span> Observable((subscriber) => {
+    console.log(<span style="color:var(--st)">"Observable: API call started!"</span>);  <span style="color:var(--cm)">// ← does NOT run yet</span>
+    subscriber.next(<span style="color:var(--st)">"data"</span>);
+});
+<span style="color:var(--cm)">// Output: (nothing — no one has subscribed yet!)</span>
+
+obs.subscribe(data => console.log(data));
+<span style="color:var(--cm)">// NOW it runs: "Observable: API call started!"</span>
+<span style="color:var(--cm)">// Then: "data"</span></pre>
+
+  <p><span class="ic">Eager</span> = Does the work right away, whether you need the result or not. Like a chef who starts cooking the moment you walk in, even before you order.</p>
+  <p><span class="ic">Lazy</span> = Does the work only when asked. Like a chef who waits for your order before cooking.</p>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 9 -->
+<!-- ============================================================ -->
+<section id="s9">
+  <h2><span class="num">09</span> Key Difference 2: Single Value vs Multiple Values</h2>
+
+  <pre><span style="color:var(--cm)">// ─── PROMISE: One value only ───</span>
+<span style="color:var(--kw)">const</span> promise = <span style="color:var(--kw)">new</span> Promise((resolve) => {
+    resolve(<span style="color:var(--st)">"First"</span>);    <span style="color:var(--cm)">// ✅ This is delivered</span>
+    resolve(<span style="color:var(--st)">"Second"</span>);   <span style="color:var(--cm)">// ❌ IGNORED — Promise already settled</span>
+    resolve(<span style="color:var(--st)">"Third"</span>);    <span style="color:var(--cm)">// ❌ IGNORED</span>
+});
+
+promise.then(value => console.log(value));
+<span style="color:var(--cm)">// Output: "First" (only one value — ever)</span>
+
+
+<span style="color:var(--cm)">// ─── OBSERVABLE: Multiple values ───</span>
+<span style="color:var(--kw)">const</span> obs = <span style="color:var(--kw)">new</span> Observable((subscriber) => {
+    subscriber.next(<span style="color:var(--st)">"First"</span>);    <span style="color:var(--cm)">// ✅ Delivered</span>
+    subscriber.next(<span style="color:var(--st)">"Second"</span>);   <span style="color:var(--cm)">// ✅ Delivered</span>
+    subscriber.next(<span style="color:var(--st)">"Third"</span>);    <span style="color:var(--cm)">// ✅ Delivered</span>
+    subscriber.complete();
+});
+
+obs.subscribe(value => console.log(value));
+<span style="color:var(--cm)">// Output: "First"</span>
+<span style="color:var(--cm)">// Output: "Second"</span>
+<span style="color:var(--cm)">// Output: "Third"</span></pre>
+
+  <h3>Real-world example of multiple values</h3>
+  <pre><span style="color:var(--kw)">import</span> { interval } <span style="color:var(--kw)">from</span> <span style="color:var(--st)">'rxjs'</span>;
+<span style="color:var(--kw)">import</span> { take } <span style="color:var(--kw)">from</span> <span style="color:var(--st)">'rxjs/operators'</span>;
+
+<span style="color:var(--cm)">// Emits a value every 1 second, 5 times</span>
+interval(<span style="color:var(--nm)">1000</span>).pipe(
+    take(<span style="color:var(--nm)">5</span>)    <span style="color:var(--cm)">// take only first 5 values</span>
+).subscribe(count => {
+    console.log(<span style="color:var(--st)">`Tick: </span>${count}<span style="color:var(--st)">`</span>);
+});
+
+<span style="color:var(--cm)">// Output (over 5 seconds):</span>
+<span style="color:var(--cm)">// Tick: 0  (at 1 second)</span>
+<span style="color:var(--cm)">// Tick: 1  (at 2 seconds)</span>
+<span style="color:var(--cm)">// Tick: 2  (at 3 seconds)</span>
+<span style="color:var(--cm)">// Tick: 3  (at 4 seconds)</span>
+<span style="color:var(--cm)">// Tick: 4  (at 5 seconds)</span>
+
+<span style="color:var(--cm)">// Promise CAN'T do this — it can only deliver ONE value</span></pre>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 10 -->
+<!-- ============================================================ -->
+<section id="s10">
+  <h2><span class="num">10</span> Key Difference 3: Cancellation</h2>
+
+  <pre><span style="color:var(--cm)">// ─── PROMISE: Cannot cancel ───</span>
+<span style="color:var(--kw)">const</span> promise = fetch(<span style="color:var(--st)">'/api/huge-report'</span>);  <span style="color:var(--cm)">// started — can't stop it!</span>
+promise.then(data => {
+    <span style="color:var(--cm)">// Even if user navigated away, this callback might still run</span>
+    <span style="color:var(--cm)">// Wasting memory and bandwidth</span>
+});
+<span style="color:var(--cm)">// No way to cancel! Once started, it runs to completion.</span>
+
+
+<span style="color:var(--cm)">// ─── OBSERVABLE: Can cancel anytime ───</span>
+<span style="color:var(--kw)">const</span> subscription = <span style="color:var(--kw)">this</span>.http.get(<span style="color:var(--st)">'/api/huge-report'</span>).subscribe(data => {
+    <span style="color:var(--cm)">// Process data</span>
+});
+
+<span style="color:var(--cm)">// User clicks "Cancel" or navigates away:</span>
+subscription.unsubscribe();
+<span style="color:var(--cm)">// ✅ Request is cancelled!</span>
+<span style="color:var(--cm)">// ✅ No callback runs</span>
+<span style="color:var(--cm)">// ✅ No wasted bandwidth or memory</span></pre>
+
+  <h3>Angular real-world cancellation</h3>
+  <pre><span style="color:var(--kw)">export class</span> <span style="color:var(--tp)">UserListComponent</span> <span style="color:var(--kw)">implements</span> OnInit, OnDestroy {
+    <span style="color:var(--kw)">private</span> subscription: Subscription;
+
+    ngOnInit() {
+        <span style="color:var(--cm)">// Start listening for data</span>
+        <span style="color:var(--kw)">this</span>.subscription = <span style="color:var(--kw)">this</span>.http.get(<span style="color:var(--st)">'/api/users'</span>).subscribe(data => {
+            <span style="color:var(--kw)">this</span>.users = data;
+        });
+    }
+
+    ngOnDestroy() {
+        <span style="color:var(--cm)">// Component is being removed from the page</span>
+        <span style="color:var(--cm)">// Cancel the subscription to prevent memory leaks</span>
+        <span style="color:var(--kw)">this</span>.subscription.unsubscribe();  <span style="color:var(--cm)">// ✅ Clean up!</span>
+    }
+}</pre>
+
+  <p><span class="ic">Memory Leak</span> = When your application keeps using memory that it no longer needs but doesn't release. Like leaving all the lights on in rooms you've already left. Over time, memory usage grows until the app slows down or crashes.</p>
+  <p><span class="ic">ngOnDestroy</span> = An Angular lifecycle hook that runs when a component is about to be removed from the page. The perfect place to unsubscribe.</p>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 11 -->
+<!-- ============================================================ -->
+<section id="s11">
+  <h2><span class="num">11</span> Key Difference 4: Operators</h2>
+
+  <p>Observables have a powerful feature that Promises don't — <strong>operators</strong>. These are functions that transform, filter, combine, or control the data stream.</p>
+
+  <pre><span style="color:var(--kw)">import</span> { map, filter, retry, debounceTime, switchMap, catchError } <span style="color:var(--kw)">from</span> <span style="color:var(--st)">'rxjs/operators'</span>;
+<span style="color:var(--kw)">import</span> { of } <span style="color:var(--kw)">from</span> <span style="color:var(--st)">'rxjs'</span>;
+
+<span style="color:var(--cm)">// ─── map: Transform each value ───</span>
+of(<span style="color:var(--nm)">1</span>, <span style="color:var(--nm)">2</span>, <span style="color:var(--nm)">3</span>).pipe(
+    map(x => x * <span style="color:var(--nm)">10</span>)
+).subscribe(x => console.log(x));   <span style="color:var(--cm)">// 10, 20, 30</span>
+
+<span style="color:var(--cm)">// ─── filter: Keep only matching values ───</span>
+of(<span style="color:var(--nm)">1</span>, <span style="color:var(--nm)">2</span>, <span style="color:var(--nm)">3</span>, <span style="color:var(--nm)">4</span>, <span style="color:var(--nm)">5</span>).pipe(
+    filter(x => x > <span style="color:var(--nm)">3</span>)
+).subscribe(x => console.log(x));   <span style="color:var(--cm)">// 4, 5</span>
+
+<span style="color:var(--cm)">// ─── retry: Retry on failure ───</span>
+<span style="color:var(--kw)">this</span>.http.get(<span style="color:var(--st)">'/api/data'</span>).pipe(
+    retry(<span style="color:var(--nm)">3</span>),                          <span style="color:var(--cm)">// if fails, retry 3 more times</span>
+    catchError(err => of([]))         <span style="color:var(--cm)">// if still fails, return empty array</span>
+).subscribe(data => console.log(data));
+
+<span style="color:var(--cm)">// ─── debounceTime: Wait before emitting (search box) ───</span>
+<span style="color:var(--kw)">this</span>.searchInput.valueChanges.pipe(
+    debounceTime(<span style="color:var(--nm)">300</span>),                 <span style="color:var(--cm)">// wait 300ms after user stops typing</span>
+    switchMap(query =>                <span style="color:var(--cm)">// cancel previous search, start new</span>
+        <span style="color:var(--kw)">this</span>.http.get(<span style="color:var(--st)">`/api/search?q=</span>${query}<span style="color:var(--st)">`</span>))
+).subscribe(results => {
+    <span style="color:var(--kw)">this</span>.searchResults = results;
+});</pre>
+
+  <p><span class="ic">map</span> = Transforms each value. Like a translator converting English to Hindi — same message, different form.</p>
+  <p><span class="ic">filter</span> = Removes values that don't match a condition. Like a bouncer at a club — only lets certain people through.</p>
+  <p><span class="ic">retry</span> = If the Observable errors, start over from the beginning. Like pressing "Refresh" automatically.</p>
+  <p><span class="ic">debounceTime</span> = Waits for a pause in emissions before passing the latest value through. Perfect for search boxes — doesn't send API call on every keystroke, waits until user stops typing.</p>
+  <p><span class="ic">switchMap</span> = Cancels the previous inner Observable and switches to a new one. Like changing TV channels — the old channel stops and the new one plays.</p>
+  <p><span class="ic">catchError</span> = Catches errors and lets you provide a fallback value instead of crashing.</p>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 12 -->
+<!-- ============================================================ -->
+<section id="s12">
+  <h2><span class="num">12</span> When to Use Promise vs Observable</h2>
+
+  <div class="card sky">
+    <div class="card-title">Use Promise when:</div>
+    <p>✅ You need a <strong>single</strong> async result (one API call, one file read)</p>
+    <p>✅ You want to use <strong>async/await</strong> syntax for cleaner code</p>
+    <p>✅ You're working <strong>outside Angular</strong> (plain JavaScript, Node.js)</p>
+    <p>✅ You don't need cancellation or operators</p>
+    <p>✅ Simple one-time operations (login, submit form, fetch config)</p>
+  </div>
+
+  <div class="card ember">
+    <div class="card-title">Use Observable when:</div>
+    <p>✅ You're working in <strong>Angular</strong> (HttpClient returns Observable by default)</p>
+    <p>✅ You need to handle <strong>multiple values over time</strong> (real-time data, WebSockets, events)</p>
+    <p>✅ You need <strong>cancellation</strong> (user navigates away, component destroyed)</p>
+    <p>✅ You need <strong>operators</strong> (debounce, retry, map, filter, combine streams)</p>
+    <p>✅ <strong>Event streams</strong> (mouse clicks, keyboard input, form value changes)</p>
+    <p>✅ <strong>Real-time data</strong> (live chat, stock prices, notifications)</p>
+  </div>
+
+  <div class="diagram"><span class="hl">Decision Flowchart:</span>
+══════════════════════════════════════════════════════════════
+
+Are you working in Angular?
+├─ YES → <span class="ok">Use Observable</span> (Angular is built around it)
+│
+Do you need multiple values over time?
+├─ YES → <span class="ok">Use Observable</span> (Promise can't do this)
+│
+Do you need to cancel the operation?
+├─ YES → <span class="ok">Use Observable</span> (Promise can't cancel)
+│
+Do you need operators (retry, debounce, map)?
+├─ YES → <span class="ok">Use Observable</span>
+│
+Is it a simple one-time async operation?
+├─ YES → <span class="tp">Either works — Promise is simpler</span>
+│
+Are you using async/await?
+├─ YES → <span class="tp">Promise</span> (native async/await support)
+
+══════════════════════════════════════════════════════════════</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 13 -->
+<!-- ============================================================ -->
+<section id="s13">
+  <h2><span class="num">13</span> Real-World Angular Examples</h2>
+
+  <h3>HTTP call using Observable (Angular's default)</h3>
+  <pre><span style="color:var(--cm)">// service</span>
+<span style="color:var(--kw)">@Injectable</span>({ providedIn: <span style="color:var(--st)">'root'</span> })
+<span style="color:var(--kw)">export class</span> <span style="color:var(--tp)">UserService</span> {
+    <span style="color:var(--kw)">constructor</span>(<span style="color:var(--kw)">private</span> http: HttpClient) {}
+
+    getUsers(): Observable&lt;User[]&gt; {
+        <span style="color:var(--kw)">return this</span>.http.get&lt;User[]&gt;(<span style="color:var(--st)">'/api/users'</span>);
+        <span style="color:var(--cm)">// Returns Observable — no request sent yet</span>
+    }
+}
+
+<span style="color:var(--cm)">// component</span>
+<span style="color:var(--kw)">export class</span> <span style="color:var(--tp)">UserListComponent</span> <span style="color:var(--kw)">implements</span> OnInit {
+    users: User[] = [];
+
+    <span style="color:var(--kw)">constructor</span>(<span style="color:var(--kw)">private</span> userService: UserService) {}
+
+    ngOnInit() {
+        <span style="color:var(--kw)">this</span>.userService.getUsers().subscribe({
+            next: (data) => {
+                <span style="color:var(--kw)">this</span>.users = data;                   <span style="color:var(--cm)">// ✅ success</span>
+            },
+            error: (err) => {
+                console.log(<span style="color:var(--st)">'Failed:'</span>, err.message); <span style="color:var(--cm)">// ❌ error</span>
+            }
+        });
+    }
+}</pre>
+
+  <h3>Same HTTP call converted to Promise (if you prefer async/await)</h3>
+  <pre><span style="color:var(--kw)">import</span> { lastValueFrom } <span style="color:var(--kw)">from</span> <span style="color:var(--st)">'rxjs'</span>;
+
+<span style="color:var(--kw)">export class</span> <span style="color:var(--tp)">UserListComponent</span> <span style="color:var(--kw)">implements</span> OnInit {
+    users: User[] = [];
+
+    <span style="color:var(--kw)">constructor</span>(<span style="color:var(--kw)">private</span> userService: UserService) {}
+
+    <span style="color:var(--kw)">async</span> ngOnInit() {
+        <span style="color:var(--kw)">try</span> {
+            <span style="color:var(--cm)">// Convert Observable to Promise using lastValueFrom</span>
+            <span style="color:var(--kw)">this</span>.users = <span style="color:var(--kw)">await</span> lastValueFrom(
+                <span style="color:var(--kw)">this</span>.userService.getUsers()
+            );
+        } <span style="color:var(--kw)">catch</span> (err) {
+            console.log(<span style="color:var(--st)">'Failed:'</span>, err.message);
+        }
+    }
+}</pre>
+
+  <h3>Search box with debounce (Observable shines here)</h3>
+  <pre><span style="color:var(--kw)">export class</span> <span style="color:var(--tp)">SearchComponent</span> <span style="color:var(--kw)">implements</span> OnInit, OnDestroy {
+    searchControl = <span style="color:var(--kw)">new</span> FormControl(<span style="color:var(--st)">''</span>);
+    results: Product[] = [];
+    <span style="color:var(--kw)">private</span> subscription: Subscription;
+
+    <span style="color:var(--kw)">constructor</span>(<span style="color:var(--kw)">private</span> http: HttpClient) {}
+
+    ngOnInit() {
+        <span style="color:var(--kw)">this</span>.subscription = <span style="color:var(--kw)">this</span>.searchControl.valueChanges
+            .pipe(
+                debounceTime(<span style="color:var(--nm)">300</span>),     <span style="color:var(--cm)">// wait 300ms after typing stops</span>
+                distinctUntilChanged(), <span style="color:var(--cm)">// only if value actually changed</span>
+                filter(q => q.length > <span style="color:var(--nm)">2</span>),  <span style="color:var(--cm)">// only if 3+ characters</span>
+                switchMap(query =>      <span style="color:var(--cm)">// cancel previous, start new search</span>
+                    <span style="color:var(--kw)">this</span>.http.get&lt;Product[]&gt;(<span style="color:var(--st)">`/api/search?q=</span>${query}<span style="color:var(--st)">`</span>)
+                )
+            )
+            .subscribe(results => {
+                <span style="color:var(--kw)">this</span>.results = results;
+            });
+    }
+
+    ngOnDestroy() {
+        <span style="color:var(--kw)">this</span>.subscription.unsubscribe();  <span style="color:var(--cm)">// clean up</span>
+    }
+}</pre>
+
+  <p><span class="ic">distinctUntilChanged</span> = Only passes a value through if it's different from the previous value. Prevents duplicate API calls when the same text is typed.</p>
+
+  <div class="diagram"><span class="hl">What happens when user types "laptop":</span>
+══════════════════════════════════════════════════════════════
+
+User types: l → la → lap → lapt → lapto → laptop
+
+<span class="tp">Without debounce + switchMap:</span>
+  "l"       → API call 1 sent
+  "la"      → API call 2 sent
+  "lap"     → API call 3 sent
+  "lapt"    → API call 4 sent
+  "lapto"   → API call 5 sent
+  "laptop"  → API call 6 sent
+  <span class="er">6 API calls! Wasted bandwidth. Results might arrive out of order.</span>
+
+<span class="ok">With debounce(300) + switchMap:</span>
+  "l"       → waits 300ms...
+  "la"      → timer resets, waits 300ms...
+  "lap"     → timer resets, waits 300ms...
+  "lapt"    → timer resets, waits 300ms...
+  "lapto"   → timer resets, waits 300ms...
+  "laptop"  → timer resets, waits 300ms... ✅ 300ms passed!
+              → API call sent for "laptop"
+  <span class="ok">1 API call! Clean, efficient, correct results.</span>
+
+  <span class="vl">Promise CANNOT do this. You'd need to write complex</span>
+  <span class="vl">timer and cancellation logic manually.</span>
+
+══════════════════════════════════════════════════════════════</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 14 -->
+<!-- ============================================================ -->
+<section id="s14">
+  <h2><span class="num">14</span> Interview Questions &amp; Answers</h2>
+
+  <div class="interview">
+    <p><strong>Q1: What is the main difference between Promise and Observable?</strong></p>
+    <p><strong>Answer:</strong> A Promise handles a single asynchronous value and is eager — it executes immediately when created. An Observable can handle multiple values over time and is lazy — it only executes when subscribed to. Additionally, Observables support cancellation via unsubscribe() and provide powerful operators like map, filter, debounceTime, and retry for transforming data streams, which Promises don't have.</p>
+  </div>
+
+  <div class="interview">
+    <p><strong>Q2: Can you cancel a Promise? Can you cancel an Observable?</strong></p>
+    <p><strong>Answer:</strong> No, once a Promise is created, it runs to completion — there's no built-in way to cancel it. An Observable can be cancelled at any time by calling .unsubscribe() on the subscription. This is important in Angular — when a component is destroyed, you should unsubscribe from any active subscriptions to prevent memory leaks.</p>
+  </div>
+
+  <div class="interview">
+    <p><strong>Q3: What does "lazy" mean in the context of Observable?</strong></p>
+    <p><strong>Answer:</strong> Lazy means the Observable does nothing until someone subscribes to it. The code inside the Observable constructor doesn't execute until .subscribe() is called. If no one subscribes, no work is done — no API call is made, no computation runs. This is different from Promises, which start executing immediately (eager) when created.</p>
+  </div>
+
+  <div class="interview">
+    <p><strong>Q4: Why does Angular's HttpClient return Observable instead of Promise?</strong></p>
+    <p><strong>Answer:</strong> Angular chose Observable because it provides cancellation (important when components are destroyed), supports operators like retry and debounceTime for transforming API responses, can be used with the async pipe in templates which automatically handles subscription and unsubscription, and fits well with Angular's reactive programming model where everything is treated as a stream of data.</p>
+  </div>
+
+  <div class="interview">
+    <p><strong>Q5: How do you convert an Observable to a Promise and vice versa?</strong></p>
+    <p><strong>Answer:</strong> To convert Observable to Promise, use <code class="ic">lastValueFrom(observable)</code> from RxJS (the older <code class="ic">.toPromise()</code> is deprecated). To convert Promise to Observable, use <code class="ic">from(promise)</code> from RxJS. Example: <code class="ic">const data = await lastValueFrom(this.http.get('/api/users'));</code></p>
+  </div>
+
+  <div class="interview">
+    <p><strong>Q6: What is the async pipe in Angular and how does it relate to Observables?</strong></p>
+    <p><strong>Answer:</strong> The async pipe is a built-in Angular template pipe that subscribes to an Observable automatically, displays the emitted values in the template, and unsubscribes automatically when the component is destroyed. It eliminates the need for manual subscribe/unsubscribe in the component. Example: <code class="ic">{{ users$ | async }}</code> where users$ is an Observable.</p>
+  </div>
+
+  <div class="interview">
+    <p><strong>Q7: What are some commonly used RxJS operators? When would you use them?</strong></p>
+    <p><strong>Answer:</strong> <code class="ic">map</code> — transforms each emitted value (like Array.map). <code class="ic">filter</code> — emits only values that pass a condition. <code class="ic">debounceTime</code> — waits for a pause before emitting, used in search inputs. <code class="ic">switchMap</code> — cancels previous inner Observable and switches to new one, used for search APIs. <code class="ic">retry</code> — retries the Observable on error. <code class="ic">catchError</code> — handles errors and provides a fallback. <code class="ic">takeUntil</code> — automatically unsubscribes when a signal Observable emits. <code class="ic">distinctUntilChanged</code> — only emits when the current value is different from the last.</p>
+  </div>
+
+  <div class="interview">
+    <p><strong>Q8: What is a memory leak in the context of Observables, and how do you prevent it?</strong></p>
+    <p><strong>Answer:</strong> A memory leak happens when you subscribe to an Observable but never unsubscribe. The subscription stays active even after the component is destroyed, consuming memory and potentially executing code on a dead component. Prevention methods: call <code class="ic">unsubscribe()</code> in ngOnDestroy, use the <code class="ic">async</code> pipe (auto-unsubscribes), use <code class="ic">takeUntil</code> operator with a destroy$ subject, or use <code class="ic">take(1)</code> for one-time subscriptions. Note: Angular's HttpClient Observables complete automatically after one response, so they're less prone to leaks — but it's still good practice to unsubscribe.</p>
+  </div>
+
+  <div class="interview">
+    <p><strong>Q9: What is the difference between switchMap, mergeMap, and concatMap?</strong></p>
+    <p><strong>Answer:</strong> All three map a value to an inner Observable, but they handle concurrency differently. <code class="ic">switchMap</code> cancels the previous inner Observable when a new value arrives — best for search (cancel old search when new query comes). <code class="ic">mergeMap</code> runs all inner Observables concurrently — best when you want all results regardless of order. <code class="ic">concatMap</code> waits for the previous inner Observable to complete before starting the next — best when order matters (sequential processing).</p>
+  </div>
+
+  <div class="interview">
+    <p><strong>Q10: Can an Observable emit values after it completes or errors?</strong></p>
+    <p><strong>Answer:</strong> No. Once an Observable calls complete() or error(), it's done permanently. No more next() values will be emitted. It's similar to how a Promise can only settle once — fulfilled or rejected. After completion, any further calls to next() are simply ignored.</p>
+  </div>
+
+  <div class="interview">
+    <p><strong>Q11: What is a Subject in RxJS? How is it different from an Observable?</strong></p>
+    <p><strong>Answer:</strong> A regular Observable is unicast — each subscriber gets its own independent execution. A Subject is both an Observable AND an Observer — it can emit values using .next() and also be subscribed to. It's multicast — all subscribers share the same execution and receive the same values. Common types: <code class="ic">Subject</code>, <code class="ic">BehaviorSubject</code> (holds current value), <code class="ic">ReplaySubject</code> (replays past values to new subscribers), and <code class="ic">AsyncSubject</code> (only emits the last value on complete).</p>
+  </div>
+
+  <div class="interview">
+    <p><strong>Q12: What is the difference between hot and cold Observables?</strong></p>
+    <p><strong>Answer:</strong> A cold Observable creates a new execution for each subscriber — like a YouTube video that starts from the beginning for each viewer. An HTTP request Observable is cold. A hot Observable shares one execution among all subscribers — like a live TV broadcast where everyone sees the same thing at the same time. A Subject is hot. DOM events (clicks, mousemove) are hot.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 15 -->
+<!-- ============================================================ -->
+<section id="s15">
+  <h2><span class="num">15</span> Glossary</h2>
+
+  <table>
+    <thead>
+      <tr><th>Term</th><th>Simple Explanation</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Asynchronous</td><td>Code that runs in the background without blocking — other code continues executing while waiting for the result.</td></tr>
+      <tr><td>Synchronous</td><td>Code that runs line by line — each line waits for the previous one to finish before executing.</td></tr>
+      <tr><td>Callback</td><td>A function you pass to another function, saying "call this when you're done." The old way of handling async code.</td></tr>
+      <tr><td>Callback Hell</td><td>Deeply nested callbacks that make code hard to read and maintain. Also called "Pyramid of Doom."</td></tr>
+      <tr><td>Promise</td><td>A JavaScript object representing one future value — either success (resolved) or failure (rejected).</td></tr>
+      <tr><td>Observable</td><td>An RxJS object representing a stream of future values — can emit zero, one, or many values over time.</td></tr>
+      <tr><td>RxJS</td><td>Reactive Extensions for JavaScript — the library that provides Observable, operators, and reactive programming tools.</td></tr>
+      <tr><td>Subscribe</td><td>Telling an Observable "I want to listen to your values." Nothing happens until you subscribe.</td></tr>
+      <tr><td>Unsubscribe</td><td>Telling an Observable "Stop sending me values." Cancels the subscription and frees resources.</td></tr>
+      <tr><td>Eager</td><td>Executes immediately when created, whether or not anyone needs the result. Promises are eager.</td></tr>
+      <tr><td>Lazy</td><td>Only executes when explicitly asked (subscribed). Observables are lazy.</td></tr>
+      <tr><td>Emit</td><td>When an Observable sends a value to its subscribers. Like a radio station broadcasting a signal.</td></tr>
+      <tr><td>Stream</td><td>A flow of data over time — values arriving one after another, like water through a pipe.</td></tr>
+      <tr><td>Operator</td><td>A function that transforms Observable data — map, filter, retry, debounce, etc.</td></tr>
+      <tr><td>pipe()</td><td>A method to chain operators together. Data flows through each operator in sequence.</td></tr>
+      <tr><td>map</td><td>Transforms each value. Input → transformation → output. Like multiplying each number by 10.</td></tr>
+      <tr><td>filter</td><td>Removes values that don't match a condition. Like a sieve that only lets certain things through.</td></tr>
+      <tr><td>debounceTime</td><td>Waits for a pause before emitting. Used in search boxes to avoid sending an API call on every keystroke.</td></tr>
+      <tr><td>switchMap</td><td>Cancels the previous operation and starts a new one. Like changing TV channels — old channel stops.</td></tr>
+      <tr><td>retry</td><td>If the Observable fails, automatically try again a specified number of times.</td></tr>
+      <tr><td>catchError</td><td>Catches errors and lets you return a fallback value instead of crashing.</td></tr>
+      <tr><td>Subject</td><td>Both an Observable and an Observer — can emit values and be subscribed to. Multicast to all subscribers.</td></tr>
+      <tr><td>BehaviorSubject</td><td>A Subject that remembers its latest value and gives it to new subscribers immediately.</td></tr>
+      <tr><td>async pipe</td><td>Angular template pipe that auto-subscribes, displays values, and auto-unsubscribes on component destroy.</td></tr>
+      <tr><td>Memory Leak</td><td>Using memory that's no longer needed but not releasing it. Caused by forgetting to unsubscribe.</td></tr>
+      <tr><td>Cold Observable</td><td>Creates a new execution for each subscriber. Like a YouTube video — starts fresh for each viewer.</td></tr>
+      <tr><td>Hot Observable</td><td>Shares one execution among all subscribers. Like live TV — everyone sees the same broadcast.</td></tr>
+      <tr><td>Unicast</td><td>One execution per subscriber — each gets their own independent data. Cold Observables are unicast.</td></tr>
+      <tr><td>Multicast</td><td>One execution shared by all subscribers — everyone gets the same data. Subjects are multicast.</td></tr>
+      <tr><td>async/await</td><td>Modern syntax for Promises that makes async code look synchronous. Cleaner than .then() chains.</td></tr>
+      <tr><td>lastValueFrom</td><td>RxJS function that converts an Observable to a Promise. Returns the last emitted value.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="key">
+    <strong>Final Summary:</strong> Promise = one value, eager, not cancellable, native JavaScript. Observable = multiple values, lazy, cancellable, rich operators, from RxJS. In Angular, Observable is the standard because HttpClient, Forms, Router, and real-time features all use it. Use Promise when you need simple one-shot async operations or want async/await syntax.
+  </div>
+</section>
+
+</div>
+</body>
+</html>

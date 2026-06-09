@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kotasai Ande — Full-Stack Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#07060b;--bg2:#0e0c15;--surface:#13111c;--surface2:#1a1726;
+  --glass:rgba(19,17,28,0.6);--glass2:rgba(26,23,38,0.5);
+  --text:#e8e4f0;--text2:#a09bb2;--text3:#6b6580;
+  --accent:#6c5ce7;--accent2:#a78bfa;--accent3:#c4b5fd;
+  --cyan:#22d3ee;--teal:#2dd4bf;--pink:#f472b6;--orange:#fb923c;--green:#4ade80;
+  --grad1:linear-gradient(135deg,#6c5ce7,#a78bfa,#22d3ee);
+  --grad2:linear-gradient(135deg,#f472b6,#fb923c);
+  --grad3:linear-gradient(135deg,#2dd4bf,#22d3ee);
+  --radius:16px;--radius-sm:10px;
+  --font-display:'Syne',sans-serif;
+  --font-body:'Outfit',sans-serif;
+  --font-mono:'Space Mono',monospace;
+  --transition:cubic-bezier(0.22,1,0.36,1);
+}
+.light{
+  --bg:#f5f3f7;--bg2:#ede9f3;--surface:#ffffff;--surface2:#f0ecf5;
+  --glass:rgba(255,255,255,0.7);--glass2:rgba(240,236,245,0.6);
+  --text:#1a1726;--text2:#4a4560;--text3:#8a85a0;
+  --accent:#6c5ce7;--accent2:#7c6cf0;--accent3:#5a4bd6;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:var(--font-body);background:var(--bg);color:var(--text);
+  overflow-x:hidden;transition:background 0.5s,color 0.5s;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--accent);color:#fff}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+
+/* ── NAVBAR ── */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;
+  backdrop-filter:blur(20px);background:var(--glass);
+  border-bottom:1px solid rgba(108,92,231,0.1);
+  transition:all 0.4s var(--transition);
+}
+.nav.scrolled{padding:0.6rem 2rem;box-shadow:0 4px 30px rgba(0,0,0,0.3)}
+.nav-logo{font-family:var(--font-display);font-weight:800;font-size:1.4rem;
+  background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:-0.5px;cursor:pointer}
+.nav-links{display:flex;gap:2rem;align-items:center}
+.nav-links a{color:var(--text2);text-decoration:none;font-size:0.85rem;font-weight:500;
+  letter-spacing:0.5px;text-transform:uppercase;position:relative;transition:color 0.3s}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;
+  background:var(--grad1);transition:width 0.4s var(--transition)}
+.nav-links a:hover{color:var(--text)}
+.nav-links a:hover::after{width:100%}
+.theme-toggle{
+  width:42px;height:42px;border-radius:50%;border:1px solid rgba(108,92,231,0.3);
+  background:var(--glass2);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;transition:all 0.4s;color:var(--text)
+}
+.theme-toggle:hover{border-color:var(--accent);transform:rotate(30deg);background:var(--accent);color:#fff}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:8px}
+.hamburger span{width:24px;height:2px;background:var(--text);transition:all 0.3s;border-radius:2px}
+.mobile-menu{
+  display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:999;
+  background:var(--bg);flex-direction:column;align-items:center;justify-content:center;gap:2rem;
+}
+.mobile-menu.open{display:flex}
+.mobile-menu a{color:var(--text);text-decoration:none;font-family:var(--font-display);
+  font-size:1.8rem;font-weight:700;opacity:0;transform:translateY(20px);transition:all 0.4s}
+.mobile-menu.open a{opacity:1;transform:translateY(0)}
+.mobile-close{position:absolute;top:1.5rem;right:2rem;font-size:2rem;color:var(--text);
+  background:none;border:none;cursor:pointer}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;padding:6rem 2rem 4rem;
+}
+.hero-bg{position:absolute;inset:0;overflow:hidden}
+.hero-orb{
+  position:absolute;border-radius:50%;filter:blur(80px);opacity:0.4;
+  animation:orbFloat 8s ease-in-out infinite alternate;
+}
+.hero-orb:nth-child(1){width:500px;height:500px;background:#6c5ce7;top:-10%;right:-5%;animation-delay:0s}
+.hero-orb:nth-child(2){width:400px;height:400px;background:#22d3ee;bottom:-10%;left:-5%;animation-delay:2s}
+.hero-orb:nth-child(3){width:300px;height:300px;background:#f472b6;top:40%;left:30%;animation-delay:4s}
+@keyframes orbFloat{0%{transform:translate(0,0) scale(1)}100%{transform:translate(40px,-30px) scale(1.15)}}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(108,92,231,0.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(108,92,231,0.05) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse at center,black 30%,transparent 70%);
+}
+.hero-content{position:relative;z-index:2;text-align:center;max-width:900px}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 20px;
+  border-radius:50px;background:var(--glass2);border:1px solid rgba(108,92,231,0.2);
+  font-size:0.8rem;color:var(--accent2);font-weight:500;margin-bottom:2rem;
+  animation:fadeUp 0.8s var(--transition) both;
+}
+.hero-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--green);
+  animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.hero-name{
+  font-family:var(--font-display);font-size:clamp(2.8rem,7vw,5.5rem);font-weight:900;
+  line-height:1.05;letter-spacing:-2px;margin-bottom:1.5rem;
+  animation:fadeUp 0.8s 0.15s var(--transition) both;
+}
+.hero-name .gradient{background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-subtitle{
+  font-size:clamp(1rem,2.5vw,1.3rem);color:var(--text2);line-height:1.6;
+  max-width:650px;margin:0 auto 2.5rem;font-weight:300;
+  animation:fadeUp 0.8s 0.3s var(--transition) both;
+}
+.hero-cta{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;
+  animation:fadeUp 0.8s 0.45s var(--transition) both}
+.btn{
+  padding:14px 32px;border-radius:50px;font-family:var(--font-body);font-size:0.9rem;
+  font-weight:600;cursor:pointer;transition:all 0.4s var(--transition);
+  text-decoration:none;display:inline-flex;align-items:center;gap:8px;border:none;
+}
+.btn-primary{background:var(--grad1);color:#fff;box-shadow:0 4px 20px rgba(108,92,231,0.3)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(108,92,231,0.5)}
+.btn-outline{background:transparent;color:var(--text);border:1px solid rgba(108,92,231,0.3)}
+.btn-outline:hover{border-color:var(--accent);background:rgba(108,92,231,0.1);transform:translateY(-3px)}
+.hero-stats{
+  display:flex;gap:3rem;justify-content:center;margin-top:4rem;
+  animation:fadeUp 0.8s 0.6s var(--transition) both;
+}
+.stat{text-align:center}
+.stat-num{font-family:var(--font-display);font-size:2.2rem;font-weight:800;
+  background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-label{font-size:0.75rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SECTIONS ── */
+section{padding:6rem 2rem;position:relative}
+.section-header{text-align:center;margin-bottom:4rem}
+.section-tag{
+  font-family:var(--font-mono);font-size:0.75rem;color:var(--cyan);
+  text-transform:uppercase;letter-spacing:3px;margin-bottom:1rem;display:block;
+}
+.section-title{font-family:var(--font-display);font-size:clamp(2rem,4vw,3rem);
+  font-weight:800;letter-spacing:-1px}
+.section-line{width:60px;height:3px;background:var(--grad1);margin:1rem auto 0;border-radius:2px}
+.container{max-width:1200px;margin:0 auto}
+
+/* ── ABOUT ── */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.about-visual{position:relative}
+.about-card{
+  background:var(--glass);backdrop-filter:blur(20px);border:1px solid rgba(108,92,231,0.15);
+  border-radius:var(--radius);padding:2.5rem;position:relative;overflow:hidden;
+}
+.about-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--grad1);
+}
+.about-card .icon-row{display:flex;gap:12px;margin-bottom:1.5rem}
+.about-card .icon-dot{width:12px;height:12px;border-radius:50%}
+.about-text p{color:var(--text2);line-height:1.8;margin-bottom:1.2rem;font-size:0.95rem}
+.about-text p strong{color:var(--text);font-weight:600}
+.about-highlights{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:2rem}
+.highlight-item{
+  padding:1.2rem;border-radius:var(--radius-sm);background:var(--surface);
+  border:1px solid rgba(108,92,231,0.1);transition:all 0.3s;
+}
+.highlight-item:hover{border-color:var(--accent);transform:translateY(-3px);
+  box-shadow:0 8px 25px rgba(108,92,231,0.15)}
+.highlight-item .hi-num{font-family:var(--font-display);font-size:1.6rem;font-weight:800;
+  background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.highlight-item .hi-label{font-size:0.75rem;color:var(--text3);margin-top:4px;text-transform:uppercase;letter-spacing:0.5px}
+
+/* ── EXPERIENCE TIMELINE ── */
+.timeline{position:relative;max-width:800px;margin:0 auto}
+.timeline::before{content:'';position:absolute;left:50%;transform:translateX(-50%);
+  top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--accent),var(--cyan),var(--pink))}
+.tl-item{
+  position:relative;padding:2rem 0;display:flex;
+  justify-content:flex-end;width:50%;padding-right:3rem;
+}
+.tl-item:nth-child(even){margin-left:50%;padding-right:0;padding-left:3rem;justify-content:flex-start}
+.tl-dot{
+  position:absolute;width:16px;height:16px;border-radius:50%;
+  background:var(--accent);border:3px solid var(--bg);
+  top:2.5rem;right:-8px;z-index:2;
+  box-shadow:0 0 0 4px rgba(108,92,231,0.3);transition:all 0.3s;
+}
+.tl-item:nth-child(even) .tl-dot{right:auto;left:-8px}
+.tl-item:hover .tl-dot{transform:scale(1.4);box-shadow:0 0 0 8px rgba(108,92,231,0.2)}
+.tl-card{
+  background:var(--glass);backdrop-filter:blur(20px);border:1px solid rgba(108,92,231,0.15);
+  border-radius:var(--radius);padding:1.8rem;transition:all 0.4s var(--transition);
+  cursor:default;width:100%;
+}
+.tl-card:hover{border-color:var(--accent);transform:translateY(-4px);
+  box-shadow:0 12px 35px rgba(108,92,231,0.15)}
+.tl-date{font-family:var(--font-mono);font-size:0.7rem;color:var(--cyan);
+  text-transform:uppercase;letter-spacing:1px;margin-bottom:0.5rem}
+.tl-role{font-family:var(--font-display);font-size:1.1rem;font-weight:700;margin-bottom:0.3rem}
+.tl-company{color:var(--accent2);font-size:0.85rem;font-weight:500;margin-bottom:0.8rem}
+.tl-desc{font-size:0.82rem;color:var(--text2);line-height:1.7}
+.tl-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:1rem}
+.tl-tag{font-size:0.65rem;padding:4px 10px;border-radius:50px;
+  background:rgba(108,92,231,0.1);color:var(--accent2);font-weight:500}
+
+/* ── TECH STACK ── */
+.tech-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem}
+.tech-card{
+  background:var(--glass);backdrop-filter:blur(20px);border:1px solid rgba(108,92,231,0.1);
+  border-radius:var(--radius);padding:1.5rem;text-align:center;
+  transition:all 0.4s var(--transition);cursor:default;position:relative;overflow:hidden;
+}
+.tech-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.4s;
+  background:radial-gradient(circle at 50% 0%,rgba(108,92,231,0.15),transparent 70%)}
+.tech-card:hover::before{opacity:1}
+.tech-card:hover{border-color:var(--accent);transform:translateY(-6px);
+  box-shadow:0 12px 35px rgba(108,92,231,0.2)}
+.tech-icon{font-size:2rem;margin-bottom:0.8rem;display:block}
+.tech-name{font-weight:600;font-size:0.85rem;margin-bottom:0.8rem}
+.tech-bar{height:4px;border-radius:2px;background:var(--surface2);overflow:hidden}
+.tech-bar-fill{height:100%;border-radius:2px;background:var(--grad1);
+  width:0;transition:width 1.2s var(--transition)}
+.tech-card:hover .tech-bar-fill{width:var(--level) !important}
+.tech-level{font-family:var(--font-mono);font-size:0.65rem;color:var(--text3);margin-top:6px}
+
+/* ── PROJECTS ── */
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1.5rem}
+.project-card{
+  background:var(--glass);backdrop-filter:blur(20px);border:1px solid rgba(108,92,231,0.12);
+  border-radius:var(--radius);overflow:hidden;transition:all 0.4s var(--transition);
+  cursor:pointer;position:relative;
+}
+.project-card:hover{border-color:var(--accent);transform:translateY(-6px);
+  box-shadow:0 16px 40px rgba(108,92,231,0.2)}
+.project-header{padding:2rem 2rem 1rem;position:relative}
+.project-icon{
+  width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;margin-bottom:1rem;
+}
+.project-title{font-family:var(--font-display);font-size:1.2rem;font-weight:700;margin-bottom:0.5rem}
+.project-desc{font-size:0.85rem;color:var(--text2);line-height:1.7}
+.project-footer{padding:1rem 2rem 1.5rem;display:flex;justify-content:space-between;align-items:center}
+.project-tech{display:flex;gap:6px;flex-wrap:wrap}
+.project-tech span{font-size:0.65rem;padding:3px 10px;border-radius:50px;
+  background:rgba(108,92,231,0.1);color:var(--accent2)}
+.project-link{color:var(--cyan);font-size:0.8rem;font-weight:600;text-decoration:none;
+  display:flex;align-items:center;gap:4px;transition:gap 0.3s}
+.project-card:hover .project-link{gap:8px}
+
+/* ── ACHIEVEMENTS ── */
+.achievements-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem}
+.achieve-card{
+  background:var(--glass);backdrop-filter:blur(20px);border:1px solid rgba(108,92,231,0.12);
+  border-radius:var(--radius);padding:2rem;text-align:center;transition:all 0.4s var(--transition);
+}
+.achieve-card:hover{border-color:var(--accent);transform:translateY(-5px) scale(1.02);
+  box-shadow:0 12px 35px rgba(108,92,231,0.15)}
+.achieve-icon{font-size:2.5rem;margin-bottom:1rem;display:block}
+.achieve-title{font-family:var(--font-display);font-weight:700;font-size:1rem;margin-bottom:0.5rem}
+.achieve-desc{font-size:0.82rem;color:var(--text2);line-height:1.6}
+
+/* ── CONTACT ── */
+.contact-wrapper{
+  max-width:700px;margin:0 auto;
+  background:var(--glass);backdrop-filter:blur(20px);border:1px solid rgba(108,92,231,0.15);
+  border-radius:var(--radius);padding:3rem;text-align:center;position:relative;overflow:hidden;
+}
+.contact-wrapper::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--grad1)}
+.contact-info{display:flex;flex-direction:column;gap:1rem;margin-top:2rem}
+.contact-item{
+  display:flex;align-items:center;gap:12px;padding:1rem 1.5rem;border-radius:var(--radius-sm);
+  background:var(--surface);border:1px solid rgba(108,92,231,0.1);
+  transition:all 0.3s;text-decoration:none;color:var(--text);
+}
+.contact-item:hover{border-color:var(--accent);transform:translateX(6px);
+  box-shadow:0 4px 15px rgba(108,92,231,0.15)}
+.contact-item .ci-icon{font-size:1.3rem;width:40px;height:40px;display:flex;
+  align-items:center;justify-content:center;border-radius:10px;background:rgba(108,92,231,0.1)}
+.contact-item .ci-text{text-align:left}
+.contact-item .ci-label{font-size:0.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+.contact-item .ci-value{font-size:0.9rem;font-weight:500;margin-top:2px}
+
+/* ── FOOTER ── */
+.footer{text-align:center;padding:3rem 2rem;border-top:1px solid rgba(108,92,231,0.1)}
+.footer p{font-size:0.8rem;color:var(--text3)}
+
+/* ── SCROLL ANIMATIONS ── */
+.reveal{opacity:0;transform:translateY(40px);transition:all 0.8s var(--transition)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-40px);transition:all 0.8s var(--transition)}
+.reveal-left.visible{opacity:1;transform:translateX(0)}
+.reveal-right{opacity:0;transform:translateX(40px);transition:all 0.8s var(--transition)}
+.reveal-right.visible{opacity:1;transform:translateX(0)}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;opacity:0;
+  pointer-events:none;transition:opacity 0.3s;padding:2rem;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--surface);border:1px solid rgba(108,92,231,0.2);border-radius:var(--radius);
+  max-width:600px;width:100%;max-height:80vh;overflow-y:auto;padding:2.5rem;
+  transform:scale(0.9) translateY(20px);transition:transform 0.4s var(--transition);
+}
+.modal-overlay.open .modal{transform:scale(1) translateY(0)}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;
+  color:var(--text3);font-size:1.5rem;cursor:pointer;transition:color 0.3s}
+.modal-close:hover{color:var(--text)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .about-grid{grid-template-columns:1fr}
+  .timeline::before{left:20px}
+  .tl-item,.tl-item:nth-child(even){width:100%;margin-left:0;padding-left:3.5rem;padding-right:0;justify-content:flex-start}
+  .tl-dot,.tl-item:nth-child(even) .tl-dot{left:12px;right:auto}
+  .hero-stats{gap:1.5rem}
+  .projects-grid{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .hero-name{letter-spacing:-1px}
+  .hero-stats{flex-direction:column;gap:1rem}
+  .about-highlights{grid-template-columns:1fr}
+  .tech-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ── PARTICLES ── */
+.particle{
+  position:absolute;width:3px;height:3px;border-radius:50%;background:var(--accent2);
+  opacity:0;animation:particleFade 4s infinite;
+}
+@keyframes particleFade{
+  0%{opacity:0;transform:translateY(0)}
+  20%{opacity:0.6}
+  100%{opacity:0;transform:translateY(-100px)}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div class="nav-logo" onclick="scrollToSection('hero')">KA.</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#experience">Experience</a>
+    <a href="#techstack">Tech Stack</a>
+    <a href="#projects">Projects</a>
+    <a href="#achievements">Achievements</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" title="Toggle theme">🌙</button>
+    <button class="hamburger" onclick="openMobileMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" onclick="closeMobileMenu()">✕</button>
+  <a href="#about" onclick="closeMobileMenu()">About</a>
+  <a href="#experience" onclick="closeMobileMenu()">Experience</a>
+  <a href="#techstack" onclick="closeMobileMenu()">Tech Stack</a>
+  <a href="#projects" onclick="closeMobileMenu()">Projects</a>
+  <a href="#achievements" onclick="closeMobileMenu()">Achievements</a>
+  <a href="#contact" onclick="closeMobileMenu()">Contact</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg">
+    <div class="hero-orb"></div>
+    <div class="hero-orb"></div>
+    <div class="hero-orb"></div>
+    <div class="hero-grid"></div>
+    <div id="particles"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Open to New Opportunities
+    </div>
+    <h1 class="hero-name">
+      Hi, I'm <span class="gradient">Kotasai Ande</span>
+    </h1>
+    <p class="hero-subtitle">
+      Full-Stack .NET & Angular Developer crafting scalable financial & banking web applications at Cognizant. Passionate about clean architecture and modern DevOps.
+    </p>
+    <div class="hero-cta">
+      <a href="#contact" class="btn btn-primary">Get In Touch →</a>
+      <a href="#experience" class="btn btn-outline">View My Work</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num" data-count="3">0</div>
+        <div class="stat-label">Years Experience</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" data-count="15">0</div>
+        <div class="stat-label">APIs Built</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" data-count="99">0</div>
+        <div class="stat-label">% Uptime</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" data-count="40">0</div>
+        <div class="stat-label">% Performance Boost</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">// who am i</span>
+      <h2 class="section-title">About Me</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="about-grid">
+      <div class="about-visual reveal-left">
+        <div class="about-card">
+          <div class="icon-row">
+            <div class="icon-dot" style="background:#ff5f57"></div>
+            <div class="icon-dot" style="background:#febc2e"></div>
+            <div class="icon-dot" style="background:#28c840"></div>
+          </div>
+          <pre style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text2);line-height:2"><code><span style="color:var(--pink)">const</span> <span style="color:var(--cyan)">developer</span> = {
+  <span style="color:var(--accent2)">name</span>: <span style="color:var(--green)">"Kotasai Ande"</span>,
+  <span style="color:var(--accent2)">role</span>: <span style="color:var(--green)">"Full-Stack .NET Developer"</span>,
+  <span style="color:var(--accent2)">company</span>: <span style="color:var(--green)">"Cognizant"</span>,
+  <span style="color:var(--accent2)">experience</span>: <span style="color:var(--orange)">"3+ years"</span>,
+  <span style="color:var(--accent2)">domain</span>: <span style="color:var(--green)">"Finance & Banking"</span>,
+  <span style="color:var(--accent2)">passion</span>: <span style="color:var(--green)">"Clean Architecture"</span>,
+  <span style="color:var(--accent2)">education</span>: <span style="color:var(--green)">"B.Tech, SRKR Eng."</span>
+};</code></pre>
+        </div>
+      </div>
+      <div class="about-text reveal-right">
+        <p>
+          I'm a <strong>Full-Stack .NET Developer</strong> with 3+ years at <strong>Cognizant</strong>, specializing in enterprise-grade web applications for the <strong>financial and banking</strong> sectors.
+        </p>
+        <p>
+          My work has delivered measurable impact — automating reconciliation workflows that <strong>saved 20+ hours/month</strong>, optimizing backend performance by <strong>40%</strong>, and maintaining <strong>99.9% system uptime</strong> for business-critical systems.
+        </p>
+        <p>
+          I hold a <strong>B.Tech in Mechanical Engineering</strong> from SRKR Engineering College (2018–2022), and I transitioned into software through sheer curiosity and hands-on building. Today, I'm driven by <strong>Agile delivery</strong>, clean code, and leveraging modern DevOps practices.
+        </p>
+        <div class="about-highlights">
+          <div class="highlight-item">
+            <div class="hi-num">50%</div>
+            <div class="hi-label">Manual Effort Reduced</div>
+          </div>
+          <div class="highlight-item">
+            <div class="hi-num">20+</div>
+            <div class="hi-label">Hours Saved / Month</div>
+          </div>
+          <div class="highlight-item">
+            <div class="hi-num">15+</div>
+            <div class="hi-label">REST APIs Delivered</div>
+          </div>
+          <div class="highlight-item">
+            <div class="hi-num">95%+</div>
+            <div class="hi-label">On-time Delivery</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience" style="background:var(--bg2)">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">// career journey</span>
+      <h2 class="section-title">Experience</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="timeline">
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-date">Oct 2024 — Present</div>
+          <div class="tl-role">Full-Stack .NET Developer (Associate)</div>
+          <div class="tl-company">Cognizant · Hyderabad</div>
+          <div class="tl-desc">Developing full-stack modules for Corporate Financial Applications using Angular 16, ASP.NET Core & SQL Server. Designed optimized T-SQL stored procedures reducing API latency by 40%. Providing L2/L3 production support with &lt;2-hour resolution time.</div>
+          <div class="tl-tags">
+            <span class="tl-tag">Angular 16</span><span class="tl-tag">ASP.NET Core</span>
+            <span class="tl-tag">SQL Server</span><span class="tl-tag">T-SQL</span>
+          </div>
+        </div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-dot" style="background:var(--cyan)"></div>
+        <div class="tl-card">
+          <div class="tl-date">Jul 2023 — Oct 2024</div>
+          <div class="tl-role">Full-Stack .NET Developer (Program Analyst)</div>
+          <div class="tl-company">Cognizant · Hyderabad</div>
+          <div class="tl-desc">Automated month-end financial reconciliation workflows, reducing manual effort by 50%. Designed and optimized database objects boosting query performance by 35-40%. Achieved 95%+ on-time delivery in Agile sprints.</div>
+          <div class="tl-tags">
+            <span class="tl-tag">C#</span><span class="tl-tag">Entity Framework</span>
+            <span class="tl-tag">Agile/Scrum</span><span class="tl-tag">REST APIs</span>
+          </div>
+        </div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-dot" style="background:var(--pink)"></div>
+        <div class="tl-card">
+          <div class="tl-date">Jul 2022 — Sep 2023</div>
+          <div class="tl-role">Program Analyst Trainee</div>
+          <div class="tl-company">Cognizant · Hyderabad</div>
+          <div class="tl-desc">Contributed to end-to-end development of a Banking Financial Application. Gained hands-on Agile/Scrum experience during real client engagements. Supported backend API development with OpenAPI/Swagger compliance.</div>
+          <div class="tl-tags">
+            <span class="tl-tag">C#</span><span class="tl-tag">Angular</span>
+            <span class="tl-tag">Swagger</span><span class="tl-tag">SDLC</span>
+          </div>
+        </div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-dot" style="background:var(--orange)"></div>
+        <div class="tl-card">
+          <div class="tl-date">Jan 2022 — Mar 2022</div>
+          <div class="tl-role">Full-Stack .NET Development Intern</div>
+          <div class="tl-company">Cognizant · Hyderabad</div>
+          <div class="tl-desc">Completed 3-month intensive internship in full-stack development. Delivered capstone project: Tour Management System with user auth, real-time booking & dashboards. Achieved 80% score in final evaluation.</div>
+          <div class="tl-tags">
+            <span class="tl-tag">ASP.NET MVC</span><span class="tl-tag">Angular</span>
+            <span class="tl-tag">SQL Server</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section id="techstack">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">// tools & technologies</span>
+      <h2 class="section-title">Tech Stack</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="tech-grid" id="techGrid">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" style="background:var(--bg2)">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">// featured work</span>
+      <h2 class="section-title">Projects</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="projects-grid" id="projectsGrid">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ACHIEVEMENTS -->
+<section id="achievements">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">// recognition</span>
+      <h2 class="section-title">Achievements</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="achievements-grid" id="achieveGrid">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" style="background:var(--bg2)">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">// let's connect</span>
+      <h2 class="section-title">Get In Touch</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="contact-wrapper reveal">
+      <p style="color:var(--text2);margin-bottom:0.5rem;font-size:0.95rem">
+        I'm currently open to new full-stack .NET opportunities.<br>Feel free to reach out!
+      </p>
+      <div class="contact-info">
+        <a href="mailto:andekotasai9848@gmail.com" class="contact-item">
+          <div class="ci-icon">📧</div>
+          <div class="ci-text">
+            <div class="ci-label">Email</div>
+            <div class="ci-value">andekotasai9848@gmail.com</div>
+          </div>
+        </a>
+        <a href="tel:+916305852528" class="contact-item">
+          <div class="ci-icon">📱</div>
+          <div class="ci-text">
+            <div class="ci-label">Phone</div>
+            <div class="ci-value">+91 6305852528</div>
+          </div>
+        </a>
+        <a href="https://www.linkedin.com/in/kotasaiande" target="_blank" class="contact-item">
+          <div class="ci-icon">💼</div>
+          <div class="ci-text">
+            <div class="ci-label">LinkedIn</div>
+            <div class="ci-value">linkedin.com/in/kotasaiande</div>
+          </div>
+        </a>
+        <a href="https://github.com/Andekotasai" target="_blank" class="contact-item">
+          <div class="ci-icon">🐙</div>
+          <div class="ci-text">
+            <div class="ci-label">GitHub</div>
+            <div class="ci-value">github.com/Andekotasai</div>
+          </div>
+        </a>
+        <div class="contact-item">
+          <div class="ci-icon">📍</div>
+          <div class="ci-text">
+            <div class="ci-label">Location</div>
+            <div class="ci-value">Hyderabad, Telangana, India</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div class="footer">
+  <p>Designed & Built by Kotasai Ande · © 2026</p>
+</div>
+
+<!-- PROJECT MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalContent" style="position:relative">
+    <button class="modal-close" onclick="document.getElementById('modalOverlay').classList.remove('open')">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const techData = [
+  {name:'C#',icon:'⚙️',level:92,color:'var(--accent)'},
+  {name:'ASP.NET Core',icon:'🔷',level:90,color:'var(--accent)'},
+  {name:'Angular',icon:'🅰️',level:88,color:'var(--pink)'},
+  {name:'TypeScript',icon:'📘',level:85,color:'var(--cyan)'},
+  {name:'SQL Server',icon:'🗄️',level:90,color:'var(--orange)'},
+  {name:'T-SQL',icon:'📊',level:88,color:'var(--green)'},
+  {name:'Entity Framework',icon:'🔗',level:85,color:'var(--accent2)'},
+  {name:'REST APIs',icon:'🌐',level:92,color:'var(--cyan)'},
+  {name:'Docker',icon:'🐳',level:75,color:'var(--cyan)'},
+  {name:'GitHub Actions',icon:'⚡',level:78,color:'var(--green)'},
+  {name:'Swagger/OpenAPI',icon:'📄',level:85,color:'var(--green)'},
+  {name:'HTML/CSS',icon:'🎨',level:82,color:'var(--pink)'},
+  {name:'Git',icon:'🔀',level:88,color:'var(--orange)'},
+  {name:'Agile/Scrum',icon:'🔄',level:90,color:'var(--accent2)'},
+];
+
+const projectData = [
+  {
+    icon:'🏦',iconBg:'rgba(108,92,231,0.15)',
+    title:'Corporate Financial Application',
+    desc:'Full-stack enterprise platform automating reconciliation workflows for corporate financial clients. Reduced manual validation by 50% and cut month-end closing time by 20+ hours.',
+    tech:['Angular 16','ASP.NET Core','SQL Server','T-SQL'],
+    details:'Developed multiple full-stack modules handling complex financial data reconciliation. Designed optimized stored procedures and indexed views that reduced API latency by 40%. Built 15+ RESTful APIs with OpenAPI compliance. Maintained 99.9% system uptime with L2/L3 production support.'
+  },
+  {
+    icon:'🏧',iconBg:'rgba(34,211,238,0.15)',
+    title:'Banking Financial Application',
+    desc:'End-to-end banking application with secure API integrations, real-time data processing, and compliance with internal security policies.',
+    tech:['C#','ASP.NET Core','Angular','Swagger'],
+    details:'Contributed to the complete development lifecycle of a business-critical banking platform. Implemented secure frontend-backend integration following OpenAPI standards. Worked within Agile/Scrum ceremonies with user story refinement and SDLC best practices during real client engagements.'
+  },
+  {
+    icon:'✈️',iconBg:'rgba(244,114,182,0.15)',
+    title:'Tour Management System',
+    desc:'Capstone project — a full-stack application featuring user authentication, real-time booking engine, and interactive dashboards.',
+    tech:['ASP.NET MVC','Angular','SQL Server','REST APIs'],
+    link:'https://github.com/Andekotasai/TourManagementSystem',
+    details:'Delivered as a capstone project during Cognizant internship. Features include user authentication, real-time booking functionality, and interactive admin dashboards. Achieved 80% score in final evaluation based on code quality, functionality, scalability, and SDLC adherence.'
+  },
+];
+
+const achieveData = [
+  {icon:'🏆',title:'Project Delivery Award — Sept 2024',desc:'Recognized for on-time delivery of critical features in a high-visibility corporate financial module.'},
+  {icon:'🥇',title:'Project Delivery Award — July 2023',desc:'Exceptional contribution to a high-visibility banking module, awarded during first full year as Program Analyst.'},
+  {icon:'⚡',title:'40% Performance Optimization',desc:'Designed T-SQL stored procedures and indexed views that cut API latency by up to 40%.'},
+  {icon:'⏱️',title:'20+ Hours Saved Monthly',desc:'Automated reconciliation workflows reducing manual effort by 50%, saving over 20 hours per month.'},
+  {icon:'🎯',title:'99.9% System Uptime',desc:'Maintained near-perfect uptime for business-critical banking and financial systems.'},
+  {icon:'📜',title:'Capstone: 80% Evaluation Score',desc:'Delivered Tour Management System capstone project with high marks across code quality, functionality, and SDLC adherence.'},
+];
+
+// ── RENDER TECH CARDS ──
+const techGrid = document.getElementById('techGrid');
+techData.forEach((t,i) => {
+  const card = document.createElement('div');
+  card.className = 'tech-card reveal';
+  card.style.transitionDelay = `${i*0.05}s`;
+  card.innerHTML = `
+    <span class="tech-icon">${t.icon}</span>
+    <div class="tech-name">${t.name}</div>
+    <div class="tech-bar"><div class="tech-bar-fill" style="--level:${t.level}%"></div></div>
+    <div class="tech-level">${t.level}%</div>
+  `;
+  techGrid.appendChild(card);
+});
+
+// ── RENDER PROJECTS ──
+const projectsGrid = document.getElementById('projectsGrid');
+projectData.forEach((p,i) => {
+  const card = document.createElement('div');
+  card.className = 'project-card reveal';
+  card.style.transitionDelay = `${i*0.1}s`;
+  card.onclick = () => openModal(p);
+  card.innerHTML = `
+    <div class="project-header">
+      <div class="project-icon" style="background:${p.iconBg}">${p.icon}</div>
+      <div class="project-title">${p.title}</div>
+      <div class="project-desc">${p.desc}</div>
+    </div>
+    <div class="project-footer">
+      <div class="project-tech">${p.tech.map(t=>`<span>${t}</span>`).join('')}</div>
+      <span class="project-link">Details →</span>
+    </div>
+  `;
+  projectsGrid.appendChild(card);
+});
+
+// ── RENDER ACHIEVEMENTS ──
+const achieveGrid = document.getElementById('achieveGrid');
+achieveData.forEach((a,i) => {
+  const card = document.createElement('div');
+  card.className = 'achieve-card reveal';
+  card.style.transitionDelay = `${i*0.08}s`;
+  card.innerHTML = `
+    <span class="achieve-icon">${a.icon}</span>
+    <div class="achieve-title">${a.title}</div>
+    <div class="achieve-desc">${a.desc}</div>
+  `;
+  achieveGrid.appendChild(card);
+});
+
+// ── MODAL ──
+function openModal(p) {
+  const body = document.getElementById('modalBody');
+  body.innerHTML = `
+    <div style="font-size:2.5rem;margin-bottom:1rem">${p.icon}</div>
+    <h3 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;margin-bottom:0.5rem">${p.title}</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.5rem">
+      ${p.tech.map(t=>`<span style="font-size:0.7rem;padding:4px 12px;border-radius:50px;background:rgba(108,92,231,0.1);color:var(--accent2)">${t}</span>`).join('')}
+    </div>
+    <p style="font-size:0.9rem;color:var(--text2);line-height:1.8;margin-bottom:1.5rem">${p.details}</p>
+    ${p.link ? `<a href="${p.link}" target="_blank" class="btn btn-primary" style="font-size:0.8rem;padding:10px 24px">View on GitHub →</a>` : ''}
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(e) {
+  if(e.target === e.currentTarget) document.getElementById('modalOverlay').classList.remove('open');
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('modalOverlay').classList.remove('open')});
+
+// ── THEME TOGGLE ──
+let isDark = true;
+function toggleTheme(){
+  isDark = !isDark;
+  document.body.classList.toggle('light');
+  document.getElementById('themeBtn').textContent = isDark ? '🌙' : '☀️';
+}
+
+// ── MOBILE MENU ──
+function openMobileMenu(){document.getElementById('mobileMenu').classList.add('open')}
+function closeMobileMenu(){document.getElementById('mobileMenu').classList.remove('open')}
+
+// ── SCROLL ANIMATIONS ──
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('visible');
+      // Animate tech bars on visible
+      const bars = entry.target.querySelectorAll('.tech-bar-fill');
+      bars.forEach(bar=>{bar.style.width = bar.style.getPropertyValue('--level')});
+    }
+  });
+},{threshold:0.1,rootMargin:'0px 0px -50px 0px'});
+
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el=>observer.observe(el));
+
+// ── NAVBAR SCROLL ──
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>50);
+});
+
+// ── COUNTER ANIMATION ──
+function animateCounters(){
+  document.querySelectorAll('.stat-num').forEach(el=>{
+    const target = parseInt(el.dataset.count);
+    let current = 0;
+    const step = Math.ceil(target/40);
+    const timer = setInterval(()=>{
+      current += step;
+      if(current >= target){current=target;clearInterval(timer)}
+      el.textContent = current + (target===99?'.9':'+ ');
+    },40);
+  });
+}
+
+// Trigger counters when hero is visible
+const heroObs = new IntersectionObserver((entries)=>{
+  if(entries[0].isIntersecting){animateCounters();heroObs.disconnect()}
+},{threshold:0.5});
+heroObs.observe(document.querySelector('.hero-stats'));
+
+// ── PARTICLES ──
+function createParticles(){
+  const container = document.getElementById('particles');
+  for(let i=0;i<30;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random()*100+'%';
+    p.style.top = Math.random()*100+'%';
+    p.style.animationDelay = Math.random()*4+'s';
+    p.style.animationDuration = (3+Math.random()*3)+'s';
+    container.appendChild(p);
+  }
+}
+createParticles();
+
+// ── SMOOTH SCROLL ──
+function scrollToSection(id){
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if(target) target.scrollIntoView({behavior:'smooth'});
+  });
+});
+
+// ── PARALLAX ON HERO ORBS ──
+document.addEventListener('mousemove',e=>{
+  const orbs = document.querySelectorAll('.hero-orb');
+  const x = (e.clientX/window.innerWidth - 0.5)*30;
+  const y = (e.clientY/window.innerHeight - 0.5)*30;
+  orbs.forEach((orb,i)=>{
+    const factor = (i+1)*0.5;
+    orb.style.transform = `translate(${x*factor}px,${y*factor}px)`;
+  });
+});
+</script>
+</body>
+</html>

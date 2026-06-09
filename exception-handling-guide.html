@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exception Handling — Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0e0f14;--surface:#161821;--surface2:#1c1e2b;--surface3:#232636;--border:#2c2f42;--text:#e4e6f0;--muted:#8890a8;--teal:#34d1a0;--teal-dim:rgba(52,209,160,0.07);--teal-border:rgba(52,209,160,0.2);--purple:#a78bfa;--purple-dim:rgba(167,139,250,0.07);--purple-border:rgba(167,139,250,0.2);--amber:#fbbf24;--amber-dim:rgba(251,191,36,0.06);--amber-border:rgba(251,191,36,0.18);--coral:#fb7185;--coral-dim:rgba(251,113,133,0.06);--coral-border:rgba(251,113,133,0.18);--blue:#60a5fa;--blue-dim:rgba(96,165,250,0.06);--blue-border:rgba(96,165,250,0.18);--green:#4ade80;--green-dim:rgba(74,222,128,0.06);--green-border:rgba(74,222,128,0.18);--pink:#f472b6;--pink-dim:rgba(244,114,182,0.06);--pink-border:rgba(244,114,182,0.18);--kw:#c792ea;--tp:#82aaff;--st:#c3e88d;--cm:#5c6380;--mt:#ecc48d;--nb:#f78c6c;--cr:#ff5370}
+  *{margin:0;padding:0;box-sizing:border-box}body{background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;font-weight:400;line-height:1.75;padding:2.5rem 1.5rem 4rem}.container{max-width:920px;margin:0 auto}
+  .hero{text-align:center;padding:2rem 0 2.5rem;border-bottom:1px solid var(--border);margin-bottom:3rem}.hero h1{font-size:2rem;font-weight:700;margin-bottom:.3rem}.hero h1 .g1{color:var(--teal)}.hero h1 .g2{color:var(--coral)}.hero p{color:var(--muted);font-size:1rem}
+  .scenario{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden}.scenario::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}.scenario.teal::before{background:var(--teal)}.scenario.purple::before{background:var(--purple)}.scenario.amber::before{background:var(--amber)}.scenario.coral::before{background:var(--coral)}.scenario.blue::before{background:var(--blue)}.scenario.green::before{background:var(--green)}.scenario.pink::before{background:var(--pink)}
+  .tag{display:inline-block;font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;padding:4px 12px;border-radius:6px;margin-bottom:.8rem}.tag-teal{color:var(--teal);background:var(--teal-dim);border:1px solid var(--teal-border)}.tag-purple{color:var(--purple);background:var(--purple-dim);border:1px solid var(--purple-border)}.tag-amber{color:var(--amber);background:var(--amber-dim);border:1px solid var(--amber-border)}.tag-coral{color:var(--coral);background:var(--coral-dim);border:1px solid var(--coral-border)}.tag-blue{color:var(--blue);background:var(--blue-dim);border:1px solid var(--blue-border)}.tag-green{color:var(--green);background:var(--green-dim);border:1px solid var(--green-border)}.tag-pink{color:var(--pink);background:var(--pink-dim);border:1px solid var(--pink-border)}
+  .scenario h2{font-size:1.3rem;font-weight:600;margin-bottom:.3rem}.scenario .sub{color:var(--muted);font-size:.88rem;margin-bottom:1.2rem}.scenario h3{font-size:1rem;font-weight:600;margin:1.5rem 0 .5rem}.scenario p,.scenario li{color:var(--muted);font-size:.88rem;margin-bottom:.5rem}.scenario strong{color:var(--text);font-weight:600}
+  .code-block{background:var(--surface2);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:.8rem 0 1.2rem}.code-head{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:var(--surface3);border-bottom:1px solid var(--border)}.code-fname{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted)}.code-badge{font-size:.58rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;padding:2px 9px;border-radius:6px}
+  .cb-prop{color:var(--teal);background:var(--teal-dim)}.cb-inner{color:var(--purple);background:var(--purple-dim)}.cb-throw{color:var(--amber);background:var(--amber-dim)}.cb-real{color:var(--blue);background:var(--blue-dim)}.cb-full{color:var(--green);background:var(--green-dim)}.cb-bad{color:var(--cr);background:rgba(255,83,112,0.1)}.cb-good{color:var(--st);background:rgba(195,232,141,0.1)}.cb-out{color:var(--mt);background:rgba(236,196,141,0.1)}
+  .code-body{padding:1rem 1.2rem;overflow-x:auto}.code-body pre{font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.85;color:var(--text);white-space:pre}
+  .kw{color:var(--kw)}.tp{color:var(--tp)}.st{color:var(--st)}.cm{color:var(--cm)}.mt{color:var(--mt)}.nb{color:var(--nb)}.cr{color:var(--cr)}
+  .callout{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0;font-size:.85rem;color:var(--muted)}.callout.teal{border-left:3px solid var(--teal)}.callout.teal strong{color:var(--teal)}.callout.purple{border-left:3px solid var(--purple)}.callout.purple strong{color:var(--purple)}.callout.amber{border-left:3px solid var(--amber)}.callout.amber strong{color:var(--amber)}.callout.coral{border-left:3px solid var(--coral)}.callout.coral strong{color:var(--coral)}.callout.blue{border-left:3px solid var(--blue)}.callout.blue strong{color:var(--blue)}.callout.green{border-left:3px solid var(--green)}.callout.green strong{color:var(--green)}.callout.pink{border-left:3px solid var(--pink)}.callout.pink strong{color:var(--pink)}
+  .divider{border:none;border-top:1px solid var(--border);margin:2.5rem 0}
+  .term-box{display:inline-flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 14px;margin:.3rem 0;font-size:.85rem}.term-box .label{font-weight:600;color:var(--text)}.term-box .meaning{color:var(--muted)}
+  .level-header{text-align:center;margin:3.5rem 0 2rem}.level-header h2{font-size:.95rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:3px}.level-header .line{width:60px;height:2px;margin:8px auto 0;border-radius:2px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}@media(max-width:650px){.grid2{grid-template-columns:1fr}}
+  .card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.1rem}.card h4{font-size:.88rem;font-weight:600;margin-bottom:.4rem}.card p{color:var(--muted);font-size:.82rem}.card ul{padding-left:0;list-style:none}.card li{color:var(--muted);font-size:.82rem;padding:3px 0;padding-left:16px;position:relative}.card li::before{content:'→';position:absolute;left:0;color:var(--border)}
+  .highlight-green{display:block;background:rgba(74,222,128,0.05);margin:0 -1.2rem;padding:0 1.2rem;border-left:2px solid var(--green)}
+  .highlight-red{display:block;background:rgba(251,113,133,0.05);margin:0 -1.2rem;padding:0 1.2rem;border-left:2px solid var(--coral)}
+  table.compare{width:100%;border-collapse:collapse;font-size:.8rem;margin:1rem 0}table.compare th{text-align:left;padding:9px 12px;font-weight:600;border-bottom:2px solid var(--border);color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:1px}table.compare td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--muted)}table.compare td:first-child{color:var(--text);font-weight:500}.yes{color:var(--green);font-weight:600}.no{color:var(--coral);font-weight:600}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="hero">
+  <h1><span class="g1">Exception Handling</span> — <span class="g2">Complete Guide</span></h1>
+  <p>Properties, InnerException, throw vs throw ex — everything explained simply</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 1: ALL PROPERTIES -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scenario teal">
+  <span class="tag tag-teal">Every property of Exception class</span>
+  <h2>What data can you access from catch(Exception ex)?</h2>
+  <p class="sub">Let's create a real error and see what each property contains.</p>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">CreateAnError.cs</span><span class="code-badge cb-prop">Setup</span></div>
+    <div class="code-body">
+<pre><span class="cm">// Let's create a real error — dividing by zero</span>
+<span class="kw">try</span>
+{
+    <span class="tp">int</span> a = <span class="nb">10</span>;
+    <span class="tp">int</span> b = <span class="nb">0</span>;
+    <span class="tp">int</span> result = a / b;   <span class="cm">// ← BOOM! DivideByZeroException!</span>
+}
+<span class="kw">catch</span> (<span class="tp">Exception</span> ex)
+{
+    <span class="cm">// Now let's see EVERY property...</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">AllProperties.cs — what each one returns</span><span class="code-badge cb-out">Output</span></div>
+    <div class="code-body">
+<pre><span class="kw">catch</span> (<span class="tp">Exception</span> ex)
+{
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    <span class="cm">// PROPERTY 1: Message</span>
+    <span class="cm">// What: A human-readable description of the error</span>
+    <span class="cm">// When to use: ALWAYS — this is the most important property</span>
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    Console.<span class="mt">WriteLine</span>(ex.Message);
+    <span class="cm">// Output: "Attempted to divide by zero."</span>
+
+
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    <span class="cm">// PROPERTY 2: StackTrace</span>
+    <span class="cm">// What: The EXACT path the code took to reach the error</span>
+    <span class="cm">//       — which file, which method, which LINE NUMBER</span>
+    <span class="cm">// When to use: ALWAYS for debugging — tells you WHERE it crashed</span>
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    Console.<span class="mt">WriteLine</span>(ex.StackTrace);
+    <span class="cm">// Output:</span>
+    <span class="cm">//   at Program.CalculatePrice() in C:\MyApp\Program.cs:line 25</span>
+    <span class="cm">//   at OrderService.ProcessOrder() in C:\MyApp\OrderService.cs:line 42</span>
+    <span class="cm">//   at OrderController.Create() in C:\MyApp\OrderController.cs:line 18</span>
+    <span class="cm">//</span>
+    <span class="cm">// Read BOTTOM to TOP:</span>
+    <span class="cm">//   Controller called → Service called → Program crashed at line 25</span>
+
+
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    <span class="cm">// PROPERTY 3: Source</span>
+    <span class="cm">// What: The NAME of the application/assembly where the error happened</span>
+    <span class="cm">// When to use: When you have multiple projects and need to know</span>
+    <span class="cm">//              WHICH project caused the error</span>
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    Console.<span class="mt">WriteLine</span>(ex.Source);
+    <span class="cm">// Output: "MyApp" (the project name)</span>
+
+
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    <span class="cm">// PROPERTY 4: GetType() / GetType().Name</span>
+    <span class="cm">// What: The EXACT type of the exception</span>
+    <span class="cm">// When to use: When you want to know WHAT KIND of error it is</span>
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    Console.<span class="mt">WriteLine</span>(ex.<span class="mt">GetType</span>().Name);
+    <span class="cm">// Output: "DivideByZeroException"</span>
+    <span class="cm">// Other examples: "NullReferenceException",</span>
+    <span class="cm">//                 "SqlException",</span>
+    <span class="cm">//                 "FileNotFoundException",</span>
+    <span class="cm">//                 "HttpRequestException"</span>
+
+
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    <span class="cm">// PROPERTY 5: InnerException</span>
+    <span class="cm">// What: The ORIGINAL error that CAUSED this error</span>
+    <span class="cm">//       (explained in detail in the next section)</span>
+    <span class="cm">// When to use: When one error is CAUSED BY another error</span>
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    Console.<span class="mt">WriteLine</span>(ex.InnerException);
+    <span class="cm">// Output: null (no inner exception for this simple error)</span>
+    <span class="cm">// BUT: For wrapped exceptions, this contains the ORIGINAL error</span>
+
+
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    <span class="cm">// PROPERTY 6: HelpLink</span>
+    <span class="cm">// What: A URL link to documentation about this error</span>
+    <span class="cm">// When to use: Rarely — most exceptions don't set this</span>
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    Console.<span class="mt">WriteLine</span>(ex.HelpLink);
+    <span class="cm">// Output: null (usually not set)</span>
+
+
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    <span class="cm">// PROPERTY 7: Data</span>
+    <span class="cm">// What: A dictionary where YOU can attach extra info to the exception</span>
+    <span class="cm">// When to use: When you want to pass additional context with the error</span>
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    Console.<span class="mt">WriteLine</span>(ex.Data.Count);
+    <span class="cm">// Output: 0 (empty by default — you fill it yourself)</span>
+
+
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    <span class="cm">// PROPERTY 8: HResult</span>
+    <span class="cm">// What: A numeric error code (used by Windows/COM interop)</span>
+    <span class="cm">// When to use: Rarely — mainly for low-level Windows programming</span>
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    Console.<span class="mt">WriteLine</span>(ex.HResult);
+    <span class="cm">// Output: -2147352558 (a Windows error code)</span>
+
+
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    <span class="cm">// PROPERTY 9: TargetSite</span>
+    <span class="cm">// What: The METHOD that threw the exception</span>
+    <span class="cm">// When to use: When you want to know which exact method failed</span>
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    Console.<span class="mt">WriteLine</span>(ex.TargetSite);
+    <span class="cm">// Output: "Void CalculatePrice()" (the method that crashed)</span>
+
+
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    <span class="cm">// METHOD: ToString()</span>
+    <span class="cm">// What: EVERYTHING combined — type + message + stack trace</span>
+    <span class="cm">// When to use: When you want to log the COMPLETE error in one go</span>
+    <span class="cm">// ════════════════════════════════════════════════════════</span>
+    Console.<span class="mt">WriteLine</span>(ex.<span class="mt">ToString</span>());
+    <span class="cm">// Output:</span>
+    <span class="cm">// System.DivideByZeroException: Attempted to divide by zero.</span>
+    <span class="cm">//    at Program.CalculatePrice() in C:\MyApp\Program.cs:line 25</span>
+    <span class="cm">//    at OrderService.ProcessOrder() in C:\MyApp\OrderService.cs:line 42</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="callout teal">
+    <strong>In real projects, you mainly use these 4:</strong><br><br>
+    <strong style="color:var(--text)">ex.Message</strong> — WHAT went wrong ("Attempted to divide by zero")<br>
+    <strong style="color:var(--text)">ex.StackTrace</strong> — WHERE it went wrong (file name + line number)<br>
+    <strong style="color:var(--text)">ex.GetType().Name</strong> — WHAT KIND of error (DivideByZeroException)<br>
+    <strong style="color:var(--text)">ex.InnerException</strong> — WHAT CAUSED it (the original root error)
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 2: EXCEPTION vs INNEREXCEPTION -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Exception vs InnerException — what's the difference?</h2>
+  <div class="line" style="background:var(--purple)"></div>
+</div>
+
+<div class="scenario purple">
+  <span class="tag tag-purple">The core concept</span>
+  <h2>InnerException = the ORIGINAL error that CAUSED the outer error</h2>
+  <p class="sub">Sometimes one error causes another error. The original error becomes the InnerException.</p>
+
+  <div class="term-box"><span class="label">Exception</span><span class="meaning">= The error that YOUR code catches — the one you SEE. Like the symptom you feel ("I have a fever").</span></div><br>
+  <div class="term-box"><span class="label">InnerException</span><span class="meaning">= The ORIGINAL error that CAUSED the outer exception — the ROOT CAUSE. Like the actual disease causing the fever ("you have malaria").</span></div>
+
+  <div class="callout purple">
+    <strong>Real-life analogy:</strong><br><br>
+    You call a restaurant to order food. The restaurant says: <strong>"Sorry, we can't deliver your order"</strong> (this is the Exception).<br><br>
+    You ask "Why?" They say: <strong>"Because our kitchen caught fire"</strong> (this is the InnerException — the original cause).<br><br>
+    The outer error is what YOU see. The inner error is WHAT ACTUALLY HAPPENED behind the scenes.
+  </div>
+</div>
+
+<div class="scenario amber">
+  <span class="tag tag-amber">Real code example</span>
+  <h2>A realistic scenario — saving to database fails</h2>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">InnerExceptionExample.cs</span><span class="code-badge cb-inner">Complete example</span></div>
+    <div class="code-body">
+<pre><span class="cm">// ═══ LAYER 1: Repository — talks to database ═══</span>
+<span class="kw">public class</span> <span class="tp">UserRepository</span>
+{
+    <span class="kw">public void</span> <span class="mt">SaveUser</span>(<span class="tp">User</span> user)
+    {
+        <span class="kw">try</span>
+        {
+            <span class="cm">// Trying to insert into database...</span>
+            _context.Users.<span class="mt">Add</span>(user);
+            _context.<span class="mt">SaveChanges</span>();
+            <span class="cm">// But email column has UNIQUE constraint!</span>
+            <span class="cm">// Database throws: SqlException "Duplicate key violation"</span>
+        }
+        <span class="kw">catch</span> (<span class="tp">SqlException</span> sqlEx)
+        {
+            <span class="cm">// WRAPPING: Create a NEW exception, put the ORIGINAL inside</span>
+            <span class="kw">throw new</span> <span class="tp">RepositoryException</span>(
+                <span class="st">"Failed to save user to database"</span>,  <span class="cm">// ← outer Message</span>
+                sqlEx                                   <span class="cm">// ← this becomes InnerException!</span>
+            );
+        }
+    }
+}
+
+
+<span class="cm">// ═══ LAYER 2: Service — business logic ═══</span>
+<span class="kw">public class</span> <span class="tp">UserService</span>
+{
+    <span class="kw">public void</span> <span class="mt">RegisterUser</span>(<span class="tp">RegisterRequest</span> request)
+    {
+        <span class="kw">try</span>
+        {
+            <span class="kw">var</span> user = <span class="kw">new</span> <span class="tp">User</span> { Name = request.Name, Email = request.Email };
+            _repo.<span class="mt">SaveUser</span>(user);
+        }
+        <span class="kw">catch</span> (<span class="tp">RepositoryException</span> repoEx)
+        {
+            <span class="cm">// WRAPPING AGAIN: Another layer of wrapping</span>
+            <span class="kw">throw new</span> <span class="tp">ServiceException</span>(
+                <span class="st">"User registration failed"</span>,   <span class="cm">// ← outermost Message</span>
+                repoEx                            <span class="cm">// ← this becomes InnerException!</span>
+            );
+        }
+    }
+}
+
+
+<span class="cm">// ═══ LAYER 3: Controller — catches and logs everything ═══</span>
+[<span class="tp">HttpPost</span>]
+<span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">Register</span>(<span class="tp">RegisterRequest</span> request)
+{
+    <span class="kw">try</span>
+    {
+        _service.<span class="mt">RegisterUser</span>(request);
+        <span class="kw">return</span> <span class="mt">Ok</span>(<span class="st">"Registered!"</span>);
+    }
+    <span class="kw">catch</span> (<span class="tp">Exception</span> ex)
+    {
+        <span class="cm">// ═══ WHAT EACH LEVEL CONTAINS ═══</span>
+
+        <span class="cm">// OUTER exception (what controller catches):</span>
+        Console.<span class="mt">WriteLine</span>(ex.Message);
+        <span class="cm">// "User registration failed"</span>
+        Console.<span class="mt">WriteLine</span>(ex.<span class="mt">GetType</span>().Name);
+        <span class="cm">// "ServiceException"</span>
+
+        <span class="cm">// FIRST InnerException (repository layer):</span>
+        Console.<span class="mt">WriteLine</span>(ex.InnerException.Message);
+        <span class="cm">// "Failed to save user to database"</span>
+        Console.<span class="mt">WriteLine</span>(ex.InnerException.<span class="mt">GetType</span>().Name);
+        <span class="cm">// "RepositoryException"</span>
+
+        <span class="cm">// DEEPEST InnerException (the ROOT CAUSE — database error):</span>
+        Console.<span class="mt">WriteLine</span>(ex.InnerException.InnerException.Message);
+        <span class="cm">// "Violation of UNIQUE KEY constraint 'UQ_Email'."</span>
+        <span class="cm">// "Cannot insert duplicate key in object 'dbo.Users'."</span>
+        Console.<span class="mt">WriteLine</span>(ex.InnerException.InnerException.<span class="mt">GetType</span>().Name);
+        <span class="cm">// "SqlException"</span>
+
+        <span class="kw">return</span> <span class="mt">StatusCode</span>(<span class="nb">500</span>, <span class="st">"Something went wrong"</span>);
+    }
+}</pre>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">The exception chain visualized</span><span class="code-badge cb-out">Chain</span></div>
+    <div class="code-body">
+<pre><span class="cm">// The exception chain looks like this (layers of wrapping):</span>
+<span class="cm">//</span>
+<span class="cm">// ┌─────────────────────────────────────────────────────┐</span>
+<span class="cm">// │ ServiceException                                     │</span>
+<span class="cm">// │ Message: "User registration failed"                  │</span>
+<span class="cm">// │                                                      │</span>
+<span class="cm">// │  InnerException:                                     │</span>
+<span class="cm">// │  ┌──────────────────────────────────────────────┐    │</span>
+<span class="cm">// │  │ RepositoryException                          │    │</span>
+<span class="cm">// │  │ Message: "Failed to save user to database"   │    │</span>
+<span class="cm">// │  │                                              │    │</span>
+<span class="cm">// │  │  InnerException:                             │    │</span>
+<span class="cm">// │  │  ┌──────────────────────────────────────┐    │    │</span>
+<span class="cm">// │  │  │ SqlException                         │    │    │</span>
+<span class="cm">// │  │  │ Message: "Duplicate key violation"   │    │    │</span>
+<span class="cm">// │  │  │ InnerException: null (ROOT CAUSE)    │    │    │</span>
+<span class="cm">// │  │  └──────────────────────────────────────┘    │    │</span>
+<span class="cm">// │  └──────────────────────────────────────────────┘    │</span>
+<span class="cm">// └─────────────────────────────────────────────────────┘</span>
+<span class="cm">//</span>
+<span class="cm">// Like Russian nesting dolls — each exception contains the previous one!</span></pre>
+    </div>
+  </div>
+
+  <div class="callout amber">
+    <strong>Why wrap exceptions?</strong> Each layer adds its own context without losing the original error. The controller sees "registration failed." The service sees "database save failed." The root cause is "duplicate email." Without wrapping, you'd only see the SQL error — and you wouldn't know it happened during user registration.
+  </div>
+
+  <h3>Helper method — get the ROOT cause (deepest InnerException)</h3>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">GetRootCause.cs</span><span class="code-badge cb-good">Helper</span></div>
+    <div class="code-body">
+<pre><span class="cm">// Loop through InnerExceptions until you find the root</span>
+<span class="kw">public static</span> <span class="tp">Exception</span> <span class="mt">GetRootCause</span>(<span class="tp">Exception</span> ex)
+{
+    <span class="kw">while</span> (ex.InnerException != <span class="kw">null</span>)
+    {
+        ex = ex.InnerException;
+    }
+    <span class="kw">return</span> ex;
+}
+
+<span class="cm">// Usage:</span>
+<span class="kw">catch</span> (<span class="tp">Exception</span> ex)
+{
+    <span class="kw">var</span> root = <span class="mt">GetRootCause</span>(ex);
+    Console.<span class="mt">WriteLine</span>(<span class="st">$"Root cause: {root.Message}"</span>);
+    <span class="cm">// Output: "Violation of UNIQUE KEY constraint..."</span>
+    <span class="cm">// Jumps straight to the ACTUAL problem!</span>
+}
+
+<span class="cm">// OR use the built-in method:</span>
+Console.<span class="mt">WriteLine</span>(ex.<span class="mt">GetBaseException</span>().Message);
+<span class="cm">// Does the same thing — returns the deepest InnerException</span></pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 3: THROW vs THROW EX -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>throw vs throw ex — the critical difference</h2>
+  <div class="line" style="background:var(--coral)"></div>
+</div>
+
+<div class="scenario coral">
+  <span class="tag tag-coral">This is an interview favorite</span>
+  <h2>throw; preserves the stack trace. throw ex; DESTROYS it.</h2>
+  <p class="sub">This is one of the most common mistakes developers make — and one of the most common interview questions.</p>
+
+  <div class="term-box"><span class="label">Stack trace</span><span class="meaning">= The trail of method calls that led to the error — which method called which method, and the exact LINE NUMBER where it crashed. This is your most important debugging tool.</span></div><br>
+  <div class="term-box"><span class="label">throw;</span><span class="meaning">= Re-throw the SAME exception with the ORIGINAL stack trace intact. The error looks like it came from where it actually happened.</span></div><br>
+  <div class="term-box"><span class="label">throw ex;</span><span class="meaning">= Re-throw the exception but RESET the stack trace to THIS line. The original location is LOST. You can no longer see where the error actually happened.</span></div>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">ThrowVsThrowEx.cs — see the difference</span><span class="code-badge cb-throw">Comparison</span></div>
+    <div class="code-body">
+<pre><span class="cm">// The error ACTUALLY happens here — line 5 of Repository</span>
+<span class="kw">public class</span> <span class="tp">UserRepository</span>
+{
+    <span class="kw">public void</span> <span class="mt">GetUser</span>(<span class="tp">int</span> id)
+    {
+        <span class="tp">User</span> user = <span class="kw">null</span>;
+        Console.<span class="mt">WriteLine</span>(user.Name);  <span class="cm">// ← LINE 5: NullReferenceException!</span>
+    }
+}
+
+
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="cm">// OPTION 1: throw;  ← CORRECT — keeps original stack trace</span>
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="kw">public class</span> <span class="tp">UserService</span>
+{
+    <span class="kw">public void</span> <span class="mt">GetUser</span>(<span class="tp">int</span> id)
+    {
+        <span class="kw">try</span>
+        {
+            _repo.<span class="mt">GetUser</span>(id);
+        }
+        <span class="kw">catch</span> (<span class="tp">Exception</span> ex)
+        {
+            _logger.<span class="mt">LogError</span>(ex, <span class="st">"Error in service"</span>);
+<span class="highlight-green">            <span class="kw">throw</span>;   <span class="cm">// ← Just "throw" with nothing after it</span></span>
+        }
+    }
+}
+
+<span class="cm">// Stack trace you see:</span>
+<span class="cm">//   at UserRepository.GetUser() in Repository.cs:line 5  ← ORIGINAL location!</span>
+<span class="cm">//   at UserService.GetUser() in Service.cs:line 12</span>
+<span class="cm">//   at UserController.Get() in Controller.cs:line 8</span>
+<span class="cm">//</span>
+<span class="cm">// You can see: "The error happened at Repository.cs line 5"</span>
+<span class="cm">// PERFECT — you know EXACTLY where the problem is!</span>
+
+
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="cm">// OPTION 2: throw ex;  ← WRONG — destroys original stack trace</span>
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="kw">public class</span> <span class="tp">UserServiceBad</span>
+{
+    <span class="kw">public void</span> <span class="mt">GetUser</span>(<span class="tp">int</span> id)
+    {
+        <span class="kw">try</span>
+        {
+            _repo.<span class="mt">GetUser</span>(id);
+        }
+        <span class="kw">catch</span> (<span class="tp">Exception</span> ex)
+        {
+            _logger.<span class="mt">LogError</span>(ex, <span class="st">"Error in service"</span>);
+<span class="highlight-red">            <span class="kw">throw</span> ex;   <span class="cm">// ← "throw ex" — RESETS stack trace!</span></span>
+        }
+    }
+}
+
+<span class="cm">// Stack trace you see:</span>
+<span class="cm">//   at UserServiceBad.GetUser() in Service.cs:line 15  ← Points HERE!</span>
+<span class="cm">//   at UserController.Get() in Controller.cs:line 8</span>
+<span class="cm">//</span>
+<span class="cm">// PROBLEM: Repository.cs line 5 is GONE!</span>
+<span class="cm">// You see "Service.cs line 15" — but that's the throw line, NOT where</span>
+<span class="cm">// the error actually happened. You lost the original location!</span>
+
+
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="cm">// OPTION 3: throw new Exception("msg", ex);  ← CORRECT — wraps with context</span>
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="kw">public class</span> <span class="tp">UserServiceBest</span>
+{
+    <span class="kw">public void</span> <span class="mt">GetUser</span>(<span class="tp">int</span> id)
+    {
+        <span class="kw">try</span>
+        {
+            _repo.<span class="mt">GetUser</span>(id);
+        }
+        <span class="kw">catch</span> (<span class="tp">Exception</span> ex)
+        {
+<span class="highlight-green">            <span class="kw">throw new</span> <span class="tp">ServiceException</span>(</span>
+<span class="highlight-green">                <span class="st">$"Failed to get user {id}"</span>,  <span class="cm">// ← adds context</span></span>
+<span class="highlight-green">                ex                              <span class="cm">// ← keeps original as InnerException</span></span>
+<span class="highlight-green">            );</span>
+        }
+    }
+}
+
+<span class="cm">// Stack trace: New ServiceException stack trace</span>
+<span class="cm">// InnerException: Original NullReferenceException with FULL stack trace</span>
+<span class="cm">// BEST — you get BOTH the context AND the original error!</span></pre>
+    </div>
+  </div>
+
+  <div class="callout coral">
+    <strong>The rule is simple:</strong><br><br>
+    <strong style="color:var(--green)">throw;</strong> — Use when you just want to log and re-throw. Original stack trace preserved.<br><br>
+    <strong style="color:var(--cr)">throw ex;</strong> — NEVER use this. It destroys the stack trace. You lose the original error location.<br><br>
+    <strong style="color:var(--green)">throw new Exception("msg", ex);</strong> — Use when you want to add context (like "Failed to get user 5") while keeping the original error as InnerException.
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 4: REAL PROJECT LOGGING -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Real project — how to log exceptions properly</h2>
+  <div class="line" style="background:var(--blue)"></div>
+</div>
+
+<div class="scenario blue">
+  <span class="tag tag-blue">Real-world logging</span>
+  <h2>What properties to log and how</h2>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">ProperLogging.cs</span><span class="code-badge cb-real">Production code</span></div>
+    <div class="code-body">
+<pre><span class="cm">// ═══ Basic logging — what to include ═══</span>
+<span class="kw">catch</span> (<span class="tp">Exception</span> ex)
+{
+    _logger.<span class="mt">LogError</span>(
+        ex,                                        <span class="cm">// pass entire exception object</span>
+        <span class="st">"Error in {Method} for UserId {UserId}"</span>,   <span class="cm">// structured message</span>
+        <span class="kw">nameof</span>(GetUser),                           <span class="cm">// method name</span>
+        userId                                     <span class="cm">// relevant data</span>
+    );
+
+    <span class="cm">// ILogger.LogError(ex, ...) automatically logs:</span>
+    <span class="cm">// - ex.Message</span>
+    <span class="cm">// - ex.StackTrace</span>
+    <span class="cm">// - ex.GetType().Name</span>
+    <span class="cm">// - All InnerExceptions</span>
+    <span class="cm">// You don't need to extract properties manually!</span>
+}
+
+
+<span class="cm">// ═══ Custom logging — when you need more control ═══</span>
+<span class="kw">catch</span> (<span class="tp">Exception</span> ex)
+{
+    <span class="kw">var</span> logMessage = <span class="kw">new</span> <span class="tp">StringBuilder</span>();
+    logMessage.<span class="mt">AppendLine</span>(<span class="st">$"Error Type: {ex.GetType().Name}"</span>);
+    logMessage.<span class="mt">AppendLine</span>(<span class="st">$"Message: {ex.Message}"</span>);
+    logMessage.<span class="mt">AppendLine</span>(<span class="st">$"Source: {ex.Source}"</span>);
+    logMessage.<span class="mt">AppendLine</span>(<span class="st">$"Method: {ex.TargetSite}"</span>);
+    logMessage.<span class="mt">AppendLine</span>(<span class="st">$"Stack Trace: {ex.StackTrace}"</span>);
+
+    <span class="kw">if</span> (ex.InnerException != <span class="kw">null</span>)
+    {
+        logMessage.<span class="mt">AppendLine</span>(<span class="st">$"--- Inner Exception ---"</span>);
+        logMessage.<span class="mt">AppendLine</span>(<span class="st">$"Type: {ex.InnerException.GetType().Name}"</span>);
+        logMessage.<span class="mt">AppendLine</span>(<span class="st">$"Message: {ex.InnerException.Message}"</span>);
+        logMessage.<span class="mt">AppendLine</span>(<span class="st">$"Stack: {ex.InnerException.StackTrace}"</span>);
+    }
+
+    logMessage.<span class="mt">AppendLine</span>(<span class="st">$"Root Cause: {ex.GetBaseException().Message}"</span>);
+
+    _logger.<span class="mt">LogError</span>(logMessage.<span class="mt">ToString</span>());
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="scenario green">
+  <span class="tag tag-green">Global exception handler — ASP.NET Core</span>
+  <h2>Catch ALL unhandled exceptions in one place</h2>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">ExceptionMiddleware.cs</span><span class="code-badge cb-full">Production</span></div>
+    <div class="code-body">
+<pre><span class="kw">public class</span> <span class="tp">GlobalExceptionMiddleware</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">RequestDelegate</span> _next;
+    <span class="kw">private readonly</span> <span class="tp">ILogger</span>&lt;<span class="tp">GlobalExceptionMiddleware</span>&gt; _logger;
+
+    <span class="kw">public</span> <span class="mt">GlobalExceptionMiddleware</span>(<span class="tp">RequestDelegate</span> next,
+        <span class="tp">ILogger</span>&lt;<span class="tp">GlobalExceptionMiddleware</span>&gt; logger)
+    {
+        _next = next;
+        _logger = logger;
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span> <span class="mt">InvokeAsync</span>(<span class="tp">HttpContext</span> context)
+    {
+        <span class="kw">try</span>
+        {
+            <span class="kw">await</span> _next(context);  <span class="cm">// Let the request continue</span>
+        }
+        <span class="kw">catch</span> (<span class="tp">Exception</span> ex)
+        {
+            <span class="cm">// LOG everything useful</span>
+            _logger.<span class="mt">LogError</span>(ex,
+                <span class="st">"Unhandled error: {ErrorType} at {Path}"</span>,
+                ex.<span class="mt">GetType</span>().Name,
+                context.Request.Path);
+
+            <span class="cm">// RETURN a clean error response to the client</span>
+            context.Response.StatusCode = <span class="nb">500</span>;
+            context.Response.ContentType = <span class="st">"application/json"</span>;
+
+            <span class="kw">var</span> response = <span class="kw">new</span>
+            {
+                status = <span class="nb">500</span>,
+                message = <span class="st">"An unexpected error occurred"</span>,
+                <span class="cm">// NEVER send ex.Message or ex.StackTrace to the client!</span>
+                <span class="cm">// That's a security risk — attackers can see your internals</span>
+            };
+
+            <span class="kw">await</span> context.Response.<span class="mt">WriteAsJsonAsync</span>(response);
+        }
+    }
+}
+
+<span class="cm">// Register in Program.cs:</span>
+app.<span class="mt">UseMiddleware</span>&lt;<span class="tp">GlobalExceptionMiddleware</span>&gt;();  <span class="cm">// Add EARLY in pipeline</span></pre>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <strong>Production rule:</strong> Log everything (Message, StackTrace, InnerException) to your LOG FILE for debugging. Return only a generic message ("Something went wrong") to the CLIENT. Never expose exception details to the user — it's a security risk.
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 5: SUMMARY TABLE -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scenario pink">
+  <span class="tag tag-pink">Quick reference</span>
+  <h2>throw vs throw ex vs throw new — when to use which</h2>
+
+  <table class="compare">
+    <thead>
+      <tr><th>Syntax</th><th>Stack trace</th><th>When to use</th><th>Verdict</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>throw;</td>
+        <td class="yes">Preserved (original)</td>
+        <td>Log and re-throw — you want the caller to handle it</td>
+        <td class="yes">GOOD</td>
+      </tr>
+      <tr>
+        <td>throw ex;</td>
+        <td class="no">DESTROYED (reset)</td>
+        <td>Almost never — you lose the original error location</td>
+        <td class="no">BAD — never use</td>
+      </tr>
+      <tr>
+        <td>throw new XException("msg", ex);</td>
+        <td class="yes">Preserved (in InnerException)</td>
+        <td>Add context while keeping the original error</td>
+        <td class="yes">BEST for layered apps</td>
+      </tr>
+      <tr>
+        <td>Don't re-throw (handle it)</td>
+        <td>N/A</td>
+        <td>You can fully handle the error right here</td>
+        <td class="yes">GOOD when possible</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout pink">
+    <strong>Final summary:</strong><br><br>
+    <strong style="color:var(--text)">ex.Message</strong> — WHAT went wrong<br>
+    <strong style="color:var(--text)">ex.StackTrace</strong> — WHERE it went wrong (file + line number)<br>
+    <strong style="color:var(--text)">ex.InnerException</strong> — WHY it went wrong (the original cause, like Russian dolls)<br>
+    <strong style="color:var(--text)">throw;</strong> — re-throw with original location intact<br>
+    <strong style="color:var(--cr)">throw ex;</strong> — NEVER use, destroys the trail<br>
+    <strong style="color:var(--text)">throw new Exception("msg", ex);</strong> — wrap with context, keep original as InnerException<br>
+    <strong style="color:var(--text)">Log everything, return nothing</strong> — log full details to file, return generic message to client
+  </div>
+</div>
+
+</div>
+</body>
+</html>

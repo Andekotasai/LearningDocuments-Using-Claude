@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CI/CD Pipeline Keywords — Every Tag Explained, Block by Block</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1c1a;--paper:#f4f1e8;--paper-2:#ece7d8;--rust:#b8451f;--rust-deep:#8a3014;
+    --pine:#1f4d3a;--pine-light:#2d6b51;--gold:#c89211;--line:#cabfa3;
+    --code-bg:#1c211d;--code-ink:#e6e2d4;--code-green:#8fc99a;--code-rust:#e08a5a;
+    --code-gold:#e0c068;--code-blue:#7ba9c4;--code-grey:#7d8a7e;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:radial-gradient(circle at 12% 8%,rgba(184,69,31,.05),transparent 40%),radial-gradient(circle at 88% 92%,rgba(31,77,58,.06),transparent 40%),var(--paper);color:var(--ink);font-family:"Newsreader",Georgia,serif;font-size:19px;line-height:1.72;-webkit-font-smoothing:antialiased;}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.4;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");}
+
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:262px 1fr;gap:54px;}
+  @media(max-width:920px){.wrap{grid-template-columns:1fr;gap:0;}}
+
+  header.hero{grid-column:1 / -1;position:relative;margin:0 -28px 56px;padding:80px 48px 60px;background:linear-gradient(150deg,#13241c 0%,#18352a 55%,#0f1d16 100%);color:var(--paper);overflow:hidden;border-bottom:6px solid var(--rust);}
+  header.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:380px;height:380px;background:radial-gradient(circle,rgba(200,146,17,.22),transparent 70%);}
+  .hero .eyebrow{font-family:"JetBrains Mono",monospace;font-size:.72rem;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);margin:0 0 18px;}
+  .hero h1{font-family:"Fraunces",serif;font-weight:900;font-size:clamp(2.2rem,5.2vw,4.1rem);line-height:1.02;margin:0;letter-spacing:-.02em;max-width:18ch;}
+  .hero h1 em{font-style:italic;color:var(--rust);}
+  .hero p.sub{font-size:1.14rem;max-width:60ch;margin:20px 0 0;color:#d9d2bf;}
+
+  nav.toc{position:sticky;top:24px;align-self:start;height:fit-content;border-left:2px solid var(--line);max-height:calc(100vh - 48px);overflow-y:auto;}
+  @media(max-width:920px){nav.toc{position:static;border-left:none;border-top:2px solid var(--line);border-bottom:2px solid var(--line);margin:0 -28px 40px;padding:24px 28px;background:var(--paper-2);max-height:none;}}
+  nav.toc .toc-title{font-family:"JetBrains Mono",monospace;font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:var(--rust-deep);padding-left:20px;margin-bottom:8px;}
+  nav.toc a{display:block;text-decoration:none;color:var(--ink);font-size:.88rem;line-height:1.3;padding:5px 0 5px 20px;border-left:3px solid transparent;margin-left:-2px;transition:.2s;}
+  nav.toc a:hover{border-left-color:var(--rust);color:var(--rust-deep);background:rgba(184,69,31,.05);}
+  nav.toc a.gh{color:var(--rust-deep);font-weight:700;margin-top:13px;font-family:"JetBrains Mono",monospace;font-size:.63rem;letter-spacing:.16em;text-transform:uppercase;pointer-events:none;border:none;padding-bottom:2px;}
+  nav.toc a code{font-family:"JetBrains Mono",monospace;font-size:.82em;background:none;border:none;padding:0;color:inherit;}
+
+  article{min-width:0;padding-bottom:120px;}
+  section{margin-bottom:58px;scroll-margin-top:24px;}
+  .sec-num{font-family:"JetBrains Mono",monospace;font-size:.74rem;letter-spacing:.3em;color:var(--rust);display:block;margin-bottom:6px;text-transform:uppercase;}
+  h2{font-family:"Fraunces",serif;font-weight:900;font-size:clamp(1.6rem,3.2vw,2.4rem);line-height:1.06;margin:0 0 18px;letter-spacing:-.015em;padding-bottom:12px;border-bottom:2px solid var(--ink);}
+  h3{font-family:"Fraunces",serif;font-weight:600;font-size:1.32rem;margin:30px 0 10px;color:var(--pine);}
+  p{margin:0 0 14px;}strong{font-weight:600;}em{color:var(--pine-light);font-style:italic;}
+  ul{margin:0 0 14px;padding-left:1.3em;}li{margin-bottom:7px;}ul li::marker{color:var(--rust);}
+  code{font-family:"JetBrains Mono",monospace;font-size:.82em;background:var(--paper-2);border:1px solid var(--line);border-radius:3px;padding:1px 6px;color:var(--rust-deep);}
+
+  .lead{font-size:1.18rem;line-height:1.7;border-left:4px solid var(--rust);padding-left:22px;color:#33352f;}
+
+  .analogy{background:#fbf9f2;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:6px;padding:16px 22px;margin:18px 0;}
+  .analogy .t{font-family:"JetBrains Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:5px;}
+  .analogy p{margin:0;font-size:1rem;}
+
+  /* terminal/code */
+  .term{background:var(--code-bg);border-radius:7px;margin:14px 0;overflow:hidden;border:1px solid #2a312b;box-shadow:0 12px 26px -16px rgba(0,0,0,.5);}
+  .term .bar{display:flex;align-items:center;gap:7px;padding:9px 14px;background:#161a17;border-bottom:1px solid #2a312b;}
+  .term .bar i{width:10px;height:10px;border-radius:50%;display:block;}
+  .term .bar i:nth-child(1){background:#e0573e;}.term .bar i:nth-child(2){background:#d9a441;}.term .bar i:nth-child(3){background:#5aa469;}
+  .term .bar span{font-family:"JetBrains Mono",monospace;font-size:.68rem;color:#8a948c;margin-left:6px;letter-spacing:.05em;}
+  .term pre{margin:0;padding:15px 20px;overflow-x:auto;font-family:"JetBrains Mono",monospace;font-size:.79rem;line-height:1.7;color:var(--code-ink);}
+  .term pre .k{color:var(--code-rust);}     /* yaml key */
+  .term pre .s{color:var(--code-green);}    /* string value */
+  .term pre .c{color:var(--code-grey);font-style:italic;}
+  .term pre .n{color:var(--code-gold);}     /* number/bool */
+  .term pre .v{color:var(--code-blue);}     /* task/special */
+  .term pre .hl{background:rgba(224,138,90,.18);border-radius:2px;}
+
+  /* tag card */
+  .tag{background:#fbf9f2;border:1px solid var(--line);border-radius:8px;margin:0 0 22px;overflow:hidden;box-shadow:3px 4px 0 rgba(31,77,58,.06);scroll-margin-top:24px;}
+  .tag .head{display:flex;align-items:baseline;gap:14px;padding:14px 22px;background:linear-gradient(90deg,rgba(31,77,58,.07),transparent);border-bottom:1px solid var(--line);flex-wrap:wrap;}
+  .tag .key{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:1.12rem;color:var(--rust-deep);}
+  .tag .plain{font-family:"Newsreader",serif;font-style:italic;color:#54574e;font-size:1rem;}
+  .tag .body{padding:16px 22px 8px;}
+  .tag .qa{margin:0 0 11px;}
+  .tag .qa .q{font-family:"JetBrains Mono",monospace;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--rust);display:block;}
+  .tag .qa .a{margin:1px 0 0;font-size:.97rem;line-height:1.55;}
+
+  .badge{font-family:"JetBrains Mono",monospace;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:3px;vertical-align:middle;white-space:nowrap;}
+  .badge.az{background:var(--pine);color:var(--paper);}
+  .badge.gh{background:#3a3a3a;color:#fff;}
+  .badge.both{background:var(--gold);color:#2a1f00;}
+
+  .callout{border-radius:6px;padding:14px 20px 14px 50px;margin:14px 0;position:relative;font-size:.95rem;line-height:1.58;}
+  .callout::before{position:absolute;left:16px;top:13px;font-size:1.2rem;}
+  .callout.tip{background:rgba(31,77,58,.08);border:1px solid rgba(31,77,58,.25);}.callout.tip::before{content:"🌿";}
+  .callout.warn{background:rgba(184,69,31,.08);border:1px solid rgba(184,69,31,.28);}.callout.warn::before{content:"⚠";color:var(--rust);}
+  .callout.note{background:rgba(200,146,17,.1);border:1px solid rgba(200,146,17,.3);}.callout.note::before{content:"📌";}
+  .callout b{color:var(--rust-deep);}
+
+  .tbl{overflow-x:auto;margin:18px 0;}
+  table{border-collapse:collapse;width:100%;font-size:.86rem;background:#fbf9f2;}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top;}
+  th{background:var(--pine);color:var(--paper);font-family:"JetBrains Mono",monospace;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;font-weight:500;}
+  tr:nth-child(even) td{background:var(--paper-2);}
+  td code{background:transparent;border:none;padding:0;color:var(--rust-deep);}
+
+  /* nesting diagram */
+  .nest{background:#fbf9f2;border:1px solid var(--line);border-radius:8px;padding:8px 8px 8px 8px;margin:20px 0;font-family:"JetBrains Mono",monospace;font-size:.8rem;}
+  .nest .lvl{border-left:3px solid;border-radius:4px;padding:8px 12px;margin:5px 0 5px 0;}
+  .nest .l0{border-color:var(--rust);background:rgba(184,69,31,.06);}
+  .nest .l1{border-color:var(--pine);background:rgba(31,77,58,.06);margin-left:22px;}
+  .nest .l2{border-color:var(--gold);background:rgba(200,146,17,.08);margin-left:44px;}
+  .nest .l3{border-color:#7d8a7e;background:rgba(125,138,126,.08);margin-left:66px;}
+  .nest b{color:var(--rust-deep);}
+  .nest .note{color:#6a6d63;font-family:"Newsreader",serif;font-style:italic;font-size:.92rem;}
+
+  footer{grid-column:1 / -1;margin:0 -28px;padding:42px 48px;background:var(--ink);color:#bdb9ab;font-size:.86rem;border-top:6px solid var(--rust);}
+  footer b{color:var(--gold);font-family:"Fraunces",serif;}
+  footer .mono{font-family:"JetBrains Mono",monospace;font-size:.72rem;letter-spacing:.1em;color:#7d8378;margin-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Revised Guide · Concept-First</p>
+    <h1>Pipeline Keywords, <em>One Block at a Time</em></h1>
+    <p class="sub">Instead of dropping a whole YAML file on you, this guide teaches each keyword (tag) on its own: <strong>what</strong> it is in plain words, <strong>when</strong> you use it, the exact <strong>syntax</strong>, and a tiny example. We build up slowly — by the end the full pipeline reads like a sentence you can write yourself.</p>
+  </header>
+
+  <nav class="toc">
+    <div class="toc-title">Keywords</div>
+    <a href="#yaml101">How YAML Works (read first)</a>
+    <a href="#hierarchy">The Pipeline Hierarchy</a>
+    <a href="#which">Azure DevOps vs GitHub</a>
+    <a class="gh">Azure DevOps Keywords</a>
+    <a href="#trigger"><code>trigger</code></a>
+    <a href="#pool"><code>pool</code></a>
+    <a href="#variables"><code>variables</code></a>
+    <a href="#parameters"><code>parameters</code></a>
+    <a href="#stages"><code>stages</code> / <code>stage</code></a>
+    <a href="#jobs"><code>jobs</code> / <code>job</code></a>
+    <a href="#steps"><code>steps</code></a>
+    <a href="#task"><code>task</code> + <code>inputs</code></a>
+    <a href="#script"><code>script</code></a>
+    <a href="#displayname"><code>displayName</code></a>
+    <a href="#dependson"><code>dependsOn</code></a>
+    <a href="#condition"><code>condition</code></a>
+    <a href="#template"><code>template</code></a>
+    <a href="#resources"><code>resources</code></a>
+    <a href="#environment"><code>environment</code> / <code>deployment</code></a>
+    <a class="gh">GitHub Actions Keywords</a>
+    <a href="#gh-on"><code>on</code></a>
+    <a href="#gh-jobs"><code>jobs</code> / <code>runs-on</code></a>
+    <a href="#gh-uses"><code>uses</code> + <code>with</code></a>
+    <a href="#gh-run"><code>run</code> / <code>env</code></a>
+    <a class="gh">Putting It Together</a>
+    <a href="#full">The Full File, Annotated</a>
+    <a href="#cheat">Keyword Cheat-Sheet</a>
+  </nav>
+
+  <article>
+
+    <p class="lead">A pipeline file looks scary because it's many keywords nested inside each other. But each keyword does <em>one simple job</em>. Learn them individually — like vocabulary words — and the sentences (full pipelines) become easy to read and write.</p>
+
+    <!-- ============ YAML 101 ============ -->
+    <section id="yaml101">
+      <span class="sec-num">Foundation</span>
+      <h2>First: How YAML Itself Works</h2>
+      <p>Pipelines are written in <strong>YAML</strong> — a format for describing structured data using <em>indentation</em> (spaces) instead of brackets. Three rules cover almost everything:</p>
+      <ul>
+        <li><strong>Key-value pairs</strong> use a colon: <code>name: value</code>. The key is the label, the value is the data.</li>
+        <li><strong>Indentation = belonging.</strong> Things indented under a key belong to it. Use <em>spaces, never tabs</em>. Two spaces per level is standard.</li>
+        <li><strong>A dash <code>-</code> means a list item.</strong> Several dashes at the same indent = a list of things.</li>
+      </ul>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span>yaml basics</span></div>
+<pre><span class="k">person</span>:                  <span class="c"># a key whose value is a group of things</span>
+  <span class="k">name</span>: <span class="s">Ravi</span>             <span class="c"># key: value  (a string)</span>
+  <span class="k">age</span>: <span class="n">30</span>                <span class="c"># key: value  (a number)</span>
+  <span class="k">hobbies</span>:              <span class="c"># a key whose value is a LIST</span>
+    - <span class="s">coding</span>            <span class="c"># list item 1  (the dash makes it a list)</span>
+    - <span class="s">cricket</span>           <span class="c"># list item 2</span></pre></div>
+      <div class="callout note"><b>That's the whole secret.</b> Every pipeline keyword is just a <em>key</em>. Its value is either a single value, a group of more keys, or a list. When you see deep nesting, it's only these three shapes repeating.</div>
+    </section>
+
+    <!-- ============ HIERARCHY ============ -->
+    <section id="hierarchy">
+      <span class="sec-num">Map</span>
+      <h2>The Pipeline Hierarchy (the shape to memorise)</h2>
+      <p>Azure DevOps pipelines nest like Russian dolls. Hold this picture in your head and every keyword finds its place:</p>
+      <div class="nest">
+        <div class="lvl l0"><b>pipeline</b> — the whole file <span class="note">(trigger, variables live up here at the top)</span></div>
+        <div class="lvl l1"><b>stages:</b> — big phases <span class="note">(Build, Test, Deploy…)</span></div>
+        <div class="lvl l2"><b>jobs:</b> — work units inside a stage <span class="note">(run on one machine each)</span></div>
+        <div class="lvl l3"><b>steps:</b> — the actual commands <span class="note">(task / script — the things that DO stuff)</span></div>
+      </div>
+      <div class="analogy">
+        <div class="t">Analogy</div>
+        <p>Think of a <strong>book</strong>: the <em>pipeline</em> is the book, <em>stages</em> are chapters, <em>jobs</em> are sections in a chapter, and <em>steps</em> are the individual sentences that actually say something. Everything else (variables, triggers, pools) is supporting setup.</p>
+      </div>
+      <div class="callout tip"><b>Good news:</b> for a simple pipeline you can skip stages and jobs entirely and just write <code>steps:</code> at the top. You add stages/jobs only when you need multiple phases or parallel work. Start small.</div>
+    </section>
+
+    <!-- ============ WHICH SYSTEM ============ -->
+    <section id="which">
+      <span class="sec-num">Important</span>
+      <h2>Azure DevOps vs GitHub Actions — Don't Mix Them Up</h2>
+      <p>The keywords you listed actually come from <em>two different systems</em>. This trips up many beginners. They do the same job but use different words:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Idea</th><th>Azure DevOps says</th><th>GitHub Actions says</th></tr></thead>
+        <tbody>
+          <tr><td>What triggers it</td><td><code>trigger</code></td><td><code>on</code></td></tr>
+          <tr><td>Which machine</td><td><code>pool: { vmImage }</code></td><td><code>runs-on</code></td></tr>
+          <tr><td>The commands list</td><td><code>steps</code></td><td><code>steps</code></td></tr>
+          <tr><td>Use a prebuilt action/task</td><td><code>task: Name@version</code> + <code>inputs</code></td><td><code>uses: name@ver</code> + <code>with</code></td></tr>
+          <tr><td>Run a shell command</td><td><code>script</code></td><td><code>run</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warn"><b>So <code>task</code>/<code>inputs</code>/<code>pool</code> are Azure DevOps; <code>uses</code>/<code>with</code>/<code>runs-on</code> are GitHub Actions.</b> You cannot mix them in one file. This guide covers Azure DevOps first (matching your ASP.NET Core work), then GitHub Actions so <code>uses</code>/<code>with</code> make sense too.</div>
+    </section>
+
+    <!-- ============ AZURE KEYWORDS ============ -->
+    <section>
+      <span class="sec-num">Azure DevOps</span>
+      <h2>The Keywords, One by One</h2>
+
+      <!-- trigger -->
+      <div class="tag" id="trigger">
+        <div class="head"><span class="key">trigger</span><span class="plain">"What starts this pipeline."</span><span class="badge az">Azure</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">What</span><p class="a">Defines which branch pushes automatically run the pipeline. Sits at the very top of the file.</p></div>
+          <div class="qa"><span class="q">When / why</span><p class="a">You want the pipeline to run by itself whenever code lands on certain branches (e.g. <code>main</code>). Without it you'd have to start runs manually.</p></div>
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>azure-pipelines.yml</span></div>
+<pre><span class="c"># simplest: run on any push to main</span>
+<span class="k">trigger</span>:
+  - <span class="s">main</span>
+
+<span class="c"># or more control:</span>
+<span class="k">trigger</span>:
+  <span class="k">branches</span>:
+    <span class="k">include</span>:
+      - <span class="s">main</span>
+      - <span class="s">release/*</span>      <span class="c"># wildcard: any release branch</span>
+    <span class="k">exclude</span>:
+      - <span class="s">docs/*</span></pre></div>
+          <div class="callout tip"><b>Achieves:</b> automatic runs on the branches you care about. Write <code>trigger: none</code> to disable auto-runs (manual only).</div>
+        </div>
+      </div>
+
+      <!-- pool -->
+      <div class="tag" id="pool">
+        <div class="head"><span class="key">pool</span><span class="plain">"Which machine runs the work."</span><span class="badge az">Azure</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">What</span><p class="a">Chooses the agent (the computer) that executes your jobs — usually a Microsoft-hosted VM image like Ubuntu or Windows.</p></div>
+          <div class="qa"><span class="q">When / why</span><p class="a">Every job needs a machine. You pick the OS that matches your build (Linux is cheap and common for .NET).</p></div>
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>pool</span></div>
+<pre><span class="k">pool</span>:
+  <span class="k">vmImage</span>: <span class="s">'ubuntu-latest'</span>    <span class="c"># or 'windows-latest', 'macos-latest'</span></pre></div>
+          <div class="callout note"><b>Achieves:</b> a clean, ready-to-use machine for each run, thrown away afterwards. Companies sometimes use <em>self-hosted</em> pools (their own servers) for special needs.</div>
+        </div>
+      </div>
+
+      <!-- variables -->
+      <div class="tag" id="variables">
+        <div class="head"><span class="key">variables</span><span class="plain">"Reusable named values — write once, use everywhere."</span><span class="badge az">Azure</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">What it is (concept)</span><p class="a">A variable is a <em>named box that holds a value</em> — a version number, an environment name, a build configuration. You give it a name once, then refer to that name wherever you need the value. Change it in one place and every use updates.</p></div>
+          <div class="qa"><span class="q">When you use it</span><p class="a">Any value you repeat, or any value that might change: <code>Release</code> vs <code>Debug</code>, the app name, the target environment. Avoids copy-pasting the same string ten times (and forgetting one when it changes).</p></div>
+          <div class="qa"><span class="q">How you use it (read the value)</span><p class="a">Reference a variable with <code>$(variableName)</code>. Those dollar-parentheses mean "put the value here".</p></div>
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>variables</span></div>
+<pre><span class="c"># 1) DEFINE them (near the top)</span>
+<span class="k">variables</span>:
+  <span class="k">buildConfiguration</span>: <span class="s">'Release'</span>     <span class="c"># a box named buildConfiguration</span>
+  <span class="k">appName</span>: <span class="s">'MyApp.Api'</span>
+
+<span class="k">steps</span>:
+  <span class="c"># 2) USE them with $(name)</span>
+  - <span class="k">script</span>: <span class="s">dotnet build -c <span class="hl">$(buildConfiguration)</span></span>
+  - <span class="k">script</span>: <span class="s">echo "Building <span class="hl">$(appName)</span>"</span></pre></div>
+          <div class="callout tip"><b>Achieves:</b> one source of truth. Need to switch the whole pipeline to Debug? Change <code>buildConfiguration</code> once. There are also <em>variable groups</em> (shared across pipelines) and <em>secret</em> variables (for passwords) — same <code>$(name)</code> usage, different storage.</div>
+        </div>
+      </div>
+
+      <!-- parameters -->
+      <div class="tag" id="parameters">
+        <div class="head"><span class="key">parameters</span><span class="plain">"Choices you pass IN — like function arguments."</span><span class="badge az">Azure</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">What it is (concept)</span><p class="a">Parameters are like variables, but they're <em>inputs you supply</em> when starting the pipeline or when calling a template. Think of them as the arguments to a function: "run this, but with environment = QA."</p></div>
+          <div class="qa"><span class="q">Variables vs parameters?</span><p class="a"><strong>Variables</strong> = values set inside the pipeline. <strong>Parameters</strong> = values chosen from outside (at queue time, or by a template caller), and they can have a fixed list of allowed options and a type.</p></div>
+          <div class="qa"><span class="q">How you use it</span><p class="a">Read a parameter with <code>${{ parameters.name }}</code> (note: different braces from variables — these resolve before the run starts).</p></div>
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>parameters</span></div>
+<pre><span class="k">parameters</span>:
+  - <span class="k">name</span>: <span class="s">environment</span>        <span class="c"># the parameter's name</span>
+    <span class="k">type</span>: <span class="s">string</span>
+    <span class="k">default</span>: <span class="s">'dev'</span>           <span class="c"># used if caller doesn't pick</span>
+    <span class="k">values</span>:                  <span class="c"># only these are allowed</span>
+      - <span class="s">dev</span>
+      - <span class="s">qa</span>
+      - <span class="s">prod</span>
+
+<span class="k">steps</span>:
+  - <span class="k">script</span>: <span class="s">echo "Deploying to <span class="hl">${{ parameters.environment }}</span>"</span></pre></div>
+          <div class="callout note"><b>Achieves:</b> reusable, configurable pipelines — especially powerful with templates (you pass parameters into a shared template to customise it per project).</div>
+        </div>
+      </div>
+
+      <!-- stages -->
+      <div class="tag" id="stages">
+        <div class="head"><span class="key">stages / stage</span><span class="plain">"Big phases of the pipeline."</span><span class="badge az">Azure</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">What</span><p class="a"><code>stages</code> is a list; each <code>stage</code> is one major phase (Build, Test, Deploy_Prod). Stages run top to bottom and can require approvals.</p></div>
+          <div class="qa"><span class="q">When / why</span><p class="a">Use stages when your pipeline has distinct phases you want to see, gate, or approve separately. Skip them for a simple one-phase pipeline.</p></div>
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>stages</span></div>
+<pre><span class="k">stages</span>:
+  - <span class="k">stage</span>: <span class="s">Build</span>          <span class="c"># first phase (the dash = a list item)</span>
+    <span class="k">jobs</span>:
+      - <span class="c"># ... jobs go here</span>
+  - <span class="k">stage</span>: <span class="s">Deploy</span>         <span class="c"># second phase, runs after Build</span>
+    <span class="k">jobs</span>:
+      - <span class="c"># ...</span></pre></div>
+        </div>
+      </div>
+
+      <!-- jobs -->
+      <div class="tag" id="jobs">
+        <div class="head"><span class="key">jobs / job</span><span class="plain">"Units of work inside a stage."</span><span class="badge az">Azure</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">What</span><p class="a">A <code>job</code> is a set of steps that run together on <em>one machine</em>. A stage can have several jobs, which can run in parallel.</p></div>
+          <div class="qa"><span class="q">When / why</span><p class="a">Split work into jobs when parts can run independently/in parallel (e.g. run unit tests and linting at the same time), or must run on different machines.</p></div>
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>jobs</span></div>
+<pre><span class="k">jobs</span>:
+  - <span class="k">job</span>: <span class="s">BuildApp</span>          <span class="c"># a job named BuildApp</span>
+    <span class="k">pool</span>: { <span class="k">vmImage</span>: <span class="s">'ubuntu-latest'</span> }
+    <span class="k">steps</span>:
+      - <span class="c"># ... steps go here</span></pre></div>
+          <div class="callout tip"><b>Tip:</b> if you don't write <code>stages</code>, you can start directly with <code>jobs:</code>. If you don't need multiple jobs either, you can start directly with <code>steps:</code>. Each level is optional until you need it.</div>
+        </div>
+      </div>
+
+      <!-- steps -->
+      <div class="tag" id="steps">
+        <div class="head"><span class="key">steps</span><span class="plain">"The ordered list of things to actually do."</span><span class="badge az">Azure</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">What</span><p class="a">A list of individual actions that run <em>in order</em>, top to bottom, inside a job. Each item is either a <code>task</code> (prebuilt action) or a <code>script</code> (raw commands).</p></div>
+          <div class="qa"><span class="q">When / why</span><p class="a">This is where the real work lives — restore, build, test, publish are all steps. Every pipeline has steps.</p></div>
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>steps</span></div>
+<pre><span class="k">steps</span>:
+  - <span class="k">script</span>: <span class="s">dotnet restore</span>     <span class="c"># step 1</span>
+  - <span class="k">script</span>: <span class="s">dotnet build</span>       <span class="c"># step 2 (runs after step 1)</span>
+  - <span class="k">script</span>: <span class="s">dotnet test</span>        <span class="c"># step 3</span></pre></div>
+        </div>
+      </div>
+
+      <!-- task + inputs -->
+      <div class="tag" id="task">
+        <div class="head"><span class="key">task + inputs</span><span class="plain">"Use a ready-made action and give it settings."</span><span class="badge az">Azure</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">What it is (concept)</span><p class="a">A <code>task</code> is a <em>prebuilt, reusable action</em> Microsoft (or the community) wrote for you — like "install .NET", "run dotnet", "deploy to Azure". Instead of writing the raw commands yourself, you call the task and fill in its settings via <code>inputs</code>.</p></div>
+          <div class="qa"><span class="q">The <code>@version</code> part</span><p class="a">Tasks are versioned: <code>DotNetCoreCLI@2</code> means "version 2 of the DotNetCoreCLI task". Pinning the version keeps your pipeline stable.</p></div>
+          <div class="qa"><span class="q"><code>inputs</code></span><p class="a"><code>inputs</code> are the <em>settings you hand to the task</em> — like filling in a form. Each task documents which inputs it accepts.</p></div>
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>task with inputs</span></div>
+<pre><span class="k">steps</span>:
+  - <span class="k">task</span>: <span class="v">DotNetCoreCLI@2</span>          <span class="c"># the prebuilt task + its version</span>
+    <span class="k">displayName</span>: <span class="s">'Build the app'</span>   <span class="c"># friendly label (optional)</span>
+    <span class="k">inputs</span>:                       <span class="c"># the settings for this task</span>
+      <span class="k">command</span>: <span class="s">build</span>               <span class="c"># input 1: what to do</span>
+      <span class="k">projects</span>: <span class="s">'**/*.csproj'</span>      <span class="c"># input 2: which projects</span>
+      <span class="k">arguments</span>: <span class="s">'-c $(buildConfiguration)'</span></pre></div>
+          <div class="callout tip"><b>Why use a task instead of a <code>script</code>?</b> Tasks handle the fiddly details for you (auth, paths, result publishing). For example the test task can automatically publish a nice test report. Use tasks for common operations; use <code>script</code> for quick custom commands.</div>
+        </div>
+      </div>
+
+      <!-- script -->
+      <div class="tag" id="script">
+        <div class="head"><span class="key">script</span><span class="plain">"Just run these shell commands."</span><span class="badge az">Azure</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">What</span><p class="a">Runs raw command-line commands directly (bash on Linux, cmd on Windows). The simplest kind of step.</p></div>
+          <div class="qa"><span class="q">When / why</span><p class="a">For quick or custom commands where no prebuilt task is needed — echoing a message, running a one-off CLI command.</p></div>
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>script</span></div>
+<pre><span class="k">steps</span>:
+  - <span class="k">script</span>: <span class="s">dotnet --version</span>           <span class="c"># one-line command</span>
+  - <span class="k">script</span>: |                          <span class="c"># the | allows MULTIPLE lines</span>
+      <span class="s">echo "starting"</span>
+      <span class="s">dotnet restore</span>
+      <span class="s">dotnet build -c $(buildConfiguration)</span>
+    <span class="k">displayName</span>: <span class="s">'Restore and build'</span></pre></div>
+          <div class="callout note"><b>The <code>|</code> symbol</b> means "the value below is a multi-line block" — handy for running several commands in one step.</div>
+        </div>
+      </div>
+
+      <!-- displayName -->
+      <div class="tag" id="displayname">
+        <div class="head"><span class="key">displayName</span><span class="plain">"A friendly label shown in the logs."</span><span class="badge az">Azure</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">What / why</span><p class="a">A human-readable name for a step, job, or stage. Without it the logs show the raw command; with it they show your clear label. Purely for readability.</p></div>
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>displayName</span></div>
+<pre>  - <span class="k">script</span>: <span class="s">dotnet test</span>
+    <span class="k">displayName</span>: <span class="s">'Run unit tests'</span>   <span class="c"># shown in the pipeline UI</span></pre></div>
+        </div>
+      </div>
+
+      <!-- dependsOn -->
+      <div class="tag" id="dependson">
+        <div class="head"><span class="key">dependsOn</span><span class="plain">"Wait for that other thing to finish first."</span><span class="badge az">Azure</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">What / why</span><p class="a">Controls order between stages or jobs. By default stages run in sequence, but <code>dependsOn</code> lets you say explicitly "this stage needs Build to succeed first" — or enables parallel branches.</p></div>
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>dependsOn</span></div>
+<pre><span class="k">stages</span>:
+  - <span class="k">stage</span>: <span class="s">Build</span>
+  - <span class="k">stage</span>: <span class="s">Deploy</span>
+    <span class="k">dependsOn</span>: <span class="s">Build</span>     <span class="c"># Deploy only starts after Build succeeds</span></pre></div>
+        </div>
+      </div>
+
+      <!-- condition -->
+      <div class="tag" id="condition">
+        <div class="head"><span class="key">condition</span><span class="plain">"Only run if this is true."</span><span class="badge az">Azure</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">What / why</span><p class="a">Runs a step/job/stage only when a condition holds — e.g. only deploy to Prod if the branch is <code>main</code>, or run a cleanup step even if earlier steps failed.</p></div>
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>condition</span></div>
+<pre>  - <span class="k">stage</span>: <span class="s">Deploy_Prod</span>
+    <span class="k">condition</span>: <span class="s">eq(variables['Build.SourceBranch'], 'refs/heads/main')</span>
+    <span class="c"># ↑ only deploy to prod from the main branch</span></pre></div>
+        </div>
+      </div>
+
+      <!-- template -->
+      <div class="tag" id="template">
+        <div class="head"><span class="key">template</span><span class="plain">"Reuse a piece of pipeline from another file."</span><span class="badge az">Azure</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">What it is (concept)</span><p class="a">A template is a separate YAML file holding reusable pipeline pieces. The <code>template</code> keyword <em>pulls that file in</em>, optionally passing parameters. Write the logic once, use it in many pipelines.</p></div>
+          <div class="qa"><span class="q">When / why</span><p class="a">When many projects share the same build/test steps. One central template means one place to fix or upgrade.</p></div>
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>using a template</span></div>
+<pre><span class="k">steps</span>:
+  - <span class="k">template</span>: <span class="s">templates/build.yml</span>   <span class="c"># pull in steps from that file</span>
+    <span class="k">parameters</span>:                     <span class="c"># pass values into it</span>
+      <span class="k">buildConfiguration</span>: <span class="s">'Release'</span></pre></div>
+        </div>
+      </div>
+
+      <!-- resources -->
+      <div class="tag" id="resources">
+        <div class="head"><span class="key">resources</span><span class="plain">"Declare external things the pipeline needs."</span><span class="badge az">Azure</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">What / why</span><p class="a">Declares outside things your pipeline uses — another Git repo (e.g. a shared templates repo), a container image, or another pipeline. Most commonly used to reference a templates repository.</p></div>
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>resources</span></div>
+<pre><span class="k">resources</span>:
+  <span class="k">repositories</span>:
+    - <span class="k">repository</span>: <span class="s">templates</span>          <span class="c"># a nickname we choose</span>
+      <span class="k">type</span>: <span class="s">git</span>
+      <span class="k">name</span>: <span class="s">DevOps/pipeline-templates</span>
+      <span class="k">ref</span>: <span class="s">refs/tags/v3.2.0</span>          <span class="c"># pin a version</span>
+
+<span class="k">steps</span>:
+  - <span class="k">template</span>: <span class="s">build.yml@templates</span>      <span class="c"># @templates points to that repo</span></pre></div>
+        </div>
+      </div>
+
+      <!-- environment/deployment -->
+      <div class="tag" id="environment">
+        <div class="head"><span class="key">deployment + environment</span><span class="plain">"A special job for deploying, tied to an approvable target."</span><span class="badge az">Azure</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">What / why</span><p class="a">A <code>deployment</code> job is a job specialised for deploying. It points at an <code>environment</code> (like <code>prod</code>) — a named target you can attach approvals and checks to in the Azure DevOps UI. It also records deployment history.</p></div>
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>deployment job</span></div>
+<pre><span class="k">jobs</span>:
+  - <span class="k">deployment</span>: <span class="s">DeployProd</span>      <span class="c"># a deployment job</span>
+    <span class="k">environment</span>: <span class="s">'prod'</span>        <span class="c"># attach approvals to 'prod' in the UI</span>
+    <span class="k">strategy</span>:
+      <span class="k">runOnce</span>:                  <span class="c"># simplest deploy strategy</span>
+        <span class="k">deploy</span>:
+          <span class="k">steps</span>:
+            - <span class="c"># ... your deploy steps</span></pre></div>
+          <div class="callout note"><b>Achieves:</b> safe production deploys — the <code>environment</code> can require a manager's approval before the steps run.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ GITHUB KEYWORDS ============ -->
+    <section>
+      <span class="sec-num">GitHub Actions</span>
+      <h2>The GitHub Equivalents (<code>uses</code>, <code>with</code> &amp; friends)</h2>
+      <p>Same ideas, different words. Here are the ones you listed that belong to GitHub Actions.</p>
+
+      <!-- on -->
+      <div class="tag" id="gh-on">
+        <div class="head"><span class="key">on</span><span class="plain">"What triggers it" (GitHub's version of trigger).</span><span class="badge gh">GitHub</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>.github/workflows/ci.yml</span></div>
+<pre><span class="k">on</span>:
+  <span class="k">push</span>:
+    <span class="k">branches</span>: [ <span class="s">main</span> ]      <span class="c"># run on push to main</span>
+  <span class="k">pull_request</span>:                <span class="c"># also run on PRs</span></pre></div>
+        </div>
+      </div>
+
+      <!-- jobs runs-on -->
+      <div class="tag" id="gh-jobs">
+        <div class="head"><span class="key">jobs / runs-on</span><span class="plain">"Jobs, and which machine each runs on."</span><span class="badge gh">GitHub</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">What</span><p class="a">GitHub also has <code>jobs</code>, but the machine is chosen with <code>runs-on</code> (instead of Azure's <code>pool</code>).</p></div>
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>jobs</span></div>
+<pre><span class="k">jobs</span>:
+  <span class="k">build</span>:                       <span class="c"># job id</span>
+    <span class="k">runs-on</span>: <span class="s">ubuntu-latest</span>     <span class="c"># the machine (like Azure's pool)</span>
+    <span class="k">steps</span>:
+      - <span class="c"># ...</span></pre></div>
+        </div>
+      </div>
+
+      <!-- uses with -->
+      <div class="tag" id="gh-uses">
+        <div class="head"><span class="key">uses + with</span><span class="plain">"Use a prebuilt action and give it settings."</span><span class="badge gh">GitHub</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">What it is (concept)</span><p class="a"><code>uses</code> is GitHub's equivalent of Azure's <code>task</code> — it pulls in a prebuilt, shareable <em>action</em> (e.g. "check out my code", "set up .NET"). <code>with</code> is the equivalent of Azure's <code>inputs</code> — the settings you pass to that action.</p></div>
+          <div class="qa"><span class="q">Mapping</span><p class="a"><code>task: X@2</code> + <code>inputs:</code> &nbsp;≈&nbsp; <code>uses: org/action@v2</code> + <code>with:</code>. Same concept, different spelling.</p></div>
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>uses + with</span></div>
+<pre><span class="k">steps</span>:
+  - <span class="k">uses</span>: <span class="s">actions/checkout@v4</span>       <span class="c"># prebuilt action: get the code</span>
+
+  - <span class="k">uses</span>: <span class="s">actions/setup-dotnet@v4</span>   <span class="c"># prebuilt action: install .NET</span>
+    <span class="k">with</span>:                          <span class="c"># its settings (like inputs)</span>
+      <span class="k">dotnet-version</span>: <span class="s">'8.0.x'</span></pre></div>
+        </div>
+      </div>
+
+      <!-- run env -->
+      <div class="tag" id="gh-run">
+        <div class="head"><span class="key">run / env</span><span class="plain">"Run shell commands / set variables."</span><span class="badge gh">GitHub</span></div>
+        <div class="body">
+          <div class="qa"><span class="q">What</span><p class="a"><code>run</code> = GitHub's <code>script</code> (raw commands). <code>env</code> = how GitHub sets variables, read as <code>$VAR</code> or <code>${{ env.VAR }}</code>.</p></div>
+          <div class="qa"><span class="q">Syntax</span></div>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><span>run + env</span></div>
+<pre><span class="k">env</span>:
+  <span class="k">BUILD_CONFIG</span>: <span class="s">Release</span>          <span class="c"># a variable</span>
+
+<span class="k">steps</span>:
+  - <span class="k">run</span>: <span class="s">dotnet build -c $BUILD_CONFIG</span>   <span class="c"># run a command, use the var</span></pre></div>
+          <div class="callout note"><b>Quick translation table:</b> Azure <code>trigger</code>→GitHub <code>on</code> · <code>pool</code>→<code>runs-on</code> · <code>task</code>→<code>uses</code> · <code>inputs</code>→<code>with</code> · <code>script</code>→<code>run</code> · <code>variables</code>→<code>env</code>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FULL FILE ============ -->
+    <section id="full">
+      <span class="sec-num">Putting It Together</span>
+      <h2>Now the Full File Reads Like a Sentence</h2>
+      <p>Here's a complete Azure DevOps pipeline. Every keyword below is one you now know — read the comments and notice how the indentation shows the hierarchy (pipeline → stages → jobs → steps).</p>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span>azure-pipelines.yml — fully annotated</span></div>
+<pre><span class="c"># ===== PIPELINE LEVEL (top of file) =====</span>
+<span class="k">trigger</span>:                          <span class="c"># WHAT STARTS IT</span>
+  - <span class="s">main</span>
+
+<span class="k">variables</span>:                        <span class="c"># REUSABLE VALUES (use as $(name))</span>
+  <span class="k">buildConfiguration</span>: <span class="s">'Release'</span>
+
+<span class="k">pool</span>:                             <span class="c"># WHICH MACHINE</span>
+  <span class="k">vmImage</span>: <span class="s">'ubuntu-latest'</span>
+
+<span class="c"># ===== STAGES (big phases) =====</span>
+<span class="k">stages</span>:
+  - <span class="k">stage</span>: <span class="s">Build</span>                  <span class="c"># PHASE 1</span>
+    <span class="k">jobs</span>:
+      - <span class="k">job</span>: <span class="s">BuildAndTest</span>          <span class="c"># a job (runs on one machine)</span>
+        <span class="k">steps</span>:                      <span class="c"># the actual work, in order</span>
+          - <span class="k">task</span>: <span class="v">DotNetCoreCLI@2</span>   <span class="c"># prebuilt task...</span>
+            <span class="k">displayName</span>: <span class="s">'Restore'</span>  <span class="c"># ...with a friendly label...</span>
+            <span class="k">inputs</span>:                  <span class="c"># ...and its settings</span>
+              <span class="k">command</span>: <span class="s">restore</span>
+
+          - <span class="k">task</span>: <span class="v">DotNetCoreCLI@2</span>
+            <span class="k">displayName</span>: <span class="s">'Build'</span>
+            <span class="k">inputs</span>:
+              <span class="k">command</span>: <span class="s">build</span>
+              <span class="k">arguments</span>: <span class="s">'-c $(buildConfiguration)'</span>   <span class="c"># use the variable</span>
+
+          - <span class="k">script</span>: <span class="s">dotnet test -c $(buildConfiguration)</span>   <span class="c"># a raw command step</span>
+            <span class="k">displayName</span>: <span class="s">'Run tests'</span>
+
+  - <span class="k">stage</span>: <span class="s">Deploy</span>                 <span class="c"># PHASE 2</span>
+    <span class="k">dependsOn</span>: <span class="s">Build</span>              <span class="c"># wait for Build to succeed</span>
+    <span class="k">jobs</span>:
+      - <span class="k">deployment</span>: <span class="s">DeployProd</span>     <span class="c"># a deployment job</span>
+        <span class="k">environment</span>: <span class="s">'prod'</span>        <span class="c"># approvals attach here</span>
+        <span class="k">strategy</span>:
+          <span class="k">runOnce</span>:
+            <span class="k">deploy</span>:
+              <span class="k">steps</span>:
+                - <span class="k">script</span>: <span class="s">echo "deploying..."</span></pre></div>
+      <div class="callout tip"><b>Read it top-down:</b> "When code hits main (<code>trigger</code>), on an Ubuntu machine (<code>pool</code>), using buildConfiguration=Release (<code>variables</code>): in the Build stage, one job restores, builds and tests (<code>task</code>/<code>script</code> + <code>inputs</code>); then the Deploy stage, after Build (<code>dependsOn</code>), runs a deployment to the prod environment." That's the whole file in one sentence.</div>
+    </section>
+
+    <!-- ============ CHEAT ============ -->
+    <section id="cheat">
+      <span class="sec-num">Reference</span>
+      <h2>Keyword Cheat-Sheet</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Keyword</th><th>One-line meaning</th><th>System</th></tr></thead>
+        <tbody>
+          <tr><td><code>trigger</code></td><td>What auto-starts the pipeline</td><td>Azure</td></tr>
+          <tr><td><code>pool</code> / <code>vmImage</code></td><td>Which machine runs the work</td><td>Azure</td></tr>
+          <tr><td><code>variables</code></td><td>Reusable named values, read as <code>$(name)</code></td><td>Azure</td></tr>
+          <tr><td><code>parameters</code></td><td>Inputs passed in, read as <code>${{ parameters.name }}</code></td><td>Azure</td></tr>
+          <tr><td><code>stages</code> / <code>stage</code></td><td>Big phases (Build, Deploy)</td><td>Azure</td></tr>
+          <tr><td><code>jobs</code> / <code>job</code></td><td>Work units within a stage (one machine each)</td><td>Azure</td></tr>
+          <tr><td><code>steps</code></td><td>Ordered list of actual actions</td><td>Azure</td></tr>
+          <tr><td><code>task</code> + <code>inputs</code></td><td>Prebuilt action + its settings</td><td>Azure</td></tr>
+          <tr><td><code>script</code></td><td>Run raw shell commands</td><td>Azure</td></tr>
+          <tr><td><code>displayName</code></td><td>Friendly label in the logs</td><td>Azure</td></tr>
+          <tr><td><code>dependsOn</code></td><td>Run only after another stage/job</td><td>Azure</td></tr>
+          <tr><td><code>condition</code></td><td>Run only if a condition is true</td><td>Azure</td></tr>
+          <tr><td><code>template</code></td><td>Reuse pipeline pieces from another file</td><td>Azure</td></tr>
+          <tr><td><code>resources</code></td><td>Declare external repos/images/pipelines</td><td>Azure</td></tr>
+          <tr><td><code>deployment</code> / <code>environment</code></td><td>Deploy job tied to an approvable target</td><td>Azure</td></tr>
+          <tr><td><code>on</code></td><td>What triggers it</td><td>GitHub</td></tr>
+          <tr><td><code>runs-on</code></td><td>Which machine</td><td>GitHub</td></tr>
+          <tr><td><code>uses</code> + <code>with</code></td><td>Prebuilt action + its settings</td><td>GitHub</td></tr>
+          <tr><td><code>run</code></td><td>Run raw shell commands</td><td>GitHub</td></tr>
+          <tr><td><code>env</code></td><td>Variables</td><td>GitHub</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout note"><b>How to learn from here:</b> open a real <code>azure-pipelines.yml</code> and, line by line, name each keyword using this sheet. Once you can label every line, you can write your own. Start with just <code>trigger</code> + <code>pool</code> + <code>steps</code>, run it, then add stages, variables, and tasks as you grow.</div>
+    </section>
+
+  </article>
+
+  <footer>
+    <b>Vocabulary first, sentences second.</b> Each keyword does one small job — trigger starts it, pool picks the machine, variables hold values, steps do the work, tasks are prebuilt helpers with inputs. Stack them with indentation and you get a pipeline. You can now read any YAML line and say exactly what it does.
+    <div class="mono">CI/CD KEYWORDS · AZURE DEVOPS + GITHUB ACTIONS · CONCEPT-FIRST</div>
+  </footer>
+
+</div>
+</body>
+</html>

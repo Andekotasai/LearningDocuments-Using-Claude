@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pattern #4 — Unit of Work | ASP.NET Design Patterns</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181b24;
+    --surface2: #1e222d;
+    --border: #2a2f3d;
+    --text: #e2e4ea;
+    --text-dim: #8b90a0;
+    --accent: #60a5fa;
+    --accent2: #a78bfa;
+    --accent3: #34d399;
+    --accent4: #fb923c;
+    --danger: #f87171;
+    --code-bg: #12141c;
+    --keyword: #c084fc;
+    --string: #86efac;
+    --comment: #6b7280;
+    --type: #67e8f9;
+    --number: #fbbf24;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; font-size: 16px; }
+  .container { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+
+  .hero { text-align: center; padding: 60px 20px 50px; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 600px; height: 600px; background: radial-gradient(circle, rgba(251,146,60,0.1) 0%, transparent 70%); pointer-events: none; }
+  .hero .pattern-num { font-size: 0.75rem; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--accent4); margin-bottom: 8px; }
+  .hero h1 { font-size: 2.8rem; font-weight: 800; letter-spacing: -1px; background: linear-gradient(135deg, var(--accent4), var(--accent), var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+  .hero .subtitle { font-size: 1.1rem; color: var(--text-dim); font-weight: 300; }
+
+  .section { margin: 50px 0; }
+  .section-label { display: inline-block; font-size: 0.7rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--accent4); background: rgba(251,146,60,0.1); padding: 4px 12px; border-radius: 4px; margin-bottom: 12px; }
+  h2 { font-size: 1.9rem; font-weight: 700; margin-bottom: 20px; letter-spacing: -0.5px; }
+  h3 { font-size: 1.35rem; font-weight: 600; margin: 30px 0 14px; color: var(--accent4); }
+  h4 { font-size: 1.1rem; font-weight: 600; margin: 24px 0 10px; color: var(--accent); }
+  p { margin-bottom: 16px; color: var(--text); font-weight: 300; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; margin: 20px 0; }
+  .card.highlight { border-left: 3px solid var(--accent); }
+  .card.warn { border-left: 3px solid var(--accent4); background: rgba(251,146,60,0.04); }
+  .card.success { border-left: 3px solid var(--accent3); background: rgba(52,211,153,0.04); }
+  .card.danger { border-left: 3px solid var(--danger); background: rgba(248,113,113,0.04); }
+  .card-title { font-weight: 600; font-size: 1.05rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+
+  .vocab { background: var(--surface2); border: 1px dashed var(--border); border-radius: 8px; padding: 16px 20px; margin: 16px 0; }
+  .vocab-term { font-weight: 600; color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; }
+  .vocab-def { color: var(--text-dim); font-size: 0.92rem; margin-top: 4px; }
+
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px; overflow-x: auto; margin: 16px 0; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 1.7; }
+  code { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; }
+  .inline-code { background: var(--surface2); padding: 2px 7px; border-radius: 4px; color: var(--accent); font-size: 0.85em; }
+  .kw { color: var(--keyword); }
+  .str { color: var(--string); }
+  .cmt { color: var(--comment); font-style: italic; }
+  .tp { color: var(--type); }
+  .num { color: var(--number); }
+  .fn { color: #60a5fa; }
+
+  .analogy { background: linear-gradient(135deg, rgba(251,146,60,0.08), rgba(96,165,250,0.08)); border: 1px solid rgba(251,146,60,0.2); border-radius: 12px; padding: 24px; margin: 20px 0; }
+  .analogy-title { font-weight: 600; color: var(--accent4); margin-bottom: 8px; font-size: 1rem; }
+
+  .step { display: flex; gap: 16px; margin: 20px 0; align-items: flex-start; }
+  .step-num { flex-shrink: 0; width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent4), var(--accent)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; color: #0f1117; }
+  .step-content { flex: 1; padding-top: 5px; }
+  .step-content h4 { margin: 0 0 6px; color: var(--text); }
+
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+  @media (max-width: 640px) { .compare { grid-template-columns: 1fr; } .hero h1 { font-size: 2rem; } .timeline { flex-direction: column; align-items: stretch; } .timeline-arrow { transform: rotate(90deg); } }
+  .compare-bad, .compare-good { border-radius: 10px; padding: 20px; border: 1px solid var(--border); }
+  .compare-bad { background: rgba(248,113,113,0.05); border-top: 3px solid var(--danger); }
+  .compare-good { background: rgba(52,211,153,0.05); border-top: 3px solid var(--accent3); }
+  .compare-label { font-weight: 600; font-size: 0.85rem; margin-bottom: 10px; letter-spacing: 0.5px; }
+  .compare-bad .compare-label { color: var(--danger); }
+  .compare-good .compare-label { color: var(--accent3); }
+
+  .flow { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 20px 0; padding: 24px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); }
+  .flow-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 18px; font-weight: 500; font-size: 0.9rem; text-align: center; }
+  .flow-arrow { color: var(--accent4); font-size: 1.2rem; font-weight: 700; }
+
+  .divider { height: 1px; background: linear-gradient(to right, transparent, var(--border), transparent); margin: 50px 0; }
+
+  .file-tree { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 2; margin: 16px 0; }
+  .file-tree .folder { color: var(--accent); }
+  .file-tree .file { color: var(--text-dim); }
+  .file-tree .highlight-file { color: var(--accent3); font-weight: 600; }
+
+  /* Timeline / transaction visual */
+  .timeline { display: flex; align-items: stretch; gap: 0; margin: 20px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px 16px; }
+  .timeline-step { flex: 1; text-align: center; padding: 12px 8px; position: relative; }
+  .timeline-step::after { content: ''; position: absolute; right: 0; top: 15%; height: 70%; width: 1px; background: var(--border); }
+  .timeline-step:last-child::after { display: none; }
+  .timeline-icon { font-size: 1.6rem; margin-bottom: 6px; }
+  .timeline-label { font-weight: 600; font-size: 0.82rem; margin-bottom: 4px; }
+  .timeline-desc { font-size: 0.75rem; color: var(--text-dim); font-weight: 300; }
+  .timeline-step.fail .timeline-label { color: var(--danger); }
+  .timeline-step.pass .timeline-label { color: var(--accent3); }
+  .timeline-step.action .timeline-label { color: var(--accent); }
+
+  /* Transaction box */
+  .tx-box { border: 2px dashed var(--accent4); border-radius: 12px; padding: 20px; margin: 20px 0; position: relative; }
+  .tx-label { position: absolute; top: -12px; left: 20px; background: var(--bg); padding: 0 10px; font-weight: 600; font-size: 0.8rem; color: var(--accent4); letter-spacing: 1px; text-transform: uppercase; }
+
+  /* Scenario cards */
+  .scenario { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin: 14px 0; display: flex; gap: 14px; align-items: flex-start; }
+  .scenario-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 2px; }
+  .scenario-content { flex: 1; }
+  .scenario-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+  .scenario-desc { font-size: 0.88rem; color: var(--text-dim); font-weight: 300; margin: 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="pattern-num">Pattern #4</div>
+    <h1>Unit of Work Pattern</h1>
+    <p class="subtitle">Making sure multiple database operations either ALL succeed or ALL fail together</p>
+  </div>
+
+  <!-- THE PROBLEM -->
+  <div class="section">
+    <span class="section-label">The Problem</span>
+    <h2>Why Do We Need the Unit of Work Pattern?</h2>
+
+    <p>In Pattern #3, we created repositories that each have their own <code class="inline-code">SaveChangesAsync()</code>. This creates a serious problem when <strong>multiple things need to happen together</strong>.</p>
+
+    <div class="analogy">
+      <div class="analogy-title">💰 Bank Transfer Analogy</div>
+      <p style="margin:0">Imagine you're transferring ₹5,000 from Account A to Account B. This involves TWO steps:</p>
+      <p style="margin:8px 0 0"><strong>Step 1:</strong> Remove ₹5,000 from Account A</p>
+      <p style="margin:4px 0 0"><strong>Step 2:</strong> Add ₹5,000 to Account B</p>
+      <p style="margin:12px 0 0">What if Step 1 succeeds (money is removed from A) but Step 2 FAILS (money is NOT added to B)? <strong>₹5,000 just vanished!</strong> That's a disaster.</p>
+      <p style="margin:12px 0 0">The bank needs a rule: <strong>EITHER both steps succeed, OR both steps are undone.</strong> This "all-or-nothing" rule is exactly what the Unit of Work pattern gives you.</p>
+    </div>
+
+    <p>Let's see this problem in our code from Pattern #3:</p>
+
+<pre><span class="cmt">// ❌ THE PROBLEM: Each repository calls SaveChangesAsync() independently</span>
+<span class="cmt">// What if one save succeeds but the other fails?</span>
+
+<span class="kw">public class</span> <span class="tp">OrderService</span> : <span class="tp">IOrderService</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">IOrderRepository</span> _orderRepo;
+    <span class="kw">private readonly</span> <span class="tp">IProductRepository</span> _productRepo;
+    <span class="kw">private readonly</span> <span class="tp">IPaymentRepository</span> _paymentRepo;
+
+    <span class="kw">public async</span> <span class="tp">Task</span> <span class="fn">PlaceOrderAsync</span>(<span class="kw">int</span> productId, <span class="kw">int</span> quantity)
+    {
+        <span class="cmt">// STEP 1: Reduce product stock</span>
+        <span class="kw">var</span> product = <span class="kw">await</span> _productRepo.<span class="fn">GetByIdAsync</span>(productId);
+        product.Stock -= quantity;
+        <span class="kw">await</span> _productRepo.<span class="fn">UpdateAsync</span>(product);
+        <span class="cmt">// ✅ This calls SaveChangesAsync() — stock is reduced in DB</span>
+
+        <span class="cmt">// STEP 2: Create the order record</span>
+        <span class="kw">var</span> order = <span class="kw">new</span> <span class="tp">Order</span> { ProductId = productId, Quantity = quantity };
+        <span class="kw">await</span> _orderRepo.<span class="fn">AddAsync</span>(order);
+        <span class="cmt">// ✅ This calls SaveChangesAsync() — order is saved in DB</span>
+
+        <span class="cmt">// STEP 3: Record payment</span>
+        <span class="kw">var</span> payment = <span class="kw">new</span> <span class="tp">Payment</span> { OrderId = order.Id, Amount = product.Price * quantity };
+        <span class="kw">await</span> _paymentRepo.<span class="fn">AddAsync</span>(payment);
+        <span class="cmt">// ❌ WHAT IF THIS FAILS? (database timeout, server crash, etc.)</span>
+        <span class="cmt">//    Stock is already reduced ✅</span>
+        <span class="cmt">//    Order is already created ✅</span>
+        <span class="cmt">//    But payment is NOT recorded ❌</span>
+        <span class="cmt">//    DATA IS NOW INCONSISTENT! 💀</span>
+    }
+}</pre>
+
+    <div class="card danger">
+      <div class="card-title">❌ What Went Wrong?</div>
+      <p><strong>Each repository saves independently.</strong> When <code class="inline-code">ProductRepository.UpdateAsync()</code> calls <code class="inline-code">SaveChangesAsync()</code>, that change is <strong>permanently written</strong> to the database. If something fails later, those earlier saves can't be "undone" automatically.</p>
+      <p style="margin:0">This leaves your database in an <strong>inconsistent state</strong> — stock is reduced but there's no payment record. The customer got free products!</p>
+    </div>
+
+    <h3>Visualizing the Disaster</h3>
+
+    <div class="timeline">
+      <div class="timeline-step pass">
+        <div class="timeline-icon">📦</div>
+        <div class="timeline-label">Reduce Stock</div>
+        <div class="timeline-desc">SaveChanges() ✅<br>Saved permanently</div>
+      </div>
+      <div class="timeline-step pass">
+        <div class="timeline-icon">📋</div>
+        <div class="timeline-label">Create Order</div>
+        <div class="timeline-desc">SaveChanges() ✅<br>Saved permanently</div>
+      </div>
+      <div class="timeline-step fail">
+        <div class="timeline-icon">💳</div>
+        <div class="timeline-label">Record Payment</div>
+        <div class="timeline-desc">SaveChanges() ❌<br>FAILED! Server crash!</div>
+      </div>
+      <div class="timeline-step fail">
+        <div class="timeline-icon">💀</div>
+        <div class="timeline-label">Result</div>
+        <div class="timeline-desc">Data inconsistent!<br>Stock gone, no payment</div>
+      </div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Inconsistent State</div>
+      <div class="vocab-def">When your database has data that doesn't make logical sense. Like having an order without a payment, or reduced stock without an order. The data is "broken" — some parts were updated but others weren't. This should NEVER happen in a production app.</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- WHAT IS UNIT OF WORK -->
+    <span class="section-label">The Solution</span>
+    <h2>What IS the Unit of Work Pattern?</h2>
+
+    <div class="analogy">
+      <div class="analogy-title">🛒 Shopping Cart Analogy</div>
+      <p style="margin:0">Think of online shopping:</p>
+      <p style="margin:8px 0 0"><strong>Without Unit of Work:</strong> Every time you add an item to your cart, your credit card is charged immediately. Add a shirt — charged. Add shoes — charged again. If you change your mind about the shoes, too late — already paid!</p>
+      <p style="margin:12px 0 0"><strong>With Unit of Work:</strong> You add items to your cart freely. Nothing is charged yet. When you click <strong>"Place Order"</strong>, ALL items are charged in ONE go. If anything fails (card declined), NOTHING is charged.</p>
+      <p style="margin:12px 0 0"><strong>Unit of Work = The "Place Order" button.</strong> It collects all your changes and saves them ALL at once.</p>
+    </div>
+
+    <p>In technical terms, the Unit of Work pattern:</p>
+
+    <div class="card highlight">
+      <div class="card-title">🔑 Unit of Work in One Sentence</div>
+      <p style="margin:0"><strong>Groups multiple database operations into a single transaction, so they either ALL succeed together or ALL fail together.</strong> It keeps track of every change made through all repositories and commits (saves) them in one go.</p>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Transaction</div>
+      <div class="vocab-def">A group of database operations that must be treated as ONE unit. Like the bank transfer — debit AND credit must both happen. In databases, a transaction follows the <strong>ACID</strong> rules: Atomic (all or nothing), Consistent (data stays valid), Isolated (doesn't interfere with other transactions), Durable (once committed, it's permanent).</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Commit</div>
+      <div class="vocab-def">The act of permanently saving all changes in a transaction to the database. Like clicking "Confirm Order" — once committed, the changes are permanent. The opposite is <strong>Rollback</strong> — undoing all changes as if nothing happened.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Rollback</div>
+      <div class="vocab-def">Undoing all changes in a transaction. If ANY step fails, ALL steps are reversed. The database goes back to exactly how it was before the transaction started. Like pressing "Cancel" on your shopping cart — nothing was charged.</div>
+    </div>
+
+    <h3>How It Fixes Our Problem</h3>
+
+    <div class="timeline">
+      <div class="timeline-step action">
+        <div class="timeline-icon">📦</div>
+        <div class="timeline-label">Reduce Stock</div>
+        <div class="timeline-desc">Marked as changed<br>(NOT saved yet)</div>
+      </div>
+      <div class="timeline-step action">
+        <div class="timeline-icon">📋</div>
+        <div class="timeline-label">Create Order</div>
+        <div class="timeline-desc">Marked as new<br>(NOT saved yet)</div>
+      </div>
+      <div class="timeline-step action">
+        <div class="timeline-icon">💳</div>
+        <div class="timeline-label">Record Payment</div>
+        <div class="timeline-desc">Marked as new<br>(NOT saved yet)</div>
+      </div>
+      <div class="timeline-step pass">
+        <div class="timeline-icon">💾</div>
+        <div class="timeline-label">SaveChanges()</div>
+        <div class="timeline-desc">ALL saved together<br>in ONE transaction ✅</div>
+      </div>
+    </div>
+
+    <p>Now <code class="inline-code">SaveChangesAsync()</code> is called <strong>only ONCE at the very end</strong>, not inside each repository. If anything fails, NOTHING is saved. Your data stays consistent.</p>
+
+    <div class="divider"></div>
+
+    <!-- KEY INSIGHT -->
+    <span class="section-label">Key Insight</span>
+    <h2>The Secret: Entity Framework's DbContext IS Already a Unit of Work!</h2>
+
+    <p>Here's something that confuses many beginners: <strong>Entity Framework's <code class="inline-code">DbContext</code> already implements the Unit of Work pattern internally.</strong></p>
+
+    <div class="card highlight">
+      <div class="card-title">🧠 How DbContext Tracks Changes</div>
+      <p>When you do things like <code class="inline-code">_context.Products.Add(product)</code> or modify an entity's property, EF doesn't immediately write to the database. Instead, it <strong>tracks all changes in memory</strong> using something called the <strong>Change Tracker</strong>.</p>
+      <p style="margin:0">Only when you call <code class="inline-code">SaveChangesAsync()</code> does EF actually send ALL tracked changes to the database in a single transaction. If any part fails, everything is rolled back.</p>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Change Tracker</div>
+      <div class="vocab-def">A built-in feature of Entity Framework's DbContext that watches all entities you've loaded or modified. It knows which entities are: <strong>Added</strong> (new), <strong>Modified</strong> (changed), <strong>Deleted</strong> (removed), or <strong>Unchanged</strong>. When you call SaveChanges(), it uses this tracking to generate the right SQL commands (INSERT, UPDATE, DELETE).</div>
+    </div>
+
+    <p>So our Unit of Work pattern simply <strong>exposes this built-in behavior</strong> in a clean, organized way. Instead of each repository calling <code class="inline-code">SaveChangesAsync()</code>, we have ONE central place that does it.</p>
+
+    <div class="divider"></div>
+
+    <!-- IMPLEMENTATION -->
+    <span class="section-label">Implementation</span>
+    <h2>Building the Unit of Work — Step by Step</h2>
+
+    <h3>Project Structure</h3>
+    <div class="file-tree">
+<span class="folder">📁 ProductStore.API/</span>
+├── <span class="highlight-file">Program.cs</span>
+├── <span class="folder">📁 Models/</span>
+│   ├── <span class="file">Product.cs</span>
+│   ├── <span class="file">Category.cs</span>
+│   ├── <span class="highlight-file">Order.cs</span>                         <span class="cmt">← New entity</span>
+│   └── <span class="highlight-file">Payment.cs</span>                       <span class="cmt">← New entity</span>
+├── <span class="folder">📁 Data/</span>
+│   └── <span class="file">AppDbContext.cs</span>
+├── <span class="folder">📁 Interfaces/</span>
+│   ├── <span class="file">IProductRepository.cs</span>
+│   ├── <span class="highlight-file">IOrderRepository.cs</span>               <span class="cmt">← New</span>
+│   ├── <span class="highlight-file">IPaymentRepository.cs</span>             <span class="cmt">← New</span>
+│   ├── <span class="highlight-file">IUnitOfWork.cs</span>                    <span class="cmt">← 🆕 The star of this pattern!</span>
+│   └── <span class="file">IOrderService.cs</span>
+├── <span class="folder">📁 Repositories/</span>
+│   ├── <span class="highlight-file">ProductRepository.cs</span>              <span class="cmt">← Modified: no more SaveChanges!</span>
+│   ├── <span class="highlight-file">OrderRepository.cs</span>                <span class="cmt">← New</span>
+│   └── <span class="highlight-file">PaymentRepository.cs</span>              <span class="cmt">← New</span>
+├── <span class="folder">📁 Services/</span>
+│   └── <span class="highlight-file">OrderService.cs</span>                   <span class="cmt">← Uses UnitOfWork</span>
+└── <span class="folder">📁 Controllers/</span>
+    └── <span class="file">OrdersController.cs</span>
+    </div>
+
+    <!-- STEP 1: MODELS -->
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>Add New Models</h4>
+        <p>We need Order and Payment entities for our example.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Models/Order.cs</span>
+
+<span class="kw">namespace</span> ProductStore.API.Models;
+
+<span class="kw">public class</span> <span class="tp">Order</span>
+{
+    <span class="kw">public int</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">DateTime</span> OrderDate { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public int</span> Quantity { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public decimal</span> TotalAmount { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    <span class="cmt">// Foreign Key to Product</span>
+    <span class="kw">public int</span> ProductId { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">Product</span> Product { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">null</span>!;
+
+    <span class="cmt">// One order has one payment</span>
+    <span class="kw">public</span> <span class="tp">Payment</span>? Payment { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</pre>
+
+<pre><span class="cmt">// File: Models/Payment.cs</span>
+
+<span class="kw">namespace</span> ProductStore.API.Models;
+
+<span class="kw">public class</span> <span class="tp">Payment</span>
+{
+    <span class="kw">public int</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public decimal</span> Amount { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> Status { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="str">"Pending"</span>;
+    <span class="kw">public</span> <span class="tp">DateTime</span> PaidAt { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    <span class="cmt">// Foreign Key to Order</span>
+    <span class="kw">public int</span> OrderId { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">Order</span> Order { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">null</span>!;
+}</pre>
+
+    <p>And update the DbContext to include the new tables:</p>
+
+<pre><span class="cmt">// File: Data/AppDbContext.cs (updated)</span>
+
+<span class="kw">public class</span> <span class="tp">AppDbContext</span> : <span class="tp">DbContext</span>
+{
+    <span class="kw">public</span> <span class="fn">AppDbContext</span>(<span class="tp">DbContextOptions</span>&lt;<span class="tp">AppDbContext</span>&gt; options) : <span class="kw">base</span>(options) { }
+
+    <span class="kw">public</span> <span class="tp">DbSet</span>&lt;<span class="tp">Product</span>&gt; Products { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">DbSet</span>&lt;<span class="tp">Category</span>&gt; Categories { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">DbSet</span>&lt;<span class="tp">Order</span>&gt; Orders { <span class="kw">get</span>; <span class="kw">set</span>; }       <span class="cmt">// NEW</span>
+    <span class="kw">public</span> <span class="tp">DbSet</span>&lt;<span class="tp">Payment</span>&gt; Payments { <span class="kw">get</span>; <span class="kw">set</span>; }   <span class="cmt">// NEW</span>
+}</pre>
+
+    <!-- STEP 2: MODIFY REPOSITORIES — REMOVE SaveChanges -->
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>Modify Repositories — REMOVE SaveChangesAsync()</h4>
+        <p>This is the KEY change. Repositories no longer save. They only mark changes.</p>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="compare-bad">
+        <div class="compare-label">❌ BEFORE (Repository saves by itself)</div>
+<pre style="border:none;margin:0;padding:12px;font-size:0.78rem"><span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">Product</span>&gt; <span class="fn">AddAsync</span>(<span class="tp">Product</span> p)
+{
+    _context.Products.<span class="fn">Add</span>(p);
+    <span class="cmt">// ❌ Saves immediately!</span>
+    <span class="kw">await</span> _context.<span class="fn">SaveChangesAsync</span>();
+    <span class="kw">return</span> p;
+}</pre>
+      </div>
+      <div class="compare-good">
+        <div class="compare-label">✅ AFTER (Repository only marks changes)</div>
+<pre style="border:none;margin:0;padding:12px;font-size:0.78rem"><span class="kw">public async</span> <span class="tp">Task</span> <span class="fn">AddAsync</span>(<span class="tp">Product</span> p)
+{
+    <span class="cmt">// ✅ Only MARKS as "to be added"</span>
+    <span class="cmt">// Does NOT save to database yet</span>
+    <span class="kw">await</span> _context.Products.<span class="fn">AddAsync</span>(p);
+}
+
+<span class="cmt">// SaveChanges is now in UnitOfWork</span></pre>
+      </div>
+    </div>
+
+    <p>Here are the updated repository files:</p>
+
+<pre><span class="cmt">// File: Interfaces/IProductRepository.cs (Updated — no return on Add)</span>
+
+<span class="kw">public interface</span> <span class="tp">IProductRepository</span>
+{
+    <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt; <span class="fn">GetAllAsync</span>();
+    <span class="tp">Task</span>&lt;<span class="tp">Product</span>?&gt; <span class="fn">GetByIdAsync</span>(<span class="kw">int</span> id);
+    <span class="tp">Task</span> <span class="fn">AddAsync</span>(<span class="tp">Product</span> product);    <span class="cmt">// Changed: no return needed</span>
+    <span class="kw">void</span> <span class="fn">Update</span>(<span class="tp">Product</span> product);       <span class="cmt">// Changed: synchronous, no save</span>
+    <span class="kw">void</span> <span class="fn">Delete</span>(<span class="tp">Product</span> product);       <span class="cmt">// Changed: synchronous, no save</span>
+}</pre>
+
+<pre><span class="cmt">// File: Repositories/ProductRepository.cs (Updated — NO SaveChangesAsync!)</span>
+
+<span class="kw">using</span> Microsoft.EntityFrameworkCore;
+<span class="kw">using</span> ProductStore.API.Data;
+<span class="kw">using</span> ProductStore.API.Interfaces;
+<span class="kw">using</span> ProductStore.API.Models;
+
+<span class="kw">namespace</span> ProductStore.API.Repositories;
+
+<span class="kw">public class</span> <span class="tp">ProductRepository</span> : <span class="tp">IProductRepository</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">AppDbContext</span> _context;
+
+    <span class="kw">public</span> <span class="fn">ProductRepository</span>(<span class="tp">AppDbContext</span> context)
+    {
+        _context = context;
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt; <span class="fn">GetAllAsync</span>()
+    {
+        <span class="kw">return await</span> _context.Products
+            .<span class="fn">Include</span>(p => p.Category)
+            .<span class="fn">ToListAsync</span>();
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">Product</span>?&gt; <span class="fn">GetByIdAsync</span>(<span class="kw">int</span> id)
+    {
+        <span class="kw">return await</span> _context.Products
+            .<span class="fn">Include</span>(p => p.Category)
+            .<span class="fn">FirstOrDefaultAsync</span>(p => p.Id == id);
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span> <span class="fn">AddAsync</span>(<span class="tp">Product</span> product)
+    {
+        <span class="cmt">// ✅ Only marks as "Added" — NO SaveChanges here!</span>
+        <span class="kw">await</span> _context.Products.<span class="fn">AddAsync</span>(product);
+    }
+
+    <span class="kw">public void</span> <span class="fn">Update</span>(<span class="tp">Product</span> product)
+    {
+        <span class="cmt">// ✅ Only marks as "Modified" — NO SaveChanges here!</span>
+        _context.Products.<span class="fn">Update</span>(product);
+    }
+
+    <span class="kw">public void</span> <span class="fn">Delete</span>(<span class="tp">Product</span> product)
+    {
+        <span class="cmt">// ✅ Only marks as "Deleted" — NO SaveChanges here!</span>
+        _context.Products.<span class="fn">Remove</span>(product);
+    }
+}</pre>
+
+<pre><span class="cmt">// File: Interfaces/IOrderRepository.cs</span>
+
+<span class="kw">public interface</span> <span class="tp">IOrderRepository</span>
+{
+    <span class="tp">Task</span>&lt;<span class="tp">Order</span>?&gt; <span class="fn">GetByIdAsync</span>(<span class="kw">int</span> id);
+    <span class="tp">Task</span> <span class="fn">AddAsync</span>(<span class="tp">Order</span> order);
+}</pre>
+
+<pre><span class="cmt">// File: Repositories/OrderRepository.cs</span>
+
+<span class="kw">public class</span> <span class="tp">OrderRepository</span> : <span class="tp">IOrderRepository</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">AppDbContext</span> _context;
+
+    <span class="kw">public</span> <span class="fn">OrderRepository</span>(<span class="tp">AppDbContext</span> context) { _context = context; }
+
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">Order</span>?&gt; <span class="fn">GetByIdAsync</span>(<span class="kw">int</span> id)
+        => <span class="kw">await</span> _context.Orders
+            .<span class="fn">Include</span>(o => o.Product)
+            .<span class="fn">Include</span>(o => o.Payment)
+            .<span class="fn">FirstOrDefaultAsync</span>(o => o.Id == id);
+
+    <span class="kw">public async</span> <span class="tp">Task</span> <span class="fn">AddAsync</span>(<span class="tp">Order</span> order)
+        => <span class="kw">await</span> _context.Orders.<span class="fn">AddAsync</span>(order);  <span class="cmt">// NO SaveChanges!</span>
+}</pre>
+
+<pre><span class="cmt">// File: Interfaces/IPaymentRepository.cs</span>
+
+<span class="kw">public interface</span> <span class="tp">IPaymentRepository</span>
+{
+    <span class="tp">Task</span> <span class="fn">AddAsync</span>(<span class="tp">Payment</span> payment);
+}</pre>
+
+<pre><span class="cmt">// File: Repositories/PaymentRepository.cs</span>
+
+<span class="kw">public class</span> <span class="tp">PaymentRepository</span> : <span class="tp">IPaymentRepository</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">AppDbContext</span> _context;
+
+    <span class="kw">public</span> <span class="fn">PaymentRepository</span>(<span class="tp">AppDbContext</span> context) { _context = context; }
+
+    <span class="kw">public async</span> <span class="tp">Task</span> <span class="fn">AddAsync</span>(<span class="tp">Payment</span> payment)
+        => <span class="kw">await</span> _context.Payments.<span class="fn">AddAsync</span>(payment);  <span class="cmt">// NO SaveChanges!</span>
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">Expression-bodied Method ( => )</div>
+      <div class="vocab-def">A shortcut for writing one-line methods. Instead of curly braces <code style="color:var(--accent)">{ return x; }</code>, you write <code style="color:var(--accent)">=> x;</code>. Example: <code style="color:var(--accent)">public int GetAge() => 25;</code> is the same as <code style="color:var(--accent)">public int GetAge() { return 25; }</code>. Just syntactic sugar (a shorter way to write the same thing).</div>
+    </div>
+
+    <!-- STEP 3: CREATE UNIT OF WORK -->
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4>Create the Unit of Work Interface</h4>
+        <p>This is the central contract that holds all repositories and the single SaveChanges method.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Interfaces/IUnitOfWork.cs</span>
+<span class="cmt">// The STAR of this pattern — the central coordinator</span>
+
+<span class="kw">using</span> ProductStore.API.Interfaces;
+
+<span class="kw">namespace</span> ProductStore.API.Interfaces;
+
+<span class="kw">public interface</span> <span class="tp">IUnitOfWork</span> : <span class="tp">IDisposable</span>
+{
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// All repositories are accessed through here</span>
+    <span class="cmt">// ============================</span>
+    <span class="tp">IProductRepository</span> Products { <span class="kw">get</span>; }
+    <span class="tp">IOrderRepository</span> Orders { <span class="kw">get</span>; }
+    <span class="tp">IPaymentRepository</span> Payments { <span class="kw">get</span>; }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// THE key method — saves ALL changes from ALL repositories at once</span>
+    <span class="cmt">// ============================</span>
+    <span class="tp">Task</span>&lt;<span class="kw">int</span>&gt; <span class="fn">SaveChangesAsync</span>();
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">IDisposable</div>
+      <div class="vocab-def">An interface that says "this object holds resources (like database connections) that should be cleaned up when we're done." When you implement IDisposable, you add a <code style="color:var(--accent)">Dispose()</code> method that releases these resources. ASP.NET automatically calls Dispose() at the end of each request for Scoped services.</div>
+    </div>
+
+    <div class="card highlight">
+      <div class="card-title">🔑 Why This Design Is Powerful</div>
+      <p><strong>All repositories are properties of UnitOfWork.</strong> This means:</p>
+      <p style="margin:0">1. Your Service only needs to inject ONE thing: <code class="inline-code">IUnitOfWork</code> (instead of injecting 3 separate repositories).</p>
+      <p style="margin:4px 0 0">2. All repositories share the SAME DbContext (so the Change Tracker sees ALL changes).</p>
+      <p style="margin:4px 0 0">3. ONE <code class="inline-code">SaveChangesAsync()</code> call saves everything from every repository in a single transaction.</p>
+    </div>
+
+    <!-- STEP 4: IMPLEMENT UNIT OF WORK -->
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h4>Implement the Unit of Work</h4>
+        <p>This class coordinates all repositories and handles the single save.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Repositories/UnitOfWork.cs</span>
+
+<span class="kw">using</span> ProductStore.API.Data;
+<span class="kw">using</span> ProductStore.API.Interfaces;
+
+<span class="kw">namespace</span> ProductStore.API.Repositories;
+
+<span class="kw">public class</span> <span class="tp">UnitOfWork</span> : <span class="tp">IUnitOfWork</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">AppDbContext</span> _context;
+
+    <span class="cmt">// Backing fields for lazy initialization</span>
+    <span class="kw">private</span> <span class="tp">IProductRepository</span>? _productRepository;
+    <span class="kw">private</span> <span class="tp">IOrderRepository</span>? _orderRepository;
+    <span class="kw">private</span> <span class="tp">IPaymentRepository</span>? _paymentRepository;
+
+    <span class="kw">public</span> <span class="fn">UnitOfWork</span>(<span class="tp">AppDbContext</span> context)
+    {
+        _context = context;
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// Repository Properties</span>
+    <span class="cmt">// Each repository gets the SAME DbContext</span>
+    <span class="cmt">// ============================</span>
+
+    <span class="kw">public</span> <span class="tp">IProductRepository</span> Products
+    {
+        <span class="kw">get</span>
+        {
+            <span class="cmt">// Create the repository only when first accessed (lazy init)</span>
+            <span class="cmt">// ??= means "if null, create new; otherwise, reuse existing"</span>
+            _productRepository ??= <span class="kw">new</span> <span class="tp">ProductRepository</span>(_context);
+            <span class="kw">return</span> _productRepository;
+        }
+    }
+
+    <span class="kw">public</span> <span class="tp">IOrderRepository</span> Orders
+    {
+        <span class="kw">get</span>
+        {
+            _orderRepository ??= <span class="kw">new</span> <span class="tp">OrderRepository</span>(_context);
+            <span class="kw">return</span> _orderRepository;
+        }
+    }
+
+    <span class="kw">public</span> <span class="tp">IPaymentRepository</span> Payments
+    {
+        <span class="kw">get</span>
+        {
+            _paymentRepository ??= <span class="kw">new</span> <span class="tp">PaymentRepository</span>(_context);
+            <span class="kw">return</span> _paymentRepository;
+        }
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// THE single SaveChanges — saves EVERYTHING at once</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="kw">int</span>&gt; <span class="fn">SaveChangesAsync</span>()
+    {
+        <span class="cmt">// This ONE call saves all changes from ALL repositories</span>
+        <span class="cmt">// because they all share the same _context</span>
+        <span class="cmt">// Returns the number of rows affected</span>
+        <span class="kw">return await</span> _context.<span class="fn">SaveChangesAsync</span>();
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// Dispose — clean up the DbContext</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public void</span> <span class="fn">Dispose</span>()
+    {
+        _context.<span class="fn">Dispose</span>();
+    }
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">??= (Null-Coalescing Assignment Operator)</div>
+      <div class="vocab-def">A shortcut that means "if this variable is null, assign a new value to it." <code style="color:var(--accent)">_productRepository ??= new ProductRepository(_context)</code> is the same as: "if _productRepository is null, create a new one; if it already exists, don't do anything." It prevents creating the same repository multiple times.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Lazy Initialization</div>
+      <div class="vocab-def">Creating an object only when it's FIRST needed, not upfront. If a service method only uses Products and Orders repositories but never Payments, the PaymentRepository is never created — saving resources. "Don't cook food nobody ordered."</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Backing Field</div>
+      <div class="vocab-def">A private variable that stores the actual value behind a property. <code style="color:var(--accent)">_productRepository</code> is the backing field for the <code style="color:var(--accent)">Products</code> property. The property uses the backing field to either create or return the existing repository.</div>
+    </div>
+
+    <!-- STEP 5: SERVICE USING UNIT OF WORK -->
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <h4>Update the Service — Use Unit of Work</h4>
+        <p>Now the service injects IUnitOfWork instead of individual repositories.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Interfaces/IOrderService.cs</span>
+
+<span class="kw">public interface</span> <span class="tp">IOrderService</span>
+{
+    <span class="tp">Task</span>&lt;<span class="tp">Order</span>&gt; <span class="fn">PlaceOrderAsync</span>(<span class="kw">int</span> productId, <span class="kw">int</span> quantity);
+}</pre>
+
+<pre><span class="cmt">// File: Services/OrderService.cs</span>
+<span class="cmt">// ✅ NOW using Unit of Work — all operations save together!</span>
+
+<span class="kw">using</span> ProductStore.API.Interfaces;
+<span class="kw">using</span> ProductStore.API.Models;
+
+<span class="kw">namespace</span> ProductStore.API.Services;
+
+<span class="kw">public class</span> <span class="tp">OrderService</span> : <span class="tp">IOrderService</span>
+{
+    <span class="cmt">// 👇 Only ONE dependency: the Unit of Work</span>
+    <span class="cmt">// It gives us access to ALL repositories</span>
+    <span class="kw">private readonly</span> <span class="tp">IUnitOfWork</span> _unitOfWork;
+
+    <span class="kw">public</span> <span class="fn">OrderService</span>(<span class="tp">IUnitOfWork</span> unitOfWork)
+    {
+        _unitOfWork = unitOfWork;
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">Order</span>&gt; <span class="fn">PlaceOrderAsync</span>(<span class="kw">int</span> productId, <span class="kw">int</span> quantity)
+    {
+        <span class="cmt">// ============================</span>
+        <span class="cmt">// STEP 1: Get the product</span>
+        <span class="cmt">// ============================</span>
+        <span class="kw">var</span> product = <span class="kw">await</span> _unitOfWork.Products.<span class="fn">GetByIdAsync</span>(productId);
+
+        <span class="kw">if</span> (product == <span class="kw">null</span>)
+            <span class="kw">throw new</span> <span class="tp">ArgumentException</span>(<span class="str">"Product not found"</span>);
+
+        <span class="cmt">// ============================</span>
+        <span class="cmt">// STEP 2: Business validation</span>
+        <span class="cmt">// ============================</span>
+        <span class="kw">if</span> (!product.InStock)
+            <span class="kw">throw new</span> <span class="tp">InvalidOperationException</span>(<span class="str">"Product is out of stock"</span>);
+
+        <span class="kw">if</span> (quantity <= <span class="num">0</span> || quantity > <span class="num">10</span>)
+            <span class="kw">throw new</span> <span class="tp">ArgumentException</span>(<span class="str">"Quantity must be between 1 and 10"</span>);
+
+        <span class="cmt">// ============================</span>
+        <span class="cmt">// STEP 3: Update product stock</span>
+        <span class="cmt">// (just marks as modified — NOT saved yet!)</span>
+        <span class="cmt">// ============================</span>
+        product.Price = product.Price;  <span class="cmt">// keep price</span>
+        _unitOfWork.Products.<span class="fn">Update</span>(product);
+
+        <span class="cmt">// ============================</span>
+        <span class="cmt">// STEP 4: Create order</span>
+        <span class="cmt">// (just marks as added — NOT saved yet!)</span>
+        <span class="cmt">// ============================</span>
+        <span class="kw">var</span> order = <span class="kw">new</span> <span class="tp">Order</span>
+        {
+            ProductId = productId,
+            Quantity = quantity,
+            TotalAmount = product.Price * quantity,
+            OrderDate = <span class="tp">DateTime</span>.UtcNow
+        };
+        <span class="kw">await</span> _unitOfWork.Orders.<span class="fn">AddAsync</span>(order);
+
+        <span class="cmt">// ============================</span>
+        <span class="cmt">// STEP 5: Create payment record</span>
+        <span class="cmt">// (just marks as added — NOT saved yet!)</span>
+        <span class="cmt">// ============================</span>
+        <span class="kw">var</span> payment = <span class="kw">new</span> <span class="tp">Payment</span>
+        {
+            Amount = product.Price * quantity,
+            Status = <span class="str">"Completed"</span>,
+            PaidAt = <span class="tp">DateTime</span>.UtcNow,
+            OrderId = order.Id  <span class="cmt">// EF will fix this ID after save</span>
+        };
+        <span class="kw">await</span> _unitOfWork.Payments.<span class="fn">AddAsync</span>(payment);
+
+        <span class="cmt">// ============================</span>
+        <span class="cmt">// STEP 6: 💾 SAVE EVERYTHING AT ONCE!</span>
+        <span class="cmt">// This is the magic — ONE call saves:</span>
+        <span class="cmt">//   ✅ Product stock update</span>
+        <span class="cmt">//   ✅ New order record</span>
+        <span class="cmt">//   ✅ New payment record</span>
+        <span class="cmt">// If ANY of these fail, NONE are saved!</span>
+        <span class="cmt">// ============================</span>
+        <span class="kw">await</span> _unitOfWork.<span class="fn">SaveChangesAsync</span>();
+
+        <span class="kw">return</span> order;
+    }
+}</pre>
+
+    <div class="tx-box">
+      <div class="tx-label">Single Transaction</div>
+      <div class="timeline">
+        <div class="timeline-step action">
+          <div class="timeline-icon">📦</div>
+          <div class="timeline-label">Update Product</div>
+          <div class="timeline-desc">Marked in memory<br>via Products repo</div>
+        </div>
+        <div class="timeline-step action">
+          <div class="timeline-icon">📋</div>
+          <div class="timeline-label">Add Order</div>
+          <div class="timeline-desc">Marked in memory<br>via Orders repo</div>
+        </div>
+        <div class="timeline-step action">
+          <div class="timeline-icon">💳</div>
+          <div class="timeline-label">Add Payment</div>
+          <div class="timeline-desc">Marked in memory<br>via Payments repo</div>
+        </div>
+        <div class="timeline-step pass">
+          <div class="timeline-icon">💾</div>
+          <div class="timeline-label">SaveChanges</div>
+          <div class="timeline-desc">ALL saved at once<br>or ALL rolled back ✅</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 6: CONTROLLER -->
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-content">
+        <h4>The Controller</h4>
+        <p>The controller stays simple — it talks to the service, not the Unit of Work directly.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Controllers/OrdersController.cs</span>
+
+<span class="kw">using</span> Microsoft.AspNetCore.Mvc;
+<span class="kw">using</span> ProductStore.API.Interfaces;
+
+<span class="kw">namespace</span> ProductStore.API.Controllers;
+
+[<span class="tp">ApiController</span>]
+[<span class="tp">Route</span>(<span class="str">"api/[controller]"</span>)]
+<span class="kw">public class</span> <span class="tp">OrdersController</span> : <span class="tp">ControllerBase</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">IOrderService</span> _orderService;
+
+    <span class="kw">public</span> <span class="fn">OrdersController</span>(<span class="tp">IOrderService</span> orderService)
+    {
+        _orderService = orderService;
+    }
+
+    <span class="cmt">// POST /api/orders?productId=1&quantity=2</span>
+    [<span class="tp">HttpPost</span>]
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">IActionResult</span>&gt; <span class="fn">PlaceOrder</span>(
+        [<span class="tp">FromQuery</span>] <span class="kw">int</span> productId,
+        [<span class="tp">FromQuery</span>] <span class="kw">int</span> quantity)
+    {
+        <span class="kw">try</span>
+        {
+            <span class="kw">var</span> order = <span class="kw">await</span> _orderService.<span class="fn">PlaceOrderAsync</span>(productId, quantity);
+            <span class="kw">return</span> <span class="fn">Ok</span>(order);
+        }
+        <span class="kw">catch</span> (<span class="tp">ArgumentException</span> ex)
+        {
+            <span class="kw">return</span> <span class="fn">BadRequest</span>(ex.Message);
+        }
+        <span class="kw">catch</span> (<span class="tp">InvalidOperationException</span> ex)
+        {
+            <span class="kw">return</span> <span class="fn">BadRequest</span>(ex.Message);
+        }
+    }
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">try-catch</div>
+      <div class="vocab-def">A way to handle errors without crashing your app. Code inside <code style="color:var(--accent)">try { }</code> runs normally. If an error (exception) occurs, execution jumps to the matching <code style="color:var(--accent)">catch { }</code> block. Like a safety net — if you fall, the net catches you instead of hitting the ground. Different catch blocks handle different types of errors.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Exception</div>
+      <div class="vocab-def">An error object that gets "thrown" when something goes wrong. <code style="color:var(--accent)">throw new ArgumentException("message")</code> creates and throws an error. Common types: <code style="color:var(--accent)">ArgumentException</code> (bad input), <code style="color:var(--accent)">InvalidOperationException</code> (wrong state), <code style="color:var(--accent)">NullReferenceException</code> (null value used). Think of it as throwing a red flag that something is wrong.</div>
+    </div>
+
+    <!-- STEP 7: PROGRAM.CS -->
+    <div class="step">
+      <div class="step-num">7</div>
+      <div class="step-content">
+        <h4>Program.cs — Register Everything</h4>
+        <p>Register the Unit of Work and all repositories.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Program.cs</span>
+
+<span class="kw">using</span> Microsoft.EntityFrameworkCore;
+<span class="kw">using</span> ProductStore.API.Data;
+<span class="kw">using</span> ProductStore.API.Interfaces;
+<span class="kw">using</span> ProductStore.API.Repositories;
+<span class="kw">using</span> ProductStore.API.Services;
+
+<span class="kw">var</span> builder = WebApplication.<span class="fn">CreateBuilder</span>(args);
+
+<span class="cmt">// Database</span>
+builder.Services.<span class="fn">AddDbContext</span>&lt;<span class="tp">AppDbContext</span>&gt;(options =>
+    options.<span class="fn">UseSqlServer</span>(builder.Configuration.<span class="fn">GetConnectionString</span>(<span class="str">"DefaultConnection"</span>))
+);
+
+<span class="cmt">// ============================</span>
+<span class="cmt">// Register Unit of Work</span>
+<span class="cmt">// ============================</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="tp">IUnitOfWork</span>, <span class="tp">UnitOfWork</span>&gt;();
+
+<span class="cmt">// ============================</span>
+<span class="cmt">// Register Repositories (optional if only accessed via UoW)</span>
+<span class="cmt">// Some teams register them separately for flexibility</span>
+<span class="cmt">// ============================</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="tp">IProductRepository</span>, <span class="tp">ProductRepository</span>&gt;();
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="tp">IOrderRepository</span>, <span class="tp">OrderRepository</span>&gt;();
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="tp">IPaymentRepository</span>, <span class="tp">PaymentRepository</span>&gt;();
+
+<span class="cmt">// ============================</span>
+<span class="cmt">// Register Services</span>
+<span class="cmt">// ============================</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="tp">IOrderService</span>, <span class="tp">OrderService</span>&gt;();
+
+builder.Services.<span class="fn">AddControllers</span>();
+
+<span class="kw">var</span> app = builder.<span class="fn">Build</span>();
+app.<span class="fn">MapControllers</span>();
+app.<span class="fn">Run</span>();</pre>
+
+    <div class="card warn">
+      <div class="card-title">💡 Why AddScoped for UnitOfWork?</div>
+      <p style="margin:0"><strong>Scoped</strong> means one instance per HTTP request. This is critical because: all repositories in a single request must share the SAME DbContext. If they had different DbContexts, the Change Tracker wouldn't see all changes, and the single SaveChanges() trick wouldn't work. Since DbContext is already Scoped, UnitOfWork must also be Scoped.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- REPOSITORY + UOW vs REPOSITORY ALONE -->
+    <span class="section-label">Comparison</span>
+    <h2>With vs Without Unit of Work</h2>
+
+    <div class="compare">
+      <div class="compare-bad">
+        <div class="compare-label">❌ Repository Alone (Pattern #3)</div>
+<pre style="border:none;margin:0;padding:12px;font-size:0.75rem"><span class="cmt">// Service injects MULTIPLE repos</span>
+<span class="kw">private readonly</span> <span class="tp">IProductRepository</span> _prodRepo;
+<span class="kw">private readonly</span> <span class="tp">IOrderRepository</span> _orderRepo;
+<span class="kw">private readonly</span> <span class="tp">IPaymentRepository</span> _payRepo;
+
+<span class="cmt">// Each repo saves independently</span>
+<span class="kw">await</span> _prodRepo.<span class="fn">UpdateAsync</span>(prod);  <span class="cmt">// Saved!</span>
+<span class="kw">await</span> _orderRepo.<span class="fn">AddAsync</span>(order); <span class="cmt">// Saved!</span>
+<span class="kw">await</span> _payRepo.<span class="fn">AddAsync</span>(pay);     <span class="cmt">// FAIL! 💀</span></pre>
+        <p style="font-size:0.8rem;color:var(--text-dim);margin:6px 0 0">Multiple saves = multiple points of failure. Data can become inconsistent.</p>
+      </div>
+      <div class="compare-good">
+        <div class="compare-label">✅ Repository + Unit of Work (Pattern #4)</div>
+<pre style="border:none;margin:0;padding:12px;font-size:0.75rem"><span class="cmt">// Service injects ONE UnitOfWork</span>
+<span class="kw">private readonly</span> <span class="tp">IUnitOfWork</span> _unitOfWork;
+
+<span class="cmt">// All repos mark changes, nothing saved</span>
+_unitOfWork.Products.<span class="fn">Update</span>(prod);
+<span class="kw">await</span> _unitOfWork.Orders.<span class="fn">AddAsync</span>(order);
+<span class="kw">await</span> _unitOfWork.Payments.<span class="fn">AddAsync</span>(pay);
+
+<span class="cmt">// ONE save = all or nothing!</span>
+<span class="kw">await</span> _unitOfWork.<span class="fn">SaveChangesAsync</span>(); <span class="cmt">// ✅</span></pre>
+        <p style="font-size:0.8rem;color:var(--text-dim);margin:6px 0 0">One save = one transaction. Either everything works or nothing changes. Safe!</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- WHEN TO USE -->
+    <span class="section-label">Real-World Guidance</span>
+    <h2>When to Use the Unit of Work Pattern</h2>
+
+    <div class="scenario">
+      <div class="scenario-icon">✅</div>
+      <div class="scenario-content">
+        <div class="scenario-title">Multiple Tables Need Updating Together</div>
+        <p class="scenario-desc">Placing orders, transferring money, enrolling students in courses — anytime 2+ tables must change in sync, use Unit of Work.</p>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-icon">✅</div>
+      <div class="scenario-content">
+        <div class="scenario-title">Data Integrity Is Critical</div>
+        <p class="scenario-desc">Financial apps, healthcare systems, e-commerce — anywhere inconsistent data could cause real harm to users or the business.</p>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-icon">✅</div>
+      <div class="scenario-content">
+        <div class="scenario-title">You Already Use the Repository Pattern</div>
+        <p class="scenario-desc">Unit of Work is the natural companion to Repository. If you have multiple repositories, Unit of Work coordinates them.</p>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-icon">⚠️</div>
+      <div class="scenario-content">
+        <div class="scenario-title">Simple CRUD with Single Tables</div>
+        <p class="scenario-desc">If each operation only touches ONE table, you might not need Unit of Work — a single repository with SaveChanges is enough. Don't over-engineer simple apps.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- BEST PRACTICES -->
+    <span class="section-label">Best Practices</span>
+    <h2>Rules to Remember</h2>
+
+    <div class="card warn">
+      <div class="card-title">📝 Unit of Work Best Practices</div>
+      <p><strong>1. Repositories should NEVER call SaveChangesAsync().</strong><br>
+      Only the Unit of Work or the Service (through UoW) should call it. Repositories only mark changes.</p>
+
+      <p><strong>2. One Unit of Work per HTTP request (Scoped).</strong><br>
+      This ensures all repositories share the same DbContext and Change Tracker during a single request.</p>
+
+      <p><strong>3. Call SaveChangesAsync() at the END of your business operation.</strong><br>
+      Do all your work first (validations, modifications), then save once. Don't sprinkle save calls throughout your code.</p>
+
+      <p><strong>4. Use try-catch in the Controller, not in the Service.</strong><br>
+      Let exceptions bubble up from the Service. The Controller decides how to respond to the user (BadRequest, NotFound, etc.).</p>
+
+      <p style="margin:0"><strong>5. Don't call SaveChangesAsync() in the Controller.</strong><br>
+      The Service should be the one deciding when to save (via UoW). The Controller shouldn't know about database operations at all.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- HOW EVERYTHING CONNECTS -->
+    <span class="section-label">The Full Picture</span>
+    <h2>How All 4 Patterns Work Together</h2>
+
+    <div class="flow">
+      <div class="flow-box" style="border-color:var(--accent4)"><span style="color:var(--accent4)">Controller</span><br><small style="color:var(--text-dim)">Pattern #2: MVC</small></div>
+      <span class="flow-arrow">→ DI →</span>
+      <div class="flow-box" style="border-color:var(--accent2)"><span style="color:var(--accent2)">Service</span><br><small style="color:var(--text-dim)">Business Logic</small></div>
+      <span class="flow-arrow">→ DI →</span>
+      <div class="flow-box" style="border-color:var(--accent4)"><span style="color:var(--accent4)">Unit of Work</span><br><small style="color:var(--text-dim)">Pattern #4</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box" style="border-color:var(--accent3)"><span style="color:var(--accent3)">Repositories</span><br><small style="color:var(--text-dim)">Pattern #3</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box" style="border-color:var(--accent)"><span style="color:var(--accent)">Database</span></div>
+    </div>
+
+    <p><strong>Pattern #1 (DI)</strong> wires everything. <strong>Pattern #2 (MVC)</strong> structures the app. <strong>Pattern #3 (Repository)</strong> handles data access. <strong>Pattern #4 (Unit of Work)</strong> ensures all changes save together. This is the architecture used in most professional ASP.NET Core applications.</p>
+
+    <div class="card success">
+      <div class="card-title">✅ What You've Learned So Far</div>
+      <p style="margin:0"><strong>Pattern #1 (DI)</strong> — How to connect pieces loosely</p>
+      <p style="margin:4px 0 0"><strong>Pattern #2 (MVC)</strong> — How to structure your whole application</p>
+      <p style="margin:4px 0 0"><strong>Pattern #3 (Repository)</strong> — How to cleanly separate database access</p>
+      <p style="margin:4px 0 0"><strong>Pattern #4 (Unit of Work)</strong> — How to ensure multiple operations save together safely</p>
+      <p style="margin:12px 0 0">Next, we move to the classic <strong>Gang of Four</strong> design patterns, starting with the <strong>Singleton Pattern</strong> — ensuring only ONE instance of a class exists in your entire application.</p>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Gang of Four (GoF)</div>
+      <div class="vocab-def">The nickname for four authors (Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides) who wrote the famous book "Design Patterns: Elements of Reusable Object-Oriented Software" in 1994. They documented 23 classic design patterns that developers still use today. When someone says "GoF patterns," they mean these 23 patterns — like Singleton, Factory, Strategy, Observer, etc.</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="card" style="text-align:center;background:linear-gradient(135deg, rgba(251,146,60,0.08), rgba(96,165,250,0.08));">
+      <p style="font-size:1.1rem;margin:0"><strong>Pattern #4: Unit of Work ✅ Done!</strong></p>
+      <p style="color:var(--text-dim);margin:8px 0 0">Ask for the next pattern whenever you're ready.<br>Next up: <strong>Pattern #5 — Singleton Pattern</strong></p>
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>

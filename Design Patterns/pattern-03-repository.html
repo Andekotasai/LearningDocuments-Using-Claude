@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pattern #3 — Repository Pattern | ASP.NET Design Patterns</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181b24;
+    --surface2: #1e222d;
+    --border: #2a2f3d;
+    --text: #e2e4ea;
+    --text-dim: #8b90a0;
+    --accent: #60a5fa;
+    --accent2: #a78bfa;
+    --accent3: #34d399;
+    --accent4: #fb923c;
+    --danger: #f87171;
+    --code-bg: #12141c;
+    --keyword: #c084fc;
+    --string: #86efac;
+    --comment: #6b7280;
+    --type: #67e8f9;
+    --number: #fbbf24;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; font-size: 16px; }
+  .container { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+
+  .hero { text-align: center; padding: 60px 20px 50px; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 600px; height: 600px; background: radial-gradient(circle, rgba(52,211,153,0.1) 0%, transparent 70%); pointer-events: none; }
+  .hero .pattern-num { font-size: 0.75rem; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--accent3); margin-bottom: 8px; }
+  .hero h1 { font-size: 2.8rem; font-weight: 800; letter-spacing: -1px; background: linear-gradient(135deg, var(--accent3), var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+  .hero .subtitle { font-size: 1.1rem; color: var(--text-dim); font-weight: 300; }
+
+  .section { margin: 50px 0; }
+  .section-label { display: inline-block; font-size: 0.7rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--accent3); background: rgba(52,211,153,0.1); padding: 4px 12px; border-radius: 4px; margin-bottom: 12px; }
+  h2 { font-size: 1.9rem; font-weight: 700; margin-bottom: 20px; letter-spacing: -0.5px; }
+  h3 { font-size: 1.35rem; font-weight: 600; margin: 30px 0 14px; color: var(--accent3); }
+  h4 { font-size: 1.1rem; font-weight: 600; margin: 24px 0 10px; color: var(--accent); }
+  p { margin-bottom: 16px; color: var(--text); font-weight: 300; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; margin: 20px 0; }
+  .card.highlight { border-left: 3px solid var(--accent); }
+  .card.warn { border-left: 3px solid var(--accent4); background: rgba(251,146,60,0.04); }
+  .card.success { border-left: 3px solid var(--accent3); background: rgba(52,211,153,0.04); }
+  .card.danger { border-left: 3px solid var(--danger); background: rgba(248,113,113,0.04); }
+  .card-title { font-weight: 600; font-size: 1.05rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+
+  .vocab { background: var(--surface2); border: 1px dashed var(--border); border-radius: 8px; padding: 16px 20px; margin: 16px 0; }
+  .vocab-term { font-weight: 600; color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; }
+  .vocab-def { color: var(--text-dim); font-size: 0.92rem; margin-top: 4px; }
+
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px; overflow-x: auto; margin: 16px 0; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 1.7; }
+  code { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; }
+  .inline-code { background: var(--surface2); padding: 2px 7px; border-radius: 4px; color: var(--accent); font-size: 0.85em; }
+  .kw { color: var(--keyword); }
+  .str { color: var(--string); }
+  .cmt { color: var(--comment); font-style: italic; }
+  .tp { color: var(--type); }
+  .num { color: var(--number); }
+  .fn { color: #60a5fa; }
+
+  .analogy { background: linear-gradient(135deg, rgba(52,211,153,0.08), rgba(96,165,250,0.08)); border: 1px solid rgba(52,211,153,0.2); border-radius: 12px; padding: 24px; margin: 20px 0; }
+  .analogy-title { font-weight: 600; color: var(--accent3); margin-bottom: 8px; font-size: 1rem; }
+
+  .step { display: flex; gap: 16px; margin: 20px 0; align-items: flex-start; }
+  .step-num { flex-shrink: 0; width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent3), var(--accent)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; color: #0f1117; }
+  .step-content { flex: 1; padding-top: 5px; }
+  .step-content h4 { margin: 0 0 6px; color: var(--text); }
+
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+  @media (max-width: 640px) { .compare { grid-template-columns: 1fr; } .hero h1 { font-size: 2rem; } .layer-grid { grid-template-columns: 1fr !important; } }
+  .compare-bad, .compare-good { border-radius: 10px; padding: 20px; border: 1px solid var(--border); }
+  .compare-bad { background: rgba(248,113,113,0.05); border-top: 3px solid var(--danger); }
+  .compare-good { background: rgba(52,211,153,0.05); border-top: 3px solid var(--accent3); }
+  .compare-label { font-weight: 600; font-size: 0.85rem; margin-bottom: 10px; letter-spacing: 0.5px; }
+  .compare-bad .compare-label { color: var(--danger); }
+  .compare-good .compare-label { color: var(--accent3); }
+
+  .flow { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 20px 0; padding: 24px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); }
+  .flow-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 18px; font-weight: 500; font-size: 0.9rem; text-align: center; }
+  .flow-arrow { color: var(--accent3); font-size: 1.2rem; font-weight: 700; }
+
+  .divider { height: 1px; background: linear-gradient(to right, transparent, var(--border), transparent); margin: 50px 0; }
+
+  .file-tree { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 2; margin: 16px 0; }
+  .file-tree .folder { color: var(--accent); }
+  .file-tree .file { color: var(--text-dim); }
+  .file-tree .highlight-file { color: var(--accent3); font-weight: 600; }
+
+  /* Layer diagram */
+  .layer-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; margin: 20px 0; }
+  .layer-box { border-radius: 10px; padding: 16px; border: 1px solid var(--border); text-align: center; }
+  .layer-box-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+  .layer-box-desc { font-size: 0.78rem; color: var(--text-dim); font-weight: 300; }
+  .layer-box.l1 { background: rgba(251,146,60,0.08); border-top: 3px solid var(--accent4); }
+  .layer-box.l1 .layer-box-title { color: var(--accent4); }
+  .layer-box.l2 { background: rgba(167,139,250,0.08); border-top: 3px solid var(--accent2); }
+  .layer-box.l2 .layer-box-title { color: var(--accent2); }
+  .layer-box.l3 { background: rgba(52,211,153,0.08); border-top: 3px solid var(--accent3); }
+  .layer-box.l3 .layer-box-title { color: var(--accent3); }
+  .layer-box.l4 { background: rgba(96,165,250,0.08); border-top: 3px solid var(--accent); }
+  .layer-box.l4 .layer-box-title { color: var(--accent); }
+
+  .layer-arrow { text-align: center; color: var(--text-dim); font-size: 0.85rem; padding: 4px 0; }
+
+  /* Numbered explanation */
+  .numbered-flow { margin: 20px 0; }
+  .numbered-item { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid rgba(42,47,61,0.5); }
+  .numbered-item:last-child { border-bottom: none; }
+  .n-num { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; color: #0f1117; background: var(--accent3); }
+  .n-text { flex: 1; padding-top: 3px; font-weight: 300; }
+  .n-text strong { font-weight: 600; }
+
+  /* Scenario cards */
+  .scenario { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin: 14px 0; display: flex; gap: 14px; align-items: flex-start; }
+  .scenario-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 2px; }
+  .scenario-content { flex: 1; }
+  .scenario-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+  .scenario-desc { font-size: 0.88rem; color: var(--text-dim); font-weight: 300; margin: 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="pattern-num">Pattern #3</div>
+    <h1>Repository Pattern</h1>
+    <p class="subtitle">A clean wall between your business logic and your database</p>
+  </div>
+
+  <!-- THE PROBLEM -->
+  <div class="section">
+    <span class="section-label">The Problem</span>
+    <h2>Why Do We Need the Repository Pattern?</h2>
+
+    <p>In Pattern #2 (MVC), we put our data access code inside Services. But as your app grows, a problem appears: <strong>your business logic gets tangled up with database code.</strong></p>
+
+    <div class="analogy">
+      <div class="analogy-title">🏪 Store Analogy</div>
+      <p style="margin:0">Imagine you run a store. Right now, the <strong>store manager</strong> (your Service) walks to the <strong>warehouse</strong> (your Database) himself, searches through shelves, picks items, carries them back, and also handles customer complaints and pricing.</p>
+      <p style="margin:10px 0 0">That's too many jobs for one person! What if you hire a <strong>warehouse worker</strong> (Repository) whose ONLY job is: "Go to the warehouse, get items, bring them back." Now the manager can focus on business decisions, and the warehouse worker handles all the storage stuff.</p>
+      <p style="margin:10px 0 0"><strong>Repository = The warehouse worker. It ONLY talks to the database. Nothing else.</strong></p>
+    </div>
+
+    <p>Let me show you the actual problem in code:</p>
+
+<pre><span class="cmt">// ❌ BAD: Service directly talks to the database using Entity Framework</span>
+<span class="cmt">// Business logic and database code are MIXED together</span>
+
+<span class="kw">public class</span> <span class="tp">ProductService</span> : <span class="tp">IProductService</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">AppDbContext</span> _context;  <span class="cmt">// Direct database access</span>
+
+    <span class="kw">public</span> <span class="fn">ProductService</span>(<span class="tp">AppDbContext</span> context)
+    {
+        _context = context;
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">Product</span>?&gt; <span class="fn">GetProductById</span>(<span class="kw">int</span> id)
+    {
+        <span class="cmt">// 👇 Database code INSIDE the service</span>
+        <span class="kw">var</span> product = <span class="kw">await</span> _context.Products
+            .<span class="fn">Include</span>(p => p.Category)
+            .<span class="fn">FirstOrDefaultAsync</span>(p => p.Id == id);
+
+        <span class="kw">return</span> product;
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt; <span class="fn">GetExpensiveProducts</span>()
+    {
+        <span class="cmt">// 👇 More database code INSIDE the service</span>
+        <span class="kw">return await</span> _context.Products
+            .<span class="fn">Where</span>(p => p.Price > <span class="num">1000</span>)
+            .<span class="fn">OrderByDescending</span>(p => p.Price)
+            .<span class="fn">ToListAsync</span>();
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span> <span class="fn">ApplyDiscount</span>(<span class="kw">int</span> productId, <span class="kw">decimal</span> percent)
+    {
+        <span class="cmt">// 👇 Database code mixed with business logic</span>
+        <span class="kw">var</span> product = <span class="kw">await</span> _context.Products.<span class="fn">FindAsync</span>(productId);
+
+        <span class="kw">if</span> (product != <span class="kw">null</span>)
+        {
+            <span class="cmt">// Business logic (discount calculation)</span>
+            product.Price -= product.Price * (percent / <span class="num">100</span>);
+            <span class="cmt">// Database operation (saving)</span>
+            <span class="kw">await</span> _context.<span class="fn">SaveChangesAsync</span>();
+        }
+    }
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">Entity Framework (EF) / Entity Framework Core</div>
+      <div class="vocab-def">A tool (called an ORM) that lets you talk to databases using C# code instead of writing raw SQL. Instead of writing <code style="color:var(--accent)">SELECT * FROM Products WHERE Id = 5</code>, you write <code style="color:var(--accent)">_context.Products.Find(5)</code>. EF converts your C# code into SQL automatically.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">ORM (Object-Relational Mapper)</div>
+      <div class="vocab-def">A translator between your C# objects and database tables. Your <code style="color:var(--accent)">Product</code> class maps to a <code style="color:var(--accent)">Products</code> table. Your properties (Name, Price) map to columns. The ORM handles all the translation. Entity Framework is the most popular ORM in .NET.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">DbContext (AppDbContext)</div>
+      <div class="vocab-def">The main class in Entity Framework that represents your <strong>database session</strong>. It's like a "gateway" to your database. You create a class that inherits from <code style="color:var(--accent)">DbContext</code> and define which tables (called DbSets) your database has. Example: <code style="color:var(--accent)">public DbSet&lt;Product&gt; Products { get; set; }</code> means "my database has a Products table."</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">async / await / Task</div>
+      <div class="vocab-def"><strong>async</strong> means "this method might take some time (like calling a database or API) — don't freeze the whole app while waiting." <strong>await</strong> means "wait for this to finish, but let other work happen in the meantime." <strong>Task</strong> is the return type for async methods — it's a promise that says "I'll give you the result when I'm done." Think: ordering food at a counter — you place the order (async), get a buzzer (Task), do other things, and come back when it buzzes (await).</div>
+    </div>
+
+    <div class="card danger">
+      <div class="card-title">❌ Problems with the Code Above</div>
+      <p><strong>1. Tightly coupled to Entity Framework</strong> — If you ever want to switch from SQL Server to MongoDB or use a different data tool, you'd need to rewrite EVERY service.</p>
+      <p><strong>2. Hard to unit test</strong> — You can't test business logic without a real database, because EF code is everywhere inside the service.</p>
+      <p><strong>3. Duplicate database code</strong> — If both ProductService and OrderService need to get a product by ID, both write the same database query. No reuse.</p>
+      <p style="margin:0"><strong>4. Violates Single Responsibility</strong> — The service is doing TWO jobs: business logic AND database operations.</p>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Single Responsibility Principle (SRP)</div>
+      <div class="vocab-def">A rule that says: "Every class should have ONE job and ONE reason to change." A chef should cook. A waiter should serve. If one person does both, changing the menu affects both cooking AND serving. Keep responsibilities separate!</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Unit Test</div>
+      <div class="vocab-def">A small test that checks if ONE piece of your code works correctly, in isolation, without needing real databases, APIs, or external services. Like taste-testing just the sauce before putting it on the pasta. If the sauce tastes good alone, you know that part is correct.</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- THE SOLUTION -->
+    <span class="section-label">The Solution</span>
+    <h2>What IS the Repository Pattern?</h2>
+
+    <div class="analogy">
+      <div class="analogy-title">📚 Library Analogy</div>
+      <p style="margin:0">A <strong>Repository</strong> is like a <strong>librarian</strong>. You don't go into the back room and search through thousands of books yourself. Instead, you tell the librarian:</p>
+      <p style="margin:8px 0 0">• "I want the book with ID 42" → librarian finds it and gives it to you</p>
+      <p style="margin:4px 0 0">• "Give me all science fiction books" → librarian searches and gives you the list</p>
+      <p style="margin:4px 0 0">• "Add this new book to the collection" → librarian puts it on the right shelf</p>
+      <p style="margin:12px 0 0">You (the Service) don't care HOW the librarian organizes books internally. You just ask, and the librarian handles it. <strong>The Repository is a layer that sits BETWEEN your business logic and the database.</strong></p>
+    </div>
+
+    <p>In simple terms: <strong>A Repository is a class whose ONLY job is to talk to the database.</strong> Your Service talks to the Repository, and the Repository talks to the database. The Service never touches the database directly.</p>
+
+    <!-- ARCHITECTURE LAYERS -->
+    <h3>Where Repository Fits in Your App</h3>
+
+    <div class="layer-grid">
+      <div class="layer-box l1">
+        <div class="layer-box-title">🎮 Controller</div>
+        <div class="layer-box-desc">Receives HTTP requests</div>
+      </div>
+      <div class="layer-box l2">
+        <div class="layer-box-title">⚙️ Service</div>
+        <div class="layer-box-desc">Business logic & rules</div>
+      </div>
+      <div class="layer-box l3">
+        <div class="layer-box-title">📦 Repository</div>
+        <div class="layer-box-desc">Database operations ONLY</div>
+      </div>
+      <div class="layer-box l4">
+        <div class="layer-box-title">🗄️ Database</div>
+        <div class="layer-box-desc">SQL Server, PostgreSQL, etc.</div>
+      </div>
+    </div>
+
+    <div class="flow">
+      <div class="flow-box">Controller</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">Service</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box" style="border-color:var(--accent3);"><span style="color:var(--accent3)">Repository</span></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">Database</div>
+    </div>
+
+    <p>Each layer only talks to the layer NEXT to it. The Controller never talks directly to the Repository. The Service never talks directly to the Database. This is called <strong>Separation of Concerns</strong>.</p>
+
+    <div class="vocab">
+      <div class="vocab-term">Separation of Concerns (SoC)</div>
+      <div class="vocab-def">A design principle that says: divide your code into distinct sections, each handling ONE concern (responsibility). Like in a hospital — the receptionist handles check-in, the doctor handles diagnosis, the pharmacist handles medicine. Each person focuses on ONE thing.</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- IMPLEMENTATION -->
+    <span class="section-label">Implementation</span>
+    <h2>Building the Repository Pattern — Step by Step</h2>
+
+    <h3>Project Structure</h3>
+    <div class="file-tree">
+<span class="folder">📁 ProductStore.API/</span>
+├── <span class="highlight-file">Program.cs</span>
+├── <span class="folder">📁 Models/</span>
+│   └── <span class="highlight-file">Product.cs</span>                       <span class="cmt">← Entity (maps to DB table)</span>
+│   └── <span class="highlight-file">Category.cs</span>                      <span class="cmt">← Another entity</span>
+├── <span class="folder">📁 Data/</span>
+│   └── <span class="highlight-file">AppDbContext.cs</span>                   <span class="cmt">← EF database context</span>
+├── <span class="folder">📁 Interfaces/</span>
+│   └── <span class="highlight-file">IProductRepository.cs</span>             <span class="cmt">← Repository contract</span>
+│   └── <span class="file">IProductService.cs</span>                <span class="cmt">← Service contract</span>
+├── <span class="folder">📁 Repositories/</span>                          <span class="cmt">← 🆕 NEW folder!</span>
+│   └── <span class="highlight-file">ProductRepository.cs</span>              <span class="cmt">← Talks to DB</span>
+├── <span class="folder">📁 Services/</span>
+│   └── <span class="highlight-file">ProductService.cs</span>                <span class="cmt">← Business logic only</span>
+└── <span class="folder">📁 Controllers/</span>
+    └── <span class="file">ProductsController.cs</span>             <span class="cmt">← Same as before</span>
+    </div>
+
+    <p>Notice the new <code class="inline-code">Repositories/</code> folder — this is where all database access code lives.</p>
+
+    <!-- STEP 1: MODELS -->
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>Define the Models (Entities)</h4>
+        <p>These classes represent your database tables.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Models/Category.cs</span>
+
+<span class="kw">namespace</span> ProductStore.API.Models;
+
+<span class="kw">public class</span> <span class="tp">Category</span>
+{
+    <span class="kw">public int</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">string</span>.Empty;
+
+    <span class="cmt">// Navigation property — one category has MANY products</span>
+    <span class="kw">public</span> <span class="tp">List</span>&lt;<span class="tp">Product</span>&gt; Products { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">new</span>();
+}</pre>
+
+<pre><span class="cmt">// File: Models/Product.cs</span>
+
+<span class="kw">namespace</span> ProductStore.API.Models;
+
+<span class="kw">public class</span> <span class="tp">Product</span>
+{
+    <span class="kw">public int</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">string</span>.Empty;
+    <span class="kw">public decimal</span> Price { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public bool</span> InStock { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    <span class="cmt">// Foreign Key — links to the Category table</span>
+    <span class="kw">public int</span> CategoryId { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    <span class="cmt">// Navigation property — each product belongs to ONE category</span>
+    <span class="kw">public</span> <span class="tp">Category</span> Category { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">null</span>!;
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">Entity</div>
+      <div class="vocab-def">A class that maps to a database table. Each instance (object) of the class represents one ROW in the table. Each property represents one COLUMN. So a <code style="color:var(--accent)">Product</code> entity with Id=1, Name="iPhone" is one row in the Products table.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Foreign Key</div>
+      <div class="vocab-def">A column that creates a LINK between two tables. <code style="color:var(--accent)">CategoryId</code> in the Products table points to the <code style="color:var(--accent)">Id</code> in the Categories table. It says "this product belongs to THAT category." Like a student's "ClassId" linking them to their class.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Navigation Property</div>
+      <div class="vocab-def">A property in an Entity that lets you "navigate" to related data. <code style="color:var(--accent)">product.Category</code> gives you the actual Category object (not just the ID). EF uses this to automatically JOIN tables for you. It's like having a shortcut: instead of looking up CategoryId=3 separately, you just say <code style="color:var(--accent)">product.Category.Name</code>.</div>
+    </div>
+
+    <!-- STEP 2: DB CONTEXT -->
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>Set Up the Database Context</h4>
+        <p>This is the gateway to your database. It tells EF which tables exist.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Data/AppDbContext.cs</span>
+
+<span class="kw">using</span> Microsoft.EntityFrameworkCore;
+<span class="kw">using</span> ProductStore.API.Models;
+
+<span class="kw">namespace</span> ProductStore.API.Data;
+
+<span class="kw">public class</span> <span class="tp">AppDbContext</span> : <span class="tp">DbContext</span>
+{
+    <span class="cmt">// Constructor — receives database configuration from DI</span>
+    <span class="kw">public</span> <span class="fn">AppDbContext</span>(<span class="tp">DbContextOptions</span>&lt;<span class="tp">AppDbContext</span>&gt; options)
+        : <span class="kw">base</span>(options)
+    {
+    }
+
+    <span class="cmt">// Each DbSet = one TABLE in your database</span>
+    <span class="kw">public</span> <span class="tp">DbSet</span>&lt;<span class="tp">Product</span>&gt; Products { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">DbSet</span>&lt;<span class="tp">Category</span>&gt; Categories { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">DbSet&lt;T&gt;</div>
+      <div class="vocab-def">Represents a table in your database. <code style="color:var(--accent)">DbSet&lt;Product&gt; Products</code> means "there's a table called Products that stores Product objects." You use it to query, add, update, and delete rows. Think of it as a "collection" that's connected to a real database table.</div>
+    </div>
+
+    <!-- STEP 3: REPOSITORY INTERFACE -->
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4>Create the Repository Interface (Contract)</h4>
+        <p>This defines WHAT database operations are available, without saying HOW they work.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Interfaces/IProductRepository.cs</span>
+<span class="cmt">// This is the CONTRACT — "Any product repository must be able to do these things"</span>
+
+<span class="kw">using</span> ProductStore.API.Models;
+
+<span class="kw">namespace</span> ProductStore.API.Interfaces;
+
+<span class="kw">public interface</span> <span class="tp">IProductRepository</span>
+{
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// Basic CRUD Operations</span>
+    <span class="cmt">// ============================</span>
+
+    <span class="cmt">// Get ALL products from the database</span>
+    <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt; <span class="fn">GetAllAsync</span>();
+
+    <span class="cmt">// Get ONE product by its ID</span>
+    <span class="tp">Task</span>&lt;<span class="tp">Product</span>?&gt; <span class="fn">GetByIdAsync</span>(<span class="kw">int</span> id);
+
+    <span class="cmt">// Add a new product to the database</span>
+    <span class="tp">Task</span>&lt;<span class="tp">Product</span>&gt; <span class="fn">AddAsync</span>(<span class="tp">Product</span> product);
+
+    <span class="cmt">// Update an existing product</span>
+    <span class="tp">Task</span> <span class="fn">UpdateAsync</span>(<span class="tp">Product</span> product);
+
+    <span class="cmt">// Delete a product</span>
+    <span class="tp">Task</span> <span class="fn">DeleteAsync</span>(<span class="tp">Product</span> product);
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// Custom Query Operations</span>
+    <span class="cmt">// ============================</span>
+
+    <span class="cmt">// Get products by category</span>
+    <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt; <span class="fn">GetByCategoryAsync</span>(<span class="kw">int</span> categoryId);
+
+    <span class="cmt">// Get products within a price range</span>
+    <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt; <span class="fn">GetByPriceRangeAsync</span>(<span class="kw">decimal</span> minPrice, <span class="kw">decimal</span> maxPrice);
+
+    <span class="cmt">// Check if a product exists</span>
+    <span class="tp">Task</span>&lt;<span class="kw">bool</span>&gt; <span class="fn">ExistsAsync</span>(<span class="kw">int</span> id);
+}</pre>
+
+    <div class="card highlight">
+      <div class="card-title">🔑 Notice the Pattern</div>
+      <p style="margin:0">The interface only defines the "WHAT" — get all products, get by ID, add, update, delete. It says NOTHING about Entity Framework, SQL, or any specific database technology. This is the key to the Repository Pattern. Tomorrow you could replace Entity Framework with Dapper, raw SQL, or even a file system — and you'd only change the Repository class, not the Service or Controller.</p>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Dapper</div>
+      <div class="vocab-def">A lightweight alternative to Entity Framework. Instead of EF's automatic approach, Dapper lets you write raw SQL queries but still maps results to C# objects. It's faster but requires more manual work. Some teams use EF for simple queries and Dapper for complex/performance-critical ones.</div>
+    </div>
+
+    <!-- STEP 4: REPOSITORY IMPLEMENTATION -->
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h4>Create the Repository Implementation (The Real Code)</h4>
+        <p>This class ACTUALLY talks to the database using Entity Framework.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Repositories/ProductRepository.cs</span>
+<span class="cmt">// This is the ONLY class that touches the database directly!</span>
+
+<span class="kw">using</span> Microsoft.EntityFrameworkCore;
+<span class="kw">using</span> ProductStore.API.Data;
+<span class="kw">using</span> ProductStore.API.Interfaces;
+<span class="kw">using</span> ProductStore.API.Models;
+
+<span class="kw">namespace</span> ProductStore.API.Repositories;
+
+<span class="kw">public class</span> <span class="tp">ProductRepository</span> : <span class="tp">IProductRepository</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">AppDbContext</span> _context;
+
+    <span class="cmt">// 👇 DbContext is injected via DI (Pattern #1)</span>
+    <span class="kw">public</span> <span class="fn">ProductRepository</span>(<span class="tp">AppDbContext</span> context)
+    {
+        _context = context;
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// GET ALL products</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt; <span class="fn">GetAllAsync</span>()
+    {
+        <span class="cmt">// .Include() loads the related Category for each product</span>
+        <span class="cmt">// Without it, product.Category would be null</span>
+        <span class="kw">return await</span> _context.Products
+            .<span class="fn">Include</span>(p => p.Category)
+            .<span class="fn">ToListAsync</span>();
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// GET ONE product by ID</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">Product</span>?&gt; <span class="fn">GetByIdAsync</span>(<span class="kw">int</span> id)
+    {
+        <span class="kw">return await</span> _context.Products
+            .<span class="fn">Include</span>(p => p.Category)
+            .<span class="fn">FirstOrDefaultAsync</span>(p => p.Id == id);
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// ADD a new product</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">Product</span>&gt; <span class="fn">AddAsync</span>(<span class="tp">Product</span> product)
+    {
+        <span class="cmt">// .Add() tells EF: "I want to INSERT this into the database"</span>
+        _context.Products.<span class="fn">Add</span>(product);
+
+        <span class="cmt">// .SaveChangesAsync() actually EXECUTES the SQL INSERT</span>
+        <span class="cmt">// Nothing is saved to DB until you call this!</span>
+        <span class="kw">await</span> _context.<span class="fn">SaveChangesAsync</span>();
+
+        <span class="kw">return</span> product;  <span class="cmt">// EF auto-fills the Id after saving</span>
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// UPDATE an existing product</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public async</span> <span class="tp">Task</span> <span class="fn">UpdateAsync</span>(<span class="tp">Product</span> product)
+    {
+        <span class="cmt">// .Update() tells EF: "Mark all properties as modified"</span>
+        _context.Products.<span class="fn">Update</span>(product);
+        <span class="kw">await</span> _context.<span class="fn">SaveChangesAsync</span>();
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// DELETE a product</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public async</span> <span class="tp">Task</span> <span class="fn">DeleteAsync</span>(<span class="tp">Product</span> product)
+    {
+        _context.Products.<span class="fn">Remove</span>(product);
+        <span class="kw">await</span> _context.<span class="fn">SaveChangesAsync</span>();
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// GET products by category</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt; <span class="fn">GetByCategoryAsync</span>(<span class="kw">int</span> categoryId)
+    {
+        <span class="kw">return await</span> _context.Products
+            .<span class="fn">Where</span>(p => p.CategoryId == categoryId)
+            .<span class="fn">Include</span>(p => p.Category)
+            .<span class="fn">ToListAsync</span>();
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// GET products by price range</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt; <span class="fn">GetByPriceRangeAsync</span>(<span class="kw">decimal</span> minPrice, <span class="kw">decimal</span> maxPrice)
+    {
+        <span class="kw">return await</span> _context.Products
+            .<span class="fn">Where</span>(p => p.Price >= minPrice && p.Price <= maxPrice)
+            .<span class="fn">OrderBy</span>(p => p.Price)
+            .<span class="fn">Include</span>(p => p.Category)
+            .<span class="fn">ToListAsync</span>();
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// CHECK if product exists</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="kw">bool</span>&gt; <span class="fn">ExistsAsync</span>(<span class="kw">int</span> id)
+    {
+        <span class="cmt">// .AnyAsync() returns true if at least one match is found</span>
+        <span class="kw">return await</span> _context.Products.<span class="fn">AnyAsync</span>(p => p.Id == id);
+    }
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">.Include()</div>
+      <div class="vocab-def">Tells Entity Framework to load RELATED data. Without <code style="color:var(--accent)">.Include(p => p.Category)</code>, the product's Category property would be null — EF doesn't load relationships by default (this is called "lazy" behavior). Include forces it to JOIN the tables and fill in the related data. This is called <strong>Eager Loading</strong>.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Eager Loading vs Lazy Loading</div>
+      <div class="vocab-def"><strong>Eager Loading</strong> = "Load everything NOW in one query" (using .Include()). <strong>Lazy Loading</strong> = "Load related data only WHEN someone actually accesses it." Eager is generally preferred because it avoids surprise extra database calls.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">SaveChangesAsync()</div>
+      <div class="vocab-def">This is the method that ACTUALLY writes changes to the database. When you call <code style="color:var(--accent)">.Add()</code>, <code style="color:var(--accent)">.Update()</code>, or <code style="color:var(--accent)">.Remove()</code>, EF just MARKS the changes in memory. Nothing goes to the database until you call <code style="color:var(--accent)">SaveChangesAsync()</code>. Think of it like a shopping cart — you add items (Add/Update/Remove), then checkout (SaveChanges) to actually process everything.</div>
+    </div>
+
+    <!-- STEP 5: SERVICE -->
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <h4>Update the Service — Business Logic Only!</h4>
+        <p>Now the Service talks to the Repository instead of the database directly.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Interfaces/IProductService.cs</span>
+
+<span class="kw">using</span> ProductStore.API.Models;
+
+<span class="kw">namespace</span> ProductStore.API.Interfaces;
+
+<span class="kw">public interface</span> <span class="tp">IProductService</span>
+{
+    <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt; <span class="fn">GetAllProductsAsync</span>();
+    <span class="tp">Task</span>&lt;<span class="tp">Product</span>?&gt; <span class="fn">GetProductByIdAsync</span>(<span class="kw">int</span> id);
+    <span class="tp">Task</span>&lt;<span class="tp">Product</span>&gt; <span class="fn">CreateProductAsync</span>(<span class="tp">Product</span> product);
+    <span class="tp">Task</span>&lt;<span class="kw">bool</span>&gt; <span class="fn">ApplyDiscountAsync</span>(<span class="kw">int</span> productId, <span class="kw">decimal</span> discountPercent);
+    <span class="tp">Task</span>&lt;<span class="kw">bool</span>&gt; <span class="fn">DeleteProductAsync</span>(<span class="kw">int</span> id);
+    <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt; <span class="fn">GetAffordableProductsAsync</span>(<span class="kw">decimal</span> maxBudget);
+}</pre>
+
+<pre><span class="cmt">// File: Services/ProductService.cs</span>
+<span class="cmt">// ✅ NOW the service contains ONLY business logic</span>
+<span class="cmt">// ✅ NO Entity Framework code, NO DbContext, NO database queries</span>
+
+<span class="kw">using</span> ProductStore.API.Interfaces;
+<span class="kw">using</span> ProductStore.API.Models;
+
+<span class="kw">namespace</span> ProductStore.API.Services;
+
+<span class="kw">public class</span> <span class="tp">ProductService</span> : <span class="tp">IProductService</span>
+{
+    <span class="cmt">// 👇 Depends on REPOSITORY (not DbContext!)</span>
+    <span class="kw">private readonly</span> <span class="tp">IProductRepository</span> _productRepository;
+
+    <span class="kw">public</span> <span class="fn">ProductService</span>(<span class="tp">IProductRepository</span> productRepository)
+    {
+        _productRepository = productRepository;
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// Get all products</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt; <span class="fn">GetAllProductsAsync</span>()
+    {
+        <span class="cmt">// Simple pass-through — ask the repository</span>
+        <span class="kw">return await</span> _productRepository.<span class="fn">GetAllAsync</span>();
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// Get one product</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">Product</span>?&gt; <span class="fn">GetProductByIdAsync</span>(<span class="kw">int</span> id)
+    {
+        <span class="kw">return await</span> _productRepository.<span class="fn">GetByIdAsync</span>(id);
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// Create product WITH business rules</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">Product</span>&gt; <span class="fn">CreateProductAsync</span>(<span class="tp">Product</span> product)
+    {
+        <span class="cmt">// ✅ BUSINESS RULE: Price must be positive</span>
+        <span class="kw">if</span> (product.Price <= <span class="num">0</span>)
+            <span class="kw">throw new</span> <span class="tp">ArgumentException</span>(<span class="str">"Price must be greater than zero"</span>);
+
+        <span class="cmt">// ✅ BUSINESS RULE: New products are always in stock</span>
+        product.InStock = <span class="kw">true</span>;
+
+        <span class="cmt">// 👇 Ask the REPOSITORY to save it — we don't care HOW it's saved</span>
+        <span class="kw">return await</span> _productRepository.<span class="fn">AddAsync</span>(product);
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// Apply discount — PURE business logic</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="kw">bool</span>&gt; <span class="fn">ApplyDiscountAsync</span>(<span class="kw">int</span> productId, <span class="kw">decimal</span> discountPercent)
+    {
+        <span class="cmt">// ✅ BUSINESS RULE: Discount can't exceed 50%</span>
+        <span class="kw">if</span> (discountPercent > <span class="num">50</span>)
+            <span class="kw">throw new</span> <span class="tp">ArgumentException</span>(<span class="str">"Discount cannot exceed 50%"</span>);
+
+        <span class="cmt">// Ask repository for the product</span>
+        <span class="kw">var</span> product = <span class="kw">await</span> _productRepository.<span class="fn">GetByIdAsync</span>(productId);
+
+        <span class="kw">if</span> (product == <span class="kw">null</span>)
+            <span class="kw">return false</span>;
+
+        <span class="cmt">// ✅ BUSINESS RULE: Can't discount out-of-stock products</span>
+        <span class="kw">if</span> (!product.InStock)
+            <span class="kw">throw new</span> <span class="tp">InvalidOperationException</span>(<span class="str">"Cannot discount out-of-stock products"</span>);
+
+        <span class="cmt">// ✅ Calculate new price (business logic)</span>
+        product.Price -= product.Price * (discountPercent / <span class="num">100</span>);
+
+        <span class="cmt">// Ask repository to save the updated product</span>
+        <span class="kw">await</span> _productRepository.<span class="fn">UpdateAsync</span>(product);
+
+        <span class="kw">return true</span>;
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// Delete product with validation</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="kw">bool</span>&gt; <span class="fn">DeleteProductAsync</span>(<span class="kw">int</span> id)
+    {
+        <span class="kw">var</span> product = <span class="kw">await</span> _productRepository.<span class="fn">GetByIdAsync</span>(id);
+
+        <span class="kw">if</span> (product == <span class="kw">null</span>)
+            <span class="kw">return false</span>;
+
+        <span class="kw">await</span> _productRepository.<span class="fn">DeleteAsync</span>(product);
+        <span class="kw">return true</span>;
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// Get affordable products</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt; <span class="fn">GetAffordableProductsAsync</span>(<span class="kw">decimal</span> maxBudget)
+    {
+        <span class="cmt">// Use the repository's price range method</span>
+        <span class="kw">return await</span> _productRepository.<span class="fn">GetByPriceRangeAsync</span>(<span class="num">0</span>, maxBudget);
+    }
+}</pre>
+
+    <div class="card success">
+      <div class="card-title">✅ Look How Clean the Service Is Now!</div>
+      <p style="margin:0">No <code class="inline-code">_context</code>, no <code class="inline-code">.Include()</code>, no <code class="inline-code">.Where()</code>, no <code class="inline-code">SaveChangesAsync()</code>. The service ONLY contains business rules (price validation, discount limits, stock checks). All database code is hidden inside the Repository.</p>
+    </div>
+
+    <!-- STEP 6: CONTROLLER -->
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-content">
+        <h4>The Controller — Stays the Same!</h4>
+        <p>The controller doesn't even know the Repository exists. It only talks to the Service.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Controllers/ProductsController.cs</span>
+<span class="cmt">// The controller has NOT changed — it still only talks to the service</span>
+
+<span class="kw">using</span> Microsoft.AspNetCore.Mvc;
+<span class="kw">using</span> ProductStore.API.Interfaces;
+<span class="kw">using</span> ProductStore.API.Models;
+
+<span class="kw">namespace</span> ProductStore.API.Controllers;
+
+[<span class="tp">ApiController</span>]
+[<span class="tp">Route</span>(<span class="str">"api/[controller]"</span>)]
+<span class="kw">public class</span> <span class="tp">ProductsController</span> : <span class="tp">ControllerBase</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">IProductService</span> _productService;
+
+    <span class="kw">public</span> <span class="fn">ProductsController</span>(<span class="tp">IProductService</span> productService)
+    {
+        _productService = productService;
+    }
+
+    [<span class="tp">HttpGet</span>]
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">IActionResult</span>&gt; <span class="fn">GetAll</span>()
+    {
+        <span class="kw">var</span> products = <span class="kw">await</span> _productService.<span class="fn">GetAllProductsAsync</span>();
+        <span class="kw">return</span> <span class="fn">Ok</span>(products);
+    }
+
+    [<span class="tp">HttpGet</span>(<span class="str">"{id}"</span>)]
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">IActionResult</span>&gt; <span class="fn">GetById</span>(<span class="kw">int</span> id)
+    {
+        <span class="kw">var</span> product = <span class="kw">await</span> _productService.<span class="fn">GetProductByIdAsync</span>(id);
+        <span class="kw">if</span> (product == <span class="kw">null</span>) <span class="kw">return</span> <span class="fn">NotFound</span>();
+        <span class="kw">return</span> <span class="fn">Ok</span>(product);
+    }
+
+    [<span class="tp">HttpPost</span>]
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">IActionResult</span>&gt; <span class="fn">Create</span>([<span class="tp">FromBody</span>] <span class="tp">Product</span> product)
+    {
+        <span class="kw">var</span> created = <span class="kw">await</span> _productService.<span class="fn">CreateProductAsync</span>(product);
+        <span class="kw">return</span> <span class="fn">CreatedAtAction</span>(<span class="kw">nameof</span>(<span class="fn">GetById</span>), <span class="kw">new</span> { id = created.Id }, created);
+    }
+
+    [<span class="tp">HttpPost</span>(<span class="str">"{id}/discount"</span>)]
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">IActionResult</span>&gt; <span class="fn">ApplyDiscount</span>(<span class="kw">int</span> id, [<span class="tp">FromQuery</span>] <span class="kw">decimal</span> percent)
+    {
+        <span class="kw">var</span> success = <span class="kw">await</span> _productService.<span class="fn">ApplyDiscountAsync</span>(id, percent);
+        <span class="kw">if</span> (!success) <span class="kw">return</span> <span class="fn">NotFound</span>();
+        <span class="kw">return</span> <span class="fn">Ok</span>(<span class="str">"Discount applied"</span>);
+    }
+
+    [<span class="tp">HttpDelete</span>(<span class="str">"{id}"</span>)]
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">IActionResult</span>&gt; <span class="fn">Delete</span>(<span class="kw">int</span> id)
+    {
+        <span class="kw">var</span> success = <span class="kw">await</span> _productService.<span class="fn">DeleteProductAsync</span>(id);
+        <span class="kw">if</span> (!success) <span class="kw">return</span> <span class="fn">NotFound</span>();
+        <span class="kw">return</span> <span class="fn">NoContent</span>();
+    }
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">[FromQuery]</div>
+      <div class="vocab-def">Tells ASP.NET to read the value from the URL's <strong>query string</strong>. Example URL: <code style="color:var(--accent)">/api/products/5/discount?percent=20</code>. The <code style="color:var(--accent)">?percent=20</code> part is the query string, and [FromQuery] reads the value <code style="color:var(--accent)">20</code> from it.</div>
+    </div>
+
+    <!-- STEP 7: PROGRAM.CS -->
+    <div class="step">
+      <div class="step-num">7</div>
+      <div class="step-content">
+        <h4>Program.cs — Register Everything</h4>
+        <p>Register the Repository along with the Service and DbContext.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Program.cs</span>
+
+<span class="kw">using</span> Microsoft.EntityFrameworkCore;
+<span class="kw">using</span> ProductStore.API.Data;
+<span class="kw">using</span> ProductStore.API.Interfaces;
+<span class="kw">using</span> ProductStore.API.Repositories;
+<span class="kw">using</span> ProductStore.API.Services;
+
+<span class="kw">var</span> builder = WebApplication.<span class="fn">CreateBuilder</span>(args);
+
+<span class="cmt">// ============================</span>
+<span class="cmt">// Register Database Context</span>
+<span class="cmt">// ============================</span>
+builder.Services.<span class="fn">AddDbContext</span>&lt;<span class="tp">AppDbContext</span>&gt;(options =>
+    options.<span class="fn">UseSqlServer</span>(
+        builder.Configuration.<span class="fn">GetConnectionString</span>(<span class="str">"DefaultConnection"</span>)
+    )
+);
+
+<span class="cmt">// ============================</span>
+<span class="cmt">// Register Repository (NEW!)</span>
+<span class="cmt">// ============================</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="tp">IProductRepository</span>, <span class="tp">ProductRepository</span>&gt;();
+
+<span class="cmt">// ============================</span>
+<span class="cmt">// Register Service</span>
+<span class="cmt">// ============================</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="tp">IProductService</span>, <span class="tp">ProductService</span>&gt;();
+
+builder.Services.<span class="fn">AddControllers</span>();
+
+<span class="kw">var</span> app = builder.<span class="fn">Build</span>();
+app.<span class="fn">MapControllers</span>();
+app.<span class="fn">Run</span>();</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">Connection String</div>
+      <div class="vocab-def">The "address" of your database — it tells your app WHERE the database is and HOW to connect. It includes the server name, database name, and login details. Stored in <code style="color:var(--accent)">appsettings.json</code>. Example: <code style="color:var(--accent)">"Server=localhost;Database=ProductStore;Trusted_Connection=true;"</code></div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">AddDbContext()</div>
+      <div class="vocab-def">A special DI registration method for Entity Framework's DbContext. It registers your database context as a <strong>Scoped</strong> service (one per request) and configures which database to use (SQL Server, PostgreSQL, SQLite, etc.).</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- GENERIC REPOSITORY (BONUS) -->
+    <span class="section-label">Bonus — Advanced</span>
+    <h2>Generic Repository — Avoid Repeating Yourself</h2>
+
+    <p>Right now, if you have 10 entities (Product, Category, Order, User, etc.), you'd need 10 repository interfaces and 10 repository classes — all with the same basic CRUD methods. That's a LOT of repetition!</p>
+
+    <p>The solution: a <strong>Generic Repository</strong> — one repository that works for ANY entity type.</p>
+
+    <div class="vocab">
+      <div class="vocab-term">Generic / Generics (&lt;T&gt;)</div>
+      <div class="vocab-def">A C# feature that lets you write code that works with ANY type. The <code style="color:var(--accent)">&lt;T&gt;</code> is a placeholder that gets replaced with a real type when you use it. Example: <code style="color:var(--accent)">List&lt;string&gt;</code> and <code style="color:var(--accent)">List&lt;int&gt;</code> use the same List code but for different types. Think of <code style="color:var(--accent)">&lt;T&gt;</code> as a "fill-in-the-blank."</div>
+    </div>
+
+    <h4>📄 Generic Interface — IRepository&lt;T&gt;</h4>
+
+<pre><span class="cmt">// File: Interfaces/IRepository.cs</span>
+<span class="cmt">// ONE interface for ALL entities — no need to create separate ones</span>
+
+<span class="kw">namespace</span> ProductStore.API.Interfaces;
+
+<span class="kw">public interface</span> <span class="tp">IRepository</span>&lt;<span class="tp">T</span>&gt; <span class="kw">where</span> <span class="tp">T</span> : <span class="kw">class</span>
+<span class="cmt">//                          ↑              ↑</span>
+<span class="cmt">//                     "T" = any type    "where T : class" = T must be a class</span>
+{
+    <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">T</span>&gt;&gt; <span class="fn">GetAllAsync</span>();
+    <span class="tp">Task</span>&lt;<span class="tp">T</span>?&gt; <span class="fn">GetByIdAsync</span>(<span class="kw">int</span> id);
+    <span class="tp">Task</span>&lt;<span class="tp">T</span>&gt; <span class="fn">AddAsync</span>(<span class="tp">T</span> entity);
+    <span class="tp">Task</span> <span class="fn">UpdateAsync</span>(<span class="tp">T</span> entity);
+    <span class="tp">Task</span> <span class="fn">DeleteAsync</span>(<span class="tp">T</span> entity);
+    <span class="tp">Task</span>&lt;<span class="kw">bool</span>&gt; <span class="fn">ExistsAsync</span>(<span class="kw">int</span> id);
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">where T : class (Generic Constraint)</div>
+      <div class="vocab-def">A rule that limits what types can be used for T. <code style="color:var(--accent)">where T : class</code> means "T can only be a reference type (a class), not a simple value like int or bool." This is required because Entity Framework only works with class types. Other constraints include <code style="color:var(--accent)">where T : new()</code> (must have a parameterless constructor).</div>
+    </div>
+
+    <h4>📄 Generic Implementation — Repository&lt;T&gt;</h4>
+
+<pre><span class="cmt">// File: Repositories/Repository.cs</span>
+<span class="cmt">// ONE implementation that works for Products, Categories, Orders — anything!</span>
+
+<span class="kw">using</span> Microsoft.EntityFrameworkCore;
+<span class="kw">using</span> ProductStore.API.Data;
+<span class="kw">using</span> ProductStore.API.Interfaces;
+
+<span class="kw">namespace</span> ProductStore.API.Repositories;
+
+<span class="kw">public class</span> <span class="tp">Repository</span>&lt;<span class="tp">T</span>&gt; : <span class="tp">IRepository</span>&lt;<span class="tp">T</span>&gt; <span class="kw">where</span> <span class="tp">T</span> : <span class="kw">class</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">AppDbContext</span> _context;
+    <span class="kw">private readonly</span> <span class="tp">DbSet</span>&lt;<span class="tp">T</span>&gt; _dbSet;
+
+    <span class="kw">public</span> <span class="fn">Repository</span>(<span class="tp">AppDbContext</span> context)
+    {
+        _context = context;
+        <span class="cmt">// .Set&lt;T&gt;() gets the right table for whatever type T is</span>
+        <span class="cmt">// If T is Product, this gives us the Products table</span>
+        <span class="cmt">// If T is Category, this gives us the Categories table</span>
+        _dbSet = context.<span class="fn">Set</span>&lt;<span class="tp">T</span>&gt;();
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">T</span>&gt;&gt; <span class="fn">GetAllAsync</span>()
+    {
+        <span class="kw">return await</span> _dbSet.<span class="fn">ToListAsync</span>();
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">T</span>?&gt; <span class="fn">GetByIdAsync</span>(<span class="kw">int</span> id)
+    {
+        <span class="kw">return await</span> _dbSet.<span class="fn">FindAsync</span>(id);
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">T</span>&gt; <span class="fn">AddAsync</span>(<span class="tp">T</span> entity)
+    {
+        _dbSet.<span class="fn">Add</span>(entity);
+        <span class="kw">await</span> _context.<span class="fn">SaveChangesAsync</span>();
+        <span class="kw">return</span> entity;
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span> <span class="fn">UpdateAsync</span>(<span class="tp">T</span> entity)
+    {
+        _dbSet.<span class="fn">Update</span>(entity);
+        <span class="kw">await</span> _context.<span class="fn">SaveChangesAsync</span>();
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span> <span class="fn">DeleteAsync</span>(<span class="tp">T</span> entity)
+    {
+        _dbSet.<span class="fn">Remove</span>(entity);
+        <span class="kw">await</span> _context.<span class="fn">SaveChangesAsync</span>();
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="kw">bool</span>&gt; <span class="fn">ExistsAsync</span>(<span class="kw">int</span> id)
+    {
+        <span class="kw">var</span> entity = <span class="kw">await</span> _dbSet.<span class="fn">FindAsync</span>(id);
+        <span class="kw">return</span> entity != <span class="kw">null</span>;
+    }
+}</pre>
+
+    <h4>📄 Extending the Generic for Specific Needs</h4>
+
+<pre><span class="cmt">// If Product needs EXTRA methods beyond basic CRUD,</span>
+<span class="cmt">// create a specific interface that EXTENDS the generic one:</span>
+
+<span class="kw">public interface</span> <span class="tp">IProductRepository</span> : <span class="tp">IRepository</span>&lt;<span class="tp">Product</span>&gt;
+{
+    <span class="cmt">// These are ADDITIONAL methods only for Products</span>
+    <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt; <span class="fn">GetByCategoryAsync</span>(<span class="kw">int</span> categoryId);
+    <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt; <span class="fn">GetByPriceRangeAsync</span>(<span class="kw">decimal</span> min, <span class="kw">decimal</span> max);
+}
+
+<span class="cmt">// And the implementation extends the generic Repository:</span>
+<span class="kw">public class</span> <span class="tp">ProductRepository</span> : <span class="tp">Repository</span>&lt;<span class="tp">Product</span>&gt;, <span class="tp">IProductRepository</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">AppDbContext</span> _context;
+
+    <span class="kw">public</span> <span class="fn">ProductRepository</span>(<span class="tp">AppDbContext</span> context) : <span class="kw">base</span>(context)
+    {
+        _context = context;
+    }
+
+    <span class="cmt">// Only the EXTRA methods — CRUD is inherited from Repository&lt;Product&gt;</span>
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt; <span class="fn">GetByCategoryAsync</span>(<span class="kw">int</span> categoryId)
+    {
+        <span class="kw">return await</span> _context.Products
+            .<span class="fn">Where</span>(p => p.CategoryId == categoryId)
+            .<span class="fn">Include</span>(p => p.Category)
+            .<span class="fn">ToListAsync</span>();
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt; <span class="fn">GetByPriceRangeAsync</span>(<span class="kw">decimal</span> min, <span class="kw">decimal</span> max)
+    {
+        <span class="kw">return await</span> _context.Products
+            .<span class="fn">Where</span>(p => p.Price >= min && p.Price <= max)
+            .<span class="fn">OrderBy</span>(p => p.Price)
+            .<span class="fn">ToListAsync</span>();
+    }
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">Inheritance ( : base class )</div>
+      <div class="vocab-def">When a class "inherits" from another class, it gets ALL the methods and properties of the parent class for free. <code style="color:var(--accent)">ProductRepository : Repository&lt;Product&gt;</code> means ProductRepository automatically has GetAllAsync, GetByIdAsync, AddAsync, etc. — without writing them again. Think of it like a child inheriting traits from a parent.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">base(context)</div>
+      <div class="vocab-def">When a child class has a constructor, <code style="color:var(--accent)">base(context)</code> calls the PARENT class's constructor and passes data to it. It's like saying "before I set up myself, let my parent set up first."</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- WHEN TO USE / NOT USE -->
+    <span class="section-label">Real-World Guidance</span>
+    <h2>When Should You Use the Repository Pattern?</h2>
+
+    <div class="scenario">
+      <div class="scenario-icon">✅</div>
+      <div class="scenario-content">
+        <div class="scenario-title">Medium to Large Applications</div>
+        <p class="scenario-desc">When you have many entities, complex queries, and multiple developers. The separation makes the codebase manageable and testable.</p>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-icon">✅</div>
+      <div class="scenario-content">
+        <div class="scenario-title">When You Need Unit Tests</div>
+        <p class="scenario-desc">Repositories are easy to mock (replace with fakes during testing). You can test business logic without a real database.</p>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-icon">✅</div>
+      <div class="scenario-content">
+        <div class="scenario-title">When You Might Switch Databases</div>
+        <p class="scenario-desc">If there's any chance of moving from SQL Server to PostgreSQL, or EF to Dapper, the Repository makes this swap painless.</p>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-icon">⚠️</div>
+      <div class="scenario-content">
+        <div class="scenario-title">Small / Simple Apps — Be Careful</div>
+        <p class="scenario-desc">For tiny apps with 2-3 tables and simple CRUD, Repository can feel like overkill. Some developers argue that EF's DbContext is ALREADY a repository pattern. It's a valid debate — but for learning, always practice the pattern.</p>
+      </div>
+    </div>
+
+    <div class="card warn">
+      <div class="card-title">⚡ The "DbContext IS Already a Repository" Debate</div>
+      <p>Some experienced developers argue that adding a Repository on top of Entity Framework is unnecessary because <code class="inline-code">DbContext</code> already acts as a Repository and <code class="inline-code">DbSet&lt;T&gt;</code> already provides GetAll, Find, Add, Remove, etc.</p>
+      <p style="margin:0">This is a <strong>valid point for simple projects</strong>. But for most real-world apps, the Repository pattern is still worth it because: (1) it provides a clean abstraction your team can follow, (2) it makes testing much simpler, and (3) it keeps your Service layer free from database technology details. <strong>As a fresher, learn the pattern — you'll use it in most companies.</strong></p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- HOW PATTERNS CONNECT -->
+    <span class="section-label">Connecting the Dots</span>
+    <h2>How All 3 Patterns Work Together</h2>
+
+    <div class="flow">
+      <div class="flow-box" style="border-color:var(--accent4)"><span style="color:var(--accent4)">Controller</span><br><small style="color:var(--text-dim)">Pattern #2: MVC</small></div>
+      <span class="flow-arrow">→ DI →</span>
+      <div class="flow-box" style="border-color:var(--accent2)"><span style="color:var(--accent2)">Service</span><br><small style="color:var(--text-dim)">Business Logic</small></div>
+      <span class="flow-arrow">→ DI →</span>
+      <div class="flow-box" style="border-color:var(--accent3)"><span style="color:var(--accent3)">Repository</span><br><small style="color:var(--text-dim)">Pattern #3</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box" style="border-color:var(--accent)"><span style="color:var(--accent)">Database</span></div>
+    </div>
+
+    <p><strong>Pattern #1 (DI)</strong> connects all the pieces together without tight coupling. <strong>Pattern #2 (MVC)</strong> structures the application. <strong>Pattern #3 (Repository)</strong> cleanly separates database operations. Together, they form the backbone of most professional ASP.NET Core applications.</p>
+
+    <div class="card success">
+      <div class="card-title">✅ What You've Learned So Far</div>
+      <p style="margin:0"><strong>Pattern #1 (DI)</strong> — How to connect pieces loosely</p>
+      <p style="margin:4px 0 0"><strong>Pattern #2 (MVC)</strong> — How to structure your whole application</p>
+      <p style="margin:4px 0 0"><strong>Pattern #3 (Repository)</strong> — How to cleanly separate database access</p>
+      <p style="margin:8px 0 0">Next, we'll learn about the <strong>Unit of Work Pattern</strong> — which solves the problem of managing multiple repositories that need to work together in a single database transaction.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="card" style="text-align:center;background:linear-gradient(135deg, rgba(52,211,153,0.08), rgba(96,165,250,0.08));">
+      <p style="font-size:1.1rem;margin:0"><strong>Pattern #3: Repository Pattern ✅ Done!</strong></p>
+      <p style="color:var(--text-dim);margin:8px 0 0">Ask for the next pattern whenever you're ready.<br>Next up: <strong>Pattern #4 — Unit of Work Pattern</strong></p>
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>

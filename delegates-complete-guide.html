@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delegates — Complete Guide (Basics to Advanced)</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f14;
+    --surface: #161821;
+    --surface2: #1c1e2b;
+    --surface3: #232636;
+    --border: #2c2f42;
+    --text: #e4e6f0;
+    --muted: #8890a8;
+    --teal: #34d1a0;
+    --teal-dim: rgba(52,209,160,0.07);
+    --teal-border: rgba(52,209,160,0.2);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.07);
+    --purple-border: rgba(167,139,250,0.2);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251,191,36,0.06);
+    --amber-border: rgba(251,191,36,0.18);
+    --coral: #fb7185;
+    --coral-dim: rgba(251,113,133,0.06);
+    --coral-border: rgba(251,113,133,0.18);
+    --blue: #60a5fa;
+    --blue-dim: rgba(96,165,250,0.06);
+    --blue-border: rgba(96,165,250,0.18);
+    --green: #4ade80;
+    --green-dim: rgba(74,222,128,0.06);
+    --green-border: rgba(74,222,128,0.18);
+    --pink: #f472b6;
+    --pink-dim: rgba(244,114,182,0.06);
+    --pink-border: rgba(244,114,182,0.18);
+    --kw: #c792ea; --tp: #82aaff; --st: #c3e88d; --cm: #5c6380;
+    --mt: #ecc48d; --nb: #f78c6c; --cr: #ff5370;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Sora', sans-serif; font-weight: 400;
+    line-height: 1.75; padding: 2.5rem 1.5rem 4rem;
+  }
+  .container { max-width: 920px; margin: 0 auto; }
+
+  .hero { text-align:center; padding:2rem 0 2.5rem; border-bottom:1px solid var(--border); margin-bottom:3rem; }
+  .hero h1 { font-size:2.1rem; font-weight:700; letter-spacing:-0.5px; margin-bottom:0.3rem; }
+  .hero h1 .g1 { color:var(--teal); }
+  .hero h1 .g2 { color:var(--purple); }
+  .hero p { color:var(--muted); font-size:1rem; }
+
+  .scenario {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:2rem; margin-bottom:2.5rem;
+    position:relative; overflow:hidden;
+  }
+  .scenario::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+  .scenario.teal::before { background:var(--teal); }
+  .scenario.purple::before { background:var(--purple); }
+  .scenario.amber::before { background:var(--amber); }
+  .scenario.coral::before { background:var(--coral); }
+  .scenario.blue::before { background:var(--blue); }
+  .scenario.green::before { background:var(--green); }
+  .scenario.pink::before { background:var(--pink); }
+
+  .tag {
+    display:inline-block; font-size:0.65rem; font-weight:600;
+    text-transform:uppercase; letter-spacing:1.5px;
+    padding:4px 12px; border-radius:6px; margin-bottom:0.8rem;
+  }
+  .tag-teal { color:var(--teal); background:var(--teal-dim); border:1px solid var(--teal-border); }
+  .tag-purple { color:var(--purple); background:var(--purple-dim); border:1px solid var(--purple-border); }
+  .tag-amber { color:var(--amber); background:var(--amber-dim); border:1px solid var(--amber-border); }
+  .tag-coral { color:var(--coral); background:var(--coral-dim); border:1px solid var(--coral-border); }
+  .tag-blue { color:var(--blue); background:var(--blue-dim); border:1px solid var(--blue-border); }
+  .tag-green { color:var(--green); background:var(--green-dim); border:1px solid var(--green-border); }
+  .tag-pink { color:var(--pink); background:var(--pink-dim); border:1px solid var(--pink-border); }
+
+  .scenario h2 { font-size:1.35rem; font-weight:600; margin-bottom:0.3rem; }
+  .scenario .sub { color:var(--muted); font-size:0.9rem; margin-bottom:1.2rem; }
+  .scenario h3 { font-size:1rem; font-weight:600; margin:1.5rem 0 0.5rem; color:var(--text); }
+  .scenario p, .scenario li { color:var(--muted); font-size:0.9rem; margin-bottom:0.5rem; }
+  .scenario strong { color:var(--text); font-weight:600; }
+
+  .code-block {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:10px; overflow:hidden; margin:0.8rem 0 1.2rem;
+  }
+  .code-head {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:7px 14px; background:var(--surface3); border-bottom:1px solid var(--border);
+  }
+  .code-fname { font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--muted); }
+  .code-badge {
+    font-size:0.58rem; font-weight:600; text-transform:uppercase;
+    letter-spacing:1px; padding:2px 9px; border-radius:6px;
+  }
+  .cb-prim { color:var(--teal); background:var(--teal-dim); }
+  .cb-method { color:var(--purple); background:var(--purple-dim); }
+  .cb-class { color:var(--amber); background:var(--amber-dim); }
+  .cb-same { color:var(--green); background:var(--green-dim); }
+  .cb-trace { color:var(--blue); background:var(--blue-dim); }
+  .cb-real { color:var(--coral); background:var(--coral-dim); }
+  .cb-pred { color:var(--pink); background:var(--pink-dim); }
+  .cb-before { color:var(--cr); background:rgba(255,83,112,0.1); }
+  .cb-after { color:var(--st); background:rgba(195,232,141,0.1); }
+
+  .code-body { padding:1rem 1.2rem; overflow-x:auto; }
+  .code-body pre {
+    font-family:'JetBrains Mono',monospace; font-size:0.78rem;
+    line-height:1.85; color:var(--text); white-space:pre;
+  }
+  .kw { color:var(--kw); } .tp { color:var(--tp); } .st { color:var(--st); }
+  .cm { color:var(--cm); } .mt { color:var(--mt); } .nb { color:var(--nb); }
+  .cr { color:var(--cr); }
+
+  .callout {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:10px; padding:0.9rem 1.1rem; margin:1rem 0;
+    font-size:0.87rem; color:var(--muted);
+  }
+  .callout.teal { border-left:3px solid var(--teal); }
+  .callout.teal strong { color:var(--teal); }
+  .callout.purple { border-left:3px solid var(--purple); }
+  .callout.purple strong { color:var(--purple); }
+  .callout.amber { border-left:3px solid var(--amber); }
+  .callout.amber strong { color:var(--amber); }
+  .callout.coral { border-left:3px solid var(--coral); }
+  .callout.coral strong { color:var(--coral); }
+  .callout.blue { border-left:3px solid var(--blue); }
+  .callout.blue strong { color:var(--blue); }
+  .callout.green { border-left:3px solid var(--green); }
+  .callout.green strong { color:var(--green); }
+  .callout.pink { border-left:3px solid var(--pink); }
+  .callout.pink strong { color:var(--pink); }
+
+  .divider { border:none; border-top:1px solid var(--border); margin:2.5rem 0; }
+
+  .level-header { text-align:center; margin:3.5rem 0 2rem; }
+  .level-header h2 {
+    font-size:1rem; font-weight:600; color:var(--muted);
+    text-transform:uppercase; letter-spacing:3px;
+  }
+  .level-header .line { width:60px; height:2px; margin:8px auto 0; border-radius:2px; }
+
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1rem 0; }
+  @media(max-width:650px) { .grid2 { grid-template-columns:1fr; } }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1rem 0; }
+  @media(max-width:750px) { .grid3 { grid-template-columns:1fr; } }
+  .card {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:10px; padding:1rem 1.1rem;
+  }
+  .card h4 { font-size:0.9rem; font-weight:600; margin-bottom:0.4rem; }
+  .card p { color:var(--muted); font-size:0.83rem; }
+  .card ul { padding-left:1rem; list-style:none; }
+  .card li { color:var(--muted); font-size:0.83rem; padding:2px 0; position:relative; padding-left:14px; }
+  .card li::before { content:'→'; position:absolute; left:0; color:var(--border); }
+
+  .big-rule {
+    text-align:center; margin:2rem 0;
+    padding:1.2rem; background:var(--surface2);
+    border:1px solid var(--border); border-radius:12px;
+  }
+  .big-rule p { color:var(--text); font-size:1rem; font-weight:500; }
+  .big-rule .sub2 { color:var(--muted); font-size:0.85rem; font-weight:400; margin-top:4px; }
+
+  .term-box {
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:8px; padding:6px 14px; margin:0.3rem 0; font-size:0.88rem;
+  }
+  .term-box .label { font-weight:600; color:var(--text); }
+  .term-box .meaning { color:var(--muted); }
+
+  .arrow-text {
+    text-align:center; color:var(--border); font-size:1.2rem;
+    margin:0.5rem 0; letter-spacing:3px;
+  }
+
+  .toc {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:1.5rem 2rem; margin-bottom:3rem;
+  }
+  .toc h3 { font-size:1rem; font-weight:600; margin-bottom:0.8rem; color:var(--teal); }
+  .toc ol { padding-left:1.2rem; }
+  .toc li { color:var(--muted); font-size:0.88rem; padding:3px 0; }
+  .toc li strong { color:var(--text); font-weight:500; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="hero">
+  <h1><span class="g1">Delegates</span> in C# — <span class="g2">Complete Guide</span></h1>
+  <p>From basics to advanced — everything in one document</p>
+</div>
+
+<!-- TABLE OF CONTENTS -->
+<div class="toc">
+  <h3>What's inside</h3>
+  <ol>
+    <li><strong>Basics</strong> — What is a delegate, why it's called "delegate," real-life analogy</li>
+    <li><strong>Types</strong> — Custom delegate, Action, Func, Predicate — what each means</li>
+    <li><strong>Without vs With</strong> — Why delegates exist (the problem they solve)</li>
+    <li><strong>3 ways to write</strong> — Named method, anonymous method, lambda</li>
+    <li><strong>Level 1</strong> — Delegates with primitive types (int, string)</li>
+    <li><strong>Level 2</strong> — Named methods vs lambdas — proof they're the same</li>
+    <li><strong>Level 3</strong> — Delegates with classes (Action&lt;CorsOptions&gt; decoded)</li>
+    <li><strong>Level 4</strong> — Func &amp; Predicate with classes</li>
+    <li><strong>Level 5</strong> — High-level middleware pipeline scenario</li>
+    <li><strong>Cheat sheet</strong> — Everything at a glance</li>
+  </ol>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--                    PART 1: BASICS                          -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Part 1 — The basics</h2>
+  <div class="line" style="background:var(--teal)"></div>
+</div>
+
+<!-- What is a delegate -->
+<div class="scenario teal">
+  <span class="tag tag-teal">What is a delegate?</span>
+  <h2>A delegate is a "variable that holds a method"</h2>
+  <p class="sub">Normally, variables hold data. Delegates hold methods.</p>
+
+  <p>Think about this: <code>int x = 10;</code> — here <code>x</code> holds a number. But what if you want a variable that holds a <strong>method</strong>? That's a delegate.</p>
+
+  <div class="term-box">
+    <span class="label">Delegate</span>
+    <span class="meaning">= A type-safe pointer/reference to a method</span>
+  </div>
+  <br>
+  <div class="term-box">
+    <span class="label">Why "delegate"?</span>
+    <span class="meaning">= You "delegate" (hand over) a task to another method to execute</span>
+  </div>
+  <br>
+  <div class="term-box">
+    <span class="label">Type-safe</span>
+    <span class="meaning">= The method must match the delegate's signature (same params, same return type)</span>
+  </div>
+  <br>
+  <div class="term-box">
+    <span class="label">Signature</span>
+    <span class="meaning">= The "shape" of a method — how many parameters it takes and what it returns</span>
+  </div>
+
+  <div class="callout teal">
+    <strong>Real-life analogy:</strong> You're a manager. You don't cook food yourself — you <em>delegate</em> the cooking task to a chef. You just say "cook this" and the chef does the work. The delegate is like a job description — it says what kind of work needs to be done, and you assign someone (a method) to do it. Tomorrow you can assign a different chef (different method) — the job description (delegate) stays the same.
+  </div>
+
+  <h3>The simplest possible delegate example:</h3>
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">SimplestDelegate.cs</span>
+      <span class="code-badge cb-prim">Basic</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// Step 1: Declare a delegate type (the "job description")</span>
+<span class="cm">// This says: "Any method that takes a string and returns void can fit here"</span>
+<span class="kw">delegate void</span> <span class="tp">MyDelegate</span>(<span class="tp">string</span> message);
+
+
+<span class="cm">// Step 2: Create a method that matches the delegate's shape</span>
+<span class="kw">void</span> <span class="mt">SayHello</span>(<span class="tp">string</span> msg)
+{
+    Console.<span class="mt">WriteLine</span>(<span class="st">$"Hello: {msg}"</span>);
+}
+
+
+<span class="cm">// Step 3: Store the method in a delegate variable</span>
+<span class="tp">MyDelegate</span> del = SayHello;   <span class="cm">// del now "holds" SayHello</span>
+
+
+<span class="cm">// Step 4: Call it — this actually calls SayHello!</span>
+del(<span class="st">"Ravi"</span>);   <span class="cm">// Output: Hello: Ravi</span>
+
+<span class="cm">// It's the SAME as calling SayHello("Ravi") directly</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- Types of delegates -->
+<div class="scenario purple">
+  <span class="tag tag-purple">Types of delegates</span>
+  <h2>4 types — custom delegate + 3 built-in delegates</h2>
+  <p class="sub">C# gives you 3 ready-made delegate types so you don't have to declare your own every time</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4 style="color:var(--muted);">1. Custom delegate</h4>
+      <p>You declare it yourself with the <code>delegate</code> keyword.</p>
+      <p><code>delegate void MyDelegate(string msg);</code></p>
+      <p style="color:var(--coral);font-size:0.78rem;">Rarely used now — built-in types replaced it.</p>
+    </div>
+    <div class="card">
+      <h4 style="color:var(--teal);">2. Action&lt;T&gt;</h4>
+      <p>Built-in. Takes parameters, returns <strong>nothing</strong> (void).</p>
+      <p><code>Action&lt;string&gt;</code> = takes a string, returns void.</p>
+      <p><code>Action&lt;int, int&gt;</code> = takes 2 ints, returns void.</p>
+    </div>
+    <div class="card">
+      <h4 style="color:var(--purple);">3. Func&lt;T, TResult&gt;</h4>
+      <p>Built-in. Takes parameters, <strong>returns a value</strong>.</p>
+      <p><code>Func&lt;int, int&gt;</code> = takes int, returns int.</p>
+      <p><code>Func&lt;string, bool&gt;</code> = takes string, returns bool.</p>
+      <p style="font-size:0.78rem;color:var(--amber);">Last type is ALWAYS the return type.</p>
+    </div>
+    <div class="card">
+      <h4 style="color:var(--pink);">4. Predicate&lt;T&gt;</h4>
+      <p>Built-in. Takes a parameter, returns <strong>bool</strong> (true/false).</p>
+      <p><code>Predicate&lt;int&gt;</code> = takes int, returns bool.</p>
+      <p style="font-size:0.78rem;">It's basically <code>Func&lt;T, bool&gt;</code> with a special name.</p>
+    </div>
+  </div>
+
+  <div class="callout purple">
+    <strong>Why "Action"?</strong> Because it performs an <em>action</em> — does something but doesn't give anything back. Like "clean the room" — done, no result returned.<br><br>
+    <strong>Why "Func"?</strong> Short for "Function." Takes input, gives output. Like "what's 2+2?" — returns 4.<br><br>
+    <strong>Why "Predicate"?</strong> A predicate is a true/false statement. "Is this number even?" — yes or no.
+  </div>
+
+  <h3>Quick syntax comparison:</h3>
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">AllFourTypes.cs</span>
+      <span class="code-badge cb-same">Comparison</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// 1. Custom delegate — you define the type yourself</span>
+<span class="kw">delegate void</span> <span class="tp">Greet</span>(<span class="tp">string</span> name);
+<span class="tp">Greet</span> g = name => Console.<span class="mt">WriteLine</span>(<span class="st">$"Hi {name}"</span>);
+g(<span class="st">"Ravi"</span>);   <span class="cm">// Hi Ravi</span>
+
+<span class="cm">// 2. Action — same thing, but no need to declare the delegate type</span>
+<span class="tp">Action</span>&lt;<span class="tp">string</span>&gt; g2 = name => Console.<span class="mt">WriteLine</span>(<span class="st">$"Hi {name}"</span>);
+g2(<span class="st">"Ravi"</span>);  <span class="cm">// Hi Ravi</span>
+
+<span class="cm">// 3. Func — takes string, RETURNS int (the length)</span>
+<span class="tp">Func</span>&lt;<span class="tp">string</span>, <span class="tp">int</span>&gt; getLen = name => name.Length;
+<span class="tp">int</span> len = getLen(<span class="st">"Ravi"</span>);  <span class="cm">// len = 4</span>
+
+<span class="cm">// 4. Predicate — takes string, RETURNS bool</span>
+<span class="tp">Predicate</span>&lt;<span class="tp">string</span>&gt; isLong = name => name.Length > <span class="nb">5</span>;
+<span class="tp">bool</span> result = isLong(<span class="st">"Ravi"</span>);  <span class="cm">// false (4 chars)</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- Without vs With -->
+<div class="scenario coral">
+  <span class="tag tag-coral">The problem delegates solve</span>
+  <h2>Without delegate vs with delegate</h2>
+  <p class="sub">Why do delegates even exist? What problem do they solve?</p>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">WithoutDelegate.cs</span>
+      <span class="code-badge cb-before">Hard-coded</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// WITHOUT delegate — tightly coupled, rigid</span>
+<span class="kw">public class</span> <span class="tp">Greeter</span>
+{
+    <span class="kw">public void</span> <span class="mt">Greet</span>(<span class="tp">string</span> name, <span class="tp">string</span> style)
+    {
+        <span class="kw">if</span> (style == <span class="st">"formal"</span>)
+            Console.<span class="mt">WriteLine</span>(<span class="st">$"Good morning, Mr. {name}"</span>);
+        <span class="kw">else if</span> (style == <span class="st">"casual"</span>)
+            Console.<span class="mt">WriteLine</span>(<span class="st">$"Hey {name}! What's up?"</span>);
+        <span class="cm">// New style? Must EDIT this class every time!</span>
+    }
+}</pre>
+    </div>
+  </div>
+
+  <div class="arrow-text">▼ ▼ ▼ fix with delegates ▼ ▼ ▼</div>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">WithDelegate.cs</span>
+      <span class="code-badge cb-after">Flexible</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// WITH delegate — flexible, open for extension</span>
+<span class="kw">public class</span> <span class="tp">Greeter</span>
+{
+    <span class="kw">public void</span> <span class="mt">Greet</span>(<span class="tp">string</span> name, <span class="tp">Action</span>&lt;<span class="tp">string</span>&gt; styleMethod)
+    {
+        styleMethod(name);  <span class="cm">// Calls whatever method you pass</span>
+    }
+}
+
+<span class="kw">var</span> greeter = <span class="kw">new</span> <span class="tp">Greeter</span>();
+greeter.<span class="mt">Greet</span>(<span class="st">"Ravi"</span>, name => Console.<span class="mt">WriteLine</span>(<span class="st">$"Hey {name}!"</span>));
+greeter.<span class="mt">Greet</span>(<span class="st">"Ravi"</span>, name => Console.<span class="mt">WriteLine</span>(<span class="st">$"Good morning, {name}"</span>));
+
+<span class="cm">// New style? Just pass a different lambda. Greeter class NEVER changes!</span></pre>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card" style="border-left:3px solid var(--coral);">
+      <h4 style="color:var(--coral);">Without delegate</h4>
+      <ul>
+        <li>Hard-coded if-else logic</li>
+        <li>Must modify class for new behavior</li>
+        <li>Tightly coupled</li>
+        <li>Magic strings — error-prone</li>
+      </ul>
+    </div>
+    <div class="card" style="border-left:3px solid var(--green);">
+      <h4 style="color:var(--green);">With delegate</h4>
+      <ul>
+        <li>Pass behavior as parameter</li>
+        <li>Add new behavior without changing class</li>
+        <li>Loosely coupled</li>
+        <li>Type-safe — compiler checks</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 3 Ways to write -->
+<div class="scenario green">
+  <span class="tag tag-green">3 ways to provide a method</span>
+  <h2>Named method, anonymous method, and lambda — all the SAME thing</h2>
+  <p class="sub">Lambda is just the shortest way to write a method. All 3 produce identical results.</p>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">ThreeWays.cs</span>
+      <span class="code-badge cb-same">All same</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// ═══ WAY 1: Named method (full form) ═══</span>
+<span class="kw">void</span> <span class="mt">PrintDouble</span>(<span class="tp">int</span> x)
+{
+    Console.<span class="mt">WriteLine</span>(x * <span class="nb">2</span>);
+}
+<span class="tp">Action</span>&lt;<span class="tp">int</span>&gt; del1 = PrintDouble;
+del1(<span class="nb">5</span>);   <span class="cm">// Output: 10</span>
+
+
+<span class="cm">// ═══ WAY 2: Anonymous method (medium form) ═══</span>
+<span class="tp">Action</span>&lt;<span class="tp">int</span>&gt; del2 = <span class="kw">delegate</span>(<span class="tp">int</span> x)
+{
+    Console.<span class="mt">WriteLine</span>(x * <span class="nb">2</span>);
+};
+del2(<span class="nb">5</span>);   <span class="cm">// Output: 10</span>
+
+
+<span class="cm">// ═══ WAY 3: Lambda (shortest form) ═══</span>
+<span class="tp">Action</span>&lt;<span class="tp">int</span>&gt; del3 = x => Console.<span class="mt">WriteLine</span>(x * <span class="nb">2</span>);
+del3(<span class="nb">5</span>);   <span class="cm">// Output: 10</span>
+
+
+<span class="cm">// ALL THREE produce the EXACT same result!</span></pre>
+    </div>
+  </div>
+
+  <div class="term-box">
+    <span class="label">Lambda (=>)</span>
+    <span class="meaning">= A quick, unnamed method written inline — shortcut for anonymous method</span>
+  </div>
+  <br>
+  <div class="term-box">
+    <span class="label">Anonymous method</span>
+    <span class="meaning">= A method without a name, defined right where you use it (older syntax)</span>
+  </div>
+
+  <div class="callout green">
+    <strong>In practice:</strong> 95% of the time people use lambdas (Way 3) because they're shortest. Named methods (Way 1) are used when the logic is long or reusable. Anonymous methods (Way 2) are rarely used now — lambdas replaced them.
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--              LEVEL 1: PRIMITIVES                           -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Level 1 — Delegates with primitive types</h2>
+  <div class="line" style="background:var(--teal)"></div>
+</div>
+
+<div class="scenario teal">
+  <span class="tag tag-teal">Action with primitives</span>
+  <h2>Action&lt;T&gt; = takes T, returns VOID (nothing)</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">ActionWithPrimitives.cs</span>
+      <span class="code-badge cb-prim">Primitive</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// Action&lt;int&gt; = "any method that takes int, returns void"</span>
+
+<span class="cm">// Named method:</span>
+<span class="kw">void</span> <span class="mt">PrintDouble</span>(<span class="tp">int</span> x) { Console.<span class="mt">WriteLine</span>(x * <span class="nb">2</span>); }
+<span class="tp">Action</span>&lt;<span class="tp">int</span>&gt; act1 = PrintDouble;
+act1(<span class="nb">5</span>);    <span class="cm">// Output: 10</span>
+
+<span class="cm">// Lambda (same result):</span>
+<span class="tp">Action</span>&lt;<span class="tp">int</span>&gt; act2 = x => Console.<span class="mt">WriteLine</span>(x * <span class="nb">2</span>);
+act2(<span class="nb">5</span>);    <span class="cm">// Output: 10</span>
+
+<span class="cm">// Action with 2 params:</span>
+<span class="tp">Action</span>&lt;<span class="tp">int</span>, <span class="tp">int</span>&gt; add = (a, b) => Console.<span class="mt">WriteLine</span>(a + b);
+add(<span class="nb">3</span>, <span class="nb">7</span>);   <span class="cm">// Output: 10</span>
+
+<span class="cm">// Action with string:</span>
+<span class="tp">Action</span>&lt;<span class="tp">string</span>, <span class="tp">int</span>&gt; repeat = (word, count) =>
+{
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nb">0</span>; i &lt; count; i++)
+        Console.<span class="mt">Write</span>(word + <span class="st">" "</span>);
+};
+repeat(<span class="st">"Hello"</span>, <span class="nb">3</span>);  <span class="cm">// Output: Hello Hello Hello</span></pre>
+    </div>
+  </div>
+</div>
+
+<div class="scenario purple">
+  <span class="tag tag-purple">Func with primitives</span>
+  <h2>Func&lt;T, TResult&gt; = takes T, RETURNS TResult</h2>
+  <p class="sub">Last type is ALWAYS the return type</p>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">FuncWithPrimitives.cs</span>
+      <span class="code-badge cb-prim">Primitive</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// Func&lt;int, int&gt; = takes int, returns int</span>
+<span class="tp">Func</span>&lt;<span class="tp">int</span>, <span class="tp">int</span>&gt; square = x => x * x;
+<span class="tp">int</span> result = square(<span class="nb">4</span>);   <span class="cm">// result = 16</span>
+
+<span class="cm">// Func&lt;int, int, string&gt; = takes 2 ints, returns string</span>
+<span class="tp">Func</span>&lt;<span class="tp">int</span>, <span class="tp">int</span>, <span class="tp">string</span>&gt; compare = (a, b) =>
+{
+    <span class="kw">if</span> (a &gt; b) <span class="kw">return</span> <span class="st">$"{a} is bigger"</span>;
+    <span class="kw">if</span> (b &gt; a) <span class="kw">return</span> <span class="st">$"{b} is bigger"</span>;
+    <span class="kw">return</span> <span class="st">"Both equal"</span>;
+};
+Console.<span class="mt">WriteLine</span>(compare(<span class="nb">10</span>, <span class="nb">5</span>));  <span class="cm">// 10 is bigger</span></pre>
+    </div>
+  </div>
+</div>
+
+<div class="scenario pink">
+  <span class="tag tag-pink">Predicate with primitives</span>
+  <h2>Predicate&lt;T&gt; = takes T, returns BOOL (true/false)</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">PredicateWithPrimitives.cs</span>
+      <span class="code-badge cb-pred">Predicate</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// Predicate&lt;int&gt; = takes int, returns bool</span>
+<span class="tp">Predicate</span>&lt;<span class="tp">int</span>&gt; isEven = x => x % <span class="nb">2</span> == <span class="nb">0</span>;
+Console.<span class="mt">WriteLine</span>(isEven(<span class="nb">4</span>));   <span class="cm">// true</span>
+Console.<span class="mt">WriteLine</span>(isEven(<span class="nb">7</span>));   <span class="cm">// false</span>
+
+<span class="cm">// Real use — filtering a list:</span>
+<span class="kw">var</span> numbers = <span class="kw">new</span> <span class="tp">List</span>&lt;<span class="tp">int</span>&gt; { <span class="nb">1</span>, <span class="nb">2</span>, <span class="nb">3</span>, <span class="nb">4</span>, <span class="nb">5</span>, <span class="nb">6</span>, <span class="nb">7</span>, <span class="nb">8</span> };
+
+<span class="kw">var</span> evens = numbers.<span class="mt">FindAll</span>(x => x % <span class="nb">2</span> == <span class="nb">0</span>);
+<span class="cm">// evens = [2, 4, 6, 8]</span>
+
+<span class="kw">var</span> bigNums = numbers.<span class="mt">FindAll</span>(x => x &gt; <span class="nb">5</span>);
+<span class="cm">// bigNums = [6, 7, 8]</span></pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--              KEY INSIGHT                                   -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="big-rule" style="border-left:3px solid var(--coral);">
+  <p style="color:var(--coral);">THE KEY INSIGHT — primitives vs classes</p>
+  <div class="sub2" style="text-align:left; margin-top:10px;">
+    With primitives: <code>Action&lt;int&gt;</code> — the int is just DATA that your method uses.<br>
+    With classes: <code>Action&lt;CorsOptions&gt;</code> — the class is ALSO just DATA that your method uses.<br><br>
+    <strong style="color:var(--text);">There is NO difference in how the delegate works.</strong> The T in Action&lt;T&gt; is always "what gets passed to your method." Whether T is int, string, or CorsOptions — the flow is identical.<br><br>
+    The reason it LOOKS different with classes is because with a class, your method usually <em>modifies properties</em> (multiple lines), so people write lambdas with curly braces. With an int, you usually do one thing (short lambda). But the mechanism is the SAME.
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--              LEVEL 2: PROOF                                -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Level 2 — Named methods vs lambdas (proof they're the same)</h2>
+  <div class="line" style="background:var(--purple)"></div>
+</div>
+
+<div class="scenario purple">
+  <span class="tag tag-purple">The proof — side by side</span>
+  <h2>Named method and lambda work IDENTICALLY — with both primitives and classes</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">ProofWithPrimitive.cs</span>
+      <span class="code-badge cb-prim">int</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// ═══ With PRIMITIVE (int) ═══</span>
+
+<span class="cm">// Named method:</span>
+<span class="kw">void</span> <span class="mt">PrintSquare</span>(<span class="tp">int</span> x) { Console.<span class="mt">WriteLine</span>(x * x); }
+<span class="tp">Action</span>&lt;<span class="tp">int</span>&gt; act1 = PrintSquare;
+act1(<span class="nb">5</span>);  <span class="cm">// Output: 25</span>
+
+<span class="cm">// Lambda:</span>
+<span class="tp">Action</span>&lt;<span class="tp">int</span>&gt; act2 = x => Console.<span class="mt">WriteLine</span>(x * x);
+act2(<span class="nb">5</span>);  <span class="cm">// Output: 25     ← SAME</span></pre>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">ProofWithClass.cs</span>
+      <span class="code-badge cb-class">Class</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">public class</span> <span class="tp">EmailOptions</span>
+{
+    <span class="kw">public</span> <span class="tp">string</span> Server { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="st">"localhost"</span>;
+    <span class="kw">public</span> <span class="tp">int</span> Port { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="nb">25</span>;
+}
+
+<span class="cm">// ═══ With CLASS — Named method (YES, THIS WORKS!) ═══</span>
+<span class="kw">void</span> <span class="mt">ConfigureEmail</span>(<span class="tp">EmailOptions</span> opt)
+{
+    opt.Server = <span class="st">"smtp.gmail.com"</span>;
+    opt.Port = <span class="nb">587</span>;
+}
+<span class="tp">Action</span>&lt;<span class="tp">EmailOptions</span>&gt; act3 = ConfigureEmail;
+<span class="kw">var</span> options1 = <span class="kw">new</span> <span class="tp">EmailOptions</span>();
+act3(options1);   <span class="cm">// options1.Port = 587 ✓</span>
+
+<span class="cm">// ═══ With CLASS — Lambda (SAME result!) ═══</span>
+<span class="tp">Action</span>&lt;<span class="tp">EmailOptions</span>&gt; act4 = opt => { opt.Server = <span class="st">"smtp.gmail.com"</span>; opt.Port = <span class="nb">587</span>; };
+<span class="kw">var</span> options2 = <span class="kw">new</span> <span class="tp">EmailOptions</span>();
+act4(options2);   <span class="cm">// options2.Port = 587 ✓    ← SAME</span></pre>
+    </div>
+  </div>
+
+  <div class="callout purple">
+    <strong>So why do people use lambdas with classes?</strong> Not because they HAVE to — but because it's SHORTER. Writing a separate named method just to set 2-3 properties feels like overkill. But you CAN use named methods with classes. Both work everywhere.
+  </div>
+</div>
+
+<!-- AddCors proof -->
+<div class="scenario green">
+  <span class="tag tag-green">Proof with AddCors</span>
+  <h2>AddCors works with named method TOO — not just lambda!</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">AddCorsBothWays.cs</span>
+      <span class="code-badge cb-same">Both work</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// WAY 1: Lambda (what you always see)</span>
+builder.Services.<span class="mt">AddCors</span>(options =>
+{
+    options.<span class="mt">AddPolicy</span>(<span class="st">"MyPolicy"</span>, policy =>
+    {
+        policy.<span class="mt">AllowAnyOrigin</span>();
+    });
+});
+
+<span class="cm">// WAY 2: Named method (ALSO works — same result!)</span>
+<span class="kw">void</span> <span class="mt">MyCorsConfig</span>(<span class="tp">CorsOptions</span> options)
+{
+    options.<span class="mt">AddPolicy</span>(<span class="st">"MyPolicy"</span>, policy =>
+    {
+        policy.<span class="mt">AllowAnyOrigin</span>();
+    });
+}
+builder.Services.<span class="mt">AddCors</span>(MyCorsConfig);  <span class="cm">// ← named method!</span></pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--              LEVEL 3: CLASSES                              -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Level 3 — Delegates with classes (Action&lt;T&gt; decoded)</h2>
+  <div class="line" style="background:var(--amber)"></div>
+</div>
+
+<div class="scenario amber">
+  <span class="tag tag-amber">How Action&lt;CorsOptions&gt; works — step by step</span>
+  <h2>What Microsoft wrote internally vs what you write</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">AddCorsInternally.cs</span>
+      <span class="code-badge cb-trace">Decoded</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// ═══ WHAT MICROSOFT WROTE INTERNALLY ═══</span>
+
+<span class="kw">public class</span> <span class="tp">CorsOptions</span>
+{
+    <span class="kw">public void</span> <span class="mt">AddPolicy</span>(<span class="tp">string</span> name, <span class="tp">CorsPolicy</span> policy) { <span class="cm">/*...*/</span> }
+}
+
+<span class="kw">public static void</span> <span class="mt">AddCors</span>(
+    <span class="kw">this</span> <span class="tp">IServiceCollection</span> services,
+    <span class="tp">Action</span>&lt;<span class="tp">CorsOptions</span>&gt; setupAction   <span class="cm">// ← your lambda goes here</span>
+)
+{
+    <span class="kw">var</span> options = <span class="kw">new</span> <span class="tp">CorsOptions</span>();   <span class="cm">// Step 1: Creates the object</span>
+    setupAction(options);             <span class="cm">// Step 2: Calls YOUR lambda with this object</span>
+    services.<span class="mt">AddSingleton</span>(options);   <span class="cm">// Step 3: Uses YOUR configured object</span>
+}
+
+
+<span class="cm">// ═══ WHAT YOU WRITE ═══</span>
+
+builder.Services.<span class="mt">AddCors</span>(options =>
+{
+    <span class="cm">// "options" = the CorsOptions object Microsoft created</span>
+    <span class="cm">// You just set its properties!</span>
+    options.<span class="mt">AddPolicy</span>(<span class="st">"MyPolicy"</span>, policy =>
+    {
+        policy.<span class="mt">AllowAnyOrigin</span>();
+    });
+});</pre>
+    </div>
+  </div>
+
+  <div class="callout amber">
+    <strong>The flow:</strong><br>
+    1. You call AddCors and pass a lambda (your configuration code)<br>
+    2. Microsoft creates a <code>new CorsOptions()</code> object internally<br>
+    3. Microsoft calls YOUR lambda, passing that object to you<br>
+    4. Inside your lambda, you configure the object<br>
+    5. Microsoft takes back the configured object and uses it<br><br>
+    This pattern is called the <strong>Options Pattern</strong> — very common in ASP.NET Core.
+  </div>
+
+  <h3>Build your own — practice:</h3>
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">LoggerWithOptions.cs</span>
+      <span class="code-badge cb-real">Practice</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">public class</span> <span class="tp">LoggerOptions</span>
+{
+    <span class="kw">public</span> <span class="tp">string</span> FilePath { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="st">"app.log"</span>;
+    <span class="kw">public</span> <span class="tp">bool</span> IncludeTimestamp { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">false</span>;
+}
+
+<span class="kw">public class</span> <span class="tp">Logger</span>
+{
+    <span class="kw">private</span> <span class="tp">LoggerOptions</span> _options;
+
+    <span class="kw">public</span> <span class="mt">Logger</span>(<span class="tp">Action</span>&lt;<span class="tp">LoggerOptions</span>&gt; configure)
+    {
+        _options = <span class="kw">new</span> <span class="tp">LoggerOptions</span>();   <span class="cm">// Create defaults</span>
+        configure(_options);              <span class="cm">// Let caller customize</span>
+    }
+
+    <span class="kw">public void</span> <span class="mt">Log</span>(<span class="tp">string</span> message)
+    {
+        <span class="kw">var</span> output = _options.IncludeTimestamp
+            ? <span class="st">$"{DateTime.Now} {message}"</span> : message;
+        Console.<span class="mt">WriteLine</span>(<span class="st">$"[{_options.FilePath}] {output}"</span>);
+    }
+}
+
+<span class="cm">// ═══ USE IT — all 3 ways work! ═══</span>
+
+<span class="cm">// Way 1: Lambda</span>
+<span class="kw">var</span> log1 = <span class="kw">new</span> <span class="tp">Logger</span>(opt => { opt.FilePath = <span class="st">"errors.log"</span>; opt.IncludeTimestamp = <span class="kw">true</span>; });
+
+<span class="cm">// Way 2: Named method</span>
+<span class="kw">void</span> <span class="mt">SetupDebug</span>(<span class="tp">LoggerOptions</span> opt) { opt.FilePath = <span class="st">"debug.log"</span>; }
+<span class="kw">var</span> log2 = <span class="kw">new</span> <span class="tp">Logger</span>(SetupDebug);
+
+<span class="cm">// Way 3: Variable holding lambda</span>
+<span class="tp">Action</span>&lt;<span class="tp">LoggerOptions</span>&gt; prodConfig = opt => { opt.FilePath = <span class="st">"prod.log"</span>; opt.IncludeTimestamp = <span class="kw">true</span>; };
+<span class="kw">var</span> log3 = <span class="kw">new</span> <span class="tp">Logger</span>(prodConfig);</pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--              LEVEL 4: FUNC + PREDICATE WITH CLASSES        -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Level 4 — Func &amp; Predicate with classes</h2>
+  <div class="line" style="background:var(--coral)"></div>
+</div>
+
+<div class="scenario coral">
+  <span class="tag tag-coral">Medium scenario</span>
+  <h2>Filter employees using Predicate&lt;Employee&gt;</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">EmployeeFilter.cs</span>
+      <span class="code-badge cb-real">Real scenario</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">public class</span> <span class="tp">Employee</span>
+{
+    <span class="kw">public</span> <span class="tp">string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">string</span> Department { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">double</span> Salary { <span class="kw">get</span>; <span class="kw">set</span>; }
+}
+
+<span class="kw">var</span> employees = <span class="kw">new</span> <span class="tp">List</span>&lt;<span class="tp">Employee</span>&gt;
+{
+    <span class="kw">new</span> { Name = <span class="st">"Ravi"</span>,  Department = <span class="st">"IT"</span>,   Salary = <span class="nb">60000</span> },
+    <span class="kw">new</span> { Name = <span class="st">"Priya"</span>, Department = <span class="st">"HR"</span>,   Salary = <span class="nb">45000</span> },
+    <span class="kw">new</span> { Name = <span class="st">"Kiran"</span>, Department = <span class="st">"IT"</span>,   Salary = <span class="nb">80000</span> },
+    <span class="kw">new</span> { Name = <span class="st">"Sneha"</span>, Department = <span class="st">"Sales"</span>,Salary = <span class="nb">55000</span> },
+};
+
+
+<span class="cm">// ═══ Named method ═══</span>
+<span class="tp">bool</span> <span class="mt">IsITDepartment</span>(<span class="tp">Employee</span> emp)
+{
+    <span class="kw">return</span> emp.Department == <span class="st">"IT"</span>;
+}
+<span class="kw">var</span> itPeople = employees.<span class="mt">FindAll</span>(IsITDepartment);
+<span class="cm">// Result: Ravi, Kiran</span>
+
+
+<span class="cm">// ═══ Lambda (same result) ═══</span>
+<span class="kw">var</span> itPeople2 = employees.<span class="mt">FindAll</span>(emp => emp.Department == <span class="st">"IT"</span>);
+<span class="cm">// Result: Ravi, Kiran</span>
+
+<span class="kw">var</span> highSalary = employees.<span class="mt">FindAll</span>(emp => emp.Salary &gt; <span class="nb">50000</span>);
+<span class="cm">// Result: Ravi, Kiran, Sneha</span></pre>
+    </div>
+  </div>
+</div>
+
+<div class="scenario blue">
+  <span class="tag tag-blue">Medium scenario</span>
+  <h2>Transform data using Func&lt;Employee, string&gt;</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">TransformWithFunc.cs</span>
+      <span class="code-badge cb-real">Real scenario</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// Func&lt;Employee, string&gt; = takes Employee, returns string</span>
+
+<span class="cm">// Named method:</span>
+<span class="tp">string</span> <span class="mt">GetDisplayName</span>(<span class="tp">Employee</span> emp)
+{
+    <span class="kw">return</span> <span class="st">$"{emp.Name} ({emp.Department})"</span>;
+}
+<span class="kw">var</span> names = employees.<span class="mt">Select</span>(GetDisplayName).<span class="mt">ToList</span>();
+<span class="cm">// ["Ravi (IT)", "Priya (HR)", "Kiran (IT)", "Sneha (Sales)"]</span>
+
+
+<span class="cm">// Lambda (same result):</span>
+<span class="kw">var</span> names2 = employees.<span class="mt">Select</span>(emp => <span class="st">$"{emp.Name} ({emp.Department})"</span>).<span class="mt">ToList</span>();
+
+
+<span class="cm">// Custom method that accepts Func:</span>
+<span class="kw">void</span> <span class="mt">PrintFormatted</span>(<span class="tp">List</span>&lt;<span class="tp">Employee</span>&gt; list, <span class="tp">Func</span>&lt;<span class="tp">Employee</span>, <span class="tp">string</span>&gt; formatter)
+{
+    <span class="kw">foreach</span> (<span class="kw">var</span> emp <span class="kw">in</span> list)
+        Console.<span class="mt">WriteLine</span>(formatter(emp));  <span class="cm">// Calls YOUR method</span>
+}
+
+<span class="cm">// Use with named method:</span>
+<span class="mt">PrintFormatted</span>(employees, GetDisplayName);
+
+<span class="cm">// Use with lambda:</span>
+<span class="mt">PrintFormatted</span>(employees, emp => <span class="st">$"₹{emp.Salary} - {emp.Name}"</span>);
+<span class="cm">// ₹60000 - Ravi</span>
+<span class="cm">// ₹45000 - Priya</span>
+<span class="cm">// ₹80000 - Kiran</span>
+<span class="cm">// ₹55000 - Sneha</span></pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--              LEVEL 5: HIGH LEVEL                           -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Level 5 — High-level scenario</h2>
+  <div class="line" style="background:var(--pink)"></div>
+</div>
+
+<div class="scenario pink">
+  <span class="tag tag-pink">High level</span>
+  <h2>Build a middleware pipeline — just like ASP.NET Core</h2>
+  <p class="sub">This is how app.Use() middleware actually works — using delegates!</p>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">MiddlewarePipeline.cs</span>
+      <span class="code-badge cb-real">High level</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">public class</span> <span class="tp">Request</span>
+{
+    <span class="kw">public</span> <span class="tp">string</span> Url { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">string</span> User { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">bool</span> IsAuthenticated { <span class="kw">get</span>; <span class="kw">set</span>; }
+}
+
+<span class="kw">public class</span> <span class="tp">Pipeline</span>
+{
+    <span class="cm">// A list of steps — each step is an Action&lt;Request&gt;</span>
+    <span class="kw">private</span> <span class="tp">List</span>&lt;<span class="tp">Action</span>&lt;<span class="tp">Request</span>&gt;&gt; _steps = <span class="kw">new</span>();
+
+    <span class="kw">public void</span> <span class="mt">Use</span>(<span class="tp">Action</span>&lt;<span class="tp">Request</span>&gt; step)
+    {
+        _steps.<span class="mt">Add</span>(step);  <span class="cm">// Store the method</span>
+    }
+
+    <span class="kw">public void</span> <span class="mt">Execute</span>(<span class="tp">Request</span> request)
+    {
+        <span class="kw">foreach</span> (<span class="kw">var</span> step <span class="kw">in</span> _steps)
+            step(request);  <span class="cm">// Call each method in order</span>
+    }
+}
+
+
+<span class="cm">// ═══ BUILD THE PIPELINE ═══</span>
+<span class="kw">var</span> pipeline = <span class="kw">new</span> <span class="tp">Pipeline</span>();
+
+<span class="cm">// Step 1: Logging (lambda)</span>
+pipeline.<span class="mt">Use</span>(req =>
+{
+    Console.<span class="mt">WriteLine</span>(<span class="st">$"[LOG] Request: {req.Url}"</span>);
+});
+
+<span class="cm">// Step 2: Authentication (named method)</span>
+<span class="kw">void</span> <span class="mt">Authenticate</span>(<span class="tp">Request</span> req)
+{
+    <span class="kw">if</span> (req.User == <span class="st">"admin"</span>)
+    {
+        req.IsAuthenticated = <span class="kw">true</span>;
+        Console.<span class="mt">WriteLine</span>(<span class="st">"[AUTH] Verified ✓"</span>);
+    }
+    <span class="kw">else</span>
+        Console.<span class="mt">WriteLine</span>(<span class="st">"[AUTH] Denied ✗"</span>);
+}
+pipeline.<span class="mt">Use</span>(Authenticate);  <span class="cm">// ← named method works too!</span>
+
+<span class="cm">// Step 3: Response (lambda)</span>
+pipeline.<span class="mt">Use</span>(req =>
+{
+    <span class="kw">if</span> (req.IsAuthenticated)
+        Console.<span class="mt">WriteLine</span>(<span class="st">$"[RESPONSE] Serving {req.Url}"</span>);
+    <span class="kw">else</span>
+        Console.<span class="mt">WriteLine</span>(<span class="st">"[RESPONSE] 401 Unauthorized"</span>);
+});
+
+
+<span class="cm">// ═══ RUN IT ═══</span>
+pipeline.<span class="mt">Execute</span>(<span class="kw">new</span> <span class="tp">Request</span> { Url = <span class="st">"/dashboard"</span>, User = <span class="st">"admin"</span> });
+<span class="cm">// Output:</span>
+<span class="cm">// [LOG] Request: /dashboard</span>
+<span class="cm">// [AUTH] Verified ✓</span>
+<span class="cm">// [RESPONSE] Serving /dashboard</span></pre>
+    </div>
+  </div>
+
+  <div class="callout pink">
+    <strong>Notice:</strong> Step 1 = lambda, Step 2 = named method, Step 3 = lambda. The Pipeline doesn't care which way you provide the method — it just stores <code>Action&lt;Request&gt;</code> and calls them. This is exactly how ASP.NET Core's middleware works.
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--              CHEAT SHEET                                   -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="scenario teal">
+  <span class="tag tag-teal">Cheat sheet — everything at a glance</span>
+  <h2>The complete picture</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">CheatSheet.cs</span>
+      <span class="code-badge cb-same">Reference</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// ═══════════════════════════════════════════════════════════</span>
+<span class="cm">//  TYPE              MEANING                     RETURNS</span>
+<span class="cm">// ═══════════════════════════════════════════════════════════</span>
+<span class="cm">//  Action&lt;T&gt;         Takes T, does something     void</span>
+<span class="cm">//  Func&lt;T, R&gt;       Takes T, gives back R        R</span>
+<span class="cm">//  Predicate&lt;T&gt;     Takes T, checks condition    bool</span>
+<span class="cm">// ═══════════════════════════════════════════════════════════</span>
+
+
+<span class="cm">// ═══ With PRIMITIVES ═══</span>
+<span class="tp">Action</span>&lt;<span class="tp">int</span>&gt;              a1 = x => Console.<span class="mt">WriteLine</span>(x);
+<span class="tp">Func</span>&lt;<span class="tp">int</span>, <span class="tp">int</span>&gt;           f1 = x => x * x;
+<span class="tp">Predicate</span>&lt;<span class="tp">int</span>&gt;           p1 = x => x &gt; <span class="nb">10</span>;
+
+
+<span class="cm">// ═══ With CLASSES (same pattern!) ═══</span>
+<span class="tp">Action</span>&lt;<span class="tp">EmailOptions</span>&gt;     a2 = opt => opt.Port = <span class="nb">587</span>;
+<span class="tp">Func</span>&lt;<span class="tp">Employee</span>, <span class="tp">string</span>&gt;   f2 = emp => emp.Name;
+<span class="tp">Predicate</span>&lt;<span class="tp">Employee</span>&gt;      p2 = emp => emp.Salary &gt; <span class="nb">50000</span>;
+
+
+<span class="cm">// ═══ Named method vs Lambda — BOTH work everywhere ═══</span>
+<span class="kw">void</span> <span class="mt">Setup</span>(<span class="tp">EmailOptions</span> o) { o.Port = <span class="nb">587</span>; }
+<span class="tp">Action</span>&lt;<span class="tp">EmailOptions</span>&gt; a3 = Setup;              <span class="cm">// ✓ named</span>
+<span class="tp">Action</span>&lt;<span class="tp">EmailOptions</span>&gt; a4 = o => o.Port = <span class="nb">587</span>;  <span class="cm">// ✓ lambda</span></pre>
+    </div>
+  </div>
+
+  <div class="callout teal">
+    <strong>4 golden rules:</strong><br><br>
+    <strong style="color:var(--text);">1.</strong> A delegate holds a method — always.<br>
+    <strong style="color:var(--text);">2.</strong> You can give it a method using a name OR lambda — both work everywhere.<br>
+    <strong style="color:var(--text);">3.</strong> The T in Action&lt;T&gt; / Func&lt;T&gt; / Predicate&lt;T&gt; can be int, string, or any class — mechanism is identical.<br>
+    <strong style="color:var(--text);">4.</strong> With primitives → short lambda (one operation). With classes → longer lambda (set properties). LOOKS different but IS the same.
+  </div>
+</div>
+
+</div>
+</body>
+</html>

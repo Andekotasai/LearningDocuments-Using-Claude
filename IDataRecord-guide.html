@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDataRecord Interface — Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0e0f14;--surface:#161821;--surface2:#1c1e2b;--surface3:#232636;
+    --border:#2c2f42;--text:#e4e6f0;--muted:#8890a8;
+    --teal:#34d1a0;--teal-dim:rgba(52,209,160,0.07);--teal-border:rgba(52,209,160,0.2);
+    --purple:#a78bfa;--purple-dim:rgba(167,139,250,0.07);--purple-border:rgba(167,139,250,0.2);
+    --amber:#fbbf24;--amber-dim:rgba(251,191,36,0.06);--amber-border:rgba(251,191,36,0.18);
+    --coral:#fb7185;--coral-dim:rgba(251,113,133,0.06);--coral-border:rgba(251,113,133,0.18);
+    --blue:#60a5fa;--blue-dim:rgba(96,165,250,0.06);--blue-border:rgba(96,165,250,0.18);
+    --green:#4ade80;--green-dim:rgba(74,222,128,0.06);--green-border:rgba(74,222,128,0.18);
+    --pink:#f472b6;--pink-dim:rgba(244,114,182,0.06);--pink-border:rgba(244,114,182,0.18);
+    --kw:#c792ea;--tp:#82aaff;--st:#c3e88d;--cm:#5c6380;
+    --mt:#ecc48d;--nb:#f78c6c;--cr:#ff5370;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;font-weight:400;line-height:1.75;padding:2.5rem 1.5rem 4rem}
+  .container{max-width:920px;margin:0 auto}
+  .hero{text-align:center;padding:2rem 0 2.5rem;border-bottom:1px solid var(--border);margin-bottom:3rem}
+  .hero h1{font-size:2rem;font-weight:700;margin-bottom:.3rem}
+  .hero h1 .g1{color:var(--teal)} .hero h1 .g2{color:var(--purple)}
+  .hero p{color:var(--muted);font-size:1rem}
+  .scenario{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden}
+  .scenario::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+  .scenario.teal::before{background:var(--teal)}.scenario.purple::before{background:var(--purple)}
+  .scenario.amber::before{background:var(--amber)}.scenario.coral::before{background:var(--coral)}
+  .scenario.blue::before{background:var(--blue)}.scenario.green::before{background:var(--green)}
+  .scenario.pink::before{background:var(--pink)}
+  .tag{display:inline-block;font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;padding:4px 12px;border-radius:6px;margin-bottom:.8rem}
+  .tag-teal{color:var(--teal);background:var(--teal-dim);border:1px solid var(--teal-border)}
+  .tag-purple{color:var(--purple);background:var(--purple-dim);border:1px solid var(--purple-border)}
+  .tag-amber{color:var(--amber);background:var(--amber-dim);border:1px solid var(--amber-border)}
+  .tag-coral{color:var(--coral);background:var(--coral-dim);border:1px solid var(--coral-border)}
+  .tag-blue{color:var(--blue);background:var(--blue-dim);border:1px solid var(--blue-border)}
+  .tag-green{color:var(--green);background:var(--green-dim);border:1px solid var(--green-border)}
+  .tag-pink{color:var(--pink);background:var(--pink-dim);border:1px solid var(--pink-border)}
+  .scenario h2{font-size:1.3rem;font-weight:600;margin-bottom:.3rem}
+  .scenario .sub{color:var(--muted);font-size:.88rem;margin-bottom:1.2rem}
+  .scenario h3{font-size:1rem;font-weight:600;margin:1.5rem 0 .5rem}
+  .scenario p,.scenario li{color:var(--muted);font-size:.88rem;margin-bottom:.5rem}
+  .scenario strong{color:var(--text);font-weight:600}
+  .code-block{background:var(--surface2);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:.8rem 0 1.2rem}
+  .code-head{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:var(--surface3);border-bottom:1px solid var(--border)}
+  .code-fname{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted)}
+  .code-badge{font-size:.58rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;padding:2px 9px;border-radius:6px}
+  .cb-iface{color:var(--teal);background:var(--teal-dim)}
+  .cb-usage{color:var(--st);background:rgba(195,232,141,0.1)}
+  .cb-method{color:var(--mt);background:rgba(236,196,141,0.1)}
+  .cb-real{color:var(--purple);background:var(--purple-dim)}
+  .cb-full{color:var(--green);background:var(--green-dim)}
+  .cb-map{color:var(--pink);background:var(--pink-dim)}
+  .cb-compare{color:var(--tp);background:rgba(130,170,255,0.1)}
+  .code-body{padding:1rem 1.2rem;overflow-x:auto}
+  .code-body pre{font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.85;color:var(--text);white-space:pre}
+  .kw{color:var(--kw)}.tp{color:var(--tp)}.st{color:var(--st)}
+  .cm{color:var(--cm)}.mt{color:var(--mt)}.nb{color:var(--nb)}.cr{color:var(--cr)}
+  .callout{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0;font-size:.85rem;color:var(--muted)}
+  .callout.teal{border-left:3px solid var(--teal)}.callout.teal strong{color:var(--teal)}
+  .callout.purple{border-left:3px solid var(--purple)}.callout.purple strong{color:var(--purple)}
+  .callout.amber{border-left:3px solid var(--amber)}.callout.amber strong{color:var(--amber)}
+  .callout.coral{border-left:3px solid var(--coral)}.callout.coral strong{color:var(--coral)}
+  .callout.blue{border-left:3px solid var(--blue)}.callout.blue strong{color:var(--blue)}
+  .callout.green{border-left:3px solid var(--green)}.callout.green strong{color:var(--green)}
+  .callout.pink{border-left:3px solid var(--pink)}.callout.pink strong{color:var(--pink)}
+  .divider{border:none;border-top:1px solid var(--border);margin:2.5rem 0}
+  .term-box{display:inline-flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 14px;margin:.3rem 0;font-size:.85rem}
+  .term-box .label{font-weight:600;color:var(--text)}.term-box .meaning{color:var(--muted)}
+  .level-header{text-align:center;margin:3.5rem 0 2rem}
+  .level-header h2{font-size:.95rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:3px}
+  .level-header .line{width:60px;height:2px;margin:8px auto 0;border-radius:2px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+  @media(max-width:650px){.grid2{grid-template-columns:1fr}}
+  .card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.1rem}
+  .card h4{font-size:.88rem;font-weight:600;margin-bottom:.4rem}
+  .card p{color:var(--muted);font-size:.82rem}
+  .card ul{padding-left:0;list-style:none}
+  .card li{color:var(--muted);font-size:.82rem;padding:3px 0;padding-left:16px;position:relative}
+  .card li::before{content:'→';position:absolute;left:0;color:var(--border)}
+  table.methods{width:100%;border-collapse:collapse;font-size:.8rem;margin:1rem 0}
+  table.methods th{text-align:left;padding:8px 12px;font-weight:600;border-bottom:2px solid var(--border);color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:1px}
+  table.methods td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:.75rem}
+  table.methods td:first-child{color:var(--teal)}
+  table.methods td:nth-child(2){color:var(--text);font-family:'Sora',sans-serif}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="hero">
+  <h1><span class="g1">IDataRecord</span> <span class="g2">Interface</span></h1>
+  <p>What it is, when to use it, and how — complete guide with code</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 1: WHAT IS IT -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scenario teal">
+  <span class="tag tag-teal">What is IDataRecord?</span>
+  <h2>It gives you access to column values from a database row</h2>
+  <p class="sub">When you read data from a database using raw ADO.NET (not Entity Framework), each row you read is an IDataRecord.</p>
+
+  <div class="term-box">
+    <span class="label">IDataRecord</span>
+    <span class="meaning">= An interface that represents ONE ROW of database results with methods to read each column</span>
+  </div>
+  <br>
+  <div class="term-box">
+    <span class="label">ADO.NET</span>
+    <span class="meaning">= The low-level database access technology in .NET — direct SQL queries, no ORM</span>
+  </div>
+  <br>
+  <div class="term-box">
+    <span class="label">DataReader</span>
+    <span class="meaning">= A class that reads database results row by row (forward-only, fast). Implements IDataRecord.</span>
+  </div>
+  <br>
+  <div class="term-box">
+    <span class="label">Namespace</span>
+    <span class="meaning">= System.Data (available in all .NET versions)</span>
+  </div>
+
+  <div class="callout teal">
+    <strong>Analogy:</strong> Imagine you have an Excel sheet. <code>IDataReader</code> is like scrolling through the rows one by one (you can only go forward). <code>IDataRecord</code> is the current row you're looking at — it gives you methods to read each cell (column) by name or by position number.
+  </div>
+
+  <h3>Where does IDataRecord fit?</h3>
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">Hierarchy</span>
+      <span class="code-badge cb-iface">Structure</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// IDataRecord — represents ONE row, gives you column access</span>
+<span class="cm">//    ↑</span>
+<span class="cm">// IDataReader — inherits IDataRecord + adds Read() to move to next row</span>
+<span class="cm">//    ↑</span>
+<span class="cm">// SqlDataReader — concrete implementation for SQL Server</span>
+<span class="cm">// NpgsqlDataReader — concrete implementation for PostgreSQL</span>
+<span class="cm">// MySqlDataReader — concrete implementation for MySQL</span>
+
+<span class="cm">// So SqlDataReader IS an IDataReader IS an IDataRecord</span>
+<span class="cm">// When you have a SqlDataReader, you already have IDataRecord!</span>
+
+<span class="kw">public interface</span> <span class="tp">IDataRecord</span>
+{
+    <span class="tp">int</span> FieldCount { <span class="kw">get</span>; }            <span class="cm">// How many columns?</span>
+    <span class="tp">object</span> <span class="kw">this</span>[<span class="tp">int</span> i] { <span class="kw">get</span>; }        <span class="cm">// Get value by column index</span>
+    <span class="tp">object</span> <span class="kw">this</span>[<span class="tp">string</span> name] { <span class="kw">get</span>; }  <span class="cm">// Get value by column name</span>
+    <span class="tp">string</span> <span class="mt">GetName</span>(<span class="tp">int</span> i);             <span class="cm">// Get column name by index</span>
+    <span class="tp">int</span> <span class="mt">GetOrdinal</span>(<span class="tp">string</span> name);       <span class="cm">// Get column index by name</span>
+    <span class="tp">bool</span> <span class="mt">GetBoolean</span>(<span class="tp">int</span> i);            <span class="cm">// Read as bool</span>
+    <span class="tp">int</span> <span class="mt">GetInt32</span>(<span class="tp">int</span> i);               <span class="cm">// Read as int</span>
+    <span class="tp">string</span> <span class="mt">GetString</span>(<span class="tp">int</span> i);           <span class="cm">// Read as string</span>
+    <span class="tp">decimal</span> <span class="mt">GetDecimal</span>(<span class="tp">int</span> i);         <span class="cm">// Read as decimal</span>
+    <span class="tp">DateTime</span> <span class="mt">GetDateTime</span>(<span class="tp">int</span> i);       <span class="cm">// Read as DateTime</span>
+    <span class="tp">Guid</span> <span class="mt">GetGuid</span>(<span class="tp">int</span> i);               <span class="cm">// Read as Guid</span>
+    <span class="tp">bool</span> <span class="mt">IsDBNull</span>(<span class="tp">int</span> i);              <span class="cm">// Is this column NULL?</span>
+    <span class="cm">// ... and more typed getters</span>
+}</pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 2: WHEN DO YOU USE IT -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scenario purple">
+  <span class="tag tag-purple">When do you use it?</span>
+  <h2>When you use raw ADO.NET instead of Entity Framework</h2>
+
+  <div class="grid2">
+    <div class="card" style="border-left:3px solid var(--purple);">
+      <h4 style="color:var(--purple);">You'll use IDataRecord when:</h4>
+      <ul>
+        <li>Writing raw SQL queries with ADO.NET</li>
+        <li>Calling stored procedures</li>
+        <li>Need maximum performance (faster than EF)</li>
+        <li>Working with legacy databases</li>
+        <li>Using Dapper (micro-ORM) internally</li>
+        <li>Building a generic data mapper</li>
+        <li>Reading data from any database provider</li>
+      </ul>
+    </div>
+    <div class="card" style="border-left:3px solid var(--coral);">
+      <h4 style="color:var(--coral);">You WON'T use IDataRecord when:</h4>
+      <ul>
+        <li>Using Entity Framework (EF handles it)</li>
+        <li>Using Dapper directly (Dapper handles it)</li>
+        <li>Simple CRUD with DbContext</li>
+        <li>Most modern ASP.NET Core projects</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout purple">
+    <strong>Why does it exist?</strong> IDataRecord is an <strong>abstraction</strong> (remember our DI Abstractions lesson?). Whether you use SQL Server, PostgreSQL, MySQL, or Oracle — they ALL implement IDataRecord. So you can write code that works with ANY database without caring which specific database it is. Same interface, different implementations.
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 3: ALL METHODS -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scenario amber">
+  <span class="tag tag-amber">All methods</span>
+  <h2>What can you do with IDataRecord?</h2>
+
+  <table class="methods">
+    <thead>
+      <tr><th>Method</th><th>What it does</th><th>Returns</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>FieldCount</td><td>How many columns in this row</td><td>int</td></tr>
+      <tr><td>this[int i]</td><td>Get value by column position (0, 1, 2...)</td><td>object</td></tr>
+      <tr><td>this[string name]</td><td>Get value by column name</td><td>object</td></tr>
+      <tr><td>GetName(int i)</td><td>Get column name from position</td><td>string</td></tr>
+      <tr><td>GetOrdinal(string)</td><td>Get column position from name</td><td>int</td></tr>
+      <tr><td>GetString(int i)</td><td>Read column as string</td><td>string</td></tr>
+      <tr><td>GetInt32(int i)</td><td>Read column as int</td><td>int</td></tr>
+      <tr><td>GetInt64(int i)</td><td>Read column as long</td><td>long</td></tr>
+      <tr><td>GetDecimal(int i)</td><td>Read column as decimal</td><td>decimal</td></tr>
+      <tr><td>GetDouble(int i)</td><td>Read column as double</td><td>double</td></tr>
+      <tr><td>GetFloat(int i)</td><td>Read column as float</td><td>float</td></tr>
+      <tr><td>GetBoolean(int i)</td><td>Read column as bool</td><td>bool</td></tr>
+      <tr><td>GetDateTime(int i)</td><td>Read column as DateTime</td><td>DateTime</td></tr>
+      <tr><td>GetGuid(int i)</td><td>Read column as Guid</td><td>Guid</td></tr>
+      <tr><td>GetByte(int i)</td><td>Read column as byte</td><td>byte</td></tr>
+      <tr><td>IsDBNull(int i)</td><td>Is this column NULL in database?</td><td>bool</td></tr>
+      <tr><td>GetValue(int i)</td><td>Read column as raw object</td><td>object</td></tr>
+      <tr><td>GetFieldType(int i)</td><td>What C# type is this column?</td><td>Type</td></tr>
+      <tr><td>GetDataTypeName(int i)</td><td>What DB type is this column?</td><td>string</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 3B: LIVE DEMO WITH SAMPLE DATA -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Live demo — every property with sample database data</h2>
+  <div class="line" style="background:var(--coral)"></div>
+</div>
+
+<div class="scenario coral">
+  <span class="tag tag-coral">Sample database table</span>
+  <h2>Employees table — this is what's in the database</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">Database: Employees table</span>
+      <span class="code-badge cb-iface">SQL Table</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">-- Table structure:</span>
+<span class="cm">-- Id       (int, PK)              NOT NULL</span>
+<span class="cm">-- Name     (nvarchar(100))        NOT NULL</span>
+<span class="cm">-- Email    (nvarchar(200))        NULL       ← can be NULL!</span>
+<span class="cm">-- Salary   (decimal(10,2))        NOT NULL</span>
+<span class="cm">-- IsActive (bit)                  NOT NULL</span>
+<span class="cm">-- JoinDate (datetime)             NOT NULL</span>
+<span class="cm">-- EmpGuid  (uniqueidentifier)     NOT NULL</span>
+<span class="cm">-- Photo    (varbinary)            NULL       ← can be NULL!</span>
+
+<span class="cm">-- Sample data (2 rows):</span>
+<span class="cm">-- ┌────┬──────┬──────────────────┬──────────┬──────────┬─────────────────────┬──────────────────────┬───────┐</span>
+<span class="cm">-- │ Id │ Name │ Email            │ Salary   │ IsActive │ JoinDate            │ EmpGuid              │ Photo │</span>
+<span class="cm">-- ├────┼──────┼──────────────────┼──────────┼──────────┼─────────────────────┼──────────────────────┼───────┤</span>
+<span class="cm">-- │  1 │ Ravi │ ravi@example.com │ 65000.50 │ 1 (true) │ 2023-06-15 09:30:00 │ a1b2c3d4-e5f6-7890.. │ 0x89  │</span>
+<span class="cm">-- │  2 │Priya │ NULL             │ 55000.00 │ 0 (false)│ 2024-01-10 14:00:00 │ b2c3d4e5-f6a7-8901.. │ NULL  │</span>
+<span class="cm">-- └────┴──────┴──────────────────┴──────────┴──────────┴─────────────────────┴──────────────────────┴───────┘</span></pre>
+    </div>
+  </div>
+</div>
+
+<div class="scenario amber">
+  <span class="tag tag-amber">Every property — live output for Row 1 (Ravi)</span>
+  <h2>What each IDataRecord property/method returns</h2>
+  <p class="sub">We read the first row and call EVERY method — see exactly what each one returns.</p>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">EveryPropertyDemo.cs — Row 1 (Ravi)</span>
+      <span class="code-badge cb-full">Complete demo</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">using</span> <span class="kw">var</span> conn = <span class="kw">new</span> <span class="tp">SqlConnection</span>(connString);
+conn.<span class="mt">Open</span>();
+<span class="kw">using</span> <span class="kw">var</span> cmd = <span class="kw">new</span> <span class="tp">SqlCommand</span>(
+    <span class="st">"SELECT Id, Name, Email, Salary, IsActive, JoinDate, EmpGuid, Photo FROM Employees"</span>, conn);
+<span class="kw">using</span> <span class="kw">var</span> reader = cmd.<span class="mt">ExecuteReader</span>();
+reader.<span class="mt">Read</span>();  <span class="cm">// Move to Row 1 (Ravi)</span>
+
+<span class="tp">IDataRecord</span> record = reader;  <span class="cm">// reader IS IDataRecord</span>
+
+
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="cm">// PROPERTY: FieldCount</span>
+<span class="cm">// What: How many columns are in this row</span>
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+Console.<span class="mt">WriteLine</span>(record.FieldCount);
+<span class="cm">// Output: 8</span>
+<span class="cm">// (Id, Name, Email, Salary, IsActive, JoinDate, EmpGuid, Photo)</span>
+
+
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="cm">// INDEXER: record[int] — Get value by column POSITION</span>
+<span class="cm">// What: Returns object — you must cast it yourself</span>
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+Console.<span class="mt">WriteLine</span>(record[<span class="nb">0</span>]);  <span class="cm">// Output: 1</span>
+Console.<span class="mt">WriteLine</span>(record[<span class="nb">1</span>]);  <span class="cm">// Output: Ravi</span>
+Console.<span class="mt">WriteLine</span>(record[<span class="nb">2</span>]);  <span class="cm">// Output: ravi@example.com</span>
+Console.<span class="mt">WriteLine</span>(record[<span class="nb">3</span>]);  <span class="cm">// Output: 65000.50</span>
+Console.<span class="mt">WriteLine</span>(record[<span class="nb">4</span>]);  <span class="cm">// Output: True</span>
+Console.<span class="mt">WriteLine</span>(record[<span class="nb">5</span>]);  <span class="cm">// Output: 6/15/2023 9:30:00 AM</span>
+Console.<span class="mt">WriteLine</span>(record[<span class="nb">6</span>]);  <span class="cm">// Output: a1b2c3d4-e5f6-7890-abcd-ef1234567890</span>
+Console.<span class="mt">WriteLine</span>(record[<span class="nb">7</span>]);  <span class="cm">// Output: System.Byte[]</span>
+
+
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="cm">// INDEXER: record[string] — Get value by column NAME</span>
+<span class="cm">// What: Same as above, but using name instead of number</span>
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+Console.<span class="mt">WriteLine</span>(record[<span class="st">"Id"</span>]);        <span class="cm">// Output: 1</span>
+Console.<span class="mt">WriteLine</span>(record[<span class="st">"Name"</span>]);      <span class="cm">// Output: Ravi</span>
+Console.<span class="mt">WriteLine</span>(record[<span class="st">"Salary"</span>]);    <span class="cm">// Output: 65000.50</span>
+Console.<span class="mt">WriteLine</span>(record[<span class="st">"IsActive"</span>]);  <span class="cm">// Output: True</span>
+
+
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="cm">// METHOD: GetName(int) — Column name from index</span>
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+Console.<span class="mt">WriteLine</span>(record.<span class="mt">GetName</span>(<span class="nb">0</span>));  <span class="cm">// Output: Id</span>
+Console.<span class="mt">WriteLine</span>(record.<span class="mt">GetName</span>(<span class="nb">1</span>));  <span class="cm">// Output: Name</span>
+Console.<span class="mt">WriteLine</span>(record.<span class="mt">GetName</span>(<span class="nb">2</span>));  <span class="cm">// Output: Email</span>
+Console.<span class="mt">WriteLine</span>(record.<span class="mt">GetName</span>(<span class="nb">3</span>));  <span class="cm">// Output: Salary</span>
+Console.<span class="mt">WriteLine</span>(record.<span class="mt">GetName</span>(<span class="nb">4</span>));  <span class="cm">// Output: IsActive</span>
+Console.<span class="mt">WriteLine</span>(record.<span class="mt">GetName</span>(<span class="nb">5</span>));  <span class="cm">// Output: JoinDate</span>
+Console.<span class="mt">WriteLine</span>(record.<span class="mt">GetName</span>(<span class="nb">6</span>));  <span class="cm">// Output: EmpGuid</span>
+Console.<span class="mt">WriteLine</span>(record.<span class="mt">GetName</span>(<span class="nb">7</span>));  <span class="cm">// Output: Photo</span>
+
+
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="cm">// METHOD: GetOrdinal(string) — Column index from name</span>
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+Console.<span class="mt">WriteLine</span>(record.<span class="mt">GetOrdinal</span>(<span class="st">"Id"</span>));        <span class="cm">// Output: 0</span>
+Console.<span class="mt">WriteLine</span>(record.<span class="mt">GetOrdinal</span>(<span class="st">"Name"</span>));      <span class="cm">// Output: 1</span>
+Console.<span class="mt">WriteLine</span>(record.<span class="mt">GetOrdinal</span>(<span class="st">"Salary"</span>));    <span class="cm">// Output: 3</span>
+Console.<span class="mt">WriteLine</span>(record.<span class="mt">GetOrdinal</span>(<span class="st">"IsActive"</span>));  <span class="cm">// Output: 4</span>
+Console.<span class="mt">WriteLine</span>(record.<span class="mt">GetOrdinal</span>(<span class="st">"JoinDate"</span>));  <span class="cm">// Output: 5</span>
+
+
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="cm">// TYPED GETTERS — Read as specific C# type</span>
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+
+<span class="cm">// GetInt32(int) — Read as int</span>
+<span class="tp">int</span> id = record.<span class="mt">GetInt32</span>(<span class="nb">0</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetInt32(0) = {id}"</span>);            <span class="cm">// Output: 1</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"  Type: {id.GetType()}"</span>);        <span class="cm">// Output: System.Int32</span>
+
+<span class="cm">// GetString(int) — Read as string</span>
+<span class="tp">string</span> name = record.<span class="mt">GetString</span>(<span class="nb">1</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetString(1) = {name}"</span>);          <span class="cm">// Output: Ravi</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"  Type: {name.GetType()}"</span>);      <span class="cm">// Output: System.String</span>
+
+<span class="cm">// GetDecimal(int) — Read as decimal</span>
+<span class="tp">decimal</span> salary = record.<span class="mt">GetDecimal</span>(<span class="nb">3</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetDecimal(3) = {salary}"</span>);       <span class="cm">// Output: 65000.50</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"  Type: {salary.GetType()}"</span>);    <span class="cm">// Output: System.Decimal</span>
+
+<span class="cm">// GetBoolean(int) — Read as bool</span>
+<span class="tp">bool</span> isActive = record.<span class="mt">GetBoolean</span>(<span class="nb">4</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetBoolean(4) = {isActive}"</span>);     <span class="cm">// Output: True</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"  Type: {isActive.GetType()}"</span>);  <span class="cm">// Output: System.Boolean</span>
+
+<span class="cm">// GetDateTime(int) — Read as DateTime</span>
+<span class="tp">DateTime</span> joinDate = record.<span class="mt">GetDateTime</span>(<span class="nb">5</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetDateTime(5) = {joinDate}"</span>);    <span class="cm">// Output: 6/15/2023 9:30:00 AM</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"  Type: {joinDate.GetType()}"</span>);  <span class="cm">// Output: System.DateTime</span>
+
+<span class="cm">// GetGuid(int) — Read as Guid</span>
+<span class="tp">Guid</span> guid = record.<span class="mt">GetGuid</span>(<span class="nb">6</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetGuid(6) = {guid}"</span>);            <span class="cm">// Output: a1b2c3d4-e5f6-7890-abcd-...</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"  Type: {guid.GetType()}"</span>);      <span class="cm">// Output: System.Guid</span>
+
+<span class="cm">// GetValue(int) — Read as raw object (any type)</span>
+<span class="tp">object</span> raw = record.<span class="mt">GetValue</span>(<span class="nb">3</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetValue(3) = {raw}"</span>);            <span class="cm">// Output: 65000.50</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"  Type: {raw.GetType()}"</span>);       <span class="cm">// Output: System.Decimal</span>
+
+
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="cm">// METHOD: IsDBNull(int) — Is the column NULL?</span>
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"IsDBNull(1) Name:  {record.IsDBNull(1)}"</span>);   <span class="cm">// Output: False</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"IsDBNull(2) Email: {record.IsDBNull(2)}"</span>);   <span class="cm">// Output: False (Ravi HAS email)</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"IsDBNull(7) Photo: {record.IsDBNull(7)}"</span>);   <span class="cm">// Output: False (Ravi HAS photo)</span>
+
+
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="cm">// METHOD: GetFieldType(int) — C# type of the column</span>
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetFieldType(0) = {record.GetFieldType(0)}"</span>);  <span class="cm">// System.Int32</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetFieldType(1) = {record.GetFieldType(1)}"</span>);  <span class="cm">// System.String</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetFieldType(3) = {record.GetFieldType(3)}"</span>);  <span class="cm">// System.Decimal</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetFieldType(4) = {record.GetFieldType(4)}"</span>);  <span class="cm">// System.Boolean</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetFieldType(5) = {record.GetFieldType(5)}"</span>);  <span class="cm">// System.DateTime</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetFieldType(6) = {record.GetFieldType(6)}"</span>);  <span class="cm">// System.Guid</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetFieldType(7) = {record.GetFieldType(7)}"</span>);  <span class="cm">// System.Byte[]</span>
+
+
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="cm">// METHOD: GetDataTypeName(int) — SQL database type</span>
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetDataTypeName(0) = {record.GetDataTypeName(0)}"</span>);  <span class="cm">// int</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetDataTypeName(1) = {record.GetDataTypeName(1)}"</span>);  <span class="cm">// nvarchar</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetDataTypeName(3) = {record.GetDataTypeName(3)}"</span>);  <span class="cm">// decimal</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetDataTypeName(4) = {record.GetDataTypeName(4)}"</span>);  <span class="cm">// bit</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetDataTypeName(5) = {record.GetDataTypeName(5)}"</span>);  <span class="cm">// datetime</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetDataTypeName(6) = {record.GetDataTypeName(6)}"</span>);  <span class="cm">// uniqueidentifier</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetDataTypeName(7) = {record.GetDataTypeName(7)}"</span>);  <span class="cm">// varbinary</span>
+
+
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="cm">// METHOD: GetValues(object[]) — Get ALL values at once</span>
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="tp">object</span>[] allValues = <span class="kw">new</span> <span class="tp">object</span>[record.FieldCount];
+<span class="tp">int</span> count = record.<span class="mt">GetValues</span>(allValues);
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetValues filled {count} values"</span>);  <span class="cm">// Output: 8</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"  [0] = {allValues[0]}"</span>);  <span class="cm">// 1</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"  [1] = {allValues[1]}"</span>);  <span class="cm">// Ravi</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"  [2] = {allValues[2]}"</span>);  <span class="cm">// ravi@example.com</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"  [3] = {allValues[3]}"</span>);  <span class="cm">// 65000.50</span></pre>
+    </div>
+  </div>
+</div>
+
+<div class="scenario pink">
+  <span class="tag tag-pink">Row 2 (Priya) — NULL values</span>
+  <h2>What happens when columns are NULL</h2>
+  <p class="sub">Priya's Email and Photo are NULL — this is where IsDBNull saves you from crashes!</p>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">NullHandlingDemo.cs — Row 2 (Priya)</span>
+      <span class="code-badge cb-method">NULL handling</span>
+    </div>
+    <div class="code-body">
+<pre>reader.<span class="mt">Read</span>();  <span class="cm">// Move to Row 2 (Priya)</span>
+<span class="tp">IDataRecord</span> record = reader;
+
+
+<span class="cm">// ═══ DANGER: Typed getter on NULL column → CRASHES! ═══</span>
+<span class="cm">// record.GetString(2);   ← EXCEPTION! Email is NULL for Priya!</span>
+<span class="cm">// "InvalidCastException: Unable to cast object of type 'System.DBNull'"</span>
+
+
+<span class="cm">// ═══ IsDBNull — check first, then read safely ═══</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"IsDBNull(1) Name:  {record.IsDBNull(1)}"</span>);  <span class="cm">// False (has value)</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"IsDBNull(2) Email: {record.IsDBNull(2)}"</span>);  <span class="cm">// TRUE  (NULL!)</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"IsDBNull(7) Photo: {record.IsDBNull(7)}"</span>);  <span class="cm">// TRUE  (NULL!)</span>
+
+
+<span class="cm">// ═══ SAFE PATTERN: Check IsDBNull before typed getter ═══</span>
+<span class="tp">string</span>? email = record.<span class="mt">IsDBNull</span>(<span class="nb">2</span>)
+    ? <span class="kw">null</span>
+    : record.<span class="mt">GetString</span>(<span class="nb">2</span>);
+Console.<span class="mt">WriteLine</span>(email ?? <span class="st">"(no email)"</span>);
+<span class="cm">// Output: (no email)</span>
+
+
+<span class="cm">// ═══ INDEXER is safer with NULLs — returns DBNull.Value ═══</span>
+<span class="tp">object</span> emailObj = record[<span class="nb">2</span>];
+Console.<span class="mt">WriteLine</span>(emailObj);                  <span class="cm">// Output: (empty)</span>
+Console.<span class="mt">WriteLine</span>(emailObj == <span class="tp">DBNull</span>.Value);    <span class="cm">// Output: True</span>
+
+<span class="cm">// Quick null-safe cast:</span>
+<span class="tp">string</span>? email2 = record[<span class="st">"Email"</span>] <span class="kw">as</span> <span class="tp">string</span>;
+Console.<span class="mt">WriteLine</span>(email2 ?? <span class="st">"(no email)"</span>);
+<span class="cm">// Output: (no email)</span>
+
+
+<span class="cm">// ═══ Non-null columns work normally ═══</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetInt32(0) = {record.GetInt32(0)}"</span>);      <span class="cm">// 2</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetString(1) = {record.GetString(1)}"</span>);    <span class="cm">// Priya</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetDecimal(3) = {record.GetDecimal(3)}"</span>);  <span class="cm">// 55000.00</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetBoolean(4) = {record.GetBoolean(4)}"</span>);  <span class="cm">// False</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"GetDateTime(5) = {record.GetDateTime(5)}"</span>);<span class="cm">// 1/10/2024 2:00:00 PM</span>
+
+
+<span class="cm">// ═══ LOOP: Print every column with name, type, and value ═══</span>
+<span class="kw">for</span> (<span class="tp">int</span> i = <span class="nb">0</span>; i &lt; record.FieldCount; i++)
+{
+    <span class="tp">string</span> colName   = record.<span class="mt">GetName</span>(i);
+    <span class="tp">string</span> dbType    = record.<span class="mt">GetDataTypeName</span>(i);
+    <span class="tp">string</span> csharpType = record.<span class="mt">GetFieldType</span>(i).Name;
+    <span class="tp">bool</span>   isNull    = record.<span class="mt">IsDBNull</span>(i);
+    <span class="tp">string</span> value     = isNull ? <span class="st">"NULL"</span> : record.<span class="mt">GetValue</span>(i).<span class="mt">ToString</span>();
+
+    Console.<span class="mt">WriteLine</span>(
+        <span class="st">$"[{i}] {colName,-10} | DB: {dbType,-18} | C#: {csharpType,-10} | Value: {value}"</span>);
+}
+
+<span class="cm">// Output:</span>
+<span class="cm">// [0] Id         | DB: int                | C#: Int32      | Value: 2</span>
+<span class="cm">// [1] Name       | DB: nvarchar           | C#: String     | Value: Priya</span>
+<span class="cm">// [2] Email      | DB: nvarchar           | C#: String     | Value: NULL</span>
+<span class="cm">// [3] Salary     | DB: decimal            | C#: Decimal    | Value: 55000.00</span>
+<span class="cm">// [4] IsActive   | DB: bit                | C#: Boolean    | Value: False</span>
+<span class="cm">// [5] JoinDate   | DB: datetime           | C#: DateTime   | Value: 1/10/2024 2:00:00 PM</span>
+<span class="cm">// [6] EmpGuid    | DB: uniqueidentifier   | C#: Guid       | Value: b2c3d4e5-f6a7-...</span>
+<span class="cm">// [7] Photo      | DB: varbinary          | C#: Byte[]     | Value: NULL</span></pre>
+    </div>
+  </div>
+
+  <div class="callout pink">
+    <strong>Summary of the demo:</strong><br><br>
+    <strong style="color:var(--text);">record[index]</strong> or <strong style="color:var(--text);">record["name"]</strong> → Returns <code>object</code>. Safe with NULLs (returns DBNull.Value). You cast manually.<br><br>
+    <strong style="color:var(--text);">GetString(), GetInt32(), etc.</strong> → Returns exact C# type. CRASHES on NULL — always check <code>IsDBNull()</code> first!<br><br>
+    <strong style="color:var(--text);">GetName(index)</strong> → Column name from position. <strong style="color:var(--text);">GetOrdinal(name)</strong> → Position from name.<br><br>
+    <strong style="color:var(--text);">GetFieldType(index)</strong> → C# type (System.Int32). <strong style="color:var(--text);">GetDataTypeName(index)</strong> → SQL type (nvarchar).<br><br>
+    <strong style="color:var(--text);">GetValues(array)</strong> → Dumps ALL values into an array at once. <strong style="color:var(--text);">FieldCount</strong> → Total columns.
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 4: BASIC USAGE -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Basic usage — reading data from database</h2>
+  <div class="line" style="background:var(--teal)"></div>
+</div>
+
+<div class="scenario teal">
+  <span class="tag tag-teal">Basic — direct usage</span>
+  <h2>Reading rows from SQL Server using SqlDataReader (which IS an IDataRecord)</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">BasicUsage.cs</span>
+      <span class="code-badge cb-usage">Basic</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">using</span> System.Data;
+<span class="kw">using</span> Microsoft.Data.SqlClient;
+
+<span class="kw">public class</span> <span class="tp">EmployeeRepository</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">string</span> _connectionString;
+
+    <span class="kw">public</span> <span class="mt">EmployeeRepository</span>(<span class="tp">string</span> connectionString)
+    {
+        _connectionString = connectionString;
+    }
+
+    <span class="kw">public</span> <span class="tp">List</span>&lt;<span class="tp">Employee</span>&gt; <span class="mt">GetAllEmployees</span>()
+    {
+        <span class="kw">var</span> employees = <span class="kw">new</span> <span class="tp">List</span>&lt;<span class="tp">Employee</span>&gt;();
+
+        <span class="kw">using</span> <span class="kw">var</span> connection = <span class="kw">new</span> <span class="tp">SqlConnection</span>(_connectionString);
+        connection.<span class="mt">Open</span>();
+
+        <span class="kw">using</span> <span class="kw">var</span> command = <span class="kw">new</span> <span class="tp">SqlCommand</span>(
+            <span class="st">"SELECT Id, Name, Email, Salary, Department FROM Employees"</span>,
+            connection
+        );
+
+        <span class="kw">using</span> <span class="tp">SqlDataReader</span> reader = command.<span class="mt">ExecuteReader</span>();
+
+        <span class="cm">// reader.Read() moves to next row</span>
+        <span class="cm">// reader IS an IDataRecord — each row gives you column access</span>
+        <span class="kw">while</span> (reader.<span class="mt">Read</span>())
+        {
+            <span class="cm">// ═══ WAY 1: Access by column INDEX (position) ═══</span>
+            <span class="kw">var</span> emp1 = <span class="kw">new</span> <span class="tp">Employee</span>
+            {
+                Id = reader.<span class="mt">GetInt32</span>(<span class="nb">0</span>),         <span class="cm">// 1st column → int</span>
+                Name = reader.<span class="mt">GetString</span>(<span class="nb">1</span>),      <span class="cm">// 2nd column → string</span>
+                Email = reader.<span class="mt">GetString</span>(<span class="nb">2</span>),     <span class="cm">// 3rd column → string</span>
+                Salary = reader.<span class="mt">GetDecimal</span>(<span class="nb">3</span>),  <span class="cm">// 4th column → decimal</span>
+                Department = reader.<span class="mt">GetString</span>(<span class="nb">4</span>) <span class="cm">// 5th column → string</span>
+            };
+
+
+            <span class="cm">// ═══ WAY 2: Access by column NAME (safer, easier to read) ═══</span>
+            <span class="kw">var</span> emp2 = <span class="kw">new</span> <span class="tp">Employee</span>
+            {
+                Id = (<span class="tp">int</span>)reader[<span class="st">"Id"</span>],
+                Name = (<span class="tp">string</span>)reader[<span class="st">"Name"</span>],
+                Email = (<span class="tp">string</span>)reader[<span class="st">"Email"</span>],
+                Salary = (<span class="tp">decimal</span>)reader[<span class="st">"Salary"</span>],
+                Department = (<span class="tp">string</span>)reader[<span class="st">"Department"</span>]
+            };
+
+
+            <span class="cm">// ═══ WAY 3: Handle NULL values safely ═══</span>
+            <span class="kw">var</span> emp3 = <span class="kw">new</span> <span class="tp">Employee</span>
+            {
+                Id = reader.<span class="mt">GetInt32</span>(reader.<span class="mt">GetOrdinal</span>(<span class="st">"Id"</span>)),
+                Name = reader.<span class="mt">GetString</span>(reader.<span class="mt">GetOrdinal</span>(<span class="st">"Name"</span>)),
+                Email = reader.<span class="mt">IsDBNull</span>(reader.<span class="mt">GetOrdinal</span>(<span class="st">"Email"</span>))
+                    ? <span class="kw">null</span>
+                    : reader.<span class="mt">GetString</span>(reader.<span class="mt">GetOrdinal</span>(<span class="st">"Email"</span>)),
+                Salary = reader.<span class="mt">GetDecimal</span>(reader.<span class="mt">GetOrdinal</span>(<span class="st">"Salary"</span>)),
+            };
+
+            employees.<span class="mt">Add</span>(emp3);
+        }
+
+        <span class="kw">return</span> employees;
+    }
+}</pre>
+    </div>
+  </div>
+
+  <div class="callout teal">
+    <strong>Important:</strong> <code>GetString()</code>, <code>GetInt32()</code>, etc. will CRASH if the column value is NULL in the database. Always check <code>IsDBNull()</code> first for nullable columns. Or use the indexer <code>reader["Name"]</code> which returns <code>DBNull.Value</code> instead of crashing.
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 5: WHY USE IDATARECORD SPECIFICALLY -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Why use IDataRecord instead of SqlDataReader directly?</h2>
+  <div class="line" style="background:var(--purple)"></div>
+</div>
+
+<div class="scenario purple">
+  <span class="tag tag-purple">The key benefit — abstraction</span>
+  <h2>IDataRecord makes your code work with ANY database</h2>
+  <p class="sub">If you type your parameter as IDataRecord instead of SqlDataReader, your mapping code works with SQL Server, PostgreSQL, MySQL — anything!</p>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">WithSqlDataReader.cs — Tightly coupled to SQL Server</span>
+      <span class="code-badge cb-compare">Coupled</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// ✗ This ONLY works with SQL Server</span>
+<span class="kw">private</span> <span class="tp">Employee</span> <span class="mt">MapToEmployee</span>(<span class="tp">SqlDataReader</span> reader)
+{
+    <span class="kw">return new</span> <span class="tp">Employee</span>
+    {
+        Id = reader.<span class="mt">GetInt32</span>(<span class="nb">0</span>),
+        Name = reader.<span class="mt">GetString</span>(<span class="nb">1</span>),
+    };
+}
+<span class="cm">// If you switch to PostgreSQL, this breaks!</span></pre>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">WithIDataRecord.cs — Works with ANY database</span>
+      <span class="code-badge cb-usage">Flexible</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// ✓ This works with SQL Server, PostgreSQL, MySQL, Oracle — anything!</span>
+<span class="kw">private</span> <span class="tp">Employee</span> <span class="mt">MapToEmployee</span>(<span class="tp">IDataRecord</span> record)
+{
+    <span class="kw">return new</span> <span class="tp">Employee</span>
+    {
+        Id = record.<span class="mt">GetInt32</span>(record.<span class="mt">GetOrdinal</span>(<span class="st">"Id"</span>)),
+        Name = record.<span class="mt">GetString</span>(record.<span class="mt">GetOrdinal</span>(<span class="st">"Name"</span>)),
+    };
+}
+
+<span class="cm">// Usage — works with ANY reader because all readers implement IDataRecord:</span>
+<span class="tp">SqlDataReader</span> sqlReader = ...;
+<span class="mt">MapToEmployee</span>((<span class="tp">IDataRecord</span>)sqlReader);       <span class="cm">// ✓ SQL Server</span>
+
+<span class="tp">NpgsqlDataReader</span> pgReader = ...;
+<span class="mt">MapToEmployee</span>((<span class="tp">IDataRecord</span>)pgReader);       <span class="cm">// ✓ PostgreSQL</span>
+
+<span class="tp">MySqlDataReader</span> myReader = ...;
+<span class="mt">MapToEmployee</span>((<span class="tp">IDataRecord</span>)myReader);       <span class="cm">// ✓ MySQL</span></pre>
+    </div>
+  </div>
+
+  <div class="callout purple">
+    <strong>Same concept as IServiceCollection vs ServiceCollection!</strong> IDataRecord is the <strong>abstraction</strong> (interface), SqlDataReader is the <strong>implementation</strong>. You code against the interface so you can swap databases without changing your mapping code.
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 6: PRACTICAL — GENERIC MAPPER -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Practical usage — building a generic row mapper</h2>
+  <div class="line" style="background:var(--amber)"></div>
+</div>
+
+<div class="scenario amber">
+  <span class="tag tag-amber">Real-world scenario</span>
+  <h2>A reusable method that maps IDataRecord to any model class</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">DataRecordMapper.cs</span>
+      <span class="code-badge cb-map">Generic mapper</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">using</span> System.Data;
+
+<span class="kw">public static class</span> <span class="tp">DataRecordExtensions</span>
+{
+    <span class="cm">// ═══ Safe getters — handle NULL automatically ═══</span>
+
+    <span class="kw">public static</span> <span class="tp">string</span>? <span class="mt">GetSafeString</span>(<span class="kw">this</span> <span class="tp">IDataRecord</span> record, <span class="tp">string</span> columnName)
+    {
+        <span class="kw">var</span> ordinal = record.<span class="mt">GetOrdinal</span>(columnName);
+        <span class="kw">return</span> record.<span class="mt">IsDBNull</span>(ordinal) ? <span class="kw">null</span> : record.<span class="mt">GetString</span>(ordinal);
+    }
+
+    <span class="kw">public static</span> <span class="tp">int</span> <span class="mt">GetSafeInt</span>(<span class="kw">this</span> <span class="tp">IDataRecord</span> record, <span class="tp">string</span> columnName)
+    {
+        <span class="kw">var</span> ordinal = record.<span class="mt">GetOrdinal</span>(columnName);
+        <span class="kw">return</span> record.<span class="mt">IsDBNull</span>(ordinal) ? <span class="nb">0</span> : record.<span class="mt">GetInt32</span>(ordinal);
+    }
+
+    <span class="kw">public static</span> <span class="tp">decimal</span> <span class="mt">GetSafeDecimal</span>(<span class="kw">this</span> <span class="tp">IDataRecord</span> record, <span class="tp">string</span> columnName)
+    {
+        <span class="kw">var</span> ordinal = record.<span class="mt">GetOrdinal</span>(columnName);
+        <span class="kw">return</span> record.<span class="mt">IsDBNull</span>(ordinal) ? <span class="nb">0</span> : record.<span class="mt">GetDecimal</span>(ordinal);
+    }
+
+    <span class="kw">public static</span> <span class="tp">DateTime</span>? <span class="mt">GetSafeDateTime</span>(<span class="kw">this</span> <span class="tp">IDataRecord</span> record, <span class="tp">string</span> columnName)
+    {
+        <span class="kw">var</span> ordinal = record.<span class="mt">GetOrdinal</span>(columnName);
+        <span class="kw">return</span> record.<span class="mt">IsDBNull</span>(ordinal) ? <span class="kw">null</span> : record.<span class="mt">GetDateTime</span>(ordinal);
+    }
+
+    <span class="kw">public static</span> <span class="tp">Guid</span> <span class="mt">GetSafeGuid</span>(<span class="kw">this</span> <span class="tp">IDataRecord</span> record, <span class="tp">string</span> columnName)
+    {
+        <span class="kw">var</span> ordinal = record.<span class="mt">GetOrdinal</span>(columnName);
+        <span class="kw">return</span> record.<span class="mt">IsDBNull</span>(ordinal) ? <span class="tp">Guid</span>.Empty : record.<span class="mt">GetGuid</span>(ordinal);
+    }
+
+    <span class="kw">public static</span> <span class="tp">bool</span> <span class="mt">GetSafeBool</span>(<span class="kw">this</span> <span class="tp">IDataRecord</span> record, <span class="tp">string</span> columnName)
+    {
+        <span class="kw">var</span> ordinal = record.<span class="mt">GetOrdinal</span>(columnName);
+        <span class="kw">return</span> !record.<span class="mt">IsDBNull</span>(ordinal) && record.<span class="mt">GetBoolean</span>(ordinal);
+    }
+}</pre>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">EmployeeRepository.cs — Using the safe extensions</span>
+      <span class="code-badge cb-real">Clean usage</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">public class</span> <span class="tp">EmployeeRepository</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">string</span> _connStr;
+
+    <span class="kw">public</span> <span class="mt">EmployeeRepository</span>(<span class="tp">string</span> connStr) => _connStr = connStr;
+
+    <span class="cm">// Mapping method — uses IDataRecord, not SqlDataReader</span>
+    <span class="kw">private</span> <span class="tp">Employee</span> <span class="mt">MapRow</span>(<span class="tp">IDataRecord</span> record)
+    {
+        <span class="kw">return new</span> <span class="tp">Employee</span>
+        {
+            Id = record.<span class="mt">GetSafeInt</span>(<span class="st">"Id"</span>),
+            Name = record.<span class="mt">GetSafeString</span>(<span class="st">"Name"</span>),
+            Email = record.<span class="mt">GetSafeString</span>(<span class="st">"Email"</span>),
+            Salary = record.<span class="mt">GetSafeDecimal</span>(<span class="st">"Salary"</span>),
+            Department = record.<span class="mt">GetSafeString</span>(<span class="st">"Department"</span>),
+            IsActive = record.<span class="mt">GetSafeBool</span>(<span class="st">"IsActive"</span>),
+            CreatedAt = record.<span class="mt">GetSafeDateTime</span>(<span class="st">"CreatedAt"</span>),
+        };
+    }
+
+    <span class="kw">public</span> <span class="tp">List</span>&lt;<span class="tp">Employee</span>&gt; <span class="mt">GetAll</span>()
+    {
+        <span class="kw">var</span> employees = <span class="kw">new</span> <span class="tp">List</span>&lt;<span class="tp">Employee</span>&gt;();
+
+        <span class="kw">using</span> <span class="kw">var</span> conn = <span class="kw">new</span> <span class="tp">SqlConnection</span>(_connStr);
+        conn.<span class="mt">Open</span>();
+
+        <span class="kw">using</span> <span class="kw">var</span> cmd = <span class="kw">new</span> <span class="tp">SqlCommand</span>(<span class="st">"SELECT * FROM Employees"</span>, conn);
+        <span class="kw">using</span> <span class="kw">var</span> reader = cmd.<span class="mt">ExecuteReader</span>();
+
+        <span class="kw">while</span> (reader.<span class="mt">Read</span>())
+        {
+            employees.<span class="mt">Add</span>(<span class="mt">MapRow</span>(reader));  <span class="cm">// reader IS IDataRecord!</span>
+        }
+
+        <span class="kw">return</span> employees;
+    }
+
+    <span class="kw">public</span> <span class="tp">Employee</span>? <span class="mt">GetById</span>(<span class="tp">int</span> id)
+    {
+        <span class="kw">using</span> <span class="kw">var</span> conn = <span class="kw">new</span> <span class="tp">SqlConnection</span>(_connStr);
+        conn.<span class="mt">Open</span>();
+
+        <span class="kw">using</span> <span class="kw">var</span> cmd = <span class="kw">new</span> <span class="tp">SqlCommand</span>(<span class="st">"SELECT * FROM Employees WHERE Id = @Id"</span>, conn);
+        cmd.Parameters.<span class="mt">AddWithValue</span>(<span class="st">"@Id"</span>, id);
+
+        <span class="kw">using</span> <span class="kw">var</span> reader = cmd.<span class="mt">ExecuteReader</span>();
+
+        <span class="kw">if</span> (reader.<span class="mt">Read</span>())
+            <span class="kw">return</span> <span class="mt">MapRow</span>(reader);  <span class="cm">// Same mapping method!</span>
+
+        <span class="kw">return</span> <span class="kw">null</span>;
+    }
+
+    <span class="kw">public</span> <span class="tp">List</span>&lt;<span class="tp">Employee</span>&gt; <span class="mt">GetByDepartment</span>(<span class="tp">string</span> dept)
+    {
+        <span class="kw">var</span> employees = <span class="kw">new</span> <span class="tp">List</span>&lt;<span class="tp">Employee</span>&gt;();
+
+        <span class="kw">using</span> <span class="kw">var</span> conn = <span class="kw">new</span> <span class="tp">SqlConnection</span>(_connStr);
+        conn.<span class="mt">Open</span>();
+
+        <span class="kw">using</span> <span class="kw">var</span> cmd = <span class="kw">new</span> <span class="tp">SqlCommand</span>(
+            <span class="st">"SELECT * FROM Employees WHERE Department = @Dept"</span>, conn);
+        cmd.Parameters.<span class="mt">AddWithValue</span>(<span class="st">"@Dept"</span>, dept);
+
+        <span class="kw">using</span> <span class="kw">var</span> reader = cmd.<span class="mt">ExecuteReader</span>();
+        <span class="kw">while</span> (reader.<span class="mt">Read</span>())
+            employees.<span class="mt">Add</span>(<span class="mt">MapRow</span>(reader));  <span class="cm">// Reusing same mapper!</span>
+
+        <span class="kw">return</span> employees;
+    }
+}</pre>
+    </div>
+  </div>
+
+  <div class="callout amber">
+    <strong>See the pattern?</strong> You write <code>MapRow(IDataRecord)</code> ONCE, then reuse it everywhere — GetAll, GetById, GetByDepartment — all use the same mapping logic. And because it takes <code>IDataRecord</code> (not <code>SqlDataReader</code>), it would work if you switched to PostgreSQL too.
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 7: STORED PROCEDURE -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scenario blue">
+  <span class="tag tag-blue">Real scenario — stored procedures</span>
+  <h2>Reading results from a stored procedure</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">StoredProcedureUsage.cs</span>
+      <span class="code-badge cb-real">Stored proc</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">public</span> <span class="tp">List</span>&lt;<span class="tp">Employee</span>&gt; <span class="mt">GetTopEarners</span>(<span class="tp">int</span> count)
+{
+    <span class="kw">var</span> results = <span class="kw">new</span> <span class="tp">List</span>&lt;<span class="tp">Employee</span>&gt;();
+
+    <span class="kw">using</span> <span class="kw">var</span> conn = <span class="kw">new</span> <span class="tp">SqlConnection</span>(_connStr);
+    conn.<span class="mt">Open</span>();
+
+    <span class="kw">using</span> <span class="kw">var</span> cmd = <span class="kw">new</span> <span class="tp">SqlCommand</span>(<span class="st">"sp_GetTopEarners"</span>, conn);
+    cmd.CommandType = <span class="tp">CommandType</span>.StoredProcedure;
+    cmd.Parameters.<span class="mt">AddWithValue</span>(<span class="st">"@Count"</span>, count);
+
+    <span class="kw">using</span> <span class="kw">var</span> reader = cmd.<span class="mt">ExecuteReader</span>();
+
+    <span class="kw">while</span> (reader.<span class="mt">Read</span>())
+    {
+        <span class="cm">// reader is IDataRecord — same methods work!</span>
+        results.<span class="mt">Add</span>(<span class="mt">MapRow</span>(reader));
+    }
+
+    <span class="kw">return</span> results;
+}
+
+
+<span class="cm">// ═══ Reading column metadata ═══</span>
+<span class="kw">public void</span> <span class="mt">PrintColumnInfo</span>(<span class="tp">IDataRecord</span> record)
+{
+    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nb">0</span>; i &lt; record.FieldCount; i++)
+    {
+        Console.<span class="mt">WriteLine</span>(<span class="st">$"Column {i}: {record.<span class="mt">GetName</span>(i)}"</span>
+            + <span class="st">$" | Type: {record.<span class="mt">GetFieldType</span>(i).Name}"</span>
+            + <span class="st">$" | DB Type: {record.<span class="mt">GetDataTypeName</span>(i)}"</span>
+            + <span class="st">$" | Value: {record.<span class="mt">GetValue</span>(i)}"</span>);
+    }
+}
+<span class="cm">// Output:</span>
+<span class="cm">// Column 0: Id | Type: Int32 | DB Type: int | Value: 1</span>
+<span class="cm">// Column 1: Name | Type: String | DB Type: nvarchar | Value: Ravi</span>
+<span class="cm">// Column 2: Salary | Type: Decimal | DB Type: decimal | Value: 60000.00</span></pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 8: EF CORE VS ADO.NET -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scenario green">
+  <span class="tag tag-green">Context — where IDataRecord fits in the bigger picture</span>
+  <h2>Entity Framework vs ADO.NET (IDataRecord)</h2>
+
+  <div class="grid2">
+    <div class="card" style="border-left:3px solid var(--purple);">
+      <h4 style="color:var(--purple);">Entity Framework (no IDataRecord needed)</h4>
+      <ul>
+        <li>High level — write C#, EF generates SQL</li>
+        <li><code>context.Employees.ToList()</code></li>
+        <li>EF maps rows to objects automatically</li>
+        <li>You never see IDataRecord</li>
+        <li>Easier but slightly slower</li>
+        <li>Best for: most CRUD apps</li>
+      </ul>
+    </div>
+    <div class="card" style="border-left:3px solid var(--teal);">
+      <h4 style="color:var(--teal);">ADO.NET (IDataRecord is your tool)</h4>
+      <ul>
+        <li>Low level — you write raw SQL</li>
+        <li>You read rows with DataReader/IDataRecord</li>
+        <li>YOU map each column to object properties</li>
+        <li>IDataRecord is your row-reading interface</li>
+        <li>Fastest possible — zero overhead</li>
+        <li>Best for: performance-critical, stored procs</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <strong>Summary:</strong><br><br>
+    <strong style="color:var(--text);">IDataRecord</strong> = Your tool when working with raw ADO.NET. It represents one row and gives you typed methods to read each column safely.<br><br>
+    <strong style="color:var(--text);">Why it exists</strong> = Abstraction. Code against IDataRecord, and your mapping works with SQL Server, PostgreSQL, MySQL, or any database that has a .NET provider.<br><br>
+    <strong style="color:var(--text);">When you'll use it</strong> = When using ADO.NET directly, calling stored procedures, building custom data layers, or when Entity Framework is too heavy for your needs.<br><br>
+    <strong style="color:var(--text);">When you WON'T use it</strong> = When using Entity Framework or Dapper — they handle the IDataRecord mapping internally so you never see it.
+  </div>
+</div>
+
+</div>
+</body>
+</html>

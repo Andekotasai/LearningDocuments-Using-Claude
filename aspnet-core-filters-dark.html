@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASP.NET Core Filters — Complete Beginner-Friendly Guide</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+        --bg-primary: #0a0e1a;
+        --bg-secondary: #111827;
+        --bg-tertiary: #1a2332;
+        --bg-card: #161f2e;
+        --bg-code: #0d1320;
+        --border-subtle: #243147;
+        --border-accent: #334155;
+        --text-primary: #e2e8f0;
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+        --accent-blue: #60a5fa;
+        --accent-cyan: #22d3ee;
+        --accent-purple: #a78bfa;
+        --accent-pink: #f472b6;
+        --accent-green: #4ade80;
+        --accent-orange: #fb923c;
+        --accent-yellow: #fbbf24;
+        --accent-red: #f87171;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        line-height: 1.75;
+        color: var(--text-primary);
+        background: var(--bg-primary);
+        background-image: 
+            radial-gradient(at 0% 0%, rgba(96, 165, 250, 0.08) 0px, transparent 50%),
+            radial-gradient(at 100% 0%, rgba(167, 139, 250, 0.08) 0px, transparent 50%),
+            radial-gradient(at 50% 100%, rgba(34, 211, 238, 0.05) 0px, transparent 50%);
+        background-attachment: fixed;
+        padding: 30px 20px;
+        min-height: 100vh;
+    }
+
+    .container {
+        max-width: 1250px;
+        margin: 0 auto;
+        background: rgba(17, 24, 39, 0.85);
+        backdrop-filter: blur(10px);
+        padding: 50px 60px;
+        border-radius: 16px;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Hero Section */
+    .hero {
+        text-align: center;
+        padding: 30px 20px 50px;
+        margin-bottom: 30px;
+        border-bottom: 1px solid var(--border-subtle);
+        position: relative;
+    }
+
+    .hero h1 {
+        font-size: 3em;
+        font-weight: 800;
+        margin-bottom: 15px;
+        background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+    }
+
+    .hero .subtitle {
+        font-size: 1.3em;
+        color: var(--text-secondary);
+        margin-bottom: 20px;
+    }
+
+    .hero .badges {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 20px;
+    }
+
+    .badge {
+        background: rgba(96, 165, 250, 0.1);
+        color: var(--accent-cyan);
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: 500;
+        border: 1px solid rgba(96, 165, 250, 0.25);
+    }
+
+    /* Headings */
+    h1 {
+        font-size: 2.5em;
+        font-weight: 800;
+        margin-bottom: 20px;
+        background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: -0.02em;
+    }
+
+    h2 {
+        color: var(--text-primary);
+        font-size: 2em;
+        font-weight: 700;
+        margin-top: 60px;
+        margin-bottom: 25px;
+        padding: 22px 30px;
+        background: linear-gradient(90deg, rgba(96, 165, 250, 0.15), rgba(167, 139, 250, 0.05), transparent);
+        border-left: 4px solid var(--accent-blue);
+        border-radius: 0 10px 10px 0;
+        position: relative;
+        letter-spacing: -0.01em;
+    }
+
+    h2::before {
+        content: '';
+        position: absolute;
+        left: -4px;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(180deg, var(--accent-blue), var(--accent-purple));
+        border-radius: 2px;
+        box-shadow: 0 0 20px rgba(96, 165, 250, 0.3);
+    }
+
+    h3 {
+        color: var(--accent-cyan);
+        font-size: 1.5em;
+        font-weight: 600;
+        margin-top: 35px;
+        margin-bottom: 15px;
+        letter-spacing: -0.01em;
+    }
+
+    h4 {
+        color: var(--accent-purple);
+        font-size: 1.2em;
+        font-weight: 600;
+        margin-top: 25px;
+        margin-bottom: 12px;
+    }
+
+    p {
+        margin-bottom: 16px;
+        color: var(--text-primary);
+    }
+
+    strong {
+        color: var(--accent-cyan);
+        font-weight: 600;
+    }
+
+    em {
+        color: var(--accent-yellow);
+        font-style: italic;
+    }
+
+    ul, ol {
+        margin-left: 25px;
+        margin-bottom: 18px;
+    }
+
+    li {
+        margin-bottom: 10px;
+        color: var(--text-primary);
+    }
+
+    li::marker { color: var(--accent-purple); }
+
+    a {
+        color: var(--accent-blue);
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    a:hover { color: var(--accent-cyan); }
+
+    /* Tables */
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin: 25px 0;
+        font-size: 0.95em;
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    thead {
+        background: linear-gradient(135deg, #1e40af 0%, #6d28d9 100%);
+    }
+
+    thead th {
+        color: white;
+        font-weight: 700;
+        padding: 16px 18px;
+        text-align: left;
+        text-transform: uppercase;
+        font-size: 0.82em;
+        letter-spacing: 0.8px;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    tbody td {
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border-subtle);
+        vertical-align: top;
+        color: var(--text-primary);
+    }
+
+    tbody tr { transition: all 0.2s ease; }
+
+    tbody tr:nth-child(even) {
+        background: rgba(255, 255, 255, 0.015);
+    }
+
+    tbody tr:hover {
+        background: rgba(96, 165, 250, 0.08);
+        transform: translateX(2px);
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* Code */
+    pre {
+        background: var(--bg-code);
+        color: #e2e8f0;
+        padding: 22px 24px;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-family: 'JetBrains Mono', 'Consolas', monospace;
+        font-size: 0.88em;
+        line-height: 1.65;
+        margin: 15px 0;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        position: relative;
+    }
+
+    pre::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--accent-blue), var(--accent-purple), transparent);
+        opacity: 0.5;
+    }
+
+    code {
+        background: rgba(96, 165, 250, 0.12);
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-family: 'JetBrains Mono', 'Consolas', monospace;
+        font-size: 0.88em;
+        color: var(--accent-cyan);
+        border: 1px solid rgba(96, 165, 250, 0.2);
+    }
+
+    pre code {
+        background: transparent;
+        padding: 0;
+        color: inherit;
+        font-size: inherit;
+        border: none;
+    }
+
+    /* Syntax highlighting */
+    .keyword { color: #c084fc; font-weight: 500; }
+    .string { color: #86efac; }
+    .comment { color: #64748b; font-style: italic; }
+    .type { color: #fbbf24; }
+    .number { color: #fb923c; }
+    .method { color: #60a5fa; }
+    .attribute { color: #f472b6; }
+
+    /* Boxes */
+    .info-box, .warning-box, .success-box, .term-box, .analogy-box {
+        padding: 22px 28px;
+        margin: 25px 0;
+        border-radius: 10px;
+        position: relative;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .info-box {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(96, 165, 250, 0.05));
+        border: 1px solid rgba(96, 165, 250, 0.3);
+        border-left: 4px solid var(--accent-blue);
+    }
+
+    .warning-box {
+        background: linear-gradient(135deg, rgba(251, 146, 60, 0.1), rgba(245, 158, 11, 0.05));
+        border: 1px solid rgba(251, 146, 60, 0.3);
+        border-left: 4px solid var(--accent-orange);
+    }
+
+    .success-box {
+        background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(74, 222, 128, 0.05));
+        border: 1px solid rgba(74, 222, 128, 0.3);
+        border-left: 4px solid var(--accent-green);
+    }
+
+    .term-box {
+        background: linear-gradient(135deg, rgba(244, 114, 182, 0.08), rgba(167, 139, 250, 0.05));
+        border: 1px solid rgba(244, 114, 182, 0.25);
+        border-left: 4px solid var(--accent-pink);
+    }
+
+    .term-box strong:first-child {
+        color: var(--accent-pink);
+    }
+
+    .analogy-box {
+        background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(251, 146, 60, 0.05));
+        border: 1px solid rgba(251, 191, 36, 0.3);
+        border-left: 4px solid var(--accent-yellow);
+    }
+
+    .analogy-box strong:first-child {
+        color: var(--accent-yellow);
+    }
+
+    /* Filter Cards */
+    .filter-card {
+        background: linear-gradient(135deg, rgba(96, 165, 250, 0.06), rgba(167, 139, 250, 0.03));
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+        padding: 28px 32px;
+        margin: 30px 0;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .filter-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple), var(--accent-pink));
+    }
+
+    .filter-meta {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .filter-meta-item {
+        background: rgba(96, 165, 250, 0.1);
+        color: var(--accent-cyan);
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-size: 0.85em;
+        border: 1px solid rgba(96, 165, 250, 0.2);
+    }
+
+    .filter-meta-item strong {
+        color: var(--text-primary);
+        margin-right: 6px;
+    }
+
+    /* Pipeline diagram */
+    .pipeline {
+        background: var(--bg-code);
+        color: #a5b4fc;
+        padding: 28px 30px;
+        border-radius: 12px;
+        font-family: 'JetBrains Mono', 'Consolas', monospace;
+        font-size: 0.85em;
+        line-height: 1.5;
+        margin: 25px 0;
+        white-space: pre;
+        overflow-x: auto;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        position: relative;
+    }
+
+    .pipeline::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple), var(--accent-pink));
+    }
+
+    /* Section number badges */
+    .section-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+        color: white;
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        font-weight: 800;
+        font-size: 1.2em;
+        margin-right: 15px;
+        box-shadow: 0 4px 12px rgba(96, 165, 250, 0.4);
+        vertical-align: middle;
+    }
+
+    /* TOC */
+    .toc {
+        background: linear-gradient(135deg, rgba(96, 165, 250, 0.06), rgba(167, 139, 250, 0.04));
+        border: 1px solid var(--border-subtle);
+        padding: 30px 35px;
+        border-radius: 12px;
+        margin: 30px 0 40px 0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        position: relative;
+    }
+
+    .toc::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple), transparent);
+        border-radius: 12px 12px 0 0;
+    }
+
+    .toc h3 {
+        margin-top: 0;
+        color: var(--accent-cyan);
+        font-size: 1.3em;
+        margin-bottom: 20px;
+    }
+
+    .toc ol {
+        margin-bottom: 0;
+        counter-reset: toc-counter;
+        list-style: none;
+        margin-left: 0;
+    }
+
+    .toc ol li {
+        counter-increment: toc-counter;
+        padding: 8px 0;
+        padding-left: 50px;
+        position: relative;
+    }
+
+    .toc ol li::before {
+        content: counter(toc-counter, decimal-leading-zero);
+        position: absolute;
+        left: 0;
+        top: 6px;
+        width: 38px;
+        height: 32px;
+        background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+        color: white;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.85em;
+        box-shadow: 0 2px 8px rgba(96, 165, 250, 0.3);
+    }
+
+    .toc a {
+        color: var(--text-primary);
+        transition: all 0.2s ease;
+        font-weight: 500;
+    }
+
+    .toc a:hover {
+        color: var(--accent-cyan);
+        padding-left: 4px;
+    }
+
+    /* Order indicator */
+    .order-indicator {
+        display: inline-block;
+        background: linear-gradient(135deg, var(--accent-orange), var(--accent-red));
+        color: white;
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-size: 0.75em;
+        font-weight: 700;
+        margin-left: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 2px 6px rgba(251, 146, 60, 0.3);
+    }
+
+    /* Footer */
+    .footer {
+        margin-top: 60px;
+        padding-top: 30px;
+        border-top: 1px solid var(--border-subtle);
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.9em;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 12px; height: 12px; }
+    ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+    ::-webkit-scrollbar-thumb {
+        background: var(--border-accent);
+        border-radius: 6px;
+        border: 2px solid var(--bg-secondary);
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-blue); }
+
+    ::selection { background: rgba(96, 165, 250, 0.3); color: white; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+        .container { padding: 25px 20px; }
+        .hero h1 { font-size: 2em; }
+        h2 { font-size: 1.5em; padding: 15px 20px; }
+        body { padding: 15px 10px; }
+    }
+
+    /* Special divider */
+    .divider {
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--border-accent), transparent);
+        margin: 40px 0;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- ============== HERO ============== -->
+<div class="hero">
+    <h1>ASP.NET Core Filters</h1>
+    <p class="subtitle">Complete Beginner-Friendly Guide</p>
+    <p style="color: var(--text-muted); font-size: 1em;">Every Technical Term Explained in Plain Language</p>
+    <div class="badges">
+        <span class="badge">📘 Real-World Analogies</span>
+        <span class="badge">💻 Full Code Examples</span>
+        <span class="badge">🚀 Real-Time Project Examples</span>
+    </div>
+</div>
+
+<!-- ============== TOC ============== -->
+<div class="toc">
+<h3>📑 Table of Contents</h3>
+<ol>
+    <li><a href="#section1">What Are Filters in ASP.NET Core?</a></li>
+    <li><a href="#section2">Foundation Concept: What is Model Binding?</a></li>
+    <li><a href="#section3">The 5 Types of Filters – Each One Explained in Detail</a></li>
+    <li><a href="#section4">Filter Execution Pipeline &amp; Order</a></li>
+    <li><a href="#section5">Registration: Global, Controller, and Action Level</a></li>
+    <li><a href="#section6">[ServiceFilter] vs [TypeFilter] – Explained Simply</a></li>
+    <li><a href="#section7">All 5 Filters on One Action Method – Complete Code</a></li>
+    <li><a href="#section8">Real-Time Project Examples</a></li>
+    <li><a href="#section9">Bonus: Custom Filter Attributes (Cleaner Syntax)</a></li>
+    <li><a href="#section10">Quick Reference Summary</a></li>
+</ol>
+</div>
+
+<!-- ============== SECTION 1 ============== -->
+<h2 id="section1"><span class="section-number">1</span>What Are Filters in ASP.NET Core?</h2>
+
+<p>Filters in ASP.NET Core are pieces of code that run <strong>BEFORE</strong> or <strong>AFTER</strong> specific stages in the request processing pipeline. They let you add cross-cutting logic (such as logging, security checks, caching, error handling) without writing the same code in every action method.</p>
+
+<div class="analogy-box">
+<strong>💡 Real-World Analogy:</strong> Imagine a corporate office building. Before you reach a meeting room (your action method), you go through:
+<ol>
+    <li><strong>Security gate</strong> – checks your ID card (Authorization Filter)</li>
+    <li><strong>Reception desk</strong> – checks if the room is available or gives you a cached response (Resource Filter)</li>
+    <li><strong>Meeting room door</strong> – checks your agenda and modifies it if needed (Action Filter)</li>
+</ol>
+If something goes wrong inside the meeting, the fire alarm system activates (Exception Filter). After the meeting, the receptionist stamps your visitor pass with exit time (Result Filter).
+</div>
+
+<h3>What is a "Pipeline"?</h3>
+
+<div class="term-box">
+<strong>Pipeline means:</strong> A series of steps that every HTTP request goes through, one after another, like water flowing through connected pipes. Each filter is one "pipe" in this pipeline. The request enters from one end, passes through each filter in order, and the response comes out the other end.
+</div>
+
+<h3>What is "Cross-Cutting Logic"?</h3>
+
+<div class="term-box">
+<strong>Cross-cutting logic means:</strong> Code that you need in MANY places across your application, not just one controller or one action. For example: logging (you want to log every API call), error handling (every action can throw errors), and authorization (many endpoints need security). Instead of copy-pasting this code into 50 action methods, you write it ONCE in a filter and apply it everywhere.
+</div>
+
+<h3>How Filters Differ from Middleware</h3>
+
+<table>
+<thead>
+<tr><th>Feature</th><th>Middleware</th><th>Filters</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Scope</strong></td><td>ALL HTTP requests (even static files)</td><td>Only MVC/Web API action methods</td></tr>
+<tr><td><strong>Context Access</strong></td><td>HttpContext only</td><td>ActionContext, Controller, ModelState, ActionArguments</td></tr>
+<tr><td><strong>Granularity</strong></td><td>Global only (applies to everything)</td><td>Global, Controller, or single Action level</td></tr>
+<tr><td><strong>Best For</strong></td><td>CORS, static files, general routing</td><td>Auth, validation, caching, logging, error handling</td></tr>
+</tbody>
+</table>
+
+<!-- ============== SECTION 2 ============== -->
+<h2 id="section2"><span class="section-number">2</span>Foundation Concept: What is Model Binding?</h2>
+
+<p>Before understanding filters, you MUST understand model binding because several filters depend on whether model binding has happened or not.</p>
+
+<h3>2.1 What Exactly is Model Binding?</h3>
+
+<div class="term-box">
+<strong>Model Binding means:</strong> The automatic process where ASP.NET Core takes RAW data from the incoming HTTP request (from the URL, query string, request body, headers, or form data) and CONVERTS it into C# objects that your action method parameters expect. You send raw text/JSON over HTTP, and the framework gives you a nice C# object.
+</div>
+
+<h4>Example to Understand:</h4>
+
+<p>Suppose you have this action method:</p>
+
+<pre><span class="attribute">[HttpPost(<span class="string">"products"</span>)]</span>
+<span class="keyword">public</span> <span class="type">IActionResult</span> <span class="method">Create</span>(<span class="attribute">[FromBody]</span> <span class="type">CreateProductDto</span> product)
+{
+    <span class="comment">// By the time code reaches here, "product" is already</span>
+    <span class="comment">// a fully populated C# object. Model binding did that.</span>
+}</pre>
+
+<p>And someone sends this HTTP request:</p>
+
+<pre><span class="keyword">POST</span> /api/products
+<span class="type">Content-Type:</span> application/json
+
+{
+    <span class="string">"name"</span>: <span class="string">"iPhone 15"</span>,
+    <span class="string">"price"</span>: <span class="number">999.99</span>,
+    <span class="string">"category"</span>: <span class="string">"Electronics"</span>
+}</pre>
+
+<div class="info-box">
+<strong>What model binding does behind the scenes:</strong>
+<ol>
+    <li>It reads the raw JSON string from the request body.</li>
+    <li>It looks at your parameter type (<code>CreateProductDto</code>).</li>
+    <li>It matches JSON keys (<code>"name"</code>, <code>"price"</code>) to C# properties (<code>Name</code>, <code>Price</code>).</li>
+    <li>It converts the values to the correct C# types (<code>string</code>, <code>decimal</code>).</li>
+    <li>It also runs <code>[Required]</code>, <code>[Range]</code>, and other validation attributes and populates <code>ModelState</code> with any errors.</li>
+    <li>It hands the fully populated C# object to your action method.</li>
+</ol>
+</div>
+
+<div class="analogy-box">
+<strong>💡 Real-World Analogy:</strong> Model binding is like a translator at an international conference. A French speaker (the HTTP request) sends a message in French (raw JSON). The translator (model binding) converts it into English (C# object) so the English speaker (your action method) can understand it. The translator also checks if the message makes sense (validation).
+</div>
+
+<h3>2.2 Where Does Data Come From?</h3>
+
+<p>Model binding can pull data from multiple sources:</p>
+
+<pre><span class="comment">// From URL route:  /api/products/42</span>
+<span class="keyword">public</span> <span class="type">IActionResult</span> <span class="method">GetById</span>(<span class="attribute">[FromRoute]</span> <span class="keyword">int</span> id)
+<span class="comment">// Model binding takes "42" from URL, converts to int 42</span>
+
+<span class="comment">// From query string:  /api/products?category=Electronics</span>
+<span class="keyword">public</span> <span class="type">IActionResult</span> <span class="method">Search</span>(<span class="attribute">[FromQuery]</span> <span class="keyword">string</span> category)
+<span class="comment">// Model binding takes "Electronics" from query string</span>
+
+<span class="comment">// From request body (JSON):  { "name": "iPhone" }</span>
+<span class="keyword">public</span> <span class="type">IActionResult</span> <span class="method">Create</span>(<span class="attribute">[FromBody]</span> <span class="type">ProductDto</span> product)
+<span class="comment">// Model binding reads JSON body, creates ProductDto object</span>
+
+<span class="comment">// From headers:  X-Correlation-Id: abc-123</span>
+<span class="keyword">public</span> <span class="type">IActionResult</span> <span class="method">Get</span>(<span class="attribute">[FromHeader(Name = <span class="string">"X-Correlation-Id"</span>)]</span> <span class="keyword">string</span> correlationId)
+<span class="comment">// Model binding takes the header value</span></pre>
+
+<div class="success-box">
+<strong>✅ Key Point:</strong> This is WHY the Resource filter is so powerful. It runs BEFORE model binding. If you have a cached response, you skip all this conversion work. Imagine a 5MB JSON body – parsing and converting that into C# objects is expensive. The Resource filter can avoid that entirely.
+</div>
+
+<!-- ============== SECTION 3 ============== -->
+<h2 id="section3"><span class="section-number">3</span>The 5 Types of Filters – Each One Explained in Detail</h2>
+
+<!-- ===== 3.1 Authorization Filter ===== -->
+<div class="filter-card">
+<h3>3.1 Authorization Filter <span class="order-indicator">Runs 1st</span></h3>
+
+<div class="filter-meta">
+    <span class="filter-meta-item"><strong>Interface:</strong> IAuthorizationFilter / IAsyncAuthorizationFilter</span>
+    <span class="filter-meta-item"><strong>Method:</strong> OnAuthorization()</span>
+    <span class="filter-meta-item"><strong>Runs:</strong> FIRST – before everything else</span>
+</div>
+
+<h4>What Does "Authorization" Mean Here?</h4>
+
+<div class="term-box">
+<strong>Authorization means:</strong> Checking whether the person making the request has PERMISSION to do what they are asking. It is NOT about checking "who are you" (that is authentication). Authorization is about "are you ALLOWED to do this?". For example: Are you logged in? Do you have the right role (Admin, Manager)? Is your API key valid? Is your subscription active?
+</div>
+
+<h4>What Does "Short-Circuit" Mean?</h4>
+
+<div class="term-box">
+<strong>Short-circuit means:</strong> Stopping the pipeline IMMEDIATELY and sending a response back without running any of the remaining filters or the action method. When an authorization filter short-circuits, it sets <code>context.Result</code> to an error response (like 401 Unauthorized). The framework sees that Result is set, and says "okay, we are done here" – it skips Resource filter, model binding, Action filter, action method, everything. The error response goes directly back to the client.
+</div>
+
+<div class="analogy-box">
+<strong>💡 Real-World Analogy:</strong> Think of a nightclub bouncer. If you do not have a valid ID (authorization fails), the bouncer turns you away at the door (short-circuit). You never get inside the club (action method never executes). The bouncer does not care what you planned to do inside – you are just not getting in.
+</div>
+
+<h4>When to Use in Real Projects:</h4>
+<ul>
+    <li>Custom JWT token validation beyond the built-in <code>[Authorize]</code></li>
+    <li>API key validation (checking <code>X-API-KEY</code> header)</li>
+    <li>IP address whitelisting (only allow requests from certain IPs)</li>
+    <li>Subscription/license validation (is the user's plan still active?)</li>
+    <li>Multi-tenant authorization (can this tenant access this resource?)</li>
+</ul>
+
+<h4>Full Implementation Code:</h4>
+
+<pre><span class="comment">// File: Filters/ApiKeyAuthorizationFilter.cs</span>
+<span class="keyword">using</span> Microsoft.AspNetCore.Mvc;
+<span class="keyword">using</span> Microsoft.AspNetCore.Mvc.Filters;
+
+<span class="keyword">namespace</span> MyApp.Filters
+{
+    <span class="keyword">public class</span> <span class="type">ApiKeyAuthorizationFilter</span> : <span class="type">IAuthorizationFilter</span>
+    {
+        <span class="keyword">private readonly</span> <span class="type">IApiKeyService</span> _apiKeyService;
+        <span class="keyword">private readonly</span> <span class="type">ILogger&lt;ApiKeyAuthorizationFilter&gt;</span> _logger;
+
+        <span class="comment">// Constructor - dependencies injected by DI container</span>
+        <span class="keyword">public</span> <span class="method">ApiKeyAuthorizationFilter</span>(
+            <span class="type">IApiKeyService</span> apiKeyService,
+            <span class="type">ILogger&lt;ApiKeyAuthorizationFilter&gt;</span> logger)
+        {
+            _apiKeyService = apiKeyService;
+            _logger = logger;
+        }
+
+        <span class="keyword">public void</span> <span class="method">OnAuthorization</span>(<span class="type">AuthorizationFilterContext</span> context)
+        {
+            <span class="comment">// Step 1: Try to get the API key from the request header</span>
+            <span class="comment">// The client sends: X-API-KEY: abc123 in the HTTP header</span>
+            <span class="keyword">var</span> apiKey = context.HttpContext.Request
+                .Headers[<span class="string">"X-API-KEY"</span>].FirstOrDefault();
+
+            <span class="comment">// Step 2: If no API key was sent, STOP immediately</span>
+            <span class="keyword">if</span> (<span class="keyword">string</span>.IsNullOrEmpty(apiKey))
+            {
+                _logger.LogWarning(<span class="string">"Request rejected: No API key provided"</span>);
+
+                <span class="comment">// SHORT-CIRCUIT: Set Result to stop the pipeline</span>
+                <span class="comment">// 401 = Unauthorized ("you did not prove who you are")</span>
+                context.Result = <span class="keyword">new</span> <span class="type">UnauthorizedObjectResult</span>(
+                    <span class="keyword">new</span> { error = <span class="string">"API Key is missing in X-API-KEY header"</span> });
+                <span class="keyword">return</span>; <span class="comment">// Nothing else runs after this</span>
+            }
+
+            <span class="comment">// Step 3: Check if the API key is valid</span>
+            <span class="keyword">var</span> isValid = _apiKeyService.ValidateKey(apiKey);
+            <span class="keyword">if</span> (!isValid)
+            {
+                _logger.LogWarning(<span class="string">"Request rejected: Invalid API key {Key}"</span>, apiKey);
+
+                <span class="comment">// SHORT-CIRCUIT: 403 = Forbidden</span>
+                context.Result = <span class="keyword">new</span> <span class="type">ObjectResult</span>(
+                    <span class="keyword">new</span> { error = <span class="string">"Invalid API Key"</span> })
+                { StatusCode = <span class="number">403</span> };
+                <span class="keyword">return</span>;
+            }
+
+            <span class="comment">// Step 4: If we reach here, authorization PASSED.</span>
+            <span class="comment">// We do NOT set context.Result.</span>
+            <span class="comment">// The pipeline continues to the next filter (Resource).</span>
+            _logger.LogInformation(<span class="string">"API key validated successfully"</span>);
+        }
+    }
+}</pre>
+
+<div class="info-box">
+<strong>How short-circuit works in code:</strong> When you set <code>context.Result = new UnauthorizedObjectResult(...)</code>, the framework sees that a Result has been assigned. It immediately stops the pipeline and sends this Result as the HTTP response. If you do NOT set <code>context.Result</code>, the framework continues to the next filter. That is why the "happy path" (valid API key) has no <code>context.Result</code> assignment – the pipeline just flows to the next step.
+</div>
+</div>
+
+<!-- ===== 3.2 Resource Filter ===== -->
+<div class="filter-card">
+<h3>3.2 Resource Filter <span class="order-indicator">Runs 2nd</span></h3>
+
+<div class="filter-meta">
+    <span class="filter-meta-item"><strong>Interface:</strong> IResourceFilter / IAsyncResourceFilter</span>
+    <span class="filter-meta-item"><strong>Methods:</strong> OnResourceExecuting() &amp; OnResourceExecuted()</span>
+    <span class="filter-meta-item"><strong>Runs:</strong> TWICE – once IN, once OUT</span>
+</div>
+
+<h4>What Does "Resource" Mean Here?</h4>
+
+<div class="term-box">
+<strong>Resource means:</strong> Your server's resources – CPU time, memory, database connections, network bandwidth. This filter's job is to PROTECT these resources from being wasted. If you already have a cached answer, why waste CPU on model binding, database queries, and serialization? The resource filter says "I already have the answer, no need to do all that work."
+</div>
+
+<h4>What Does "Caching" Mean Here?</h4>
+
+<div class="term-box">
+<strong>Caching means:</strong> Storing the result of an expensive operation so you can reuse it later without doing the work again. For example: The first time someone requests <code>GET /api/products</code>, the action method queries the database (takes 200ms). The Resource filter stores this response in memory (the cache). The second time someone requests the same URL, the Resource filter finds the stored response and returns it INSTANTLY (takes 1ms) without the database query, model binding, or action method running at all.
+</div>
+
+<div class="analogy-box">
+<strong>💡 Real-World Analogy:</strong> Imagine a restaurant. The first customer orders a Margherita pizza. The chef makes it from scratch (slow). But the chef also makes 5 extra slices and keeps them in a warming tray (cache). The next 5 customers who order the same pizza get it immediately from the warming tray (cache hit) without waiting for the chef (action method) to make a new one. The Resource filter is the waiter who checks the warming tray BEFORE bothering the chef.
+</div>
+
+<h4>Why Does It Run TWICE?</h4>
+
+<div class="info-box">
+<strong>Two-phase execution:</strong>
+<ul>
+    <li><strong>OnResourceExecuting()</strong> (first run) – checks if a cached response exists. If yes, it short-circuits (returns cached response, skips everything). If no, it lets the pipeline continue.</li>
+    <li><strong>OnResourceExecuted()</strong> (second run) – runs AFTER the action method and result filter have finished. This is where you STORE the fresh response into the cache, so next time <code>OnResourceExecuting()</code> will find it.</li>
+</ul>
+</div>
+
+<h4>Why Can't Action Filter Do Caching Instead?</h4>
+
+<div class="term-box">
+<strong>Because timing matters:</strong> The Action filter runs AFTER model binding. If someone sends a 5MB JSON body, model binding has already parsed all 5MB into C# objects by the time the Action filter runs. That is wasted work if you were going to return a cached response anyway. The Resource filter runs BEFORE model binding, so it can skip that entire 5MB parsing step. In a high-traffic API with thousands of requests per second, this saves enormous amounts of CPU and memory.
+</div>
+
+<h4>When to Use in Real Projects:</h4>
+<ul>
+    <li>Response caching (Redis, MemoryCache) for read-heavy APIs</li>
+    <li>Short-circuiting expensive operations (large file processing, external API calls)</li>
+    <li>Request/response time measurement (wraps the entire pipeline)</li>
+    <li>HIPAA/compliance logging (log that someone accessed a resource)</li>
+</ul>
+
+<h4>Full Implementation Code:</h4>
+
+<div class="info-box">
+<strong>Package:</strong> <code>Microsoft.Extensions.Caching.Memory</code> — included automatically with the <code>Microsoft.AspNetCore.App</code> metapackage (every ASP.NET Core Web API project includes by default).
+</div>
+
+<pre><span class="comment">// Program.cs</span>
+builder.Services.AddMemoryCache();  <span class="comment">// Registers IMemoryCache in DI</span>
+
+<span class="comment">// File: Filters/CacheResourceFilter.cs</span>
+<span class="keyword">using</span> Microsoft.AspNetCore.Mvc;
+<span class="keyword">using</span> Microsoft.AspNetCore.Mvc.Filters;
+<span class="keyword">using</span> Microsoft.Extensions.Caching.Memory;
+
+<span class="keyword">namespace</span> MyApp.Filters
+{
+    <span class="keyword">public class</span> <span class="type">CacheResourceFilter</span> : <span class="type">IResourceFilter</span>
+    {
+        <span class="keyword">private readonly</span> <span class="type">IMemoryCache</span> _cache;
+        <span class="keyword">private readonly</span> <span class="type">ILogger&lt;CacheResourceFilter&gt;</span> _logger;
+
+        <span class="keyword">public</span> <span class="method">CacheResourceFilter</span>(
+            <span class="type">IMemoryCache</span> cache,
+            <span class="type">ILogger&lt;CacheResourceFilter&gt;</span> logger)
+        {
+            _cache = cache;
+            _logger = logger;
+        }
+
+        <span class="comment">// FIRST RUN: Before model binding</span>
+        <span class="keyword">public void</span> <span class="method">OnResourceExecuting</span>(<span class="type">ResourceExecutingContext</span> context)
+        {
+            <span class="comment">// Create a unique key from the URL</span>
+            <span class="comment">// Example: /api/products?category=phones</span>
+            <span class="keyword">var</span> cacheKey = context.HttpContext.Request.Path
+                + context.HttpContext.Request.QueryString;
+
+            _logger.LogInformation(<span class="string">"[RESOURCE] Checking cache for key: {Key}"</span>, cacheKey);
+
+            <span class="comment">// Check if we already have a saved response</span>
+            <span class="keyword">if</span> (_cache.TryGetValue(cacheKey, <span class="keyword">out string</span> cachedJson))
+            {
+                _logger.LogInformation(<span class="string">"[RESOURCE] CACHE HIT! Returning cached data."</span>);
+
+                <span class="comment">// SHORT-CIRCUIT: Return the cached response immediately</span>
+                <span class="comment">// This skips: model binding, action filter, action method,</span>
+                <span class="comment">//             exception filter, result filter</span>
+                context.Result = <span class="keyword">new</span> <span class="type">ContentResult</span>
+                {
+                    Content = cachedJson,
+                    ContentType = <span class="string">"application/json"</span>,
+                    StatusCode = <span class="number">200</span>
+                };
+                <span class="keyword">return</span>; <span class="comment">// Pipeline STOPS here</span>
+            }
+
+            <span class="comment">// CACHE MISS: No cached response found.</span>
+            <span class="comment">// Do NOT set context.Result.</span>
+            <span class="comment">// Pipeline continues to model binding, then action filter, etc.</span>
+            _logger.LogInformation(<span class="string">"[RESOURCE] Cache miss. Continuing pipeline..."</span>);
+        }
+
+        <span class="comment">// SECOND RUN: After everything else has completed</span>
+        <span class="keyword">public void</span> <span class="method">OnResourceExecuted</span>(<span class="type">ResourceExecutedContext</span> context)
+        {
+            <span class="keyword">var</span> cacheKey = context.HttpContext.Request.Path
+                + context.HttpContext.Request.QueryString;
+
+            <span class="comment">// Store the action method's response into cache</span>
+            <span class="comment">// so NEXT request will get a cache hit</span>
+            <span class="keyword">if</span> (context.Result <span class="keyword">is</span> <span class="type">ObjectResult</span> objResult
+                &amp;&amp; objResult.StatusCode <span class="keyword">is null or</span> <span class="number">200</span>)
+            {
+                <span class="keyword">var</span> json = System.Text.Json.JsonSerializer.Serialize(objResult.Value);
+
+                _cache.Set(cacheKey, json,
+                    <span class="keyword">new</span> <span class="type">MemoryCacheEntryOptions</span>()
+                        .SetAbsoluteExpiration(<span class="type">TimeSpan</span>.FromMinutes(<span class="number">5</span>)));
+
+                _logger.LogInformation(<span class="string">"[RESOURCE] Cached response for key: {Key}"</span>, cacheKey);
+            }
+        }
+    }
+}</pre>
+
+<div class="success-box">
+<strong>Cache HIT vs Cache MISS:</strong>
+<ul>
+    <li><strong>Cache HIT</strong> = The data was found in the cache. Great! Return it immediately, skip all expensive work.</li>
+    <li><strong>Cache MISS</strong> = The data was NOT in the cache. No choice – we must do the full pipeline (model binding, action method, database query). But afterward, we store the result so the NEXT request gets a cache hit.</li>
+</ul>
+</div>
+</div>
+
+<!-- ===== 3.3 Action Filter ===== -->
+<div class="filter-card">
+<h3>3.3 Action Filter <span class="order-indicator">Runs 3rd</span></h3>
+
+<div class="filter-meta">
+    <span class="filter-meta-item"><strong>Interface:</strong> IActionFilter / IAsyncActionFilter</span>
+    <span class="filter-meta-item"><strong>Methods:</strong> OnActionExecuting() &amp; OnActionExecuted()</span>
+    <span class="filter-meta-item"><strong>Runs:</strong> AFTER model binding, around action method</span>
+</div>
+
+<h4>What Does "Validation" Mean in Action Filters?</h4>
+
+<div class="term-box">
+<strong>Validation means:</strong> Checking if the data that model binding produced is VALID according to your rules. Model binding successfully converts JSON to a C# object, but does the data make sense? Is the Name empty when it is <code>[Required]</code>? Is the Price negative when <code>[Range(1, 100000)]</code> says it should not be? Model binding records these problems in a dictionary called <code>ModelState</code>. The action filter checks <code>ModelState.IsValid</code> – if false, it short-circuits with a 400 Bad Request instead of letting invalid data reach your action method.
+</div>
+
+<p><strong>Example:</strong> Suppose you have this DTO:</p>
+
+<pre><span class="keyword">public class</span> <span class="type">CreateProductDto</span>
+{
+    <span class="attribute">[Required(ErrorMessage = <span class="string">"Product name is required"</span>)]</span>
+    <span class="attribute">[StringLength(<span class="number">100</span>)]</span>
+    <span class="keyword">public string</span> Name { <span class="keyword">get</span>; <span class="keyword">set</span>; }
+
+    <span class="attribute">[Range(<span class="number">0.01</span>, <span class="number">100000</span>, ErrorMessage = <span class="string">"Price must be between 0.01 and 100000"</span>)]</span>
+    <span class="keyword">public decimal</span> Price { <span class="keyword">get</span>; <span class="keyword">set</span>; }
+
+    <span class="attribute">[Required]</span>
+    <span class="keyword">public string</span> Category { <span class="keyword">get</span>; <span class="keyword">set</span>; }
+}</pre>
+
+<p>And someone sends: <code>{ "name": "", "price": -5 }</code></p>
+
+<div class="info-box">
+<strong>What happens:</strong> Model binding creates the C# object (Name="", Price=-5, Category=null). But it also records: Name failed <code>[Required]</code>, Price failed <code>[Range]</code>, Category failed <code>[Required]</code>. These errors go into <code>ModelState</code>. The validation action filter checks <code>ModelState.IsValid</code>, finds false, and returns a 400 error with all the error messages. Your action method never sees this bad data.
+</div>
+
+<h4>What Does "Modifying Arguments" Mean?</h4>
+
+<div class="term-box">
+<strong>Modifying arguments means:</strong> After model binding creates the C# parameters, the Action filter can ACCESS and CHANGE those parameters BEFORE the action method sees them. The filter uses <code>context.ActionArguments</code>, which is a dictionary of all parameters. You can read values, change values, add values, or even replace entire objects. The action method receives the MODIFIED version.
+</div>
+
+<h4>Example use cases for modifying arguments:</h4>
+<ul>
+    <li>Trimming whitespace from all string inputs (<code>" iPhone "</code> becomes <code>"iPhone"</code>)</li>
+    <li>Auto-setting the current user's ID on every DTO (so the action method does not need to)</li>
+    <li>Converting date formats or timezone adjustments</li>
+    <li>Sanitizing HTML inputs to prevent XSS attacks</li>
+</ul>
+
+<div class="analogy-box">
+<strong>💡 Real-World Analogy:</strong> Think of a secretary who reviews all incoming mail (request data) before it reaches the boss (action method). The secretary fixes typos (trims whitespace), stamps the date (adds timestamp), and rejects incomplete forms (validation). The boss only sees clean, validated, modified mail.
+</div>
+
+<h4>Why Can't Resource Filter Modify Arguments?</h4>
+
+<div class="term-box">
+<strong>Because arguments do not exist yet:</strong> The Resource filter runs BEFORE model binding. At that point, the raw JSON/query string has not been converted into C# objects yet. There are literally no arguments to modify – they have not been created. The <code>ResourceExecutingContext</code> class does not even have an <code>ActionArguments</code> property because it would be meaningless. Only AFTER model binding (when the Action filter runs) do the C# objects exist.
+</div>
+
+<h4>When to Use in Real Projects:</h4>
+<ul>
+    <li>Automatic model validation (check <code>ModelState.IsValid</code> globally)</li>
+    <li>Logging/auditing (log what data went in, what came out, how long it took)</li>
+    <li>Modifying arguments (trim strings, inject user IDs, sanitize HTML)</li>
+    <li>Performance measurement (Stopwatch around the action method)</li>
+    <li>Rate limiting (check how many requests this user has made)</li>
+    <li>Audit trail (record who did what with what data for compliance)</li>
+</ul>
+
+<h4>Full Implementation Code – Validation Filter:</h4>
+
+<pre><span class="comment">// File: Filters/ValidationFilter.cs</span>
+<span class="keyword">public class</span> <span class="type">ValidationFilter</span> : <span class="type">IActionFilter</span>
+{
+    <span class="keyword">private readonly</span> <span class="type">ILogger&lt;ValidationFilter&gt;</span> _logger;
+
+    <span class="keyword">public</span> <span class="method">ValidationFilter</span>(<span class="type">ILogger&lt;ValidationFilter&gt;</span> logger)
+    {
+        _logger = logger;
+    }
+
+    <span class="comment">// BEFORE the action method runs</span>
+    <span class="keyword">public void</span> <span class="method">OnActionExecuting</span>(<span class="type">ActionExecutingContext</span> context)
+    {
+        <span class="comment">// context.ModelState contains all validation results</span>
+        <span class="comment">// from [Required], [Range], [StringLength], etc.</span>
+        <span class="keyword">if</span> (!context.ModelState.IsValid)
+        {
+            <span class="comment">// Collect all error messages into a clean format</span>
+            <span class="keyword">var</span> errors = context.ModelState
+                .Where(x =&gt; x.Value.Errors.Count &gt; <span class="number">0</span>)
+                .ToDictionary(
+                    kvp =&gt; kvp.Key,
+                    kvp =&gt; kvp.Value.Errors
+                        .Select(e =&gt; e.ErrorMessage).ToArray());
+
+            _logger.LogWarning(<span class="string">"Validation failed: {@Errors}"</span>, errors);
+
+            <span class="comment">// SHORT-CIRCUIT: Return 400 Bad Request</span>
+            <span class="comment">// Action method will NOT execute</span>
+            context.Result = <span class="keyword">new</span> <span class="type">BadRequestObjectResult</span>(<span class="keyword">new</span>
+            {
+                message = <span class="string">"Validation failed"</span>,
+                errors = errors
+            });
+        }
+    }
+
+    <span class="comment">// AFTER the action method runs</span>
+    <span class="keyword">public void</span> <span class="method">OnActionExecuted</span>(<span class="type">ActionExecutedContext</span> context)
+    {
+        <span class="comment">// You can inspect the result here if needed</span>
+    }
+}</pre>
+
+<h4>Full Implementation Code – Argument Modifier Filter:</h4>
+
+<pre><span class="comment">// File: Filters/TrimStringsActionFilter.cs</span>
+<span class="comment">// Real-time: Automatically trims whitespace from ALL string</span>
+<span class="comment">// properties in ALL request DTOs.</span>
+<span class="keyword">public class</span> <span class="type">TrimStringsActionFilter</span> : <span class="type">IActionFilter</span>
+{
+    <span class="keyword">public void</span> <span class="method">OnActionExecuting</span>(<span class="type">ActionExecutingContext</span> context)
+    {
+        <span class="comment">// Loop through ALL action method parameters</span>
+        <span class="keyword">foreach</span> (<span class="keyword">var</span> argument <span class="keyword">in</span> context.ActionArguments)
+        {
+            <span class="keyword">if</span> (argument.Value == <span class="keyword">null</span>) <span class="keyword">continue</span>;
+
+            <span class="comment">// If the parameter itself is a string</span>
+            <span class="keyword">if</span> (argument.Value <span class="keyword">is string</span> str)
+            {
+                context.ActionArguments[argument.Key] = str.Trim();
+                <span class="keyword">continue</span>;
+            }
+
+            <span class="comment">// If the parameter is an object (DTO), trim all</span>
+            <span class="comment">// its string properties</span>
+            <span class="keyword">var</span> properties = argument.Value.GetType()
+                .GetProperties()
+                .Where(p =&gt; p.PropertyType == <span class="keyword">typeof</span>(<span class="keyword">string</span>)
+                    &amp;&amp; p.CanRead &amp;&amp; p.CanWrite);
+
+            <span class="keyword">foreach</span> (<span class="keyword">var</span> prop <span class="keyword">in</span> properties)
+            {
+                <span class="keyword">var</span> value = prop.GetValue(argument.Value) <span class="keyword">as string</span>;
+                <span class="keyword">if</span> (value != <span class="keyword">null</span>)
+                {
+                    prop.SetValue(argument.Value, value.Trim());
+                }
+            }
+        }
+    }
+
+    <span class="keyword">public void</span> <span class="method">OnActionExecuted</span>(<span class="type">ActionExecutedContext</span> context) { }
+}
+
+<span class="comment">// Now when someone sends { "name": "  iPhone 15  " }</span>
+<span class="comment">// Your action method receives { "name": "iPhone 15" }</span>
+<span class="comment">// The spaces are automatically trimmed!</span></pre>
+
+<h4>Full Implementation Code – Audit Trail Filter:</h4>
+
+<pre><span class="comment">// File: Filters/AuditTrailFilter.cs</span>
+<span class="comment">// Real-time: Records who did what, when, and how long it took.</span>
+<span class="comment">// Used in banking, healthcare, e-commerce for compliance.</span>
+<span class="keyword">public class</span> <span class="type">AuditTrailFilter</span> : <span class="type">IAsyncActionFilter</span>
+{
+    <span class="keyword">private readonly</span> <span class="type">IAuditService</span> _auditService;
+    <span class="keyword">private readonly</span> <span class="type">ILogger&lt;AuditTrailFilter&gt;</span> _logger;
+
+    <span class="keyword">public</span> <span class="method">AuditTrailFilter</span>(
+        <span class="type">IAuditService</span> auditService,
+        <span class="type">ILogger&lt;AuditTrailFilter&gt;</span> logger)
+    {
+        _auditService = auditService;
+        _logger = logger;
+    }
+
+    <span class="keyword">public async</span> <span class="type">Task</span> <span class="method">OnActionExecutionAsync</span>(
+        <span class="type">ActionExecutingContext</span> context,
+        <span class="type">ActionExecutionDelegate</span> next)
+    {
+        <span class="comment">// --- BEFORE the action method ---</span>
+        <span class="keyword">var</span> stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        <span class="keyword">var</span> userId = context.HttpContext.User
+            .FindFirst(<span class="string">"userId"</span>)?.Value ?? <span class="string">"Anonymous"</span>;
+        <span class="keyword">var</span> controller = context.RouteData.Values[<span class="string">"controller"</span>];
+        <span class="keyword">var</span> action = context.RouteData.Values[<span class="string">"action"</span>];
+        <span class="keyword">var</span> parameters = System.Text.Json.JsonSerializer
+            .Serialize(context.ActionArguments);
+
+        <span class="comment">// --- Execute the action method ---</span>
+        <span class="keyword">var</span> executedContext = <span class="keyword">await</span> next();
+
+        <span class="comment">// --- AFTER the action method ---</span>
+        stopwatch.Stop();
+        <span class="keyword">await</span> _auditService.LogAsync(<span class="keyword">new</span> <span class="type">AuditEntry</span>
+        {
+            UserId = userId,
+            Controller = controller?.ToString(),
+            Action = action?.ToString(),
+            Parameters = parameters,
+            Duration = stopwatch.ElapsedMilliseconds,
+            Status = executedContext.Exception != <span class="keyword">null</span>
+                ? <span class="string">"Failed"</span> : <span class="string">"Success"</span>,
+            Timestamp = <span class="type">DateTime</span>.UtcNow
+        });
+    }
+}</pre>
+</div>
+
+<!-- ===== 3.4 Exception Filter ===== -->
+<div class="filter-card">
+<h3>3.4 Exception Filter <span class="order-indicator">Runs 4th – Only on Errors</span></h3>
+
+<div class="filter-meta">
+    <span class="filter-meta-item"><strong>Interface:</strong> IExceptionFilter / IAsyncExceptionFilter</span>
+    <span class="filter-meta-item"><strong>Method:</strong> OnException()</span>
+    <span class="filter-meta-item"><strong>Runs:</strong> ONLY when an unhandled exception occurs</span>
+</div>
+
+<h4>What Does "Unhandled Exception" Mean?</h4>
+
+<div class="term-box">
+<strong>Unhandled exception means:</strong> An error (exception) that your code did NOT catch with a try-catch block. If your action method throws a <code>NullReferenceException</code> and there is no try-catch around it, that exception "bubbles up" and the Exception filter catches it. But if you wrote try-catch inside your action method and handled the error yourself, the Exception filter will NOT run because the exception was already handled.
+</div>
+
+<h4>What Does "ExceptionHandled = true" Mean?</h4>
+
+<div class="term-box">
+<strong>ExceptionHandled means:</strong> When you set <code>context.ExceptionHandled = true</code>, you are telling the framework: "I have dealt with this error. Do NOT propagate it further. Use the <code>context.Result</code> I set as the response." If you do NOT set this to true, the exception continues to propagate up to the middleware pipeline, and the user may see a generic 500 error page or a developer exception page.
+</div>
+
+<h4>What Does "Centralized Error Handling" Mean?</h4>
+
+<div class="term-box">
+<strong>Centralized error handling means:</strong> Instead of writing try-catch blocks in every single action method (imagine 200 action methods across 30 controllers, each with its own try-catch), you write ONE Exception filter and register it globally. Every unhandled exception in any action method automatically goes through this single filter. One place to log errors, one place to format error responses, one place to send alerts.
+</div>
+
+<div class="analogy-box">
+<strong>💡 Real-World Analogy:</strong> In a hospital, every floor does not have its own emergency response team. Instead, there is ONE emergency room (Exception filter) that handles all emergencies from every floor (every controller). When something goes wrong anywhere (unhandled exception), the patient (request) is sent to the ER (Exception filter), which decides what to do (log, alert, respond).
+</div>
+
+<h4>When to Use in Real Projects:</h4>
+<ul>
+    <li>Global error handling – catch all unhandled exceptions across the entire API</li>
+    <li>Error logging – log to Serilog, ELK stack, Application Insights, Datadog</li>
+    <li>Consistent error responses – always return the same error JSON format</li>
+    <li>Different responses for different exception types (404 for NotFound, 409 for Conflict)</li>
+    <li>Alert the team on critical errors (Slack notification, email, PagerDuty)</li>
+</ul>
+
+<h4>Full Implementation Code:</h4>
+
+<pre><span class="comment">// File: Filters/GlobalExceptionFilter.cs</span>
+<span class="keyword">public class</span> <span class="type">GlobalExceptionFilter</span> : <span class="type">IExceptionFilter</span>
+{
+    <span class="keyword">private readonly</span> <span class="type">ILogger&lt;GlobalExceptionFilter&gt;</span> _logger;
+    <span class="keyword">private readonly</span> <span class="type">IHostEnvironment</span> _env;
+
+    <span class="keyword">public</span> <span class="method">GlobalExceptionFilter</span>(
+        <span class="type">ILogger&lt;GlobalExceptionFilter&gt;</span> logger,
+        <span class="type">IHostEnvironment</span> env)
+    {
+        _logger = logger;
+        _env = env;
+    }
+
+    <span class="keyword">public void</span> <span class="method">OnException</span>(<span class="type">ExceptionContext</span> context)
+    {
+        <span class="comment">// Step 1: Log the full exception details</span>
+        _logger.LogError(context.Exception,
+            <span class="string">"Unhandled exception on {Path}"</span>,
+            context.HttpContext.Request.Path);
+
+        <span class="comment">// Step 2: Determine the right HTTP status code</span>
+        <span class="comment">// based on the exception type</span>
+        <span class="keyword">var</span> (statusCode, errorCode) = context.Exception <span class="keyword">switch</span>
+        {
+            <span class="comment">// Custom exception types in your project:</span>
+            <span class="type">KeyNotFoundException</span>          =&gt; (<span class="number">404</span>, <span class="string">"NOT_FOUND"</span>),
+            <span class="type">UnauthorizedAccessException</span>   =&gt; (<span class="number">403</span>, <span class="string">"FORBIDDEN"</span>),
+            <span class="type">ArgumentException</span>             =&gt; (<span class="number">400</span>, <span class="string">"BAD_REQUEST"</span>),
+            <span class="type">InvalidOperationException</span>     =&gt; (<span class="number">409</span>, <span class="string">"CONFLICT"</span>),
+            <span class="comment">// Everything else is an internal server error:</span>
+            _                             =&gt; (<span class="number">500</span>, <span class="string">"INTERNAL_ERROR"</span>)
+        };
+
+        <span class="comment">// Step 3: Build the error response</span>
+        <span class="keyword">var</span> errorResponse = <span class="keyword">new</span>
+        {
+            error = <span class="keyword">new</span>
+            {
+                code = errorCode,
+                message = context.Exception.Message,
+                traceId = context.HttpContext.TraceIdentifier,
+                timestamp = <span class="type">DateTime</span>.UtcNow,
+                <span class="comment">// Only show stack trace in development,</span>
+                <span class="comment">// NEVER in production (security risk)</span>
+                detail = _env.IsDevelopment()
+                    ? context.Exception.StackTrace
+                    : <span class="keyword">null</span>
+            }
+        };
+
+        <span class="comment">// Step 4: Set the response</span>
+        context.Result = <span class="keyword">new</span> <span class="type">ObjectResult</span>(errorResponse)
+        {
+            StatusCode = statusCode
+        };
+
+        <span class="comment">// Step 5: Mark as handled so it does NOT propagate further</span>
+        context.ExceptionHandled = <span class="keyword">true</span>;
+    }
+}</pre>
+
+<div class="warning-box">
+<strong>⚠ Warning:</strong> The Exception filter does NOT catch exceptions that happen in Resource filters or Result filters. It only catches exceptions from model binding, action filters, and action methods. For exceptions in Result filters, you need middleware-level exception handling.
+</div>
+</div>
+
+<!-- ===== 3.5 Result Filter ===== -->
+<div class="filter-card">
+<h3>3.5 Result Filter <span class="order-indicator">Runs 5th – Last</span></h3>
+
+<div class="filter-meta">
+    <span class="filter-meta-item"><strong>Interface:</strong> IResultFilter / IAsyncResultFilter</span>
+    <span class="filter-meta-item"><strong>Methods:</strong> OnResultExecuting() &amp; OnResultExecuted()</span>
+    <span class="filter-meta-item"><strong>Runs:</strong> AFTER action method, around result execution</span>
+</div>
+
+<h4>What Does "Result Execution" Mean?</h4>
+
+<div class="term-box">
+<strong>Result execution means:</strong> When your action method returns <code>Ok(products)</code>, it creates an <code>OkObjectResult</code>. But the JSON has not been written to the HTTP response yet. Result execution is the step where the framework takes that <code>OkObjectResult</code> and actually serializes (converts) it to JSON and writes it to the response body. The Result filter wraps around THIS step.
+</div>
+
+<h4>Timeline:</h4>
+
+<pre>Action method returns Ok(products)
+  → An OkObjectResult object is created (but NOT sent yet)
+  → OnResultExecuting() runs (you can modify the result here)
+  → The framework serializes products to JSON
+  → The JSON is written to the HTTP response body
+  → Response headers are sent to the client
+  → OnResultExecuted() runs (response already sent, cannot modify)</pre>
+
+<h4>What Does "Modifying Response Headers" Mean?</h4>
+
+<div class="term-box">
+<strong>Modifying response headers means:</strong> HTTP responses have headers (metadata about the response) and a body (the actual data). Headers include things like <code>Content-Type</code>, <code>Cache-Control</code>, and custom headers. In <code>OnResultExecuting()</code>, you can ADD custom headers before the response is sent. For example: adding <code>X-Request-Id</code> for tracing, <code>X-API-Version</code> for versioning, or <code>Cache-Control</code> for browser caching. But in <code>OnResultExecuted()</code>, the response is already sent, so you CANNOT modify headers anymore.
+</div>
+
+<h4>What Does "Response Wrapping" Mean?</h4>
+
+<div class="term-box">
+<strong>Response wrapping means:</strong> Putting every API response inside a standard "envelope" format. Instead of returning raw data like <code>{"name":"iPhone","price":999}</code>, you wrap it in a consistent structure like <code>{"success":true,"data":{"name":"iPhone","price":999},"timestamp":"2025-01-15T10:30:00Z"}</code>. This makes it easier for frontend developers because EVERY response has the same shape.
+</div>
+
+<div class="analogy-box">
+<strong>💡 Real-World Analogy:</strong> Think of a gift shop. The action method creates the gift (data). The Result filter is the gift wrapping station. It takes whatever gift the action method produced and wraps it in a standard box (envelope), adds a ribbon (custom headers), and attaches a receipt (metadata). The customer (frontend) always receives a nicely wrapped package in the same format.
+</div>
+
+<h4>When to Use in Real Projects:</h4>
+<ul>
+    <li>API response standardization (wrap all responses in a consistent envelope)</li>
+    <li>Adding custom HTTP headers (X-Request-Id, X-API-Version, CORS headers)</li>
+    <li>Response timing (measure how long the serialization took)</li>
+    <li>Content negotiation (change response format based on Accept header)</li>
+</ul>
+
+<h4>Full Implementation Code – Response Wrapper:</h4>
+
+<pre><span class="comment">// File: Filters/ResponseWrapperResultFilter.cs</span>
+<span class="keyword">public class</span> <span class="type">ResponseWrapperResultFilter</span> : <span class="type">IResultFilter</span>
+{
+    <span class="comment">// BEFORE the response is written to the client</span>
+    <span class="keyword">public void</span> <span class="method">OnResultExecuting</span>(<span class="type">ResultExecutingContext</span> context)
+    {
+        <span class="comment">// Skip wrapping for file downloads and redirects</span>
+        <span class="keyword">if</span> (context.Result <span class="keyword">is</span> <span class="type">FileResult</span> ||
+            context.Result <span class="keyword">is</span> <span class="type">RedirectResult</span>)
+            <span class="keyword">return</span>;
+
+        <span class="keyword">if</span> (context.Result <span class="keyword">is</span> <span class="type">ObjectResult</span> objResult)
+        {
+            <span class="comment">// Wrap the original data in a standard envelope</span>
+            <span class="keyword">var</span> originalData = objResult.Value;
+            objResult.Value = <span class="keyword">new</span>
+            {
+                success = objResult.StatusCode <span class="keyword">is null</span>
+                    <span class="keyword">or</span> &gt;= <span class="number">200</span> <span class="keyword">and</span> &lt; <span class="number">300</span>,
+                statusCode = objResult.StatusCode ?? <span class="number">200</span>,
+                data = originalData,
+                meta = <span class="keyword">new</span>
+                {
+                    apiVersion = <span class="string">"v2.0"</span>,
+                    requestId = context.HttpContext.TraceIdentifier,
+                    timestamp = <span class="type">DateTime</span>.UtcNow
+                }
+            };
+        }
+
+        <span class="comment">// Add custom headers</span>
+        context.HttpContext.Response.Headers.Append(
+            <span class="string">"X-API-Version"</span>, <span class="string">"2.0"</span>);
+        context.HttpContext.Response.Headers.Append(
+            <span class="string">"X-Request-Id"</span>, context.HttpContext.TraceIdentifier);
+    }
+
+    <span class="comment">// AFTER the response is written (too late to change anything)</span>
+    <span class="keyword">public void</span> <span class="method">OnResultExecuted</span>(<span class="type">ResultExecutedContext</span> context)
+    {
+        <span class="comment">// Can only log here, cannot modify the response</span>
+        <span class="comment">// because it has already been sent to the client</span>
+    }
+}</pre>
+</div>
+
+<!-- ============== SECTION 4 ============== -->
+<h2 id="section4"><span class="section-number">4</span>Filter Execution Pipeline &amp; Order</h2>
+
+<h3>4.1 The Complete Pipeline Flow</h3>
+
+<div class="pipeline">REQUEST ARRIVES FROM CLIENT
+    |
+    v
++----------------------------------------------------------+
+|  1. AUTHORIZATION FILTER -> OnAuthorization()            |
+|     Question: "Is this user allowed to make this request?"|
+|     Can SHORT-CIRCUIT (return 401/403, skip everything)  |
++----------------------------------------------------------+
+    |
+    v
++----------------------------------------------------------+
+|  2. RESOURCE FILTER -> OnResourceExecuting()             |
+|     Question: "Do I already have a cached answer?"       |
+|     Can SHORT-CIRCUIT (return cached response, skip rest)|
++----------------------------------------------------------+
+    |
+    v
++----------------------------------------------------------+
+|          MODEL BINDING HAPPENS HERE                      |
+|     Raw JSON/query string -> C# objects + validation     |
++----------------------------------------------------------+
+    |
+    v
++----------------------------------------------------------+
+|  3. ACTION FILTER -> OnActionExecuting()                 |
+|     Question: "Is the data valid? Need to modify it?"    |
+|     Can SHORT-CIRCUIT (return 400 for bad data)          |
++----------------------------------------------------------+
+    |
+    v
++----------------------------------------------------------+
+|          ACTION METHOD EXECUTES                          |
+|     Your actual business logic runs here                 |
++----------------------------------------------------------+
+    |
+    v
++----------------------------------------------------------+
+|  3. ACTION FILTER -> OnActionExecuted()                  |
+|     Can inspect/modify the result from action method     |
++----------------------------------------------------------+
+    |
+    v  (if an unhandled exception occurred above)
++----------------------------------------------------------+
+|  4. EXCEPTION FILTER -> OnException()                    |
+|     Catches unhandled errors, creates error response     |
+|     ONLY runs if something went wrong                    |
++----------------------------------------------------------+
+    |
+    v
++----------------------------------------------------------+
+|  5. RESULT FILTER -> OnResultExecuting()                 |
+|     Wraps response, adds headers BEFORE sending          |
++----------------------------------------------------------+
+    |
+    v
++----------------------------------------------------------+
+|          RESULT EXECUTES (JSON serialization)            |
+|     C# object -> JSON -> written to HTTP response body   |
++----------------------------------------------------------+
+    |
+    v
++----------------------------------------------------------+
+|  5. RESULT FILTER -> OnResultExecuted()                  |
+|     Response already sent. Can only log, not modify.     |
++----------------------------------------------------------+
+    |
+    v
++----------------------------------------------------------+
+|  2. RESOURCE FILTER -> OnResourceExecuted()              |
+|     LAST to run. Stores response in cache.               |
++----------------------------------------------------------+
+    |
+    v
+RESPONSE SENT TO CLIENT</div>
+
+<h3>4.2 Why This Specific Order? (Detailed Reasoning)</h3>
+
+<div class="info-box">
+<strong>Authorization (1st):</strong> There is ZERO point in doing any work if the user is not allowed. Why waste CPU parsing a 5MB JSON body (model binding) if the user does not have permission? Authorization is the cheapest check (just look at a header) and eliminates the most work if it fails.
+</div>
+
+<div class="info-box">
+<strong>Resource (2nd):</strong> If authorization passed, check the cache BEFORE model binding. Model binding is expensive (parsing JSON, converting types, running validation). If you have a cached response, skip all that work. This saves CPU, memory, and database calls.
+</div>
+
+<div class="info-box">
+<strong>Action (3rd):</strong> Model binding is done, C# objects exist. Now check if the data is valid and modify it if needed. This is the last chance to inspect/change things before the action method runs.
+</div>
+
+<div class="info-box">
+<strong>Exception (4th):</strong> Only activates if something went wrong. Acts as a safety net for the action method and action filters. Does NOT run if everything succeeded.
+</div>
+
+<div class="info-box">
+<strong>Result (5th):</strong> The action method has returned a result. Before that result is sent to the client, you get one last chance to modify it (wrap in envelope, add headers).
+</div>
+
+<h3>4.3 What Happens If You Put Attributes in Wrong Order?</h3>
+
+<p>The FRAMEWORK controls the execution order, NOT your attribute order. Even if you write:</p>
+
+<pre><span class="comment">// You write them in "wrong" order:</span>
+<span class="attribute">[ServiceFilter(<span class="keyword">typeof</span>(MyResultFilter))]</span>      <span class="comment">// You put 5th first</span>
+<span class="attribute">[ServiceFilter(<span class="keyword">typeof</span>(MyActionFilter))]</span>      <span class="comment">// You put 3rd second</span>
+<span class="attribute">[ServiceFilter(<span class="keyword">typeof</span>(MyAuthorizationFilter))]</span> <span class="comment">// You put 1st last</span>
+<span class="attribute">[HttpGet]</span>
+<span class="keyword">public</span> <span class="type">IActionResult</span> <span class="method">MyAction</span>() { }
+
+<span class="comment">// Framework STILL executes in the correct order:</span>
+<span class="comment">// 1. Authorization filter runs first (always)</span>
+<span class="comment">// 2. Resource filter runs second (always)</span>
+<span class="comment">// 3. Action filter runs third (always)</span>
+<span class="comment">// 4. Exception filter runs on error (always)</span>
+<span class="comment">// 5. Result filter runs last (always)</span></pre>
+
+<div class="success-box">
+<strong>✅ Key Point:</strong> The filter TYPE determines execution order, NOT attribute order. However, if you have TWO filters of the SAME type (e.g., two Action filters), then the Order property and registration order matter for deciding which one runs first.
+</div>
+
+<!-- ============== SECTION 5 ============== -->
+<h2 id="section5"><span class="section-number">5</span>Registration: Global, Controller, and Action Level</h2>
+
+<h3>5.1 Global Level – Applies to ALL Controllers and Actions</h3>
+
+<div class="term-box">
+<strong>Global registration means:</strong> Register the filter in <code>Program.cs</code> inside <code>AddControllers()</code>. Every single request to every controller and every action method will pass through this filter. Use this for things that ALWAYS need to happen: error handling, logging, response wrapping.
+</div>
+
+<pre><span class="comment">// File: Program.cs</span>
+<span class="keyword">var</span> builder = <span class="type">WebApplication</span>.CreateBuilder(args);
+
+<span class="comment">// Step 1: Register filter as a DI service</span>
+builder.Services.AddScoped&lt;<span class="type">GlobalExceptionFilter</span>&gt;();
+builder.Services.AddScoped&lt;<span class="type">LogActionFilter</span>&gt;();
+builder.Services.AddScoped&lt;<span class="type">ResponseWrapperResultFilter</span>&gt;();
+
+<span class="comment">// Step 2: Add to the global filter collection</span>
+builder.Services.AddControllers(options =&gt;
+{
+    <span class="comment">// These run on EVERY request to EVERY action</span>
+    options.Filters.Add&lt;<span class="type">GlobalExceptionFilter</span>&gt;();
+    options.Filters.Add&lt;<span class="type">LogActionFilter</span>&gt;();
+    options.Filters.Add&lt;<span class="type">ResponseWrapperResultFilter</span>&gt;();
+});</pre>
+
+<h3>5.2 Controller Level – Applies to All Actions in That Controller</h3>
+
+<div class="term-box">
+<strong>Controller registration means:</strong> Put the filter attribute on the controller class. Every action method inside that controller will use this filter, but other controllers will not be affected.
+</div>
+
+<pre><span class="attribute">[ServiceFilter(<span class="keyword">typeof</span>(CacheResourceFilter))]</span>  <span class="comment">// All actions cached</span>
+<span class="attribute">[ApiController]</span>
+<span class="attribute">[Route(<span class="string">"api/[controller]"</span>)]</span>
+<span class="keyword">public class</span> <span class="type">ProductsController</span> : <span class="type">ControllerBase</span>
+{
+    <span class="attribute">[HttpGet]</span>         <span class="comment">// CacheResourceFilter applies here</span>
+    <span class="keyword">public</span> <span class="type">IActionResult</span> <span class="method">GetAll</span>() =&gt; Ok(<span class="string">"products"</span>);
+
+    <span class="attribute">[HttpGet(<span class="string">"{id}"</span>)]</span> <span class="comment">// CacheResourceFilter applies here too</span>
+    <span class="keyword">public</span> <span class="type">IActionResult</span> <span class="method">GetById</span>(<span class="keyword">int</span> id) =&gt; Ok($<span class="string">"product {id}"</span>);
+}</pre>
+
+<h3>5.3 Action Level – Applies to One Specific Action Only</h3>
+
+<div class="term-box">
+<strong>Action registration means:</strong> Put the filter attribute on a single action method. Only that specific method uses the filter. Other methods in the same controller are not affected.
+</div>
+
+<pre><span class="attribute">[ApiController]</span>
+<span class="attribute">[Route(<span class="string">"api/[controller]"</span>)]</span>
+<span class="keyword">public class</span> <span class="type">OrdersController</span> : <span class="type">ControllerBase</span>
+{
+    <span class="attribute">[ServiceFilter(<span class="keyword">typeof</span>(AuditTrailFilter))]</span>  <span class="comment">// Only THIS action</span>
+    <span class="attribute">[HttpPost]</span>
+    <span class="keyword">public</span> <span class="type">IActionResult</span> <span class="method">Create</span>(<span class="type">OrderDto</span> dto) =&gt; Ok(<span class="string">"created"</span>);
+
+    <span class="attribute">[HttpGet]</span>  <span class="comment">// NO audit trail here - just global filters</span>
+    <span class="keyword">public</span> <span class="type">IActionResult</span> <span class="method">GetAll</span>() =&gt; Ok(<span class="string">"orders"</span>);
+}</pre>
+
+<h3>5.4 Scope Execution Order</h3>
+
+<pre><span class="comment">// For OnExecuting methods (going IN):</span>
+<span class="comment">// Global filters run FIRST (outermost layer)</span>
+<span class="comment">// Controller filters run SECOND</span>
+<span class="comment">// Action filters run THIRD (innermost layer)</span>
+
+<span class="comment">// For OnExecuted methods (going OUT - reversed!):</span>
+<span class="comment">// Action filters run FIRST</span>
+<span class="comment">// Controller filters run SECOND</span>
+<span class="comment">// Global filters run LAST</span>
+
+<span class="comment">// Think of it like Russian nesting dolls:</span>
+<span class="comment">// Global { Controller { Action { ACTION METHOD } Action } Controller } Global</span></pre>
+
+<div class="analogy-box">
+<strong>💡 Real-World Analogy:</strong> Think of it like entering a building. Going IN: You pass the main gate guard (global), then the floor security (controller), then the room door (action). Going OUT: You leave the room (action), then the floor (controller), then the main gate (global). Same guards, reverse order.
+</div>
+
+<!-- ============== SECTION 6 ============== -->
+<h2 id="section6"><span class="section-number">6</span>[ServiceFilter] vs [TypeFilter] – Explained Simply</h2>
+
+<h3>6.1 The Problem They Solve</h3>
+
+<p>Your filters often need dependencies (<code>ILogger</code>, <code>IMemoryCache</code>, <code>DbContext</code>, etc.) injected through their constructor. But C# attributes (the <code>[...]</code> things on controllers/actions) cannot have constructor parameters resolved from DI. So how do you use a filter that needs <code>ILogger</code>?</p>
+
+<div class="term-box">
+<strong>The core problem:</strong> Attributes in C# can only accept simple, compile-time constants as parameters (strings, numbers, types). You cannot write <code>[MyFilter(new Logger())]</code> because Logger is not a compile-time constant. <code>[ServiceFilter]</code> and <code>[TypeFilter]</code> are the BRIDGES that connect the attribute world (compile-time) with the DI world (runtime).
+</div>
+
+<h3>6.2 [ServiceFilter(typeof(...))]</h3>
+
+<div class="info-box">
+<strong>How it works:</strong> It tells the framework: "Go to the DI container, find a registered service of this type, and use it as the filter." The filter MUST be registered in <code>Program.cs</code> with <code>AddScoped</code>/<code>AddTransient</code>/<code>AddSingleton</code>.<br><br>
+<strong>When to use:</strong> Most common approach. Use when your filter only needs DI services (no custom parameters).
+</div>
+
+<pre><span class="comment">// Step 1: Register the filter in DI (REQUIRED!)</span>
+builder.Services.AddScoped&lt;<span class="type">CacheResourceFilter</span>&gt;();
+
+<span class="comment">// Step 2: Use it on a controller/action</span>
+<span class="attribute">[ServiceFilter(<span class="keyword">typeof</span>(CacheResourceFilter))]</span>
+<span class="keyword">public class</span> <span class="type">ProductsController</span> : <span class="type">ControllerBase</span> { }
+
+<span class="comment">// What happens behind the scenes:</span>
+<span class="comment">// 1. Framework sees [ServiceFilter(typeof(CacheResourceFilter))]</span>
+<span class="comment">// 2. It goes to the DI container</span>
+<span class="comment">// 3. It asks "give me a CacheResourceFilter"</span>
+<span class="comment">// 4. DI creates CacheResourceFilter, injecting IMemoryCache</span>
+<span class="comment">//    and ILogger automatically</span>
+<span class="comment">// 5. Framework uses this filter for the request</span>
+
+<span class="comment">// If you FORGET Step 1, you get this error:</span>
+<span class="comment">// "No service for type 'CacheResourceFilter' has been registered"</span></pre>
+
+<h3>6.3 [TypeFilter(typeof(...))]</h3>
+
+<div class="info-box">
+<strong>How it works:</strong> It tells the framework: "Create this filter using a factory. Get DI services from the container, but ALSO accept extra custom parameters I am providing via Arguments." Does NOT need DI registration.<br><br>
+<strong>When to use:</strong> When your filter needs BOTH DI services AND custom parameters that vary per usage.
+</div>
+
+<pre><span class="comment">// A filter that needs DI services AND a custom parameter</span>
+<span class="keyword">public class</span> <span class="type">RoleAuthFilter</span> : <span class="type">IAuthorizationFilter</span>
+{
+    <span class="keyword">private readonly</span> <span class="type">ILogger</span> _logger;     <span class="comment">// From DI</span>
+    <span class="keyword">private readonly</span> <span class="keyword">string</span> _requiredRole; <span class="comment">// Custom parameter</span>
+
+    <span class="keyword">public</span> <span class="method">RoleAuthFilter</span>(
+        <span class="type">ILogger&lt;RoleAuthFilter&gt;</span> logger,  <span class="comment">// DI provides this</span>
+        <span class="keyword">string</span> requiredRole)              <span class="comment">// YOU provide this</span>
+    {
+        _logger = logger;
+        _requiredRole = requiredRole;
+    }
+
+    <span class="keyword">public void</span> <span class="method">OnAuthorization</span>(<span class="type">AuthorizationFilterContext</span> context)
+    {
+        <span class="keyword">if</span> (!context.HttpContext.User.IsInRole(_requiredRole))
+        {
+            context.Result = <span class="keyword">new</span> <span class="type">ForbidResult</span>();
+        }
+    }
+}
+
+<span class="comment">// Usage: Arguments provides the custom parameter</span>
+<span class="comment">// DI automatically provides the ILogger</span>
+<span class="attribute">[TypeFilter(<span class="keyword">typeof</span>(RoleAuthFilter),
+    Arguments = <span class="keyword">new object</span>[] { <span class="string">"Admin"</span> })]</span>
+<span class="keyword">public</span> <span class="type">IActionResult</span> <span class="method">AdminPage</span>() =&gt; Ok(<span class="string">"Admin content"</span>);
+
+<span class="attribute">[TypeFilter(<span class="keyword">typeof</span>(RoleAuthFilter),
+    Arguments = <span class="keyword">new object</span>[] { <span class="string">"Manager"</span> })]</span>
+<span class="keyword">public</span> <span class="type">IActionResult</span> <span class="method">ManagerPage</span>() =&gt; Ok(<span class="string">"Manager content"</span>);
+
+<span class="comment">// Same filter class, different behavior per action!</span>
+<span class="comment">// No DI registration needed for the filter itself.</span></pre>
+
+<h3>6.4 Comparison Table</h3>
+
+<table>
+<thead>
+<tr><th>Feature</th><th>[ServiceFilter]</th><th>[TypeFilter]</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>DI Registration</strong></td><td>REQUIRED in Program.cs</td><td>NOT required</td></tr>
+<tr><td><strong>Custom Arguments</strong></td><td>Not supported</td><td>Supported via <code>Arguments = new object[]{}</code></td></tr>
+<tr><td><strong>How DI Works</strong></td><td>Resolves entire filter from container</td><td>Factory creates it; DI fills services, Arguments fill the rest</td></tr>
+<tr><td><strong>Lifetime</strong></td><td>You choose (Scoped/Transient/Singleton)</td><td>Always new instance per request</td></tr>
+<tr><td><strong>Best For</strong></td><td>Standard filters that always behave the same</td><td>Parameterized filters that vary per usage</td></tr>
+</tbody>
+</table>
+
+<!-- ============== SECTION 7 ============== -->
+<h2 id="section7"><span class="section-number">7</span>All 5 Filters on One Action Method – Complete Code</h2>
+
+<h3>7.1 All Filter Classes</h3>
+
+<pre><span class="comment">// ======= 1. AUTHORIZATION FILTER =======</span>
+<span class="keyword">public class</span> <span class="type">MyAuthFilter</span> : <span class="type">IAuthorizationFilter</span>
+{
+    <span class="keyword">private readonly</span> <span class="type">ILogger&lt;MyAuthFilter&gt;</span> _log;
+    <span class="keyword">public</span> <span class="method">MyAuthFilter</span>(<span class="type">ILogger&lt;MyAuthFilter&gt;</span> log) =&gt; _log = log;
+
+    <span class="keyword">public void</span> <span class="method">OnAuthorization</span>(<span class="type">AuthorizationFilterContext</span> ctx)
+    {
+        _log.LogInformation(<span class="string">"[1-AUTH] Checking authorization..."</span>);
+        <span class="keyword">var</span> token = ctx.HttpContext.Request.Headers[<span class="string">"Authorization"</span>]
+            .FirstOrDefault();
+        <span class="keyword">if</span> (<span class="keyword">string</span>.IsNullOrEmpty(token))
+            ctx.Result = <span class="keyword">new</span> <span class="type">UnauthorizedObjectResult</span>(
+                <span class="keyword">new</span> { error = <span class="string">"Token missing"</span> });
+    }
+}
+
+<span class="comment">// ======= 2. RESOURCE FILTER =======</span>
+<span class="keyword">public class</span> <span class="type">MyResourceFilter</span> : <span class="type">IResourceFilter</span>
+{
+    <span class="keyword">private readonly</span> <span class="type">ILogger&lt;MyResourceFilter&gt;</span> _log;
+    <span class="keyword">public</span> <span class="method">MyResourceFilter</span>(<span class="type">ILogger&lt;MyResourceFilter&gt;</span> log) =&gt; _log = log;
+
+    <span class="keyword">public void</span> <span class="method">OnResourceExecuting</span>(<span class="type">ResourceExecutingContext</span> ctx)
+        =&gt; _log.LogInformation(<span class="string">"[2-RESOURCE] OnResourceExecuting (before model binding)"</span>);
+
+    <span class="keyword">public void</span> <span class="method">OnResourceExecuted</span>(<span class="type">ResourceExecutedContext</span> ctx)
+        =&gt; _log.LogInformation(<span class="string">"[2-RESOURCE] OnResourceExecuted (after everything)"</span>);
+}
+
+<span class="comment">// ======= 3. ACTION FILTER =======</span>
+<span class="keyword">public class</span> <span class="type">MyActionFilter</span> : <span class="type">IActionFilter</span>
+{
+    <span class="keyword">private readonly</span> <span class="type">ILogger&lt;MyActionFilter&gt;</span> _log;
+    <span class="keyword">public</span> <span class="method">MyActionFilter</span>(<span class="type">ILogger&lt;MyActionFilter&gt;</span> log) =&gt; _log = log;
+
+    <span class="keyword">public void</span> <span class="method">OnActionExecuting</span>(<span class="type">ActionExecutingContext</span> ctx)
+        =&gt; _log.LogInformation(<span class="string">"[3-ACTION] OnActionExecuting (before action method)"</span>);
+
+    <span class="keyword">public void</span> <span class="method">OnActionExecuted</span>(<span class="type">ActionExecutedContext</span> ctx)
+        =&gt; _log.LogInformation(<span class="string">"[3-ACTION] OnActionExecuted (after action method)"</span>);
+}
+
+<span class="comment">// ======= 4. EXCEPTION FILTER =======</span>
+<span class="keyword">public class</span> <span class="type">MyExceptionFilter</span> : <span class="type">IExceptionFilter</span>
+{
+    <span class="keyword">private readonly</span> <span class="type">ILogger&lt;MyExceptionFilter&gt;</span> _log;
+    <span class="keyword">public</span> <span class="method">MyExceptionFilter</span>(<span class="type">ILogger&lt;MyExceptionFilter&gt;</span> log) =&gt; _log = log;
+
+    <span class="keyword">public void</span> <span class="method">OnException</span>(<span class="type">ExceptionContext</span> ctx)
+    {
+        _log.LogError(<span class="string">"[4-EXCEPTION] Caught: {Msg}"</span>, ctx.Exception.Message);
+        ctx.Result = <span class="keyword">new</span> <span class="type">ObjectResult</span>(<span class="keyword">new</span> { error = ctx.Exception.Message })
+            { StatusCode = <span class="number">500</span> };
+        ctx.ExceptionHandled = <span class="keyword">true</span>;
+    }
+}
+
+<span class="comment">// ======= 5. RESULT FILTER =======</span>
+<span class="keyword">public class</span> <span class="type">MyResultFilter</span> : <span class="type">IResultFilter</span>
+{
+    <span class="keyword">private readonly</span> <span class="type">ILogger&lt;MyResultFilter&gt;</span> _log;
+    <span class="keyword">public</span> <span class="method">MyResultFilter</span>(<span class="type">ILogger&lt;MyResultFilter&gt;</span> log) =&gt; _log = log;
+
+    <span class="keyword">public void</span> <span class="method">OnResultExecuting</span>(<span class="type">ResultExecutingContext</span> ctx)
+        =&gt; _log.LogInformation(<span class="string">"[5-RESULT] OnResultExecuting (before response)"</span>);
+
+    <span class="keyword">public void</span> <span class="method">OnResultExecuted</span>(<span class="type">ResultExecutedContext</span> ctx)
+        =&gt; _log.LogInformation(<span class="string">"[5-RESULT] OnResultExecuted (after response)"</span>);
+}</pre>
+
+<h3>7.2 Program.cs Registration</h3>
+
+<pre><span class="keyword">var</span> builder = <span class="type">WebApplication</span>.CreateBuilder(args);
+
+<span class="comment">// Register all 5 filters as DI services</span>
+builder.Services.AddScoped&lt;<span class="type">MyAuthFilter</span>&gt;();
+builder.Services.AddScoped&lt;<span class="type">MyResourceFilter</span>&gt;();
+builder.Services.AddScoped&lt;<span class="type">MyActionFilter</span>&gt;();
+builder.Services.AddScoped&lt;<span class="type">MyExceptionFilter</span>&gt;();
+builder.Services.AddScoped&lt;<span class="type">MyResultFilter</span>&gt;();
+
+builder.Services.AddControllers();
+
+<span class="keyword">var</span> app = builder.Build();
+app.MapControllers();
+app.Run();</pre>
+
+<h3>7.3 Controller with All 5 Filters</h3>
+
+<pre><span class="attribute">[ApiController]</span>
+<span class="attribute">[Route(<span class="string">"api/[controller]"</span>)]</span>
+<span class="keyword">public class</span> <span class="type">DemoController</span> : <span class="type">ControllerBase</span>
+{
+    <span class="attribute">[ServiceFilter(<span class="keyword">typeof</span>(MyAuthFilter))]</span>
+    <span class="attribute">[ServiceFilter(<span class="keyword">typeof</span>(MyResourceFilter))]</span>
+    <span class="attribute">[ServiceFilter(<span class="keyword">typeof</span>(MyActionFilter))]</span>
+    <span class="attribute">[ServiceFilter(<span class="keyword">typeof</span>(MyExceptionFilter))]</span>
+    <span class="attribute">[ServiceFilter(<span class="keyword">typeof</span>(MyResultFilter))]</span>
+    <span class="attribute">[HttpGet(<span class="string">"test"</span>)]</span>
+    <span class="keyword">public</span> <span class="type">IActionResult</span> <span class="method">TestAllFilters</span>()
+    {
+        <span class="keyword">return</span> Ok(<span class="keyword">new</span> { message = <span class="string">"All 5 filters executed!"</span> });
+    }
+}</pre>
+
+<h3>7.4 Console Output – What You See in the Logs</h3>
+
+<pre><span class="comment">// When you call: GET /api/demo/test</span>
+<span class="comment">// (with Authorization header present)</span>
+
+[1-AUTH]     Checking authorization...                     &lt;- 1st
+[2-RESOURCE] OnResourceExecuting (before model binding)    &lt;- 2nd IN
+             --- MODEL BINDING HAPPENS ---
+[3-ACTION]   OnActionExecuting (before action method)      &lt;- 3rd IN
+             --- ACTION METHOD EXECUTES ---
+[3-ACTION]   OnActionExecuted (after action method)        &lt;- 3rd OUT
+[5-RESULT]   OnResultExecuting (before response)           &lt;- 5th IN
+             --- JSON WRITTEN TO RESPONSE ---
+[5-RESULT]   OnResultExecuted (after response)             &lt;- 5th OUT
+[2-RESOURCE] OnResourceExecuted (after everything)         &lt;- 2nd OUT (LAST!)</pre>
+
+<div class="success-box">
+<strong>Notice the sandwich pattern:</strong> Resource filter is the OUTERMOST sandwich. It runs first on the way in and LAST on the way out. Action filter is the INNER sandwich around the action method. Result filter is the INNER sandwich around the result execution. Each filter wraps around its respective step.
+</div>
+
+<!-- ============== SECTION 8 ============== -->
+<h2 id="section8"><span class="section-number">8</span>Real-Time Project Examples</h2>
+
+<h3>8.1 E-Commerce Project (like Amazon/Flipkart)</h3>
+
+<table>
+<thead>
+<tr><th>Filter</th><th>Real Usage</th><th>Why This Filter?</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Authorization</strong></td><td>JWT + Subscription check: Only paid users can access premium product APIs</td><td>Must be first - no point querying DB if user is not subscribed</td></tr>
+<tr><td><strong>Resource</strong></td><td>Redis cache for product listings: <code>/api/products</code> gets 10000 req/sec, cached for 5 min</td><td>Runs before model binding - skip DB entirely for cached responses</td></tr>
+<tr><td><strong>Action</strong></td><td>Audit trail: Log who created/cancelled/modified which order with what data</td><td>Needs access to action arguments (the order data) which exist only after model binding</td></tr>
+<tr><td><strong>Exception</strong></td><td>Global error handler: ProductNotFound→404, InsufficientStock→409, PaymentFailed→402</td><td>Catches all unhandled errors, sends Slack alerts for 500s</td></tr>
+<tr><td><strong>Result</strong></td><td>API envelope wrapper: Wraps all responses in <code>{success, data, meta}</code> format</td><td>Modifies the result BEFORE it is serialized to JSON</td></tr>
+</tbody>
+</table>
+
+<h4>E-Commerce: JWT + Subscription Authorization Filter</h4>
+
+<pre><span class="keyword">public class</span> <span class="type">SubscriptionAuthFilter</span> : <span class="type">IAuthorizationFilter</span>
+{
+    <span class="keyword">private readonly</span> <span class="type">ISubscriptionService</span> _subSvc;
+    <span class="keyword">private readonly</span> <span class="type">IJwtService</span> _jwtSvc;
+
+    <span class="keyword">public</span> <span class="method">SubscriptionAuthFilter</span>(
+        <span class="type">ISubscriptionService</span> subSvc, <span class="type">IJwtService</span> jwtSvc)
+    {
+        _subSvc = subSvc;
+        _jwtSvc = jwtSvc;
+    }
+
+    <span class="keyword">public void</span> <span class="method">OnAuthorization</span>(<span class="type">AuthorizationFilterContext</span> ctx)
+    {
+        <span class="comment">// Extract JWT token from: Authorization: Bearer eyJhbG...</span>
+        <span class="keyword">var</span> token = ctx.HttpContext.Request.Headers[<span class="string">"Authorization"</span>]
+            .FirstOrDefault()?.Replace(<span class="string">"Bearer "</span>, <span class="string">""</span>);
+
+        <span class="keyword">if</span> (token == <span class="keyword">null</span>)
+        {
+            ctx.Result = <span class="keyword">new</span> <span class="type">UnauthorizedObjectResult</span>(
+                <span class="keyword">new</span> { error = <span class="string">"Please provide a Bearer token"</span> });
+            <span class="keyword">return</span>;  <span class="comment">// SHORT-CIRCUIT</span>
+        }
+
+        <span class="keyword">var</span> claims = _jwtSvc.ValidateToken(token);
+        <span class="keyword">if</span> (claims == <span class="keyword">null</span>)
+        {
+            ctx.Result = <span class="keyword">new</span> <span class="type">UnauthorizedObjectResult</span>(
+                <span class="keyword">new</span> { error = <span class="string">"Token is invalid or expired"</span> });
+            <span class="keyword">return</span>;  <span class="comment">// SHORT-CIRCUIT</span>
+        }
+
+        <span class="comment">// Check if user has active subscription</span>
+        <span class="keyword">var</span> userId = claims.FindFirst(<span class="string">"userId"</span>)?.Value;
+        <span class="keyword">var</span> sub = _subSvc.GetActiveSubscription(userId);
+        <span class="keyword">if</span> (sub == <span class="keyword">null</span> || sub.ExpiryDate &lt; <span class="type">DateTime</span>.UtcNow)
+        {
+            ctx.Result = <span class="keyword">new</span> <span class="type">ObjectResult</span>(
+                <span class="keyword">new</span> { error = <span class="string">"Your subscription has expired"</span> })
+            { StatusCode = <span class="number">403</span> };
+            <span class="keyword">return</span>;  <span class="comment">// SHORT-CIRCUIT</span>
+        }
+
+        <span class="comment">// If we reach here: auth passed, pipeline continues</span>
+    }
+}</pre>
+
+<h4>E-Commerce: Redis Cache Resource Filter</h4>
+
+<pre><span class="keyword">public class</span> <span class="type">RedisCacheFilter</span> : <span class="type">IAsyncResourceFilter</span>
+{
+    <span class="keyword">private readonly</span> <span class="type">IDistributedCache</span> _cache;
+    <span class="keyword">private readonly</span> <span class="keyword">int</span> _seconds;
+
+    <span class="keyword">public</span> <span class="method">RedisCacheFilter</span>(<span class="type">IDistributedCache</span> cache, <span class="keyword">int</span> seconds = <span class="number">300</span>)
+    {
+        _cache = cache;
+        _seconds = seconds;
+    }
+
+    <span class="keyword">public async</span> <span class="type">Task</span> <span class="method">OnResourceExecutionAsync</span>(
+        <span class="type">ResourceExecutingContext</span> context,
+        <span class="type">ResourceExecutionDelegate</span> next)
+    {
+        <span class="comment">// Only cache GET requests (not POST/PUT/DELETE)</span>
+        <span class="keyword">if</span> (context.HttpContext.Request.Method != <span class="string">"GET"</span>)
+        {
+            <span class="keyword">await</span> next(); <span class="keyword">return</span>;
+        }
+
+        <span class="keyword">var</span> key = context.HttpContext.Request.Path
+            + context.HttpContext.Request.QueryString;
+
+        <span class="comment">// Check Redis cache</span>
+        <span class="keyword">var</span> cached = <span class="keyword">await</span> _cache.GetStringAsync(key);
+        <span class="keyword">if</span> (cached != <span class="keyword">null</span>)
+        {
+            <span class="comment">// CACHE HIT: Return immediately</span>
+            context.Result = <span class="keyword">new</span> <span class="type">ContentResult</span>
+            { Content = cached, ContentType = <span class="string">"application/json"</span>,
+              StatusCode = <span class="number">200</span> };
+            <span class="keyword">return</span>;  <span class="comment">// SHORT-CIRCUIT</span>
+        }
+
+        <span class="comment">// CACHE MISS: Continue full pipeline</span>
+        <span class="keyword">var</span> executed = <span class="keyword">await</span> next();
+
+        <span class="comment">// Store result in cache for next time</span>
+        <span class="keyword">if</span> (executed.Result <span class="keyword">is</span> <span class="type">ObjectResult</span> obj &amp;&amp; obj.StatusCode <span class="keyword">is null or</span> <span class="number">200</span>)
+        {
+            <span class="keyword">var</span> json = System.Text.Json.JsonSerializer.Serialize(obj.Value);
+            <span class="keyword">await</span> _cache.SetStringAsync(key, json,
+                <span class="keyword">new</span> <span class="type">DistributedCacheEntryOptions</span>
+                { AbsoluteExpirationRelativeToNow = <span class="type">TimeSpan</span>.FromSeconds(_seconds) });
+        }
+    }
+}
+
+<span class="comment">// Usage: 10-minute cache for product listings</span>
+<span class="attribute">[TypeFilter(<span class="keyword">typeof</span>(RedisCacheFilter), Arguments = <span class="keyword">new object</span>[] { <span class="number">600</span> })]</span>
+<span class="attribute">[HttpGet(<span class="string">"products"</span>)]</span>
+<span class="keyword">public async</span> <span class="type">Task&lt;IActionResult&gt;</span> <span class="method">GetProducts</span>() { }</pre>
+
+<h3>8.2 Banking/FinTech Project</h3>
+
+<table>
+<thead>
+<tr><th>Filter</th><th>Real Usage</th><th>Why?</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Authorization</strong></td><td>Multi-factor auth check + IP whitelisting for fund transfers</td><td>Transfers must be super-secure, fail fast</td></tr>
+<tr><td><strong>Action</strong></td><td>Rate limiting: Max 5 transfer requests per minute per user</td><td>Prevents fraud, needs to identify the user (after auth)</td></tr>
+<tr><td><strong>Exception</strong></td><td>Maps InsufficientFundsException to 422, logs to compliance system</td><td>Banking errors need specific status codes and audit logs</td></tr>
+</tbody>
+</table>
+
+<h4>Banking: Rate Limiting Action Filter</h4>
+
+<pre><span class="keyword">public class</span> <span class="type">RateLimitFilter</span> : <span class="type">IAsyncActionFilter</span>
+{
+    <span class="keyword">private readonly</span> <span class="type">IDistributedCache</span> _cache;
+    <span class="keyword">private readonly</span> <span class="keyword">int</span> _maxReq;
+    <span class="keyword">private readonly</span> <span class="keyword">int</span> _windowSec;
+
+    <span class="keyword">public</span> <span class="method">RateLimitFilter</span>(<span class="type">IDistributedCache</span> cache,
+        <span class="keyword">int</span> maxRequests = <span class="number">10</span>, <span class="keyword">int</span> windowSeconds = <span class="number">60</span>)
+    {
+        _cache = cache;
+        _maxReq = maxRequests;
+        _windowSec = windowSeconds;
+    }
+
+    <span class="keyword">public async</span> <span class="type">Task</span> <span class="method">OnActionExecutionAsync</span>(
+        <span class="type">ActionExecutingContext</span> ctx, <span class="type">ActionExecutionDelegate</span> next)
+    {
+        <span class="keyword">var</span> userId = ctx.HttpContext.User.FindFirst(<span class="string">"userId"</span>)?.Value;
+        <span class="keyword">var</span> key = $<span class="string">"rate:{userId}:{ctx.HttpContext.Request.Path}"</span>;
+
+        <span class="keyword">var</span> current = <span class="keyword">await</span> _cache.GetStringAsync(key);
+        <span class="keyword">var</span> count = current != <span class="keyword">null</span> ? <span class="keyword">int</span>.Parse(current) : <span class="number">0</span>;
+
+        <span class="keyword">if</span> (count &gt;= _maxReq)
+        {
+            ctx.Result = <span class="keyword">new</span> <span class="type">ObjectResult</span>(<span class="keyword">new</span>
+            { error = $<span class="string">"Rate limit exceeded. Max {_maxReq} per {_windowSec}s"</span> })
+            { StatusCode = <span class="number">429</span> };
+            <span class="keyword">return</span>;  <span class="comment">// SHORT-CIRCUIT: too many requests</span>
+        }
+
+        <span class="keyword">await</span> _cache.SetStringAsync(key, (count + <span class="number">1</span>).ToString(),
+            <span class="keyword">new</span> <span class="type">DistributedCacheEntryOptions</span>
+            { AbsoluteExpirationRelativeToNow = <span class="type">TimeSpan</span>.FromSeconds(_windowSec) });
+
+        <span class="keyword">await</span> next();  <span class="comment">// Continue to action method</span>
+    }
+}
+
+<span class="comment">// Usage: Max 5 transfer requests per minute</span>
+<span class="attribute">[TypeFilter(<span class="keyword">typeof</span>(RateLimitFilter), Arguments = <span class="keyword">new object</span>[] { <span class="number">5</span>, <span class="number">60</span> })]</span>
+<span class="attribute">[HttpPost(<span class="string">"transfer"</span>)]</span>
+<span class="keyword">public async</span> <span class="type">Task&lt;IActionResult&gt;</span> <span class="method">TransferFunds</span>(<span class="type">TransferDto</span> dto) { }</pre>
+
+<h3>8.3 Healthcare Project (HIPAA Compliance)</h3>
+
+<h4>HIPAA Compliance Resource Filter</h4>
+
+<pre><span class="comment">// Every access to patient data MUST be logged (HIPAA law)</span>
+<span class="comment">// Resource filter logs BEFORE model binding so even failed</span>
+<span class="comment">// requests are recorded</span>
+<span class="keyword">public class</span> <span class="type">HipaaComplianceFilter</span> : <span class="type">IResourceFilter</span>
+{
+    <span class="keyword">private readonly</span> <span class="type">IComplianceLogger</span> _complianceLog;
+    <span class="keyword">private readonly</span> <span class="type">IPermissionService</span> _perms;
+
+    <span class="keyword">public</span> <span class="method">HipaaComplianceFilter</span>(
+        <span class="type">IComplianceLogger</span> complianceLog, <span class="type">IPermissionService</span> perms)
+    {
+        _complianceLog = complianceLog;
+        _perms = perms;
+    }
+
+    <span class="keyword">public void</span> <span class="method">OnResourceExecuting</span>(<span class="type">ResourceExecutingContext</span> ctx)
+    {
+        <span class="keyword">var</span> userId = ctx.HttpContext.User.FindFirst(<span class="string">"userId"</span>)?.Value;
+        <span class="keyword">var</span> patientId = ctx.RouteData.Values[<span class="string">"patientId"</span>]?.ToString();
+
+        <span class="comment">// Log EVERY access attempt (legal requirement)</span>
+        _complianceLog.LogAccess(<span class="keyword">new</span> <span class="type">AccessRecord</span>
+        {
+            UserId = userId, PatientId = patientId,
+            Endpoint = ctx.HttpContext.Request.Path.ToString(),
+            Timestamp = <span class="type">DateTime</span>.UtcNow,
+            IpAddress = ctx.HttpContext.Connection.RemoteIpAddress?.ToString()
+        });
+
+        <span class="comment">// Check permission</span>
+        <span class="keyword">if</span> (!_perms.CanAccessPatientData(userId, patientId))
+        {
+            ctx.Result = <span class="keyword">new</span> <span class="type">ObjectResult</span>(<span class="keyword">new</span>
+            { error = <span class="string">"HIPAA: You do not have permission"</span> })
+            { StatusCode = <span class="number">403</span> };
+        }
+    }
+
+    <span class="keyword">public void</span> <span class="method">OnResourceExecuted</span>(<span class="type">ResourceExecutedContext</span> ctx) { }
+}</pre>
+
+<!-- ============== SECTION 9 ============== -->
+<h2 id="section9"><span class="section-number">9</span>Bonus: Custom Filter Attributes (Cleaner Syntax)</h2>
+
+<p>Instead of writing <code>[ServiceFilter(typeof(...))]</code> everywhere, you can create clean custom attributes:</p>
+
+<h3>Simple Attribute (No DI needed):</h3>
+
+<pre><span class="comment">// Inherits from ActionFilterAttribute</span>
+<span class="comment">// Does NOT support constructor DI</span>
+<span class="keyword">public class</span> <span class="type">ValidateModelAttribute</span> : <span class="type">ActionFilterAttribute</span>
+{
+    <span class="keyword">public override void</span> <span class="method">OnActionExecuting</span>(<span class="type">ActionExecutingContext</span> ctx)
+    {
+        <span class="keyword">if</span> (!ctx.ModelState.IsValid)
+            ctx.Result = <span class="keyword">new</span> <span class="type">BadRequestObjectResult</span>(ctx.ModelState);
+    }
+}
+
+<span class="comment">// Usage - so clean!</span>
+<span class="attribute">[ValidateModel]</span>
+<span class="attribute">[HttpPost]</span>
+<span class="keyword">public</span> <span class="type">IActionResult</span> <span class="method">Create</span>(<span class="type">ProductDto</span> dto) =&gt; Ok(dto);</pre>
+
+<h3>DI-Aware Attribute (IFilterFactory):</h3>
+
+<pre><span class="comment">// Implements IFilterFactory to bridge attributes and DI</span>
+<span class="keyword">public class</span> <span class="type">AuditAttribute</span> : <span class="type">Attribute</span>, <span class="type">IFilterFactory</span>
+{
+    <span class="keyword">public bool</span> IsReusable =&gt; <span class="keyword">false</span>;
+
+    <span class="keyword">public</span> <span class="type">IFilterMetadata</span> <span class="method">CreateInstance</span>(<span class="type">IServiceProvider</span> sp)
+    {
+        <span class="comment">// Resolve the actual filter from DI container</span>
+        <span class="keyword">return</span> sp.GetRequiredService&lt;<span class="type">AuditTrailFilter</span>&gt;();
+    }
+}
+
+<span class="comment">// Usage - clean AND supports DI!</span>
+<span class="attribute">[Audit]</span>
+<span class="attribute">[HttpPost(<span class="string">"orders"</span>)]</span>
+<span class="keyword">public</span> <span class="type">IActionResult</span> <span class="method">CreateOrder</span>(<span class="type">OrderDto</span> dto) =&gt; Ok(dto);</pre>
+
+<!-- ============== SECTION 10 ============== -->
+<h2 id="section10"><span class="section-number">10</span>Quick Reference Summary</h2>
+
+<table>
+<thead>
+<tr>
+    <th>Filter</th>
+    <th>Order</th>
+    <th>Plain English</th>
+    <th>Key Method</th>
+    <th>Real-Time Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td><strong>Authorization</strong></td>
+    <td>1st (once)</td>
+    <td>"Are you allowed?"</td>
+    <td><code>OnAuthorization()</code></td>
+    <td>JWT, API key, subscription check</td>
+</tr>
+<tr>
+    <td><strong>Resource</strong></td>
+    <td>2nd (twice)</td>
+    <td>"Do I have a cached answer?"</td>
+    <td><code>OnResourceExecuting/Executed()</code></td>
+    <td>Redis/memory cache, HIPAA logging</td>
+</tr>
+<tr>
+    <td><strong>Action</strong></td>
+    <td>3rd (twice)</td>
+    <td>"Is the data valid? Let me fix it."</td>
+    <td><code>OnActionExecuting/Executed()</code></td>
+    <td>Validation, audit trail, rate limit</td>
+</tr>
+<tr>
+    <td><strong>Exception</strong></td>
+    <td>4th (once)</td>
+    <td>"Something went wrong, let me handle it."</td>
+    <td><code>OnException()</code></td>
+    <td>Global error handling, Slack alerts</td>
+</tr>
+<tr>
+    <td><strong>Result</strong></td>
+    <td>5th (twice)</td>
+    <td>"Let me wrap the gift before sending."</td>
+    <td><code>OnResultExecuting/Executed()</code></td>
+    <td>Response wrapper, custom headers</td>
+</tr>
+</tbody>
+</table>
+
+<div class="success-box">
+<strong>✅ Key Point:</strong> The filter TYPE always determines execution order (Auth → Resource → Action → Exception → Result), regardless of attribute order. The framework enforces this. You cannot change it.
+</div>
+
+<div class="success-box">
+<strong>✅ Key Point:</strong> <code>[ServiceFilter]</code> = filter is registered in DI, no custom parameters. <code>[TypeFilter]</code> = no DI registration needed, supports custom <code>Arguments</code>. Both solve the same problem: getting DI services into attribute-based filters.
+</div>
+
+<div class="footer">
+<p>ASP.NET Core Filters — Complete Beginner-Friendly Guide</p>
+<p style="margin-top: 8px;">Every Technical Term Explained | Real-World Analogies | Production-Ready Code</p>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASP.NET Core Middleware — Complete Q&A Learning Guide</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0e13;
+      --surface: #14171f;
+      --surface2: #1a1e28;
+      --border: #2a2f3e;
+      --text: #dfe1ea;
+      --text-dim: #8890a8;
+      --text-faint: #5c6380;
+      --green: #6ee7b7;
+      --green-dim: #1a3a30;
+      --red: #f87171;
+      --red-dim: #3a1a1a;
+      --blue: #60a5fa;
+      --blue-dim: #1a2a3a;
+      --amber: #fbbf24;
+      --amber-dim: #3a2e1a;
+      --purple: #a78bfa;
+      --purple-dim: #2a1f3a;
+      --coral: #f0997b;
+      --pink: #f472b6;
+      --teal: #5eead4;
+      --code-bg: #0f1118;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      line-height: 1.8;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+    .container { max-width: 880px; margin: 0 auto; }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 3.5rem 2rem 3rem;
+      margin-bottom: 3rem;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: linear-gradient(160deg, var(--surface) 0%, var(--surface2) 100%);
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 25% 30%, rgba(96,165,250,0.07), transparent 55%),
+                  radial-gradient(ellipse at 75% 70%, rgba(110,231,183,0.06), transparent 55%);
+      pointer-events: none;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--green); background: var(--green-dim);
+      padding: 4px 14px; border-radius: 20px; margin-bottom: 1.2rem;
+    }
+    .hero h1 {
+      font-family: 'Source Serif 4', serif;
+      font-size: 2rem; font-weight: 700; line-height: 1.3; margin-bottom: 0.6rem;
+    }
+    .hero h1 span { color: var(--green); }
+    .hero p { color: var(--text-dim); font-size: 0.95rem; max-width: 600px; margin: 0 auto; }
+
+    /* TOC */
+    .toc {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.8rem 2rem; margin-bottom: 3.5rem;
+    }
+    .toc-title {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem; letter-spacing: 2.5px; text-transform: uppercase;
+      color: var(--text-dim); margin-bottom: 1rem;
+    }
+    .toc a {
+      display: block; color: var(--text); text-decoration: none;
+      padding: 6px 0; font-size: 0.92rem; border-bottom: 1px solid var(--border);
+      transition: color 0.2s;
+    }
+    .toc a:last-child { border-bottom: none; }
+    .toc a:hover { color: var(--green); }
+    .toc .num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78rem; color: var(--text-faint); margin-right: 10px;
+      width: 24px; display: inline-block;
+    }
+
+    /* QA BLOCK */
+    .qa-block { margin-bottom: 3.5rem; scroll-margin-top: 2rem; }
+    .qa-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 1.5rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border);
+    }
+    .qa-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem; font-weight: 600;
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 8px; flex-shrink: 0;
+    }
+    .qa-title { font-family: 'Source Serif 4', serif; font-size: 1.25rem; font-weight: 600; }
+
+    .n-blue .qa-num { background: var(--blue-dim); color: var(--blue); }
+    .n-green .qa-num { background: var(--green-dim); color: var(--green); }
+    .n-amber .qa-num { background: var(--amber-dim); color: var(--amber); }
+    .n-purple .qa-num { background: var(--purple-dim); color: var(--purple); }
+    .n-red .qa-num { background: var(--red-dim); color: var(--red); }
+    .n-pink .qa-num { background: rgba(244,114,182,0.12); color: var(--pink); }
+    .n-teal .qa-num { background: rgba(94,234,212,0.1); color: var(--teal); }
+    .n-coral .qa-num { background: rgba(240,153,123,0.12); color: var(--coral); }
+
+    /* QUESTION */
+    .question {
+      background: var(--surface); border: 1px solid var(--border);
+      border-left: 3px solid var(--blue); border-radius: 0 12px 12px 0;
+      padding: 1rem 1.4rem; margin-bottom: 1.2rem;
+    }
+    .q-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--blue); margin-bottom: 0.4rem;
+    }
+    .question p { font-size: 0.93rem; line-height: 1.7; }
+
+    /* ANSWER */
+    .answer {
+      padding: 0 0 0 1rem; border-left: 2px solid var(--border);
+      margin-left: 0.5rem; margin-bottom: 2rem;
+    }
+    .a-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--green); margin-bottom: 0.6rem;
+    }
+    .answer p { font-size: 0.91rem; margin-bottom: 0.8rem; }
+
+    /* COMPONENTS */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.2rem 1.4rem; margin: 1rem 0;
+    }
+    .card-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.5rem; }
+
+    .callout {
+      border-left: 3px solid; border-radius: 0 10px 10px 0;
+      padding: 0.9rem 1.2rem; margin: 1rem 0; font-size: 0.88rem; line-height: 1.7;
+    }
+    .c-green { background: var(--green-dim); border-color: var(--green); }
+    .c-green strong { color: var(--green); }
+    .c-red { background: var(--red-dim); border-color: var(--red); }
+    .c-red strong { color: var(--red); }
+    .c-blue { background: var(--blue-dim); border-color: var(--blue); }
+    .c-blue strong { color: var(--blue); }
+    .c-amber { background: var(--amber-dim); border-color: var(--amber); }
+    .c-amber strong { color: var(--amber); }
+    .c-purple { background: var(--purple-dim); border-color: var(--purple); }
+    .c-purple strong { color: var(--purple); }
+
+    code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem; background: var(--code-bg);
+      border: 1px solid var(--border); padding: 1px 6px; border-radius: 4px;
+    }
+    .code-block {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.1rem 1.3rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78rem; line-height: 1.9; overflow-x: auto; margin: 1rem 0; white-space: pre;
+    }
+    .hg { color: var(--green); } .hr { color: var(--red); }
+    .hb { color: var(--blue); } .hp { color: var(--purple); }
+    .ha { color: var(--amber); } .hd { color: var(--text-faint); }
+
+    /* ORDER PIPELINE */
+    .pipe-item {
+      display: flex; gap: 12px; margin-bottom: 3px; position: relative;
+    }
+    .pipe-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem; font-weight: 600;
+      width: 26px; height: 26px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 6px; flex-shrink: 0; margin-top: 11px;
+    }
+    .pipe-line {
+      position: absolute; left: 12px; top: 37px; width: 1.5px; bottom: -3px;
+      background: var(--border);
+    }
+    .pipe-item:last-child .pipe-line { display: none; }
+    .pipe-card {
+      flex: 1; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 14px; border-left: 3px solid;
+    }
+    .pipe-name { font-family: 'IBM Plex Mono', monospace; font-size: 0.82rem; font-weight: 500; }
+    .pipe-desc { font-size: 0.82rem; color: var(--text-dim); margin-top: 3px; }
+    .pipe-why { font-size: 0.78rem; color: var(--text-faint); font-style: italic; margin-top: 4px; }
+
+    .tag {
+      display: inline-block; font-size: 0.66rem; padding: 2px 8px;
+      border-radius: 4px; font-weight: 600;
+    }
+    .tag-must { background: var(--red-dim); color: var(--red); }
+    .tag-opt { background: var(--blue-dim); color: var(--blue); }
+    .tag-pass { background: var(--green-dim); color: var(--green); }
+    .tag-block { background: var(--red-dim); color: var(--red); }
+    .tag-skip { background: var(--amber-dim); color: var(--amber); }
+
+    /* SCENARIO */
+    .scenario {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 16px; margin: 8px 0;
+    }
+    .sc-title { font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    .sc-body { font-size: 0.84rem; color: var(--text-dim); line-height: 1.7; }
+
+    /* VS GRID */
+    .vs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 1rem 0; }
+    @media (max-width: 600px) { .vs-grid { grid-template-columns: 1fr; } }
+    .vs-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 16px; border-top: 3px solid;
+    }
+    .vs-card h4 { font-size: 0.88rem; margin-bottom: 6px; }
+    .vs-card p { font-size: 0.82rem; color: var(--text-dim); line-height: 1.7; margin-bottom: 3px; }
+
+    /* LIVE TRACE */
+    .trace-header {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--text-faint); margin: 1.5rem 0 0.8rem; padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .trace-step {
+      display: flex; gap: 10px; margin-bottom: 2px; position: relative;
+    }
+    .trace-dot {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 14px;
+    }
+    .trace-vline {
+      position: absolute; left: 4px; top: 24px; width: 1.5px; bottom: -2px;
+    }
+    .trace-step:last-child .trace-vline { display: none; }
+    .trace-card {
+      flex: 1; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 14px; border-left: 3px solid;
+    }
+    .trace-card.t-pass { border-left-color: var(--green); }
+    .trace-card.t-block { border-left-color: var(--red); }
+    .trace-card.t-check { border-left-color: var(--blue); }
+    .trace-card.t-action { border-left-color: var(--purple); }
+    .trace-card.t-result { border-left-color: var(--amber); }
+    .trace-label { font-size: 0.82rem; font-weight: 500; margin-bottom: 3px; }
+    .trace-body { font-size: 0.82rem; color: var(--text-dim); line-height: 1.65; }
+
+    .dialog {
+      background: var(--surface2); border-radius: 8px;
+      padding: 8px 12px; margin: 6px 0; font-size: 0.82rem; line-height: 1.8;
+    }
+    .dq { color: var(--blue); font-weight: 500; }
+    .da { color: var(--green); font-weight: 500; }
+
+    .footer {
+      text-align: center; padding: 2.5rem 0 0; color: var(--text-faint);
+      font-size: 0.78rem; border-top: 1px solid var(--border); margin-top: 2rem;
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 1.4rem; }
+      body { padding: 1.5rem 1rem 3rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+<!-- ══════════════════════ HERO ══════════════════════ -->
+<div class="hero">
+  <div class="hero-tag">Complete Learning Guide</div>
+  <h1>ASP.NET Core <span>Middleware</span><br/>Q&A Reference</h1>
+  <p>Every question asked during our session — answered with code, analogies, and scenarios</p>
+</div>
+
+<!-- ══════════════════════ TOC ══════════════════════ -->
+<div class="toc">
+  <div class="toc-title">Table of Contents</div>
+  <a href="#q1"><span class="num">01</span>What is the correct middleware order?</a>
+  <a href="#q2"><span class="num">02</span>How does the login flow work through middleware?</a>
+  <a href="#q3"><span class="num">03</span>How does [Authorize] at controller level affect login?</a>
+  <a href="#q4"><span class="num">04</span>What exactly is Authentication Middleware?</a>
+  <a href="#q5"><span class="num">05</span>What exactly is Authorization Middleware?</a>
+  <a href="#q6"><span class="num">06</span>Relation between [Authorize] attribute and Authorization Middleware</a>
+  <a href="#q7"><span class="num">07</span>Why can't Authentication short-circuit? Why two middlewares?</a>
+  <a href="#q8"><span class="num">08</span>Live Scenario: Tracing real requests through the entire pipeline</a>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- Q1: MIDDLEWARE ORDER -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="qa-block n-blue" id="q1">
+  <div class="qa-header">
+    <div class="qa-num">01</div>
+    <div class="qa-title">What is the correct middleware order?</div>
+  </div>
+
+  <div class="question">
+    <div class="q-label">Your Question</div>
+    <p>From AI I got this order: UseExceptionHandler → UseStaticFile → UseRouting → UseAuthentication → UseAuthorization → UseMiddleware(Custom) → UseEndPoints. But in many cases I see different order — first they use Authentication, later Routing, then Authorization. Can you provide the particular order to follow?</p>
+  </div>
+
+  <div class="answer">
+    <div class="a-label">Answer</div>
+    <p>The confusion comes from older ASP.NET Core 2.x tutorials vs modern .NET 6/7/8. Here is the <strong>correct Microsoft-recommended order</strong>:</p>
+
+    <div class="pipe-item">
+      <div class="pipe-num" style="background:var(--red-dim);color:var(--red);">1</div>
+      <div class="pipe-card" style="border-left-color:var(--red);">
+        <div class="pipe-name">app.UseExceptionHandler() <span class="tag tag-must">Must be first</span></div>
+        <div class="pipe-desc">Wraps everything in a try-catch. Catches errors from ALL middleware below.</div>
+        <div class="pipe-why">Why first? It needs to catch errors from everything else.</div>
+      </div>
+      <div class="pipe-line"></div>
+    </div>
+    <div class="pipe-item">
+      <div class="pipe-num" style="background:var(--amber-dim);color:var(--amber);">2</div>
+      <div class="pipe-card" style="border-left-color:var(--amber);">
+        <div class="pipe-name">app.UseHsts() / app.UseHttpsRedirection() <span class="tag tag-opt">Optional</span></div>
+        <div class="pipe-desc">Redirects HTTP → HTTPS before processing the request.</div>
+        <div class="pipe-why">Why here? Redirect early before wasting time on insecure requests.</div>
+      </div>
+      <div class="pipe-line"></div>
+    </div>
+    <div class="pipe-item">
+      <div class="pipe-num" style="background:var(--blue-dim);color:var(--blue);">3</div>
+      <div class="pipe-card" style="border-left-color:var(--blue);">
+        <div class="pipe-name">app.UseStaticFiles()</div>
+        <div class="pipe-desc">Serves CSS, JS, images from wwwroot. Short-circuits — no need for auth or routing.</div>
+        <div class="pipe-why">Why before routing? Static files don't need authentication — serve them fast.</div>
+      </div>
+      <div class="pipe-line"></div>
+    </div>
+    <div class="pipe-item">
+      <div class="pipe-num" style="background:var(--green-dim);color:var(--green);">4</div>
+      <div class="pipe-card" style="border-left-color:var(--green);">
+        <div class="pipe-name">app.UseRouting() <span class="tag tag-must">Must be before auth</span></div>
+        <div class="pipe-desc">Selects WHICH endpoint the request should go to. Doesn't execute — just selects.</div>
+        <div class="pipe-why">Why before auth? Authorization needs to know which endpoint to check [Authorize] on.</div>
+      </div>
+      <div class="pipe-line"></div>
+    </div>
+    <div class="pipe-item">
+      <div class="pipe-num" style="background:var(--purple-dim);color:var(--purple);">5</div>
+      <div class="pipe-card" style="border-left-color:var(--purple);">
+        <div class="pipe-name">app.UseCors() <span class="tag tag-opt">Optional</span></div>
+        <div class="pipe-desc">Handles Cross-Origin requests. After routing, before auth.</div>
+      </div>
+      <div class="pipe-line"></div>
+    </div>
+    <div class="pipe-item">
+      <div class="pipe-num" style="background:rgba(244,114,182,0.12);color:var(--pink);">6</div>
+      <div class="pipe-card" style="border-left-color:var(--pink);">
+        <div class="pipe-name">app.UseAuthentication() <span class="tag tag-must">Must be before authorization</span></div>
+        <div class="pipe-desc">Reads the JWT/cookie and identifies WHO the user is. Sets HttpContext.User.</div>
+        <div class="pipe-why">Why before authorization? Must know WHO the user is before checking WHAT they can do.</div>
+      </div>
+      <div class="pipe-line"></div>
+    </div>
+    <div class="pipe-item">
+      <div class="pipe-num" style="background:rgba(240,153,123,0.12);color:var(--coral);">7</div>
+      <div class="pipe-card" style="border-left-color:var(--coral);">
+        <div class="pipe-name">app.UseAuthorization() <span class="tag tag-must">Must be after authentication</span></div>
+        <div class="pipe-desc">Checks if the user has PERMISSION to access the selected endpoint.</div>
+      </div>
+      <div class="pipe-line"></div>
+    </div>
+    <div class="pipe-item">
+      <div class="pipe-num" style="background:rgba(94,234,212,0.1);color:var(--teal);">8</div>
+      <div class="pipe-card" style="border-left-color:var(--teal);">
+        <div class="pipe-name">app.UseMiddleware&lt;Custom&gt;() <span class="tag tag-opt">Optional</span></div>
+        <div class="pipe-desc">Your custom middleware (logging, rate limiting, etc.).</div>
+      </div>
+      <div class="pipe-line"></div>
+    </div>
+    <div class="pipe-item">
+      <div class="pipe-num" style="background:var(--blue-dim);color:var(--blue);">9</div>
+      <div class="pipe-card" style="border-left-color:var(--blue);">
+        <div class="pipe-name">app.MapControllers() / app.MapGet() <span class="tag tag-must">Always last</span></div>
+        <div class="pipe-desc">Actually EXECUTES the controller action. Your code runs here.</div>
+      </div>
+    </div>
+
+    <div class="callout c-amber">
+      <strong>The golden rule:</strong> UseRouting() → UseAuthentication() → UseAuthorization(). Routing answers "where?", Authentication answers "who?", Authorization answers "allowed?".
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- Q2: LOGIN FLOW -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="qa-block n-green" id="q2">
+  <div class="qa-header">
+    <div class="qa-num">02</div>
+    <div class="qa-title">How does the login flow work through middleware?</div>
+  </div>
+
+  <div class="question">
+    <div class="q-label">Your Question</div>
+    <p>Initially user is not logged in. He needs to pass a token or login first. If user hits the login URL, the request passes routing first, then authentication — after that how will it reach the login action? Here I have confusion.</p>
+  </div>
+
+  <div class="answer">
+    <div class="a-label">Answer</div>
+    <p>Here's exactly what happens when an unauthenticated user hits <code>POST /api/auth/login</code>:</p>
+
+    <div class="card">
+      <div class="card-title">Step 1: UseRouting() — selects the endpoint</div>
+      <p style="font-size:0.85rem;color:var(--text-dim);">Looks at URL and selects <code>AuthController.Login()</code>. Just selects — doesn't execute yet.</p>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--green);">Step 2: UseAuthentication() — <span class="tag tag-pass">Passes through</span></div>
+      <p style="font-size:0.85rem;color:var(--text-dim);">Checks for JWT token. <strong>Finds nothing.</strong> Sets HttpContext.User to anonymous. <strong>Does NOT block.</strong> Passes forward.</p>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--amber);">Step 3: UseAuthorization() — <span class="tag tag-skip">Skips check</span></div>
+      <p style="font-size:0.85rem;color:var(--text-dim);">Checks if Login() has [Authorize]. It does NOT — it has <code>[AllowAnonymous]</code>. Authorization says "no restriction" and lets through.</p>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--purple);">Step 4: Login() action executes</div>
+      <p style="font-size:0.85rem;color:var(--text-dim);">Your code validates username + password, generates JWT token, returns it.</p>
+    </div>
+
+    <div class="callout c-green">
+      <strong>Key insight:</strong> Authentication middleware NEVER blocks requests. It only reads credentials and sets user identity. The Login endpoint has <code>[AllowAnonymous]</code>, so authorization skips it entirely.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- Q3: [AUTHORIZE] ON CONTROLLER -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="qa-block n-amber" id="q3">
+  <div class="qa-header">
+    <div class="qa-num">03</div>
+    <div class="qa-title">How does [Authorize] at controller level affect login?</div>
+  </div>
+
+  <div class="question">
+    <div class="q-label">Your Question</div>
+    <p>We are using [Authorize] attribute at controller level itself. If user is not authenticated (not a valid user), then how is it allowing access to the login resource? Explain clearly.</p>
+  </div>
+
+  <div class="answer">
+    <div class="a-label">Answer</div>
+    <p>If <code>[Authorize]</code> is on the controller with no override, it blocks ALL actions — <strong>including login</strong>. The fix is <code>[AllowAnonymous]</code>.</p>
+
+    <p><strong>Wrong way</strong> — everything gets blocked:</p>
+    <div class="code-block"><span class="hr">[Authorize]</span>                        <span class="hd">// Blocks EVERYTHING</span>
+[ApiController]
+[Route("api/auth")]
+public class AuthController : ControllerBase
+{
+    [HttpPost("login")]             <span class="hd">// ❌ BLOCKED — 401</span>
+    public IActionResult Login() { ... }
+}</div>
+
+    <p><strong>Right way</strong> — [AllowAnonymous] overrides [Authorize]:</p>
+    <div class="code-block"><span class="hr">[Authorize]</span>                        <span class="hd">// Controller level</span>
+[ApiController]
+[Route("api/auth")]
+public class AuthController : ControllerBase
+{
+    <span class="hg">[AllowAnonymous]</span>               <span class="hd">// ✅ OVERRIDES [Authorize]</span>
+    [HttpPost("login")]
+    public IActionResult Login() { ... }
+
+    <span class="hg">[AllowAnonymous]</span>               <span class="hd">// ✅ OVERRIDES [Authorize]</span>
+    [HttpPost("register")]
+    public IActionResult Register() { ... }
+
+    [HttpGet("profile")]            <span class="hd">// 🔒 [Authorize] applies</span>
+    public IActionResult GetProfile() { ... }
+}</div>
+
+    <p><strong>Cleanest approach</strong> — separate controllers:</p>
+    <div class="code-block"><span class="hd">// Public controller — no [Authorize]</span>
+[ApiController]
+[Route("api/auth")]
+public class AuthController : ControllerBase
+{
+    [HttpPost("login")]       <span class="hd">// ✅ Open</span>
+    public IActionResult Login() { ... }
+}
+
+<span class="hd">// Protected controller</span>
+<span class="hr">[Authorize]</span>
+[ApiController]
+[Route("api/user")]
+public class UserController : ControllerBase
+{
+    [HttpGet("profile")]      <span class="hd">// 🔒 Token required</span>
+    public IActionResult GetProfile() { ... }
+}</div>
+
+    <div class="callout c-purple">
+      <strong>Rule:</strong> <code>[AllowAnonymous]</code> always wins over <code>[Authorize]</code>. Even if the controller has [Authorize], putting [AllowAnonymous] on an action overrides it for that specific action.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- Q4: AUTHENTICATION MIDDLEWARE -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="qa-block n-purple" id="q4">
+  <div class="qa-header">
+    <div class="qa-num">04</div>
+    <div class="qa-title">What exactly is Authentication Middleware?</div>
+  </div>
+
+  <div class="question">
+    <div class="q-label">Your Question</div>
+    <p>What is the authentication middleware? What will this middleware do? If cookie/token not available in header then what will do? Will it go to next middleware or short-circuit will happen?</p>
+  </div>
+
+  <div class="answer">
+    <div class="a-label">Answer</div>
+
+    <div class="callout c-green">
+      <strong>Authentication middleware is a READER, not a BLOCKER.</strong> Think of it like a receptionist who checks your ID badge — but does NOT stop you from entering. Their only job is to look at your ID and write down your name.
+    </div>
+
+    <p><strong>What it does step by step:</strong></p>
+
+    <div class="card">
+      <div class="card-title">Step 1: Check the request for credentials</div>
+      <p style="font-size:0.85rem;color:var(--text-dim);">Looks for JWT token in <code>Authorization: Bearer ...</code> header or a cookie.</p>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--green);">If token IS found and IS valid:</div>
+      <p style="font-size:0.85rem;color:var(--text-dim);">Decodes token, validates signature/expiry, sets:<br><code>HttpContext.User = { Name: "Ravi", Role: "Admin", IsAuthenticated: true }</code><br><strong>Passes request to next middleware.</strong></p>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--amber);">If token is NOT found:</div>
+      <p style="font-size:0.85rem;color:var(--text-dim);">Sets: <code>HttpContext.User = { IsAuthenticated: false }</code><br><strong>STILL passes request to next middleware.</strong></p>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--red);">If token IS found but is INVALID (expired/tampered):</div>
+      <p style="font-size:0.85rem;color:var(--text-dim);">Sets: <code>HttpContext.User = { IsAuthenticated: false }</code><br><strong>STILL passes request to next middleware.</strong></p>
+    </div>
+
+    <div class="callout c-green">
+      <strong>Critical: Authentication middleware NEVER short-circuits.</strong> It NEVER returns 401. It NEVER blocks. In ALL three cases the request moves forward. Its only job is to fill <code>HttpContext.User</code>.
+    </div>
+
+    <p><strong>Analogy:</strong> A receptionist at a building entrance — if you have a badge, writes "Ravi, Admin" on a sticky note and sticks it on your shirt. If you have NO badge, writes "Unknown visitor" on the sticky note. <strong>Either way, you walk in.</strong></p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- Q5: AUTHORIZATION MIDDLEWARE -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="qa-block n-red" id="q5">
+  <div class="qa-header">
+    <div class="qa-num">05</div>
+    <div class="qa-title">What exactly is Authorization Middleware?</div>
+  </div>
+
+  <div class="question">
+    <div class="q-label">Your Question</div>
+    <p>What is authorization middleware? What does it do? If we mention any role inside [Authorize] then it will check. But with just [Authorize] attribute, what will happen inside authorization middleware?</p>
+  </div>
+
+  <div class="answer">
+    <div class="a-label">Answer</div>
+
+    <div class="callout c-red">
+      <strong>Authorization middleware is the DECISION MAKER / BOUNCER.</strong> It's the ONLY middleware that can return 401/403 and block requests.
+    </div>
+
+    <p><strong>The exact decision tree inside authorization middleware:</strong></p>
+
+    <div class="code-block"><span class="hd">// Simplified logic inside UseAuthorization()</span>
+
+<span class="hb">var endpoint</span> = GetSelectedEndpoint();  <span class="hd">// from UseRouting()</span>
+<span class="hb">var user</span> = HttpContext.User;             <span class="hd">// from UseAuthentication()</span>
+
+<span class="hd">// STEP 1: Check for [AllowAnonymous]</span>
+if (endpoint has <span class="hg">[AllowAnonymous]</span>) {
+    <span class="hg">→ SKIP everything, let request through</span>
+    return next();
+}
+
+<span class="hd">// STEP 2: Check for [Authorize]</span>
+if (endpoint has <span class="hr">[Authorize]</span>) {
+
+    <span class="hd">// 2a: Is user authenticated?</span>
+    if (user.IsAuthenticated == <span class="hr">false</span>) {
+        <span class="hr">→ return 401 Unauthorized</span>
+        <span class="hd">// "I don't know who you are"</span>
+    }
+
+    <span class="hd">// 2b: Does [Authorize] specify Roles?</span>
+    if (attribute has <span class="hp">Roles = "Admin"</span>) {
+        if (user.Role != "Admin") {
+            <span class="hr">→ return 403 Forbidden</span>
+            <span class="hd">// "I know you, but you're not Admin"</span>
+        }
+    }
+
+    <span class="hg">→ All checks passed, let request through</span>
+}
+
+<span class="hd">// STEP 3: No [Authorize] attribute</span>
+if (endpoint has <span class="hb">NO attribute</span>) {
+    <span class="hg">→ Let everyone through (public endpoint)</span>
+}</div>
+
+    <div class="callout c-purple">
+      <strong>[Authorize] with no roles/policy just checks one thing:</strong> Is <code>user.IsAuthenticated == true</code>? If yes → allow. If no → 401. Adding Roles or Policy adds additional checks on top.
+    </div>
+
+    <p><strong>401 vs 403:</strong> 401 Unauthorized = "I don't know who you are." 403 Forbidden = "I know who you are, but you don't have permission."</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- Q6: RELATIONSHIP -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="qa-block n-pink" id="q6">
+  <div class="qa-header">
+    <div class="qa-num">06</div>
+    <div class="qa-title">Relation between [Authorize] attribute and Authorization Middleware</div>
+  </div>
+
+  <div class="question">
+    <div class="q-label">Your Question</div>
+    <p>What is the relation between [Authorize] attribute and authorization middleware? If we have middleware but no attribute, what happens? And vice versa?</p>
+  </div>
+
+  <div class="answer">
+    <div class="a-label">Answer</div>
+    <p><strong>[Authorize] attribute</strong> = A sign on a door that says "Badge required"</p>
+    <p><strong>Authorization middleware</strong> = The security guard who reads that sign and enforces it</p>
+    <p>They <strong>work together</strong>. One is useless without the other.</p>
+
+    <div class="scenario">
+      <div class="sc-title">Middleware exists + NO [Authorize] attribute <span class="tag tag-pass">Everyone passes</span></div>
+      <div class="sc-body">Guard is present, but door has no "badge required" sign. Everyone walks in.</div>
+    </div>
+    <div class="scenario">
+      <div class="sc-title">[Authorize] exists + NO middleware <span class="tag tag-skip">Attribute ignored</span></div>
+      <div class="sc-body">Door has the sign, but no guard. Everyone ignores the sign and walks in. <strong>Dangerous!</strong></div>
+    </div>
+    <div class="scenario">
+      <div class="sc-title">Both exist <span class="tag tag-block">Enforced properly</span></div>
+      <div class="sc-body">Guard present + sign on door = proper security. Unauthorized users get blocked.</div>
+    </div>
+    <div class="scenario">
+      <div class="sc-title">[AllowAnonymous] overrides [Authorize] <span class="tag tag-pass">Override wins</span></div>
+      <div class="sc-body">"Open to public" sign taped over "badge required" sign. Guard sees the override and steps aside.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- Q7: WHY TWO MIDDLEWARES -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="qa-block n-teal" id="q7">
+  <div class="qa-header">
+    <div class="qa-num">07</div>
+    <div class="qa-title">Why can't Authentication short-circuit? Why two middlewares?</div>
+  </div>
+
+  <div class="question">
+    <div class="q-label">Your Question</div>
+    <p>Authentication validates the token and sets IsAuthenticated true/false. Authorization checks the same IsAuthenticated value. Instead of passing to authorization, if user is not authenticated, why can't authentication itself short-circuit and return 401? Authorization is checking the same thing, right?</p>
+  </div>
+
+  <div class="answer">
+    <div class="a-label">Answer</div>
+
+    <div class="callout c-amber">
+      <strong>Short answer:</strong> Authentication does NOT know which endpoints need protection. Only authorization knows that — because only authorization reads the [Authorize] attribute.
+    </div>
+
+    <p>Your app has a mix of public and protected endpoints. If authentication blocked every unauthenticated request:</p>
+
+    <div class="callout c-red"><strong>Login page breaks</strong> — User has no token (that's WHY they're logging in). Authentication blocks them. Nobody can ever log in.</div>
+    <div class="callout c-red"><strong>Registration breaks</strong> — New user has no token. Blocked. Nobody can register.</div>
+    <div class="callout c-red"><strong>Public pages break</strong> — Visitor browsing products (no login needed). Blocked. Nobody can see your shop.</div>
+    <div class="callout c-red"><strong>Health checks break</strong> — Load balancer pings /health. No token. Blocked. System thinks app is down.</div>
+
+    <p><strong>The real difference between them:</strong></p>
+
+    <div class="vs-grid">
+      <div class="vs-card" style="border-top-color:var(--green);">
+        <h4 style="color:var(--green);">Authentication</h4>
+        <p>Runs on EVERY request</p>
+        <p>Knows about: tokens, cookies, credentials</p>
+        <p>Does NOT know: which endpoints are public/protected</p>
+        <p>Never blocks</p>
+        <p><strong>WRITES</strong> HttpContext.User</p>
+      </div>
+      <div class="vs-card" style="border-top-color:var(--red);">
+        <h4 style="color:var(--red);">Authorization</h4>
+        <p>Runs on EVERY request</p>
+        <p>Knows about: [Authorize], Roles, Policies</p>
+        <p>Does NOT know: how to read tokens</p>
+        <p>CAN block (401/403)</p>
+        <p><strong>READS</strong> HttpContext.User</p>
+      </div>
+    </div>
+
+    <div class="callout c-green">
+      <strong>Better definitions:</strong><br>
+      Authentication = "I IDENTIFY you" (data provider — produces identity)<br>
+      Authorization = "I DECIDE if you can enter" (decision maker — consumes identity)<br><br>
+      Authentication <strong>WRITES</strong> IsAuthenticated. Authorization <strong>READS</strong> it. Writing data and reading data to make a decision are two completely different responsibilities.
+    </div>
+
+    <p><strong>Analogy:</strong> A blood test lab (Authentication) tests your blood and writes: "Blood type: O+, Cholesterol: high". A doctor (Authorization) reads that report and DECIDES: "You can't donate today." The doctor didn't do the test — but used the lab's output to make a decision.</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- Q8: LIVE SCENARIO WALKTHROUGH -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="qa-block n-coral" id="q8">
+  <div class="qa-header">
+    <div class="qa-num">08</div>
+    <div class="qa-title">Live Scenario: Tracing real requests through the pipeline</div>
+  </div>
+
+  <div class="answer">
+    <div class="a-label">Setup — The Sample Application</div>
+
+    <p>Let's say we have an <strong>E-Commerce API</strong> with these controllers and endpoints:</p>
+
+    <div class="code-block"><span class="hd">// ─── Program.cs (Middleware Pipeline) ───</span>
+
+var app = builder.Build();
+
+app.UseExceptionHandler("/error");     <span class="hd">// 1. Catch all errors</span>
+app.UseHttpsRedirection();             <span class="hd">// 2. Force HTTPS</span>
+app.UseStaticFiles();                  <span class="hd">// 3. Serve CSS/JS/images</span>
+app.UseRouting();                      <span class="hd">// 4. Select endpoint</span>
+app.UseAuthentication();               <span class="hd">// 5. Read token, identify user</span>
+app.UseAuthorization();                <span class="hd">// 6. Check permissions</span>
+app.MapControllers();                  <span class="hd">// 7. Execute controller</span>
+
+app.Run();</div>
+
+    <div class="code-block"><span class="hd">// ─── AuthController.cs (Public — no [Authorize]) ───</span>
+
+[ApiController]
+[Route("api/auth")]
+public class AuthController : ControllerBase
+{
+    [HttpPost("login")]
+    public IActionResult Login(LoginDto dto)
+    {
+        <span class="hd">// Validate credentials</span>
+        var user = _db.Users.FirstOrDefault(
+            u => u.Email == dto.Email && u.Password == dto.Password);
+
+        if (user == null)
+            return Unauthorized("Invalid email or password");
+
+        <span class="hd">// Generate JWT token with claims</span>
+        var claims = new[] {
+            new Claim(ClaimTypes.Name, user.Name),       <span class="hd">// "Ravi"</span>
+            new Claim(ClaimTypes.Email, user.Email),      <span class="hd">// "ravi@test.com"</span>
+            new Claim(ClaimTypes.Role, user.Role)          <span class="hd">// "User" or "Admin"</span>
+        };
+
+        var token = new JwtSecurityToken(
+            claims: claims,
+            expires: DateTime.Now.AddHours(2),
+            signingCredentials: creds
+        );
+
+        return Ok(new {
+            token = new JwtSecurityTokenHandler().WriteToken(token)
+        });
+    }
+}</div>
+
+    <div class="code-block"><span class="hd">// ─── ProductsController.cs (Mixed access) ───</span>
+
+[ApiController]
+[Route("api/products")]
+public class ProductsController : ControllerBase
+{
+    [HttpGet]                          <span class="hd">// No [Authorize] — public</span>
+    public IActionResult GetAll()
+    {
+        var products = _db.Products.ToList();
+        return Ok(products);
+    }
+
+    <span class="hr">[Authorize]</span>                        <span class="hd">// Any logged-in user</span>
+    [HttpPost]
+    public IActionResult Create(ProductDto dto)
+    {
+        var userName = User.Identity.Name;  <span class="hd">// "Ravi"</span>
+        <span class="hd">// Create product...</span>
+        return Created($"/api/products/{product.Id}", product);
+    }
+}</div>
+
+    <div class="code-block"><span class="hd">// ─── AdminController.cs (Admin only) ───</span>
+
+<span class="hr">[Authorize(Roles = "Admin")]</span>            <span class="hd">// Only Admin role</span>
+[ApiController]
+[Route("api/admin")]
+public class AdminController : ControllerBase
+{
+    [HttpGet("users")]
+    public IActionResult GetAllUsers()
+    {
+        var users = _db.Users.ToList();
+        return Ok(users);
+    }
+
+    [HttpDelete("users/{id}")]
+    public IActionResult DeleteUser(int id)
+    {
+        <span class="hd">// Delete user...</span>
+        return NoContent();
+    }
+}</div>
+
+    <p><strong>Sample user data:</strong></p>
+    <div class="code-block"><span class="hd">// User in database:</span>
+{
+    Name: <span class="hg">"Ravi"</span>,
+    Email: <span class="hg">"ravi@test.com"</span>,
+    Password: <span class="hg">"Pass123"</span>,
+    Role: <span class="ha">"User"</span>              <span class="hd">// NOT Admin</span>
+}
+
+<span class="hd">// After login, Ravi's JWT token contains:</span>
+{
+    sub: "Ravi",
+    email: "ravi@test.com",
+    role: <span class="ha">"User"</span>,
+    exp: 1711036800               <span class="hd">// expires in 2 hours</span>
+}</div>
+
+    <!-- ── SCENARIO A ── -->
+    <div class="trace-header">Scenario A — Ravi logs in (no token yet)</div>
+    <p style="font-size:0.85rem;color:var(--text-dim);margin-bottom:10px;">Request: <code>POST /api/auth/login</code> with body <code>{ email: "ravi@test.com", password: "Pass123" }</code></p>
+
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--blue);"></div>
+      <div class="trace-card t-check">
+        <div class="trace-label">UseRouting()</div>
+        <div class="trace-body">URL = <code>/api/auth/login</code>, Method = POST → Selects <code>AuthController.Login()</code></div>
+        <div class="dialog"><span class="dq">Routing:</span> "This request should go to Login action." <span class="da">→ Passes forward</span></div>
+      </div>
+      <div class="trace-vline" style="background:var(--blue);"></div>
+    </div>
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--green);"></div>
+      <div class="trace-card t-pass">
+        <div class="trace-label">UseAuthentication() <span class="tag tag-pass">No block</span></div>
+        <div class="trace-body">Checks <code>Authorization</code> header → <strong>Empty, no token</strong><br>Sets: <code>HttpContext.User = { IsAuthenticated: false }</code></div>
+        <div class="dialog"><span class="dq">Auth middleware:</span> "No token found. I'll mark them as anonymous." <span class="da">→ Passes forward</span></div>
+      </div>
+      <div class="trace-vline" style="background:var(--green);"></div>
+    </div>
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--amber);"></div>
+      <div class="trace-card t-pass">
+        <div class="trace-label">UseAuthorization() <span class="tag tag-skip">Skips</span></div>
+        <div class="trace-body">Checks <code>AuthController.Login()</code> for attributes → <strong>No [Authorize] found</strong><br>No restriction on this endpoint.</div>
+        <div class="dialog"><span class="dq">Authorization:</span> "This endpoint has no [Authorize]. No check needed." <span class="da">→ Passes forward</span></div>
+      </div>
+      <div class="trace-vline" style="background:var(--amber);"></div>
+    </div>
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--purple);"></div>
+      <div class="trace-card t-action">
+        <div class="trace-label">Login() action executes</div>
+        <div class="trace-body">Reads body: email = "ravi@test.com", password = "Pass123"<br>Finds user in DB → Match! Generates JWT token with claims { Name: "Ravi", Role: "User" }</div>
+      </div>
+      <div class="trace-vline" style="background:var(--purple);"></div>
+    </div>
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--amber);"></div>
+      <div class="trace-card t-result">
+        <div class="trace-label">Response: 200 OK</div>
+        <div class="trace-body"><code>{ "token": "eyJhbGciOiJIUzI1NiIs..." }</code><br>Ravi saves this token. Will send it in every future request.</div>
+      </div>
+    </div>
+
+    <!-- ── SCENARIO B ── -->
+    <div class="trace-header">Scenario B — Ravi browses products (public, with token)</div>
+    <p style="font-size:0.85rem;color:var(--text-dim);margin-bottom:10px;">Request: <code>GET /api/products</code> with header <code>Authorization: Bearer eyJhb...</code></p>
+
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--blue);"></div>
+      <div class="trace-card t-check">
+        <div class="trace-label">UseRouting()</div>
+        <div class="trace-body">URL = <code>/api/products</code>, Method = GET → Selects <code>ProductsController.GetAll()</code></div>
+      </div>
+      <div class="trace-vline" style="background:var(--blue);"></div>
+    </div>
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--green);"></div>
+      <div class="trace-card t-pass">
+        <div class="trace-label">UseAuthentication() <span class="tag tag-pass">Identifies Ravi</span></div>
+        <div class="trace-body">Finds JWT token → Decodes → Valid! Signature OK, not expired.<br>Sets: <code>HttpContext.User = { Name: "Ravi", Role: "User", IsAuthenticated: true }</code></div>
+      </div>
+      <div class="trace-vline" style="background:var(--green);"></div>
+    </div>
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--amber);"></div>
+      <div class="trace-card t-pass">
+        <div class="trace-label">UseAuthorization() <span class="tag tag-skip">Skips</span></div>
+        <div class="trace-body">Checks GetAll() → <strong>No [Authorize]</strong>. Public endpoint. No check needed.</div>
+      </div>
+      <div class="trace-vline" style="background:var(--amber);"></div>
+    </div>
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--purple);"></div>
+      <div class="trace-card t-action">
+        <div class="trace-label">GetAll() executes → 200 OK with product list</div>
+        <div class="trace-body">Returns all products. Note: even without a token this would work, because GetAll() has no [Authorize].</div>
+      </div>
+    </div>
+
+    <!-- ── SCENARIO C ── -->
+    <div class="trace-header">Scenario C — Ravi creates a product (protected, valid token)</div>
+    <p style="font-size:0.85rem;color:var(--text-dim);margin-bottom:10px;">Request: <code>POST /api/products</code> with header <code>Authorization: Bearer eyJhb...</code> and body <code>{ name: "Laptop", price: 50000 }</code></p>
+
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--blue);"></div>
+      <div class="trace-card t-check">
+        <div class="trace-label">UseRouting()</div>
+        <div class="trace-body">Selects <code>ProductsController.Create()</code></div>
+      </div>
+      <div class="trace-vline" style="background:var(--blue);"></div>
+    </div>
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--green);"></div>
+      <div class="trace-card t-pass">
+        <div class="trace-label">UseAuthentication() <span class="tag tag-pass">Identifies Ravi</span></div>
+        <div class="trace-body">Token valid → <code>HttpContext.User = { Name: "Ravi", Role: "User", IsAuthenticated: true }</code></div>
+      </div>
+      <div class="trace-vline" style="background:var(--green);"></div>
+    </div>
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--green);"></div>
+      <div class="trace-card t-pass">
+        <div class="trace-label">UseAuthorization() <span class="tag tag-pass">Allowed</span></div>
+        <div class="trace-body">Create() has <code>[Authorize]</code> (no roles). Checks: IsAuthenticated = <strong>true</strong> → Allowed!</div>
+      </div>
+      <div class="trace-vline" style="background:var(--green);"></div>
+    </div>
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--purple);"></div>
+      <div class="trace-card t-action">
+        <div class="trace-label">Create() executes → 201 Created</div>
+        <div class="trace-body">Creates product. Can read <code>User.Identity.Name</code> = "Ravi" to log who created it.</div>
+      </div>
+    </div>
+
+    <!-- ── SCENARIO D ── -->
+    <div class="trace-header">Scenario D — Ravi tries admin endpoint (wrong role!)</div>
+    <p style="font-size:0.85rem;color:var(--text-dim);margin-bottom:10px;">Request: <code>GET /api/admin/users</code> with header <code>Authorization: Bearer eyJhb...</code> (Ravi's token, Role = "User")</p>
+
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--blue);"></div>
+      <div class="trace-card t-check">
+        <div class="trace-label">UseRouting()</div>
+        <div class="trace-body">Selects <code>AdminController.GetAllUsers()</code></div>
+      </div>
+      <div class="trace-vline" style="background:var(--blue);"></div>
+    </div>
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--green);"></div>
+      <div class="trace-card t-pass">
+        <div class="trace-label">UseAuthentication() <span class="tag tag-pass">Identifies Ravi</span></div>
+        <div class="trace-body">Token valid → <code>HttpContext.User = { Name: "Ravi", Role: "User", IsAuthenticated: true }</code></div>
+      </div>
+      <div class="trace-vline" style="background:var(--green);"></div>
+    </div>
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--red);"></div>
+      <div class="trace-card t-block">
+        <div class="trace-label">UseAuthorization() <span class="tag tag-block">403 Forbidden!</span></div>
+        <div class="trace-body">AdminController has <code>[Authorize(Roles = "Admin")]</code><br>Step 1: IsAuthenticated = true ✅<br>Step 2: Role = "User" but needs "Admin" ❌<br><strong>Returns 403 Forbidden. Controller code NEVER executes.</strong></div>
+        <div class="dialog"><span class="dq">Authorization:</span> "Ravi is a real user, but Role is 'User' not 'Admin'." <span class="da" style="color:var(--red);">→ BLOCKED with 403</span></div>
+      </div>
+    </div>
+
+    <div class="callout c-amber">
+      <strong>Notice:</strong> This is 403 (Forbidden), not 401 (Unauthorized). 401 = "I don't know who you are." 403 = "I know who you are (Ravi), but you don't have the right role."
+    </div>
+
+    <!-- ── SCENARIO E ── -->
+    <div class="trace-header">Scenario E — Someone tries admin endpoint with NO token</div>
+    <p style="font-size:0.85rem;color:var(--text-dim);margin-bottom:10px;">Request: <code>GET /api/admin/users</code> with <strong>no Authorization header</strong></p>
+
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--blue);"></div>
+      <div class="trace-card t-check">
+        <div class="trace-label">UseRouting()</div>
+        <div class="trace-body">Selects <code>AdminController.GetAllUsers()</code></div>
+      </div>
+      <div class="trace-vline" style="background:var(--blue);"></div>
+    </div>
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--green);"></div>
+      <div class="trace-card t-pass">
+        <div class="trace-label">UseAuthentication() <span class="tag tag-pass">No block</span></div>
+        <div class="trace-body">No token → <code>HttpContext.User = { IsAuthenticated: false }</code> → Passes forward</div>
+      </div>
+      <div class="trace-vline" style="background:var(--green);"></div>
+    </div>
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--red);"></div>
+      <div class="trace-card t-block">
+        <div class="trace-label">UseAuthorization() <span class="tag tag-block">401 Unauthorized!</span></div>
+        <div class="trace-body">AdminController has <code>[Authorize(Roles = "Admin")]</code><br>Step 1: IsAuthenticated = <strong>false</strong> ❌<br><strong>Returns 401 Unauthorized. Doesn't even check roles.</strong></div>
+        <div class="dialog"><span class="dq">Authorization:</span> "I don't know who this person is at all." <span class="da" style="color:var(--red);">→ BLOCKED with 401</span></div>
+      </div>
+    </div>
+
+    <!-- ── SCENARIO F ── -->
+    <div class="trace-header">Scenario F — Ravi's token expired, tries to create product</div>
+    <p style="font-size:0.85rem;color:var(--text-dim);margin-bottom:10px;">Request: <code>POST /api/products</code> with <strong>expired JWT token</strong></p>
+
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--blue);"></div>
+      <div class="trace-card t-check">
+        <div class="trace-label">UseRouting()</div>
+        <div class="trace-body">Selects <code>ProductsController.Create()</code></div>
+      </div>
+      <div class="trace-vline" style="background:var(--blue);"></div>
+    </div>
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--amber);"></div>
+      <div class="trace-card t-pass">
+        <div class="trace-label">UseAuthentication() <span class="tag tag-pass">No block</span></div>
+        <div class="trace-body">Finds token → Tries to decode → <strong>Token expired!</strong><br>Sets: <code>HttpContext.User = { IsAuthenticated: false }</code> → Passes forward anyway</div>
+        <div class="dialog"><span class="dq">Auth middleware:</span> "Token found but it's expired. I'll treat them as anonymous." <span class="da">→ Passes forward</span></div>
+      </div>
+      <div class="trace-vline" style="background:var(--amber);"></div>
+    </div>
+    <div class="trace-step">
+      <div class="trace-dot" style="background:var(--red);"></div>
+      <div class="trace-card t-block">
+        <div class="trace-label">UseAuthorization() <span class="tag tag-block">401 Unauthorized!</span></div>
+        <div class="trace-body">Create() has <code>[Authorize]</code>. IsAuthenticated = false → <strong>Blocked!</strong><br>Ravi needs to login again and get a fresh token.</div>
+      </div>
+    </div>
+
+    <div class="callout c-green">
+      <strong>Summary of all 6 scenarios:</strong><br><br>
+      <strong>A.</strong> Login (no token, public endpoint) → Authentication passes, Authorization skips → <strong>200 OK + token</strong><br>
+      <strong>B.</strong> Browse products (token, public endpoint) → Authentication identifies, Authorization skips → <strong>200 OK</strong><br>
+      <strong>C.</strong> Create product (valid token, [Authorize]) → Authentication identifies, Authorization allows → <strong>201 Created</strong><br>
+      <strong>D.</strong> Admin page (valid token, wrong role) → Authentication identifies, Authorization blocks → <strong>403 Forbidden</strong><br>
+      <strong>E.</strong> Admin page (no token) → Authentication marks anonymous, Authorization blocks → <strong>401 Unauthorized</strong><br>
+      <strong>F.</strong> Create product (expired token) → Authentication marks anonymous, Authorization blocks → <strong>401 Unauthorized</strong>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  ASP.NET Core Middleware — Complete Q&A Learning Guide — Built with Claude
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[ApiController] Attribute — Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0e0f14;--surface:#161821;--surface2:#1c1e2b;--surface3:#232636;
+    --border:#2c2f42;--text:#e4e6f0;--muted:#8890a8;
+    --teal:#34d1a0;--teal-dim:rgba(52,209,160,0.07);--teal-border:rgba(52,209,160,0.2);
+    --purple:#a78bfa;--purple-dim:rgba(167,139,250,0.07);--purple-border:rgba(167,139,250,0.2);
+    --amber:#fbbf24;--amber-dim:rgba(251,191,36,0.06);--amber-border:rgba(251,191,36,0.18);
+    --coral:#fb7185;--coral-dim:rgba(251,113,133,0.06);--coral-border:rgba(251,113,133,0.18);
+    --blue:#60a5fa;--blue-dim:rgba(96,165,250,0.06);--blue-border:rgba(96,165,250,0.18);
+    --green:#4ade80;--green-dim:rgba(74,222,128,0.06);--green-border:rgba(74,222,128,0.18);
+    --pink:#f472b6;--pink-dim:rgba(244,114,182,0.06);--pink-border:rgba(244,114,182,0.18);
+    --kw:#c792ea;--tp:#82aaff;--st:#c3e88d;--cm:#5c6380;
+    --mt:#ecc48d;--nb:#f78c6c;--cr:#ff5370;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;font-weight:400;line-height:1.75;padding:2.5rem 1.5rem 4rem}
+  .container{max-width:920px;margin:0 auto}
+  .hero{text-align:center;padding:2rem 0 2.5rem;border-bottom:1px solid var(--border);margin-bottom:3rem}
+  .hero h1{font-size:2rem;font-weight:700;margin-bottom:.3rem}
+  .hero h1 .g1{color:var(--teal)} .hero h1 .g2{color:var(--purple)}
+  .hero p{color:var(--muted);font-size:1rem}
+  .scenario{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden}
+  .scenario::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+  .scenario.teal::before{background:var(--teal)}
+  .scenario.purple::before{background:var(--purple)}
+  .scenario.amber::before{background:var(--amber)}
+  .scenario.coral::before{background:var(--coral)}
+  .scenario.blue::before{background:var(--blue)}
+  .scenario.green::before{background:var(--green)}
+  .scenario.pink::before{background:var(--pink)}
+  .tag{display:inline-block;font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;padding:4px 12px;border-radius:6px;margin-bottom:.8rem}
+  .tag-teal{color:var(--teal);background:var(--teal-dim);border:1px solid var(--teal-border)}
+  .tag-purple{color:var(--purple);background:var(--purple-dim);border:1px solid var(--purple-border)}
+  .tag-amber{color:var(--amber);background:var(--amber-dim);border:1px solid var(--amber-border)}
+  .tag-coral{color:var(--coral);background:var(--coral-dim);border:1px solid var(--coral-border)}
+  .tag-blue{color:var(--blue);background:var(--blue-dim);border:1px solid var(--blue-border)}
+  .tag-green{color:var(--green);background:var(--green-dim);border:1px solid var(--green-border)}
+  .tag-pink{color:var(--pink);background:var(--pink-dim);border:1px solid var(--pink-border)}
+  .scenario h2{font-size:1.3rem;font-weight:600;margin-bottom:.3rem}
+  .scenario .sub{color:var(--muted);font-size:.88rem;margin-bottom:1.2rem}
+  .scenario h3{font-size:1rem;font-weight:600;margin:1.5rem 0 .5rem}
+  .scenario p,.scenario li{color:var(--muted);font-size:.88rem;margin-bottom:.5rem}
+  .scenario strong{color:var(--text);font-weight:600}
+  .code-block{background:var(--surface2);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:.8rem 0 1.2rem}
+  .code-head{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:var(--surface3);border-bottom:1px solid var(--border)}
+  .code-fname{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted)}
+  .code-badge{font-size:.58rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;padding:2px 9px;border-radius:6px}
+  .cb-mvc{color:var(--cr);background:rgba(255,83,112,0.1)}
+  .cb-api{color:var(--st);background:rgba(195,232,141,0.1)}
+  .cb-feature{color:var(--mt);background:rgba(236,196,141,0.1)}
+  .cb-compare{color:var(--tp);background:rgba(130,170,255,0.1)}
+  .cb-full{color:var(--teal);background:var(--teal-dim)}
+  .code-body{padding:1rem 1.2rem;overflow-x:auto}
+  .code-body pre{font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.85;color:var(--text);white-space:pre}
+  .kw{color:var(--kw)} .tp{color:var(--tp)} .st{color:var(--st)}
+  .cm{color:var(--cm)} .mt{color:var(--mt)} .nb{color:var(--nb)} .cr{color:var(--cr)}
+  .callout{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0;font-size:.85rem;color:var(--muted)}
+  .callout.teal{border-left:3px solid var(--teal)} .callout.teal strong{color:var(--teal)}
+  .callout.purple{border-left:3px solid var(--purple)} .callout.purple strong{color:var(--purple)}
+  .callout.amber{border-left:3px solid var(--amber)} .callout.amber strong{color:var(--amber)}
+  .callout.coral{border-left:3px solid var(--coral)} .callout.coral strong{color:var(--coral)}
+  .callout.blue{border-left:3px solid var(--blue)} .callout.blue strong{color:var(--blue)}
+  .callout.green{border-left:3px solid var(--green)} .callout.green strong{color:var(--green)}
+  .callout.pink{border-left:3px solid var(--pink)} .callout.pink strong{color:var(--pink)}
+  .divider{border:none;border-top:1px solid var(--border);margin:2.5rem 0}
+  .arrow-text{text-align:center;color:var(--border);font-size:1.2rem;margin:.5rem 0;letter-spacing:3px}
+  .term-box{display:inline-flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 14px;margin:.3rem 0;font-size:.85rem}
+  .term-box .label{font-weight:600;color:var(--text)}
+  .term-box .meaning{color:var(--muted)}
+  .level-header{text-align:center;margin:3.5rem 0 2rem}
+  .level-header h2{font-size:.95rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:3px}
+  .level-header .line{width:60px;height:2px;margin:8px auto 0;border-radius:2px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+  @media(max-width:650px){.grid2{grid-template-columns:1fr}}
+  .card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.1rem}
+  .card h4{font-size:.88rem;font-weight:600;margin-bottom:.4rem}
+  .card p{color:var(--muted);font-size:.82rem}
+  .card ul{padding-left:0;list-style:none}
+  .card li{color:var(--muted);font-size:.82rem;padding:3px 0;padding-left:16px;position:relative}
+  .card li::before{content:'→';position:absolute;left:0;color:var(--border)}
+  .highlight-green{display:block;background:rgba(74,222,128,0.05);margin:0 -1.2rem;padding:0 1.2rem;border-left:2px solid var(--green)}
+  .highlight-red{display:block;background:rgba(251,113,133,0.05);margin:0 -1.2rem;padding:0 1.2rem;border-left:2px solid var(--coral)}
+  table.compare{width:100%;border-collapse:collapse;font-size:.82rem;margin:1rem 0}
+  table.compare th{text-align:left;padding:10px 14px;font-weight:600;border-bottom:2px solid var(--border);color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:1px}
+  table.compare td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--muted)}
+  table.compare td:first-child{color:var(--text);font-weight:500}
+  .yes{color:var(--green);font-weight:600} .no{color:var(--coral);font-weight:600}
+  .toc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem 2rem;margin-bottom:3rem}
+  .toc h3{font-size:.95rem;font-weight:600;margin-bottom:.8rem;color:var(--teal)}
+  .toc ol{padding-left:1.2rem}
+  .toc li{color:var(--muted);font-size:.85rem;padding:3px 0}
+  .toc li strong{color:var(--text);font-weight:500}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="hero">
+  <h1><span class="g1">[ApiController]</span> <span class="g2">Attribute</span></h1>
+  <p>What it does, why you use it, and every feature it gives you — explained simply</p>
+</div>
+
+<div class="toc">
+  <h3>What's inside</h3>
+  <ol>
+    <li><strong>What is [ApiController]?</strong> — Definition and purpose</li>
+    <li><strong>MVC Controller vs API Controller</strong> — Side-by-side comparison</li>
+    <li><strong>6 features it gives you</strong> — Auto model validation, binding source inference, etc.</li>
+    <li><strong>Without vs With</strong> — Code comparison for each feature</li>
+    <li><strong>Complete working API</strong> — Full controller with all features demonstrated</li>
+  </ol>
+</div>
+
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 1: WHAT IS IT -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scenario teal">
+  <span class="tag tag-teal">What is it?</span>
+  <h2>[ApiController] tells ASP.NET Core: "This is a Web API, not MVC"</h2>
+  <p class="sub">It's an attribute you put on top of your controller class to enable API-specific behaviors.</p>
+
+  <div class="term-box">
+    <span class="label">Attribute</span>
+    <span class="meaning">= A tag/label you put on a class or method using [brackets] to add extra behavior</span>
+  </div>
+  <br>
+  <div class="term-box">
+    <span class="label">[ApiController]</span>
+    <span class="meaning">= "This controller returns DATA (JSON/XML), not HTML views"</span>
+  </div>
+  <br>
+  <div class="term-box">
+    <span class="label">MVC Controller</span>
+    <span class="meaning">= Returns HTML pages (Views) — for websites users see in a browser</span>
+  </div>
+  <br>
+  <div class="term-box">
+    <span class="label">API Controller</span>
+    <span class="meaning">= Returns DATA (JSON) — for frontend apps (React, Angular) or mobile apps to consume</span>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">BasicUsage.cs</span>
+      <span class="code-badge cb-api">Syntax</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// Without [ApiController] → acts like MVC controller</span>
+<span class="kw">public class</span> <span class="tp">ProductController</span> : <span class="tp">ControllerBase</span>
+{
+    <span class="cm">// You must manually handle everything</span>
+}
+
+
+<span class="cm">// With [ApiController] → acts like Web API controller</span>
+<span class="highlight-green">[<span class="tp">ApiController</span>]</span>
+[<span class="tp">Route</span>(<span class="st">"api/[controller]"</span>)]
+<span class="kw">public class</span> <span class="tp">ProductController</span> : <span class="tp">ControllerBase</span>
+{
+    <span class="cm">// Gets 6 automatic features for FREE!</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="callout teal">
+    <strong>Real-life analogy:</strong> Think of a restaurant. An MVC Controller is like a dine-in restaurant — it serves the food on plates with decoration (HTML views). An API Controller is like a takeaway counter — it just packs the raw food in a box (JSON data) for you to consume however you want.
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 2: MVC vs API -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>MVC Controller vs API Controller</h2>
+  <div class="line" style="background:var(--purple)"></div>
+</div>
+
+<div class="scenario purple">
+  <span class="tag tag-purple">Side-by-side comparison</span>
+  <h2>What changes when you add [ApiController]?</h2>
+
+  <div class="grid2">
+    <div class="card" style="border-left:3px solid var(--coral);">
+      <h4 style="color:var(--coral);">MVC Controller (without [ApiController])</h4>
+      <ul>
+        <li>Returns HTML Views</li>
+        <li>Inherits from <code>Controller</code></li>
+        <li>Uses <code>return View()</code></li>
+        <li>No auto model validation</li>
+        <li>Must manually check ModelState</li>
+        <li>Must specify [FromBody], [FromQuery]</li>
+        <li>Used for websites (browser)</li>
+      </ul>
+    </div>
+    <div class="card" style="border-left:3px solid var(--green);">
+      <h4 style="color:var(--green);">API Controller (with [ApiController])</h4>
+      <ul>
+        <li>Returns JSON/XML data</li>
+        <li>Inherits from <code>ControllerBase</code></li>
+        <li>Uses <code>return Ok()</code>, <code>return NotFound()</code></li>
+        <li>Auto model validation (400 response)</li>
+        <li>ModelState checked automatically</li>
+        <li>[FromBody], [FromQuery] auto-inferred</li>
+        <li>Used for APIs (React, Angular, mobile)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">MvcController.cs</span>
+      <span class="code-badge cb-mvc">MVC</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// MVC Controller — returns HTML views</span>
+<span class="kw">public class</span> <span class="tp">ProductController</span> : <span class="tp">Controller</span>   <span class="cm">// ← inherits Controller</span>
+{
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">Index</span>()
+    {
+        <span class="kw">var</span> products = _service.<span class="mt">GetAll</span>();
+        <span class="kw">return</span> <span class="mt">View</span>(products);   <span class="cm">// ← returns HTML page</span>
+    }
+
+    [<span class="tp">HttpPost</span>]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">Create</span>(<span class="tp">Product</span> product)
+    {
+        <span class="cm">// Must manually check validation!</span>
+        <span class="kw">if</span> (!ModelState.IsValid)
+            <span class="kw">return</span> <span class="mt">View</span>(product);   <span class="cm">// ← show form again with errors</span>
+
+        _service.<span class="mt">Add</span>(product);
+        <span class="kw">return</span> <span class="mt">RedirectToAction</span>(<span class="st">"Index"</span>);
+    }
+}</pre>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">ApiController.cs</span>
+      <span class="code-badge cb-api">Web API</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// API Controller — returns JSON data</span>
+<span class="highlight-green">[<span class="tp">ApiController</span>]</span>
+[<span class="tp">Route</span>(<span class="st">"api/[controller]"</span>)]
+<span class="kw">public class</span> <span class="tp">ProductController</span> : <span class="tp">ControllerBase</span>   <span class="cm">// ← inherits ControllerBase</span>
+{
+    [<span class="tp">HttpGet</span>]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">GetAll</span>()
+    {
+        <span class="kw">var</span> products = _service.<span class="mt">GetAll</span>();
+        <span class="kw">return</span> <span class="mt">Ok</span>(products);     <span class="cm">// ← returns JSON: [{...}, {...}]</span>
+    }
+
+    [<span class="tp">HttpPost</span>]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">Create</span>(<span class="tp">Product</span> product)
+    {
+        <span class="cm">// NO need to check ModelState!</span>
+        <span class="cm">// [ApiController] does it AUTOMATICALLY</span>
+        <span class="cm">// If invalid → returns 400 Bad Request with error details</span>
+
+        _service.<span class="mt">Add</span>(product);
+        <span class="kw">return</span> <span class="mt">CreatedAtAction</span>(<span class="kw">nameof</span>(GetById), <span class="kw">new</span> { id = product.Id }, product);
+    }
+}</pre>
+    </div>
+  </div>
+
+  <div class="callout purple">
+    <strong>Key differences:</strong><br>
+    <code>Controller</code> = has View support (MVC). <code>ControllerBase</code> = no View support (API only, lighter).<br>
+    MVC returns <code>View()</code> → HTML. API returns <code>Ok()</code>, <code>NotFound()</code>, <code>BadRequest()</code> → JSON.
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 3: 6 FEATURES -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>6 features [ApiController] gives you for free</h2>
+  <div class="line" style="background:var(--amber)"></div>
+</div>
+
+<!-- FEATURE 1: Auto model validation -->
+<div class="scenario coral">
+  <span class="tag tag-coral">Feature 1 — the biggest one</span>
+  <h2>Automatic model validation (no more ModelState.IsValid!)</h2>
+  <p class="sub">Without [ApiController], you must manually check if the request data is valid. With it, ASP.NET checks automatically and returns 400 Bad Request.</p>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">Model with validation rules</span>
+      <span class="code-badge cb-feature">Model</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">public class</span> <span class="tp">CreateProductRequest</span>
+{
+    [<span class="tp">Required</span>(ErrorMessage = <span class="st">"Name is required"</span>)]
+    <span class="kw">public</span> <span class="tp">string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    [<span class="tp">Range</span>(<span class="nb">1</span>, <span class="nb">999999</span>, ErrorMessage = <span class="st">"Price must be between 1 and 999999"</span>)]
+    <span class="kw">public</span> <span class="tp">decimal</span> Price { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    [<span class="tp">Required</span>]
+    <span class="kw">public</span> <span class="tp">string</span> Category { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</pre>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">WITHOUT [ApiController] — manual check</span>
+      <span class="code-badge cb-mvc">Manual</span>
+    </div>
+    <div class="code-body">
+<pre>[<span class="tp">HttpPost</span>]
+<span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">Create</span>(<span class="tp">CreateProductRequest</span> request)
+{
+<span class="highlight-red">    <span class="cm">// YOU must check this manually every single time!</span></span>
+<span class="highlight-red">    <span class="kw">if</span> (!ModelState.IsValid)</span>
+<span class="highlight-red">    {</span>
+<span class="highlight-red">        <span class="kw">return</span> <span class="mt">BadRequest</span>(ModelState);</span>
+<span class="highlight-red">    }</span>
+
+    <span class="cm">// If you forget this check, invalid data goes through!</span>
+    _service.<span class="mt">Add</span>(request);
+    <span class="kw">return</span> <span class="mt">Ok</span>();
+}</pre>
+    </div>
+  </div>
+
+  <div class="arrow-text">▼ ▼ ▼ with [ApiController] ▼ ▼ ▼</div>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">WITH [ApiController] — automatic!</span>
+      <span class="code-badge cb-api">Automatic</span>
+    </div>
+    <div class="code-body">
+<pre>[<span class="tp">HttpPost</span>]
+<span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">Create</span>(<span class="tp">CreateProductRequest</span> request)
+{
+<span class="highlight-green">    <span class="cm">// NO ModelState check needed!</span></span>
+<span class="highlight-green">    <span class="cm">// If Name is missing or Price is 0, ASP.NET automatically</span></span>
+<span class="highlight-green">    <span class="cm">// returns 400 Bad Request BEFORE your code even runs.</span></span>
+
+    _service.<span class="mt">Add</span>(request);
+    <span class="kw">return</span> <span class="mt">Ok</span>();
+}
+
+<span class="cm">// If someone sends: { "Price": 0 } (missing Name)</span>
+<span class="cm">// ASP.NET auto-returns:</span>
+<span class="cm">// {</span>
+<span class="cm">//   "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",</span>
+<span class="cm">//   "title": "One or more validation errors occurred.",</span>
+<span class="cm">//   "status": 400,</span>
+<span class="cm">//   "errors": {</span>
+<span class="cm">//     "Name": ["Name is required"],</span>
+<span class="cm">//     "Price": ["Price must be between 1 and 999999"]</span>
+<span class="cm">//   }</span>
+<span class="cm">// }</span></pre>
+    </div>
+  </div>
+
+  <div class="callout coral">
+    <strong>This is the #1 reason to use [ApiController].</strong> Without it, if you forget the <code>ModelState.IsValid</code> check in even ONE action method, invalid data gets through. With [ApiController], it's impossible to forget — the framework handles it before your code runs.
+  </div>
+</div>
+
+<!-- FEATURE 2: Binding source inference -->
+<div class="scenario amber">
+  <span class="tag tag-amber">Feature 2</span>
+  <h2>Automatic binding source inference ([FromBody], [FromQuery], [FromRoute] auto-detected)</h2>
+  <p class="sub">Without [ApiController], you must tell ASP.NET WHERE the data comes from. With it, ASP.NET guesses correctly.</p>
+
+  <div class="term-box">
+    <span class="label">Binding source</span>
+    <span class="meaning">= Where the data comes from — URL route, query string, request body, or form</span>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">WITHOUT [ApiController]</span>
+      <span class="code-badge cb-mvc">Manual</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// Without [ApiController] — must specify EVERYTHING manually</span>
+[<span class="tp">HttpPut</span>(<span class="st">"{id}"</span>)]
+<span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">Update</span>(
+<span class="highlight-red">    [<span class="tp">FromRoute</span>] <span class="tp">int</span> id,                        <span class="cm">// Must specify [FromRoute]</span></span>
+<span class="highlight-red">    [<span class="tp">FromBody</span>] <span class="tp">UpdateProductRequest</span> request,    <span class="cm">// Must specify [FromBody]</span></span>
+<span class="highlight-red">    [<span class="tp">FromQuery</span>] <span class="tp">bool</span> notify                     <span class="cm">// Must specify [FromQuery]</span></span>
+)
+{
+    <span class="cm">// If you forget [FromBody], request will be null!</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">WITH [ApiController]</span>
+      <span class="code-badge cb-api">Automatic</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// With [ApiController] — ASP.NET figures it out automatically!</span>
+[<span class="tp">HttpPut</span>(<span class="st">"{id}"</span>)]
+<span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">Update</span>(
+<span class="highlight-green">    <span class="tp">int</span> id,                            <span class="cm">// Auto: [FromRoute] (matches {id} in URL)</span></span>
+<span class="highlight-green">    <span class="tp">UpdateProductRequest</span> request,      <span class="cm">// Auto: [FromBody] (complex type = body)</span></span>
+<span class="highlight-green">    <span class="tp">bool</span> notify                        <span class="cm">// Auto: [FromQuery] (simple type = query)</span></span>
+)
+{
+    <span class="cm">// Everything works without any attributes!</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="callout amber">
+    <strong>The auto-inference rules:</strong><br><br>
+    <strong style="color:var(--text);">Complex type</strong> (class, record) → assumed <code>[FromBody]</code> (comes from JSON in request body)<br>
+    <strong style="color:var(--text);">Simple type</strong> (int, string, bool) matching route parameter → assumed <code>[FromRoute]</code><br>
+    <strong style="color:var(--text);">Simple type</strong> not in route → assumed <code>[FromQuery]</code> (comes from ?key=value in URL)<br>
+    <strong style="color:var(--text);">IFormFile</strong> → assumed <code>[FromForm]</code> (file upload)
+  </div>
+</div>
+
+<!-- FEATURE 3: Attribute routing required -->
+<div class="scenario purple">
+  <span class="tag tag-purple">Feature 3</span>
+  <h2>Attribute routing becomes REQUIRED</h2>
+  <p class="sub">With [ApiController], you MUST define routes using [Route] attribute. Convention-based routing doesn't work.</p>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">RoutingRequirement.cs</span>
+      <span class="code-badge cb-feature">Routing</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// ✗ This will NOT work with [ApiController]</span>
+<span class="cm">// Convention-based routing (defined in Program.cs) is ignored</span>
+<span class="highlight-red">[<span class="tp">ApiController</span>]</span>
+<span class="highlight-red"><span class="kw">public class</span> <span class="tp">ProductController</span> : <span class="tp">ControllerBase</span>   <span class="cm">// ✗ No [Route]!</span></span>
+<span class="highlight-red">{</span>
+<span class="highlight-red">    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">GetAll</span>() => <span class="mt">Ok</span>();</span>
+<span class="highlight-red">}</span>
+
+
+<span class="cm">// ✓ This works — route defined with [Route] attribute</span>
+<span class="highlight-green">[<span class="tp">ApiController</span>]</span>
+<span class="highlight-green">[<span class="tp">Route</span>(<span class="st">"api/[controller]"</span>)]   <span class="cm">// ✓ Route is required!</span></span>
+<span class="highlight-green"><span class="kw">public class</span> <span class="tp">ProductController</span> : <span class="tp">ControllerBase</span></span>
+<span class="highlight-green">{</span>
+<span class="highlight-green">    [<span class="tp">HttpGet</span>]                    <span class="cm">// GET /api/product</span></span>
+<span class="highlight-green">    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">GetAll</span>() => <span class="mt">Ok</span>();</span>
+<span class="highlight-green"></span>
+<span class="highlight-green">    [<span class="tp">HttpGet</span>(<span class="st">"{id}"</span>)]            <span class="cm">// GET /api/product/5</span></span>
+<span class="highlight-green">    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">GetById</span>(<span class="tp">int</span> id) => <span class="mt">Ok</span>();</span>
+<span class="highlight-green">}</span></pre>
+    </div>
+  </div>
+
+  <div class="term-box">
+    <span class="label">[Route("api/[controller]")]</span>
+    <span class="meaning">= URL will be /api/Product (controller name without "Controller" suffix)</span>
+  </div>
+</div>
+
+<!-- FEATURE 4: Problem details for errors -->
+<div class="scenario blue">
+  <span class="tag tag-blue">Feature 4</span>
+  <h2>Problem details for error responses (standard error format)</h2>
+  <p class="sub">When you return BadRequest(), NotFound(), etc., [ApiController] returns a standardized error format called "Problem Details" (RFC 7807).</p>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">ProblemDetails.cs</span>
+      <span class="code-badge cb-feature">Error format</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// When you write:</span>
+[<span class="tp">HttpGet</span>(<span class="st">"{id}"</span>)]
+<span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">GetById</span>(<span class="tp">int</span> id)
+{
+    <span class="kw">var</span> product = _service.<span class="mt">GetById</span>(id);
+    <span class="kw">if</span> (product == <span class="kw">null</span>)
+        <span class="kw">return</span> <span class="mt">NotFound</span>();   <span class="cm">// ← returns Problem Details format</span>
+
+    <span class="kw">return</span> <span class="mt">Ok</span>(product);
+}
+
+
+<span class="cm">// WITHOUT [ApiController] — NotFound() returns empty body</span>
+<span class="cm">// Status: 404</span>
+<span class="cm">// Body: (nothing)</span>
+
+
+<span class="cm">// WITH [ApiController] — NotFound() returns Problem Details</span>
+<span class="cm">// Status: 404</span>
+<span class="cm">// Body:</span>
+<span class="cm">// {</span>
+<span class="cm">//   "type": "https://tools.ietf.org/html/rfc7807",</span>
+<span class="cm">//   "title": "Not Found",</span>
+<span class="cm">//   "status": 404,</span>
+<span class="cm">//   "traceId": "0HN4..."</span>
+<span class="cm">// }</span></pre>
+    </div>
+  </div>
+
+  <div class="term-box">
+    <span class="label">Problem Details</span>
+    <span class="meaning">= A standard JSON format for error responses (RFC 7807) — includes type, title, status, detail</span>
+  </div>
+</div>
+
+<!-- FEATURE 5: Multipart/form-data inference -->
+<div class="scenario green">
+  <span class="tag tag-green">Feature 5</span>
+  <h2>Automatic [FromForm] for file uploads</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">FileUpload.cs</span>
+      <span class="code-badge cb-feature">File upload</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// [ApiController] auto-detects IFormFile → assumes [FromForm]</span>
+
+[<span class="tp">HttpPost</span>(<span class="st">"upload"</span>)]
+<span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">Upload</span>(
+    <span class="tp">IFormFile</span> file,        <span class="cm">// Auto: [FromForm] — no attribute needed!</span>
+    <span class="tp">string</span> description     <span class="cm">// Auto: [FromQuery]</span>
+)
+{
+    <span class="kw">return</span> <span class="mt">Ok</span>(<span class="st">$"Received: {file.FileName}, Size: {file.Length}"</span>);
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURE 6: Required route parameter check -->
+<div class="scenario pink">
+  <span class="tag tag-pink">Feature 6</span>
+  <h2>Route parameter presence check</h2>
+  <p class="sub">If your route has {id} but the request doesn't include it, [ApiController] auto-returns 400 instead of letting it through as null.</p>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">RouteParamCheck.cs</span>
+      <span class="code-badge cb-feature">Auto check</span>
+    </div>
+    <div class="code-body">
+<pre>[<span class="tp">HttpGet</span>(<span class="st">"{id}"</span>)]
+<span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">GetById</span>(<span class="tp">int</span> id)
+{
+    <span class="cm">// If someone calls GET /api/product/ (no id)</span>
+    <span class="cm">// WITHOUT [ApiController] → id = 0 (default int), proceeds silently</span>
+    <span class="cm">// WITH [ApiController]    → 400 Bad Request automatically</span>
+
+    <span class="kw">return</span> <span class="mt">Ok</span>(_service.<span class="mt">GetById</span>(id));
+}</pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 4: COMPLETE COMPARISON TABLE -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scenario amber">
+  <span class="tag tag-amber">Summary table</span>
+  <h2>Everything at a glance</h2>
+
+  <table class="compare">
+    <thead>
+      <tr><th>Feature</th><th>Without [ApiController]</th><th>With [ApiController]</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Model validation</td>
+        <td class="no">Manual — must check ModelState.IsValid</td>
+        <td class="yes">Automatic — 400 returned before your code runs</td>
+      </tr>
+      <tr>
+        <td>[FromBody] / [FromQuery]</td>
+        <td class="no">Must specify manually on each parameter</td>
+        <td class="yes">Auto-inferred from parameter type</td>
+      </tr>
+      <tr>
+        <td>Routing</td>
+        <td>Convention or attribute routing</td>
+        <td>Attribute routing REQUIRED ([Route])</td>
+      </tr>
+      <tr>
+        <td>Error response format</td>
+        <td class="no">Empty body or custom format</td>
+        <td class="yes">Standard Problem Details (RFC 7807)</td>
+      </tr>
+      <tr>
+        <td>File upload binding</td>
+        <td class="no">Must specify [FromForm]</td>
+        <td class="yes">Auto-detected for IFormFile</td>
+      </tr>
+      <tr>
+        <td>Missing route params</td>
+        <td class="no">Silently uses default values</td>
+        <td class="yes">Returns 400 Bad Request</td>
+      </tr>
+      <tr>
+        <td>Returns</td>
+        <td>HTML Views (View())</td>
+        <td>JSON data (Ok(), NotFound())</td>
+      </tr>
+      <tr>
+        <td>Base class</td>
+        <td>Controller</td>
+        <td>ControllerBase</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 5: COMPLETE WORKING CONTROLLER -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Complete working API controller</h2>
+  <div class="line" style="background:var(--green)"></div>
+</div>
+
+<div class="scenario green">
+  <span class="tag tag-green">Full working code</span>
+  <h2>Product API — every feature demonstrated</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">Models/Product.cs</span>
+      <span class="code-badge cb-full">Model</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">using</span> System.ComponentModel.DataAnnotations;
+
+<span class="kw">public class</span> <span class="tp">CreateProductRequest</span>
+{
+    [<span class="tp">Required</span>(ErrorMessage = <span class="st">"Product name is required"</span>)]
+    [<span class="tp">StringLength</span>(<span class="nb">100</span>, MinimumLength = <span class="nb">2</span>)]
+    <span class="kw">public</span> <span class="tp">string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    [<span class="tp">Required</span>]
+    [<span class="tp">Range</span>(<span class="nb">1</span>, <span class="nb">999999</span>, ErrorMessage = <span class="st">"Price must be 1–999999"</span>)]
+    <span class="kw">public</span> <span class="tp">decimal</span> Price { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    [<span class="tp">Required</span>]
+    <span class="kw">public</span> <span class="tp">string</span> Category { <span class="kw">get</span>; <span class="kw">set</span>; }
+}
+
+<span class="kw">public class</span> <span class="tp">Product</span>
+{
+    <span class="kw">public</span> <span class="tp">int</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">decimal</span> Price { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">string</span> Category { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</pre>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">Controllers/ProductController.cs — Complete API</span>
+      <span class="code-badge cb-full">Full controller</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">using</span> Microsoft.AspNetCore.Mvc;
+
+<span class="highlight-green">[<span class="tp">ApiController</span>]                        <span class="cm">// ← Feature: Enables all 6 behaviors</span></span>
+[<span class="tp">Route</span>(<span class="st">"api/[controller]"</span>)]             <span class="cm">// ← Feature 3: Attribute routing required</span>
+<span class="kw">public class</span> <span class="tp">ProductController</span> : <span class="tp">ControllerBase</span>
+{
+    <span class="kw">private static</span> <span class="tp">List</span>&lt;<span class="tp">Product</span>&gt; _products = <span class="kw">new</span>()
+    {
+        <span class="kw">new</span> <span class="tp">Product</span> { Id = <span class="nb">1</span>, Name = <span class="st">"iPhone"</span>,  Price = <span class="nb">79999</span>, Category = <span class="st">"Electronics"</span> },
+        <span class="kw">new</span> <span class="tp">Product</span> { Id = <span class="nb">2</span>, Name = <span class="st">"T-Shirt"</span>, Price = <span class="nb">999</span>,   Category = <span class="st">"Clothing"</span> },
+    };
+    <span class="kw">private static</span> <span class="tp">int</span> _nextId = <span class="nb">3</span>;
+
+
+    <span class="cm">// ═══ GET ALL ═══</span>
+    <span class="cm">// GET /api/product</span>
+    [<span class="tp">HttpGet</span>]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">GetAll</span>()
+    {
+        <span class="kw">return</span> <span class="mt">Ok</span>(_products);
+        <span class="cm">// Returns: 200 OK + JSON array</span>
+    }
+
+
+    <span class="cm">// ═══ GET BY ID ═══</span>
+    <span class="cm">// GET /api/product/1</span>
+    [<span class="tp">HttpGet</span>(<span class="st">"{id}"</span>)]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">GetById</span>(
+        <span class="tp">int</span> id     <span class="cm">// Feature 2: auto [FromRoute] (matches {id})</span>
+    )              <span class="cm">// Feature 6: if id missing → auto 400</span>
+    {
+        <span class="kw">var</span> product = _products.<span class="mt">FirstOrDefault</span>(p => p.Id == id);
+        <span class="kw">if</span> (product == <span class="kw">null</span>)
+            <span class="kw">return</span> <span class="mt">NotFound</span>();   <span class="cm">// Feature 4: returns Problem Details JSON</span>
+
+        <span class="kw">return</span> <span class="mt">Ok</span>(product);
+    }
+
+
+    <span class="cm">// ═══ SEARCH ═══</span>
+    <span class="cm">// GET /api/product/search?category=Electronics&amp;minPrice=1000</span>
+    [<span class="tp">HttpGet</span>(<span class="st">"search"</span>)]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">Search</span>(
+        <span class="tp">string</span>? category,    <span class="cm">// Feature 2: auto [FromQuery]</span>
+        <span class="tp">decimal</span>? minPrice    <span class="cm">// Feature 2: auto [FromQuery]</span>
+    )
+    {
+        <span class="kw">var</span> results = _products.<span class="mt">AsQueryable</span>();
+
+        <span class="kw">if</span> (!<span class="tp">string</span>.<span class="mt">IsNullOrEmpty</span>(category))
+            results = results.<span class="mt">Where</span>(p => p.Category == category);
+
+        <span class="kw">if</span> (minPrice.HasValue)
+            results = results.<span class="mt">Where</span>(p => p.Price >= minPrice.Value);
+
+        <span class="kw">return</span> <span class="mt">Ok</span>(results.<span class="mt">ToList</span>());
+    }
+
+
+    <span class="cm">// ═══ CREATE ═══</span>
+    <span class="cm">// POST /api/product</span>
+    <span class="cm">// Body: { "name": "Laptop", "price": 59999, "category": "Electronics" }</span>
+    [<span class="tp">HttpPost</span>]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">Create</span>(
+        <span class="tp">CreateProductRequest</span> request   <span class="cm">// Feature 2: auto [FromBody]</span>
+    )                                   <span class="cm">// Feature 1: auto validation!</span>
+    {
+        <span class="cm">// NO ModelState.IsValid check needed!</span>
+        <span class="cm">// If Name is missing → 400 returned BEFORE this code runs</span>
+
+        <span class="kw">var</span> product = <span class="kw">new</span> <span class="tp">Product</span>
+        {
+            Id = _nextId++,
+            Name = request.Name,
+            Price = request.Price,
+            Category = request.Category
+        };
+
+        _products.<span class="mt">Add</span>(product);
+
+        <span class="cm">// 201 Created + Location header + the created product</span>
+        <span class="kw">return</span> <span class="mt">CreatedAtAction</span>(
+            <span class="kw">nameof</span>(GetById),
+            <span class="kw">new</span> { id = product.Id },
+            product
+        );
+    }
+
+
+    <span class="cm">// ═══ UPDATE ═══</span>
+    <span class="cm">// PUT /api/product/1</span>
+    [<span class="tp">HttpPut</span>(<span class="st">"{id}"</span>)]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">Update</span>(
+        <span class="tp">int</span> id,                          <span class="cm">// auto [FromRoute]</span>
+        <span class="tp">CreateProductRequest</span> request     <span class="cm">// auto [FromBody] + auto validation</span>
+    )
+    {
+        <span class="kw">var</span> product = _products.<span class="mt">FirstOrDefault</span>(p => p.Id == id);
+        <span class="kw">if</span> (product == <span class="kw">null</span>)
+            <span class="kw">return</span> <span class="mt">NotFound</span>();
+
+        product.Name = request.Name;
+        product.Price = request.Price;
+        product.Category = request.Category;
+
+        <span class="kw">return</span> <span class="mt">Ok</span>(product);
+    }
+
+
+    <span class="cm">// ═══ DELETE ═══</span>
+    <span class="cm">// DELETE /api/product/1</span>
+    [<span class="tp">HttpDelete</span>(<span class="st">"{id}"</span>)]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">Delete</span>(<span class="tp">int</span> id)
+    {
+        <span class="kw">var</span> product = _products.<span class="mt">FirstOrDefault</span>(p => p.Id == id);
+        <span class="kw">if</span> (product == <span class="kw">null</span>)
+            <span class="kw">return</span> <span class="mt">NotFound</span>();
+
+        _products.<span class="mt">Remove</span>(product);
+        <span class="kw">return</span> <span class="mt">NoContent</span>();   <span class="cm">// 204 — deleted successfully, no content to return</span>
+    }
+}</pre>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <strong>Notice how clean this controller is!</strong> No <code>ModelState.IsValid</code> checks, no <code>[FromBody]</code>/<code>[FromQuery]</code> attributes, standardized error responses — all because of <code>[ApiController]</code>. Every feature is working behind the scenes automatically.
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- HTTP STATUS CODES REFERENCE -->
+<div class="scenario blue">
+  <span class="tag tag-blue">Bonus — HTTP status codes reference</span>
+  <h2>Common return methods in API controllers</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">StatusCodesReference.cs</span>
+      <span class="code-badge cb-compare">Reference</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// ═══ SUCCESS responses ═══</span>
+<span class="kw">return</span> <span class="mt">Ok</span>(data);              <span class="cm">// 200 — Success, here's the data</span>
+<span class="kw">return</span> <span class="mt">Created</span>(uri, data);    <span class="cm">// 201 — Created successfully</span>
+<span class="kw">return</span> <span class="mt">CreatedAtAction</span>(...);  <span class="cm">// 201 — Created, with location URL</span>
+<span class="kw">return</span> <span class="mt">NoContent</span>();           <span class="cm">// 204 — Success, nothing to return (delete)</span>
+<span class="kw">return</span> <span class="mt">Accepted</span>();            <span class="cm">// 202 — Accepted, processing later</span>
+
+<span class="cm">// ═══ CLIENT ERROR responses ═══</span>
+<span class="kw">return</span> <span class="mt">BadRequest</span>();          <span class="cm">// 400 — Invalid input (auto with [ApiController])</span>
+<span class="kw">return</span> <span class="mt">BadRequest</span>(<span class="st">"msg"</span>);    <span class="cm">// 400 — Invalid input with message</span>
+<span class="kw">return</span> <span class="mt">Unauthorized</span>();        <span class="cm">// 401 — Not logged in</span>
+<span class="kw">return</span> <span class="mt">Forbid</span>();              <span class="cm">// 403 — Logged in but no permission</span>
+<span class="kw">return</span> <span class="mt">NotFound</span>();            <span class="cm">// 404 — Resource doesn't exist</span>
+<span class="kw">return</span> <span class="mt">Conflict</span>();             <span class="cm">// 409 — Duplicate / conflict</span>
+
+<span class="cm">// ═══ SERVER ERROR ═══</span>
+<span class="kw">return</span> <span class="mt">StatusCode</span>(<span class="nb">500</span>);       <span class="cm">// 500 — Server error</span></pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- FINAL SUMMARY -->
+<div class="scenario teal">
+  <span class="tag tag-teal">One-line summary</span>
+  <h2>[ApiController] = "I'm a Web API, give me all the API goodies automatically"</h2>
+
+  <div class="callout teal">
+    <strong>Just remember:</strong><br><br>
+    <strong style="color:var(--text);">Without [ApiController]</strong> → Controller is MVC (returns HTML views, you handle everything manually)<br><br>
+    <strong style="color:var(--text);">With [ApiController]</strong> → Controller is Web API (returns JSON, gets auto validation, auto binding, auto error format, auto route checking — all for FREE with one attribute)
+  </div>
+</div>
+
+</div>
+</body>
+</html>

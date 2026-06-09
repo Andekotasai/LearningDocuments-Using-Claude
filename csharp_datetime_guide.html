@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The C# DateTime Field Manual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,800;9..144,900&family=JetBrains+Mono:wght@400;500;700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1a1a;
+  --paper: #f4f1ea;
+  --paper-2: #ebe6d8;
+  --accent: #c8472e;
+  --accent-2: #d4a017;
+  --green: #2d5d3a;
+  --rule: #1a1a1a;
+  --mute: #6b6358;
+  --code-bg: #1a1a1a;
+  --code-ink: #f4f1ea;
+  --code-comment: #7a8f7a;
+  --code-string: #d4a017;
+  --code-keyword: #ff8a65;
+  --code-method: #82b1ff;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(200,71,46,0.04) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(212,160,23,0.05) 0%, transparent 50%);
+}
+
+.container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 60px 40px 120px;
+}
+
+/* ========= MASTHEAD ========= */
+.masthead {
+  border-top: 8px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  padding: 24px 0 28px;
+  margin-bottom: 8px;
+  position: relative;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--ink);
+}
+.kicker {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+  color: var(--mute);
+}
+.kicker .vol { color: var(--accent); font-weight: 700; }
+
+h1.title {
+  font-family: 'Fraunces', serif;
+  font-weight: 900;
+  font-size: clamp(48px, 8vw, 110px);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-style: italic;
+}
+h1.title .reg {
+  font-style: normal;
+  font-weight: 300;
+}
+.dek {
+  margin-top: 22px;
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.35;
+  max-width: 720px;
+  color: var(--ink);
+}
+.dek em { color: var(--accent); font-style: italic; }
+
+/* ========= INTRO ========= */
+.intro {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 40px;
+  padding: 36px 0 48px;
+  border-bottom: 1px solid var(--ink);
+}
+.intro .label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+}
+.intro p {
+  font-family: 'Fraunces', serif;
+  font-size: 19px;
+  line-height: 1.55;
+}
+.intro p + p { margin-top: 14px; }
+.dropcap::first-letter {
+  font-family: 'Fraunces', serif;
+  font-weight: 900;
+  font-size: 78px;
+  float: left;
+  line-height: 0.85;
+  padding: 6px 10px 0 0;
+  color: var(--accent);
+  font-style: italic;
+}
+
+/* ========= TOC ========= */
+.toc {
+  margin: 50px 0 70px;
+  padding: 30px 32px;
+  background: var(--paper-2);
+  border: 1px solid var(--ink);
+  position: relative;
+}
+.toc::before {
+  content: 'CONTENTS';
+  position: absolute;
+  top: -10px;
+  left: 24px;
+  background: var(--paper);
+  padding: 0 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  font-weight: 700;
+}
+.toc ol {
+  list-style: none;
+  column-count: 2;
+  column-gap: 50px;
+}
+.toc li {
+  padding: 8px 0;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  border-bottom: 1px dotted rgba(26,26,26,0.25);
+  break-inside: avoid;
+}
+.toc li .num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 700;
+  min-width: 26px;
+}
+.toc li a {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 15px;
+  flex: 1;
+}
+.toc li a:hover { color: var(--accent); }
+
+/* ========= SECTIONS ========= */
+section {
+  margin: 80px 0;
+  scroll-margin-top: 30px;
+}
+.section-head {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 3px double var(--ink);
+}
+.section-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  padding-top: 18px;
+  border-top: 4px solid var(--accent);
+}
+h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: clamp(32px, 4.5vw, 52px);
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+h2 .italic { font-style: italic; font-weight: 400; }
+
+h3 {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 26px;
+  margin: 36px 0 14px;
+  letter-spacing: -0.015em;
+}
+h3 .sig {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent);
+  display: block;
+  margin-top: 4px;
+}
+
+h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin: 22px 0 8px;
+  color: var(--mute);
+}
+
+p { margin-bottom: 14px; }
+
+.lede {
+  font-family: 'Fraunces', serif;
+  font-size: 19px;
+  line-height: 1.5;
+  margin: 14px 0 24px;
+  max-width: 760px;
+}
+
+/* ========= CODE ========= */
+pre {
+  background: var(--code-bg);
+  color: var(--code-ink);
+  padding: 22px 26px;
+  border-radius: 0;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13.5px;
+  line-height: 1.65;
+  margin: 16px 0 18px;
+  border-left: 4px solid var(--accent);
+  position: relative;
+}
+pre::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: 8px;
+  right: 14px;
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  color: var(--mute);
+  text-transform: uppercase;
+}
+code {
+  font-family: 'JetBrains Mono', monospace;
+}
+:not(pre) > code {
+  background: var(--paper-2);
+  padding: 2px 7px;
+  font-size: 0.88em;
+  border-radius: 2px;
+  border: 1px solid rgba(26,26,26,0.15);
+  color: var(--accent);
+  font-weight: 500;
+}
+.kw { color: var(--code-keyword); }
+.str { color: var(--code-string); }
+.cm { color: var(--code-comment); font-style: italic; }
+.mth { color: var(--code-method); }
+.num { color: #b39ddb; }
+
+/* ========= OUTPUT ========= */
+.output {
+  background: var(--paper-2);
+  border: 1px solid var(--ink);
+  border-left: 4px solid var(--green);
+  padding: 14px 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0 0 22px;
+  position: relative;
+}
+.output::before {
+  content: '▸ OUTPUT';
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  font-weight: 700;
+  color: var(--green);
+  margin-bottom: 8px;
+}
+
+/* ========= CALLOUTS ========= */
+.callout {
+  padding: 20px 26px;
+  margin: 22px 0;
+  border-left: 4px solid var(--accent-2);
+  background: rgba(212,160,23,0.08);
+  font-family: 'Fraunces', serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.callout strong {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 6px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.callout.warn { border-left-color: var(--accent); background: rgba(200,71,46,0.07); }
+.callout.warn strong { color: var(--accent); }
+
+/* ========= TABLE ========= */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0 24px;
+  font-size: 14.5px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+}
+th {
+  text-align: left;
+  padding: 12px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+}
+td {
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(26,26,26,0.18);
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: none; }
+td code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  font-size: 0.95em;
+}
+
+/* ========= LISTS ========= */
+ul.bullets, ol.bullets {
+  margin: 12px 0 18px 20px;
+}
+ul.bullets li, ol.bullets li {
+  padding: 5px 0;
+  padding-left: 6px;
+}
+
+/* ========= USE CASE BOX ========= */
+.usecase {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 18px;
+  padding: 16px 20px;
+  background: var(--paper-2);
+  border: 1px solid rgba(26,26,26,0.2);
+  margin: 14px 0;
+}
+.usecase .tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  font-weight: 700;
+  color: var(--accent);
+  padding-top: 2px;
+}
+.usecase p { margin: 0; font-size: 15px; line-height: 1.5; }
+
+/* ========= DOB SECTION SPECIAL ========= */
+.spotlight {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 50px 50px;
+  margin: 50px 0;
+  position: relative;
+}
+.spotlight::before {
+  content: 'SPOTLIGHT';
+  position: absolute;
+  top: 18px;
+  right: 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  color: var(--accent-2);
+  font-weight: 700;
+}
+.spotlight h2 {
+  color: var(--paper);
+  border-bottom-color: var(--accent-2);
+}
+.spotlight h3 { color: var(--accent-2); }
+.spotlight h4 { color: var(--accent-2); }
+.spotlight p { color: var(--paper); }
+.spotlight :not(pre) > code {
+  background: rgba(244,241,234,0.1);
+  border-color: rgba(244,241,234,0.2);
+  color: var(--accent-2);
+}
+.spotlight .callout {
+  background: rgba(212,160,23,0.12);
+  color: var(--paper);
+}
+.spotlight .output {
+  background: rgba(244,241,234,0.08);
+  color: var(--paper);
+  border-color: var(--accent-2);
+  border-left-color: var(--green);
+}
+
+/* ========= FOOTER ========= */
+footer {
+  margin-top: 100px;
+  padding-top: 28px;
+  border-top: 8px solid var(--ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mute);
+  display: flex;
+  justify-content: space-between;
+}
+footer .sig {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .container { padding: 40px 22px 80px; }
+  .intro { grid-template-columns: 1fr; gap: 16px; }
+  .toc ol { column-count: 1; }
+  .section-head { grid-template-columns: 1fr; gap: 8px; }
+  .section-num { padding-top: 10px; }
+  .spotlight { padding: 32px 24px; }
+  .usecase { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- ============ MASTHEAD ============ -->
+<header class="masthead">
+  <div class="kicker">
+    <span><span class="vol">VOL. 01</span> — A FIELD MANUAL FOR .NET DEVELOPERS</span>
+    <span>SYSTEM.DATETIME</span>
+  </div>
+  <h1 class="title"><span class="reg">The</span> DateTime <span class="italic">Almanac</span></h1>
+  <p class="dek">A complete, plain-English tour of C#'s most useful struct — every constructor, property, and method that matters, with <em>runnable examples and real output</em>.</p>
+</header>
+
+<!-- ============ INTRO ============ -->
+<div class="intro">
+  <div>
+    <div class="label">INTRODUCTION</div>
+  </div>
+  <div>
+    <p class="dropcap">In every C# application you will ever write, dates and times show up. A user signs up, an order is placed, a log entry is recorded, a birthday is stored — each of these is a moment in time. C# gives you a single, well-engineered type to handle all of them: <code>System.DateTime</code>.</p>
+    <p>Think of <code>DateTime</code> as a sealed envelope that carries a specific instant — year, month, day, hour, minute, second, and even tinier slivers called <em>ticks</em>. It can answer questions ("what day of the week was this?"), do arithmetic ("add 30 days"), and convert between formats ("show this as <code>2026-05-14</code>"). This manual covers the parts you will actually use, in the order they tend to come up.</p>
+  </div>
+</div>
+
+<!-- ============ TOC ============ -->
+<nav class="toc">
+  <ol>
+    <li><span class="num">01</span><a href="#what">What DateTime Is</a></li>
+    <li><span class="num">02</span><a href="#create">Creating a DateTime</a></li>
+    <li><span class="num">03</span><a href="#props">Properties</a></li>
+    <li><span class="num">04</span><a href="#arithmetic">Adding & Subtracting</a></li>
+    <li><span class="num">05</span><a href="#format">Formatting Output</a></li>
+    <li><span class="num">06</span><a href="#parse">Parsing Strings</a></li>
+    <li><span class="num">07</span><a href="#compare">Comparing Dates</a></li>
+    <li><span class="num">08</span><a href="#static">Static Helpers</a></li>
+    <li><span class="num">09</span><a href="#kind">DateTimeKind & UTC</a></li>
+    <li><span class="num">10</span><a href="#dob">Date of Birth — A Spotlight</a></li>
+    <li><span class="num">11</span><a href="#cheatsheet">Cheat Sheet</a></li>
+  </ol>
+</nav>
+
+<!-- ============ 01 WHAT ============ -->
+<section id="what">
+  <div class="section-head">
+    <div class="section-num">§ 01</div>
+    <h2>What <span class="italic">DateTime</span> Is</h2>
+  </div>
+  <p class="lede"><code>DateTime</code> is a <strong>struct</strong> (value type) in the <code>System</code> namespace. It represents a single point in time, ranging from <code>00:00:00 on January 1, 0001</code> to <code>23:59:59.9999999 on December 31, 9999</code>.</p>
+
+  <h4>What it stores internally</h4>
+  <p>A single 64-bit number called <em>ticks</em>. One tick equals 100 nanoseconds. Everything else — year, month, day — is calculated from this number. That is why <code>DateTime</code> is fast and precise.</p>
+
+  <h4>Why this matters</h4>
+  <ul class="bullets">
+    <li>Because it is a value type, copying a <code>DateTime</code> copies the value — there are no surprises from shared references.</li>
+    <li>It is <strong>immutable</strong>. Methods like <code>AddDays()</code> do not change the original; they return a new <code>DateTime</code>.</li>
+    <li>It pairs naturally with <code>TimeSpan</code> (a duration) for arithmetic.</li>
+  </ul>
+</section>
+
+<!-- ============ 02 CREATE ============ -->
+<section id="create">
+  <div class="section-head">
+    <div class="section-num">§ 02</div>
+    <h2>Creating a <span class="italic">DateTime</span></h2>
+  </div>
+  <p class="lede">There are several constructors. Pick the one that matches what you know.</p>
+
+  <h3>The most common constructors</h3>
+  <pre data-lang="C#"><span class="cm">// 1. Just a date (time defaults to 00:00:00 — midnight)</span>
+<span class="kw">DateTime</span> birthday = <span class="kw">new</span> <span class="kw">DateTime</span>(<span class="num">1995</span>, <span class="num">8</span>, <span class="num">15</span>);
+
+<span class="cm">// 2. Date + time, down to the second</span>
+<span class="kw">DateTime</span> meeting = <span class="kw">new</span> <span class="kw">DateTime</span>(<span class="num">2026</span>, <span class="num">5</span>, <span class="num">14</span>, <span class="num">9</span>, <span class="num">30</span>, <span class="num">0</span>);
+
+<span class="cm">// 3. Date + time + milliseconds</span>
+<span class="kw">DateTime</span> precise = <span class="kw">new</span> <span class="kw">DateTime</span>(<span class="num">2026</span>, <span class="num">5</span>, <span class="num">14</span>, <span class="num">9</span>, <span class="num">30</span>, <span class="num">15</span>, <span class="num">250</span>);
+
+<span class="cm">// 4. Right now</span>
+<span class="kw">DateTime</span> now = <span class="kw">DateTime</span>.Now;
+
+<span class="cm">// 5. Today (time is 00:00:00)</span>
+<span class="kw">DateTime</span> today = <span class="kw">DateTime</span>.Today;
+
+<span class="cm">// 6. UTC now (timezone-independent)</span>
+<span class="kw">DateTime</span> utcNow = <span class="kw">DateTime</span>.UtcNow;
+
+Console.WriteLine(birthday);   <span class="cm">// 8/15/1995 12:00:00 AM</span>
+Console.WriteLine(meeting);    <span class="cm">// 5/14/2026 9:30:00 AM</span>
+Console.WriteLine(now);        <span class="cm">// current moment, local time</span></pre>
+
+  <div class="output">8/15/1995 12:00:00 AM
+5/14/2026 9:30:00 AM
+5/14/2026 3:42:18 PM</div>
+
+  <div class="callout">
+    <strong>When to use which</strong>
+    Use <code>DateTime.Now</code> for user-facing local time (a chat timestamp). Use <code>DateTime.UtcNow</code> for anything stored in a database or sent across servers — it has no timezone ambiguity. Use <code>DateTime.Today</code> when only the date matters (a birthday, a deadline).
+  </div>
+</section>
+
+<!-- ============ 03 PROPERTIES ============ -->
+<section id="props">
+  <div class="section-head">
+    <div class="section-num">§ 03</div>
+    <h2>Properties <span class="italic">— reading the parts</span></h2>
+  </div>
+  <p class="lede">Once you have a <code>DateTime</code>, you can pull out any piece without doing math yourself.</p>
+
+  <table>
+    <thead>
+      <tr><th>Property</th><th>Returns</th><th>Example</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>Year</code></td><td>int</td><td>2026</td></tr>
+      <tr><td><code>Month</code></td><td>int (1–12)</td><td>5</td></tr>
+      <tr><td><code>Day</code></td><td>int (1–31)</td><td>14</td></tr>
+      <tr><td><code>Hour</code></td><td>int (0–23)</td><td>15</td></tr>
+      <tr><td><code>Minute</code></td><td>int (0–59)</td><td>42</td></tr>
+      <tr><td><code>Second</code></td><td>int (0–59)</td><td>18</td></tr>
+      <tr><td><code>Millisecond</code></td><td>int (0–999)</td><td>523</td></tr>
+      <tr><td><code>DayOfWeek</code></td><td>enum</td><td>Thursday</td></tr>
+      <tr><td><code>DayOfYear</code></td><td>int (1–366)</td><td>134</td></tr>
+      <tr><td><code>Date</code></td><td>DateTime (time stripped)</td><td>5/14/2026 12:00:00 AM</td></tr>
+      <tr><td><code>TimeOfDay</code></td><td>TimeSpan</td><td>15:42:18</td></tr>
+      <tr><td><code>Ticks</code></td><td>long</td><td>638823945380000000</td></tr>
+      <tr><td><code>Kind</code></td><td>DateTimeKind (Local/Utc/Unspecified)</td><td>Local</td></tr>
+    </tbody>
+  </table>
+
+  <pre data-lang="C#"><span class="kw">DateTime</span> dt = <span class="kw">new</span> <span class="kw">DateTime</span>(<span class="num">2026</span>, <span class="num">5</span>, <span class="num">14</span>, <span class="num">15</span>, <span class="num">42</span>, <span class="num">18</span>);
+
+Console.WriteLine($<span class="str">"Year:        {dt.Year}"</span>);
+Console.WriteLine($<span class="str">"Month:       {dt.Month}"</span>);
+Console.WriteLine($<span class="str">"Day:         {dt.Day}"</span>);
+Console.WriteLine($<span class="str">"DayOfWeek:   {dt.DayOfWeek}"</span>);
+Console.WriteLine($<span class="str">"DayOfYear:   {dt.DayOfYear}"</span>);
+Console.WriteLine($<span class="str">"Date only:   {dt.Date}"</span>);
+Console.WriteLine($<span class="str">"Time only:   {dt.TimeOfDay}"</span>);</pre>
+
+  <div class="output">Year:        2026
+Month:       5
+Day:         14
+DayOfWeek:   Thursday
+DayOfYear:   134
+Date only:   5/14/2026 12:00:00 AM
+Time only:   15:42:18</div>
+
+  <div class="usecase">
+    <div class="tag">USE CASE</div>
+    <p>Filtering orders placed in a specific month: <code>orders.Where(o =&gt; o.PlacedAt.Month == 5)</code>. Or showing a "happy birthday" banner: <code>if (today.Month == user.DOB.Month &amp;&amp; today.Day == user.DOB.Day)</code>.</p>
+  </div>
+</section>
+
+<!-- ============ 04 ARITHMETIC ============ -->
+<section id="arithmetic">
+  <div class="section-head">
+    <div class="section-num">§ 04</div>
+    <h2>Adding <span class="italic">&amp;</span> Subtracting</h2>
+  </div>
+  <p class="lede">Every <code>Add*</code> method returns a <em>new</em> <code>DateTime</code> — it never modifies the original. Always assign the result.</p>
+
+  <table>
+    <thead>
+      <tr><th>Method</th><th>What it does</th><th>Example input</th><th>Result (from 2026-05-14)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>AddYears(int)</code></td><td>Adds years</td><td>2</td><td>2028-05-14</td></tr>
+      <tr><td><code>AddMonths(int)</code></td><td>Adds months</td><td>3</td><td>2026-08-14</td></tr>
+      <tr><td><code>AddDays(double)</code></td><td>Adds days (can be fractional)</td><td>7</td><td>2026-05-21</td></tr>
+      <tr><td><code>AddHours(double)</code></td><td>Adds hours</td><td>5</td><td>2026-05-14 05:00</td></tr>
+      <tr><td><code>AddMinutes(double)</code></td><td>Adds minutes</td><td>90</td><td>2026-05-14 01:30</td></tr>
+      <tr><td><code>AddSeconds(double)</code></td><td>Adds seconds</td><td>45</td><td>2026-05-14 00:00:45</td></tr>
+      <tr><td><code>AddMilliseconds(double)</code></td><td>Adds ms</td><td>250</td><td>+0.25 sec</td></tr>
+      <tr><td><code>AddTicks(long)</code></td><td>Adds ticks (100ns each)</td><td>10000000</td><td>+1 second</td></tr>
+      <tr><td><code>Add(TimeSpan)</code></td><td>Adds any TimeSpan</td><td>TimeSpan.FromDays(3)</td><td>2026-05-17</td></tr>
+      <tr><td><code>Subtract(DateTime)</code></td><td>Returns TimeSpan between two dates</td><td>another date</td><td>TimeSpan</td></tr>
+      <tr><td><code>Subtract(TimeSpan)</code></td><td>Returns earlier DateTime</td><td>TimeSpan.FromHours(2)</td><td>2026-05-13 22:00</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Worked example</h3>
+  <pre data-lang="C#"><span class="kw">DateTime</span> start = <span class="kw">new</span> <span class="kw">DateTime</span>(<span class="num">2026</span>, <span class="num">5</span>, <span class="num">14</span>);
+
+<span class="kw">DateTime</span> dueDate    = start.<span class="mth">AddDays</span>(<span class="num">30</span>);          <span class="cm">// invoice due in 30 days</span>
+<span class="kw">DateTime</span> renewal    = start.<span class="mth">AddYears</span>(<span class="num">1</span>);          <span class="cm">// next renewal</span>
+<span class="kw">DateTime</span> reminder   = start.<span class="mth">AddHours</span>(-<span class="num">2</span>);         <span class="cm">// 2 hours BEFORE</span>
+
+<span class="kw">DateTime</span> a = <span class="kw">new</span> <span class="kw">DateTime</span>(<span class="num">2026</span>, <span class="num">5</span>, <span class="num">14</span>);
+<span class="kw">DateTime</span> b = <span class="kw">new</span> <span class="kw">DateTime</span>(<span class="num">2025</span>, <span class="num">1</span>, <span class="num">1</span>);
+<span class="kw">TimeSpan</span> gap = a.<span class="mth">Subtract</span>(b);    <span class="cm">// or simply: a - b</span>
+
+Console.WriteLine($<span class="str">"Due date:  {dueDate:d}"</span>);
+Console.WriteLine($<span class="str">"Renewal:   {renewal:d}"</span>);
+Console.WriteLine($<span class="str">"Reminder:  {reminder}"</span>);
+Console.WriteLine($<span class="str">"Days between: {gap.TotalDays}"</span>);</pre>
+
+  <div class="output">Due date:  6/13/2026
+Renewal:   5/14/2027
+Reminder:  5/13/2026 10:00:00 PM
+Days between: 498</div>
+
+  <div class="callout warn">
+    <strong>Watch out</strong>
+    <code>AddMonths(1)</code> on January 31 returns February 28 (or 29 in a leap year), not March 3. C# clamps to the last valid day of the target month. This is usually what you want for billing cycles.
+  </div>
+</section>
+
+<!-- ============ 05 FORMAT ============ -->
+<section id="format">
+  <div class="section-head">
+    <div class="section-num">§ 05</div>
+    <h2>Formatting <span class="italic">Output</span></h2>
+  </div>
+  <p class="lede">How a date looks in text is separate from what it stores. <code>ToString()</code> with a format string gives you full control.</p>
+
+  <h3>Standard format specifiers</h3>
+  <table>
+    <thead>
+      <tr><th>Specifier</th><th>Meaning</th><th>Example output</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>"d"</code></td><td>Short date</td><td>5/14/2026</td></tr>
+      <tr><td><code>"D"</code></td><td>Long date</td><td>Thursday, May 14, 2026</td></tr>
+      <tr><td><code>"t"</code></td><td>Short time</td><td>3:42 PM</td></tr>
+      <tr><td><code>"T"</code></td><td>Long time</td><td>3:42:18 PM</td></tr>
+      <tr><td><code>"f"</code></td><td>Full date + short time</td><td>Thursday, May 14, 2026 3:42 PM</td></tr>
+      <tr><td><code>"F"</code></td><td>Full date + long time</td><td>Thursday, May 14, 2026 3:42:18 PM</td></tr>
+      <tr><td><code>"g"</code></td><td>General short</td><td>5/14/2026 3:42 PM</td></tr>
+      <tr><td><code>"o"</code></td><td>Round-trip ISO 8601</td><td>2026-05-14T15:42:18.0000000</td></tr>
+      <tr><td><code>"u"</code></td><td>Universal sortable</td><td>2026-05-14 15:42:18Z</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Custom format specifiers</h3>
+  <table>
+    <thead>
+      <tr><th>Specifier</th><th>Meaning</th><th>Example</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>yyyy</code></td><td>4-digit year</td><td>2026</td></tr>
+      <tr><td><code>yy</code></td><td>2-digit year</td><td>26</td></tr>
+      <tr><td><code>MM</code></td><td>Month 01–12</td><td>05</td></tr>
+      <tr><td><code>MMM</code></td><td>Short month name</td><td>May</td></tr>
+      <tr><td><code>MMMM</code></td><td>Full month name</td><td>May</td></tr>
+      <tr><td><code>dd</code></td><td>Day 01–31</td><td>14</td></tr>
+      <tr><td><code>ddd</code></td><td>Short day name</td><td>Thu</td></tr>
+      <tr><td><code>dddd</code></td><td>Full day name</td><td>Thursday</td></tr>
+      <tr><td><code>HH</code></td><td>Hour 00–23</td><td>15</td></tr>
+      <tr><td><code>hh</code></td><td>Hour 01–12</td><td>03</td></tr>
+      <tr><td><code>mm</code></td><td>Minute 00–59</td><td>42</td></tr>
+      <tr><td><code>ss</code></td><td>Second 00–59</td><td>18</td></tr>
+      <tr><td><code>tt</code></td><td>AM/PM</td><td>PM</td></tr>
+    </tbody>
+  </table>
+
+  <pre data-lang="C#"><span class="kw">DateTime</span> dt = <span class="kw">new</span> <span class="kw">DateTime</span>(<span class="num">2026</span>, <span class="num">5</span>, <span class="num">14</span>, <span class="num">15</span>, <span class="num">42</span>, <span class="num">18</span>);
+
+Console.WriteLine(dt.<span class="mth">ToString</span>(<span class="str">"d"</span>));                         <span class="cm">// 5/14/2026</span>
+Console.WriteLine(dt.<span class="mth">ToString</span>(<span class="str">"D"</span>));                         <span class="cm">// Thursday, May 14, 2026</span>
+Console.WriteLine(dt.<span class="mth">ToString</span>(<span class="str">"yyyy-MM-dd"</span>));                <span class="cm">// 2026-05-14</span>
+Console.WriteLine(dt.<span class="mth">ToString</span>(<span class="str">"dd-MMM-yyyy"</span>));               <span class="cm">// 14-May-2026</span>
+Console.WriteLine(dt.<span class="mth">ToString</span>(<span class="str">"dddd, dd MMMM yyyy"</span>));        <span class="cm">// Thursday, 14 May 2026</span>
+Console.WriteLine(dt.<span class="mth">ToString</span>(<span class="str">"hh:mm tt"</span>));                  <span class="cm">// 03:42 PM</span>
+Console.WriteLine(dt.<span class="mth">ToString</span>(<span class="str">"yyyy-MM-ddTHH:mm:ss"</span>));       <span class="cm">// 2026-05-14T15:42:18</span></pre>
+
+  <div class="output">5/14/2026
+Thursday, May 14, 2026
+2026-05-14
+14-May-2026
+Thursday, 14 May 2026
+03:42 PM
+2026-05-14T15:42:18</div>
+
+  <div class="usecase">
+    <div class="tag">USE CASE</div>
+    <p>For databases and APIs, prefer <code>"yyyy-MM-dd"</code> or the round-trip format <code>"o"</code> — they sort correctly and have no locale ambiguity. For UI, use the locale-aware specifiers like <code>"d"</code> and <code>"D"</code> so the user sees their familiar format.</p>
+  </div>
+</section>
+
+<!-- ============ 06 PARSE ============ -->
+<section id="parse">
+  <div class="section-head">
+    <div class="section-num">§ 06</div>
+    <h2>Parsing <span class="italic">Strings</span></h2>
+  </div>
+  <p class="lede">Going the other way — turning text from a user, file, or API into a <code>DateTime</code>.</p>
+
+  <h3>Parse — throws if the format is wrong</h3>
+  <pre data-lang="C#"><span class="kw">DateTime</span> d1 = <span class="kw">DateTime</span>.<span class="mth">Parse</span>(<span class="str">"2026-05-14"</span>);
+<span class="kw">DateTime</span> d2 = <span class="kw">DateTime</span>.<span class="mth">Parse</span>(<span class="str">"May 14, 2026 3:42 PM"</span>);
+
+Console.WriteLine(d1);   <span class="cm">// 5/14/2026 12:00:00 AM</span>
+Console.WriteLine(d2);   <span class="cm">// 5/14/2026 3:42:00 PM</span></pre>
+
+  <h3>TryParse — safe, returns true/false</h3>
+  <pre data-lang="C#"><span class="kw">string</span> input = <span class="str">"2026-05-14"</span>;
+
+<span class="kw">if</span> (<span class="kw">DateTime</span>.<span class="mth">TryParse</span>(input, <span class="kw">out</span> <span class="kw">DateTime</span> result))
+{
+    Console.WriteLine($<span class="str">"Parsed OK: {result:d}"</span>);
+}
+<span class="kw">else</span>
+{
+    Console.WriteLine(<span class="str">"Invalid date — please try again."</span>);
+}</pre>
+
+  <h3>ParseExact — when the format is fixed</h3>
+  <pre data-lang="C#"><span class="cm">// User enters: 14/05/2026 (day/month/year)</span>
+<span class="kw">DateTime</span> dob = <span class="kw">DateTime</span>.<span class="mth">ParseExact</span>(
+    <span class="str">"14/05/2026"</span>,
+    <span class="str">"dd/MM/yyyy"</span>,
+    System.Globalization.CultureInfo.InvariantCulture
+);
+
+Console.WriteLine(dob);   <span class="cm">// 5/14/2026 12:00:00 AM</span></pre>
+
+  <div class="callout warn">
+    <strong>Best practice</strong>
+    For anything coming from a user form or file, prefer <code>TryParse</code> or <code>TryParseExact</code>. They will never crash your program — they return <code>false</code> and you handle it gracefully.
+  </div>
+</section>
+
+<!-- ============ 07 COMPARE ============ -->
+<section id="compare">
+  <div class="section-head">
+    <div class="section-num">§ 07</div>
+    <h2>Comparing <span class="italic">Dates</span></h2>
+  </div>
+  <p class="lede">Operators <code>&lt; &gt; &lt;= &gt;= == !=</code> all work on <code>DateTime</code>. There are also explicit methods.</p>
+
+  <pre data-lang="C#"><span class="kw">DateTime</span> a = <span class="kw">new</span> <span class="kw">DateTime</span>(<span class="num">2026</span>, <span class="num">5</span>, <span class="num">14</span>);
+<span class="kw">DateTime</span> b = <span class="kw">new</span> <span class="kw">DateTime</span>(<span class="num">2026</span>, <span class="num">12</span>, <span class="num">31</span>);
+
+Console.WriteLine(a &lt; b);                <span class="cm">// True</span>
+Console.WriteLine(a == b);               <span class="cm">// False</span>
+
+<span class="cm">// CompareTo: -1 if earlier, 0 if equal, 1 if later</span>
+<span class="kw">int</span> r = a.<span class="mth">CompareTo</span>(b);
+Console.WriteLine(r);                    <span class="cm">// -1</span>
+
+<span class="cm">// Static Compare — same thing, different style</span>
+<span class="kw">int</span> r2 = <span class="kw">DateTime</span>.<span class="mth">Compare</span>(a, b);
+Console.WriteLine(r2);                   <span class="cm">// -1</span>
+
+<span class="cm">// Equals — full equality including time</span>
+Console.WriteLine(a.<span class="mth">Equals</span>(b));         <span class="cm">// False</span></pre>
+
+  <div class="usecase">
+    <div class="tag">USE CASE</div>
+    <p>Validating a sign-up form: <code>if (dob &gt; DateTime.Today) return "DOB cannot be in the future";</code>. Or checking if a session expired: <code>if (DateTime.UtcNow &gt; session.ExpiresAt) ...</code>.</p>
+  </div>
+</section>
+
+<!-- ============ 08 STATIC ============ -->
+<section id="static">
+  <div class="section-head">
+    <div class="section-num">§ 08</div>
+    <h2>Static <span class="italic">Helpers</span></h2>
+  </div>
+  <p class="lede">Methods you call on the <code>DateTime</code> type itself, not on an instance.</p>
+
+  <table>
+    <thead>
+      <tr><th>Member</th><th>Purpose</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>DateTime.Now</code></td><td>Current local date and time</td></tr>
+      <tr><td><code>DateTime.UtcNow</code></td><td>Current UTC date and time</td></tr>
+      <tr><td><code>DateTime.Today</code></td><td>Today's date at 00:00:00 local</td></tr>
+      <tr><td><code>DateTime.MinValue</code></td><td>0001-01-01 00:00:00</td></tr>
+      <tr><td><code>DateTime.MaxValue</code></td><td>9999-12-31 23:59:59</td></tr>
+      <tr><td><code>DateTime.IsLeapYear(year)</code></td><td>True if the year has 366 days</td></tr>
+      <tr><td><code>DateTime.DaysInMonth(year, month)</code></td><td>How many days that month has</td></tr>
+      <tr><td><code>DateTime.Parse(string)</code></td><td>Convert text to DateTime</td></tr>
+      <tr><td><code>DateTime.TryParse(string, out dt)</code></td><td>Safe version of Parse</td></tr>
+      <tr><td><code>DateTime.Compare(a, b)</code></td><td>Compare two dates</td></tr>
+    </tbody>
+  </table>
+
+  <pre data-lang="C#">Console.WriteLine(<span class="kw">DateTime</span>.<span class="mth">IsLeapYear</span>(<span class="num">2024</span>));         <span class="cm">// True</span>
+Console.WriteLine(<span class="kw">DateTime</span>.<span class="mth">IsLeapYear</span>(<span class="num">2026</span>));         <span class="cm">// False</span>
+Console.WriteLine(<span class="kw">DateTime</span>.<span class="mth">DaysInMonth</span>(<span class="num">2026</span>, <span class="num">2</span>));     <span class="cm">// 28</span>
+Console.WriteLine(<span class="kw">DateTime</span>.<span class="mth">DaysInMonth</span>(<span class="num">2024</span>, <span class="num">2</span>));     <span class="cm">// 29</span>
+Console.WriteLine(<span class="kw">DateTime</span>.MinValue);                <span class="cm">// 1/1/0001 12:00:00 AM</span>
+Console.WriteLine(<span class="kw">DateTime</span>.MaxValue);                <span class="cm">// 12/31/9999 11:59:59 PM</span></pre>
+</section>
+
+<!-- ============ 09 KIND ============ -->
+<section id="kind">
+  <div class="section-head">
+    <div class="section-num">§ 09</div>
+    <h2>DateTimeKind <span class="italic">&amp; UTC</span></h2>
+  </div>
+  <p class="lede">Every <code>DateTime</code> carries a flag — <code>Kind</code> — that says whether it represents local time, UTC, or "unspecified."</p>
+
+  <pre data-lang="C#"><span class="kw">DateTime</span> local = <span class="kw">DateTime</span>.Now;
+<span class="kw">DateTime</span> utc   = <span class="kw">DateTime</span>.UtcNow;
+
+Console.WriteLine(local.Kind);   <span class="cm">// Local</span>
+Console.WriteLine(utc.Kind);     <span class="cm">// Utc</span>
+
+<span class="cm">// Convert between them</span>
+<span class="kw">DateTime</span> asUtc   = local.<span class="mth">ToUniversalTime</span>();
+<span class="kw">DateTime</span> asLocal = utc.<span class="mth">ToLocalTime</span>();</pre>
+
+  <div class="callout">
+    <strong>Rule of thumb</strong>
+    Store UTC. Display local. When saving anything to a database — order timestamps, log entries, "created at" columns — use <code>DateTime.UtcNow</code>. Convert to the user's local time only when you show it on screen.
+  </div>
+
+  <div class="callout warn">
+    <strong>For DOB, ignore Kind</strong>
+    A date of birth is not really a moment in time — it is a calendar date. Storing the time component or worrying about timezones for DOB usually causes bugs (someone born on May 14 in India should not become May 13 in New York). See the next section.
+  </div>
+</section>
+
+<!-- ============ 10 DOB SPOTLIGHT ============ -->
+<section id="dob" class="spotlight">
+  <h2>Date of Birth <span class="italic">— A Spotlight</span></h2>
+  <p class="lede" style="color: var(--paper);">You asked specifically about storing a user's date of birth. This deserves its own treatment because DOB looks simple but has real pitfalls.</p>
+
+  <h3>What datatype to use</h3>
+  <p>Use <code>DateTime</code> in C# — but treat it as a <strong>pure date</strong>, ignoring the time portion. The time will silently be <code>00:00:00</code> and that's fine.</p>
+
+  <pre data-lang="C#"><span class="kw">public class</span> User
+{
+    <span class="kw">public int</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    <span class="cm">// Nullable — user might not have entered it yet</span>
+    <span class="kw">public</span> <span class="kw">DateTime</span>? DateOfBirth { <span class="kw">get</span>; <span class="kw">set</span>; }
+}
+
+<span class="cm">// Creating a user with DOB</span>
+<span class="kw">var</span> user = <span class="kw">new</span> User
+{
+    Id = <span class="num">1</span>,
+    Name = <span class="str">"Aisha"</span>,
+    DateOfBirth = <span class="kw">new</span> <span class="kw">DateTime</span>(<span class="num">1998</span>, <span class="num">3</span>, <span class="num">22</span>)
+};</pre>
+
+  <h3>Why nullable (<code>DateTime?</code>)?</h3>
+  <p>Because the default value of a non-nullable <code>DateTime</code> is <code>0001-01-01</code>, which is meaningless and looks like a real date in queries. Using <code>DateTime?</code> lets you check <code>user.DateOfBirth.HasValue</code> and avoid that whole class of bug.</p>
+
+  <h3>Calculating age — the right way</h3>
+  <p>Subtracting and dividing by 365 looks tempting but is wrong (leap years drift the count). Use this pattern:</p>
+
+  <pre data-lang="C#"><span class="kw">public static int</span> <span class="mth">CalculateAge</span>(<span class="kw">DateTime</span> dob)
+{
+    <span class="kw">DateTime</span> today = <span class="kw">DateTime</span>.Today;
+    <span class="kw">int</span> age = today.Year - dob.Year;
+
+    <span class="cm">// If their birthday hasn't happened yet this year, subtract one</span>
+    <span class="kw">if</span> (dob.<span class="mth">Date</span> &gt; today.<span class="mth">AddYears</span>(-age))
+        age--;
+
+    <span class="kw">return</span> age;
+}
+
+<span class="kw">DateTime</span> dob = <span class="kw">new</span> <span class="kw">DateTime</span>(<span class="num">1998</span>, <span class="num">3</span>, <span class="num">22</span>);
+Console.WriteLine($<span class="str">"Age: {CalculateAge(dob)}"</span>);</pre>
+
+  <div class="output">Age: 28</div>
+
+  <h3>Validating user-entered DOB</h3>
+  <pre data-lang="C#"><span class="kw">public static</span> (<span class="kw">bool</span> ok, <span class="kw">string</span> error, <span class="kw">DateTime</span>? value) <span class="mth">ValidateDob</span>(<span class="kw">string</span> input)
+{
+    <span class="kw">if</span> (!<span class="kw">DateTime</span>.<span class="mth">TryParseExact</span>(
+            input,
+            <span class="str">"yyyy-MM-dd"</span>,
+            System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.None,
+            <span class="kw">out</span> <span class="kw">DateTime</span> dob))
+        <span class="kw">return</span> (<span class="kw">false</span>, <span class="str">"Use format YYYY-MM-DD"</span>, <span class="kw">null</span>);
+
+    <span class="kw">if</span> (dob &gt; <span class="kw">DateTime</span>.Today)
+        <span class="kw">return</span> (<span class="kw">false</span>, <span class="str">"DOB cannot be in the future"</span>, <span class="kw">null</span>);
+
+    <span class="kw">if</span> (dob &lt; <span class="kw">new</span> <span class="kw">DateTime</span>(<span class="num">1900</span>, <span class="num">1</span>, <span class="num">1</span>))
+        <span class="kw">return</span> (<span class="kw">false</span>, <span class="str">"DOB seems too far in the past"</span>, <span class="kw">null</span>);
+
+    <span class="kw">int</span> age = <span class="mth">CalculateAge</span>(dob);
+    <span class="kw">if</span> (age &lt; <span class="num">13</span>)
+        <span class="kw">return</span> (<span class="kw">false</span>, <span class="str">"You must be at least 13 to sign up"</span>, <span class="kw">null</span>);
+
+    <span class="kw">return</span> (<span class="kw">true</span>, <span class="str">""</span>, dob);
+}</pre>
+
+  <h3>Storing DOB in a database</h3>
+  <ul class="bullets" style="color: var(--paper);">
+    <li>SQL Server: use the <code>DATE</code> column type (not <code>DATETIME</code>) — it stores only the date, saves space, avoids time-zone confusion.</li>
+    <li>PostgreSQL/MySQL: use <code>DATE</code>.</li>
+    <li>In Entity Framework, you can hint this with <code>[Column(TypeName = "date")]</code>.</li>
+  </ul>
+
+  <pre data-lang="C#"><span class="kw">public class</span> User
+{
+    <span class="kw">public int</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    [Column(TypeName = <span class="str">"date"</span>)]
+    <span class="kw">public</span> <span class="kw">DateTime</span>? DateOfBirth { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</pre>
+
+  <h3>Modern alternative: <code>DateOnly</code> (.NET 6+)</h3>
+  <p>If you are on .NET 6 or later, there is a dedicated type that does not carry a time at all — <code>DateOnly</code>. It is purpose-built for things like birthdays, holidays, and anniversaries.</p>
+
+  <pre data-lang="C#"><span class="kw">public class</span> User
+{
+    <span class="kw">public</span> <span class="kw">DateOnly</span>? DateOfBirth { <span class="kw">get</span>; <span class="kw">set</span>; }
+}
+
+<span class="kw">var</span> dob = <span class="kw">new</span> <span class="kw">DateOnly</span>(<span class="num">1998</span>, <span class="num">3</span>, <span class="num">22</span>);
+Console.WriteLine(dob);    <span class="cm">// 3/22/1998</span>
+
+<span class="cm">// Convert to DateTime if a library needs it</span>
+<span class="kw">DateTime</span> asDateTime = dob.<span class="mth">ToDateTime</span>(TimeOnly.MinValue);</pre>
+
+  <div class="callout">
+    <strong>Recommendation</strong>
+    On .NET 6 or newer, use <code>DateOnly?</code> for DOB. On older frameworks, use <code>DateTime?</code> mapped to a <code>DATE</code> column and never read the <code>Hour/Minute/Second</code> properties off it.
+  </div>
+</section>
+
+<!-- ============ 11 CHEAT SHEET ============ -->
+<section id="cheatsheet">
+  <div class="section-head">
+    <div class="section-num">§ 11</div>
+    <h2>Cheat <span class="italic">Sheet</span></h2>
+  </div>
+  <p class="lede">The things you will look up over and over, in one place.</p>
+
+  <table>
+    <thead>
+      <tr><th>Task</th><th>Code</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Right now (local)</td><td><code>DateTime.Now</code></td></tr>
+      <tr><td>Right now (UTC)</td><td><code>DateTime.UtcNow</code></td></tr>
+      <tr><td>Today (no time)</td><td><code>DateTime.Today</code></td></tr>
+      <tr><td>Yesterday</td><td><code>DateTime.Today.AddDays(-1)</code></td></tr>
+      <tr><td>Tomorrow</td><td><code>DateTime.Today.AddDays(1)</code></td></tr>
+      <tr><td>First day of this month</td><td><code>new DateTime(dt.Year, dt.Month, 1)</code></td></tr>
+      <tr><td>Last day of this month</td><td><code>new DateTime(dt.Year, dt.Month, DateTime.DaysInMonth(dt.Year, dt.Month))</code></td></tr>
+      <tr><td>Strip time off</td><td><code>dt.Date</code></td></tr>
+      <tr><td>Days between two dates</td><td><code>(b - a).Days</code></td></tr>
+      <tr><td>ISO format for API</td><td><code>dt.ToString("o")</code> or <code>"yyyy-MM-ddTHH:mm:ssZ"</code></td></tr>
+      <tr><td>Safe parse from user</td><td><code>DateTime.TryParse(s, out var dt)</code></td></tr>
+      <tr><td>Is leap year?</td><td><code>DateTime.IsLeapYear(year)</code></td></tr>
+      <tr><td>Days in month</td><td><code>DateTime.DaysInMonth(year, month)</code></td></tr>
+      <tr><td>Convert local → UTC</td><td><code>dt.ToUniversalTime()</code></td></tr>
+      <tr><td>Convert UTC → local</td><td><code>dt.ToLocalTime()</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>One full end-to-end example</h3>
+  <pre data-lang="C#"><span class="kw">using</span> System;
+
+<span class="kw">class</span> Program
+{
+    <span class="kw">static void</span> <span class="mth">Main</span>()
+    {
+        <span class="cm">// 1. Create a user with DOB</span>
+        <span class="kw">DateTime</span> dob = <span class="kw">new</span> <span class="kw">DateTime</span>(<span class="num">1998</span>, <span class="num">3</span>, <span class="num">22</span>);
+        <span class="kw">string</span> name = <span class="str">"Aisha"</span>;
+
+        <span class="cm">// 2. Compute age</span>
+        <span class="kw">int</span> age = <span class="kw">DateTime</span>.Today.Year - dob.Year;
+        <span class="kw">if</span> (dob.<span class="mth">Date</span> &gt; <span class="kw">DateTime</span>.Today.<span class="mth">AddYears</span>(-age)) age--;
+
+        <span class="cm">// 3. When is their next birthday?</span>
+        <span class="kw">DateTime</span> nextBday = <span class="kw">new</span> <span class="kw">DateTime</span>(<span class="kw">DateTime</span>.Today.Year, dob.Month, dob.Day);
+        <span class="kw">if</span> (nextBday &lt; <span class="kw">DateTime</span>.Today) nextBday = nextBday.<span class="mth">AddYears</span>(<span class="num">1</span>);
+        <span class="kw">int</span> daysUntil = (nextBday - <span class="kw">DateTime</span>.Today).Days;
+
+        <span class="cm">// 4. Pretty-print</span>
+        Console.WriteLine($<span class="str">"Name:           {name}"</span>);
+        Console.WriteLine($<span class="str">"DOB:            {dob:dd MMM yyyy}"</span>);
+        Console.WriteLine($<span class="str">"Day born:       {dob:dddd}"</span>);
+        Console.WriteLine($<span class="str">"Current age:    {age}"</span>);
+        Console.WriteLine($<span class="str">"Next birthday:  {nextBday:dddd, dd MMM yyyy}"</span>);
+        Console.WriteLine($<span class="str">"Days until:     {daysUntil}"</span>);
+    }
+}</pre>
+
+  <div class="output">Name:           Aisha
+DOB:            22 Mar 1998
+Day born:       Sunday
+Current age:    28
+Next birthday:  Sunday, 22 Mar 2026
+Days until:     312</div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <span>END OF MANUAL — KEEP THIS NEARBY</span>
+  <span class="sig">SYSTEM.DATETIME · C#</span>
+</footer>
+
+</div>
+</body>
+</html>

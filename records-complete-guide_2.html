@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C# Records — Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface2: #f4f2ee;
+    --surface3: #eae7e0;
+    --border: #ddd9d0;
+    --text: #1c1b18;
+    --muted: #6e6a60;
+    --teal: #0c8c6e;
+    --teal-bg: #e8f6f1;
+    --teal-border: #afe0cf;
+    --purple: #6d4aed;
+    --purple-bg: #f0ecff;
+    --purple-border: #c4b5f7;
+    --amber: #a67c00;
+    --amber-bg: #fdf5e0;
+    --amber-border: #ecd38a;
+    --coral: #c9434e;
+    --coral-bg: #fdeeed;
+    --coral-border: #f0b8b8;
+    --blue: #1d6fcc;
+    --blue-bg: #e8f1fc;
+    --blue-border: #a8ccf0;
+    --green: #1a7a3a;
+    --green-bg: #e8f5ec;
+    --green-border: #a8dbb8;
+    --pink: #b03e7a;
+    --pink-bg: #fbeef5;
+    --pink-border: #e8b4d4;
+    --code-bg: #1b1d2a;
+    --code-text: #e2e4ed;
+    --kw: #c792ea; --tp: #82aaff; --st: #c3e88d; --cm: #5c6380;
+    --mt: #ecc48d; --nb: #f78c6c; --cr: #ff5370;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Sora', sans-serif; font-weight: 400;
+    line-height: 1.75; padding: 2.5rem 1.5rem 4rem;
+  }
+  .container { max-width: 920px; margin: 0 auto; }
+
+  .hero {
+    text-align:center; padding:2.5rem 0 2rem;
+    border-bottom:2px solid var(--border); margin-bottom:3rem;
+  }
+  .hero .ver {
+    display:inline-block; font-size:0.7rem; font-weight:600;
+    text-transform:uppercase; letter-spacing:2px; padding:4px 14px;
+    border-radius:20px; margin-bottom:1rem;
+    color:var(--teal); background:var(--teal-bg); border:1px solid var(--teal-border);
+  }
+  .hero h1 { font-size:2.3rem; font-weight:700; letter-spacing:-0.5px; margin-bottom:0.3rem; }
+  .hero h1 .g1 { color:var(--teal); }
+  .hero h1 .g2 { color:var(--purple); }
+  .hero p { color:var(--muted); font-size:1rem; }
+
+  .toc {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:1.5rem 2rem; margin-bottom:3rem;
+  }
+  .toc h3 { font-size:0.95rem; font-weight:600; margin-bottom:0.8rem; color:var(--teal); }
+  .toc ol { padding-left:1.2rem; }
+  .toc li { color:var(--muted); font-size:0.85rem; padding:3px 0; }
+  .toc li strong { color:var(--text); font-weight:500; }
+
+  .scenario {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:2rem; margin-bottom:2.5rem;
+    position:relative; overflow:hidden;
+  }
+  .scenario::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+  .scenario.teal::before { background:var(--teal); }
+  .scenario.purple::before { background:var(--purple); }
+  .scenario.amber::before { background:var(--amber); }
+  .scenario.coral::before { background:var(--coral); }
+  .scenario.blue::before { background:var(--blue); }
+  .scenario.green::before { background:var(--green); }
+  .scenario.pink::before { background:var(--pink); }
+
+  .tag {
+    display:inline-block; font-size:0.62rem; font-weight:600;
+    text-transform:uppercase; letter-spacing:1.5px;
+    padding:4px 12px; border-radius:6px; margin-bottom:0.8rem;
+  }
+  .tag-teal { color:var(--teal); background:var(--teal-bg); border:1px solid var(--teal-border); }
+  .tag-purple { color:var(--purple); background:var(--purple-bg); border:1px solid var(--purple-border); }
+  .tag-amber { color:var(--amber); background:var(--amber-bg); border:1px solid var(--amber-border); }
+  .tag-coral { color:var(--coral); background:var(--coral-bg); border:1px solid var(--coral-border); }
+  .tag-blue { color:var(--blue); background:var(--blue-bg); border:1px solid var(--blue-border); }
+  .tag-green { color:var(--green); background:var(--green-bg); border:1px solid var(--green-border); }
+  .tag-pink { color:var(--pink); background:var(--pink-bg); border:1px solid var(--pink-border); }
+
+  .scenario h2 { font-size:1.3rem; font-weight:600; margin-bottom:0.3rem; }
+  .scenario .sub { color:var(--muted); font-size:0.88rem; margin-bottom:1.2rem; }
+  .scenario h3 { font-size:1rem; font-weight:600; margin:1.5rem 0 0.5rem; }
+  .scenario p, .scenario li { color:var(--muted); font-size:0.88rem; margin-bottom:0.5rem; }
+  .scenario strong { color:var(--text); font-weight:600; }
+
+  .code-block {
+    background:var(--code-bg); border:1px solid #2a2d3e;
+    border-radius:10px; overflow:hidden; margin:0.8rem 0 1.2rem;
+  }
+  .code-head {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:7px 14px; background:#22253a; border-bottom:1px solid #2a2d3e;
+  }
+  .code-fname { font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:#8b8fa7; }
+  .code-badge {
+    font-size:0.58rem; font-weight:600; text-transform:uppercase;
+    letter-spacing:1px; padding:2px 9px; border-radius:6px;
+  }
+  .cb-record { color:var(--st); background:rgba(195,232,141,0.1); }
+  .cb-class { color:var(--cr); background:rgba(255,83,112,0.1); }
+  .cb-compare { color:var(--tp); background:rgba(130,170,255,0.1); }
+  .cb-feature { color:var(--mt); background:rgba(236,196,141,0.1); }
+  .cb-real { color:#c792ea; background:rgba(199,146,234,0.1); }
+  .cb-full { color:var(--teal); background:rgba(52,209,160,0.07); }
+
+  .code-body { padding:1rem 1.2rem; overflow-x:auto; }
+  .code-body pre {
+    font-family:'JetBrains Mono',monospace; font-size:0.78rem;
+    line-height:1.85; color:var(--code-text); white-space:pre;
+  }
+  .kw { color:var(--kw); } .tp { color:var(--tp); } .st { color:var(--st); }
+  .cm { color:var(--cm); } .mt { color:var(--mt); } .nb { color:var(--nb); }
+  .cr { color:var(--cr); }
+
+  .callout {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:10px; padding:0.9rem 1.1rem; margin:1rem 0;
+    font-size:0.85rem; color:var(--muted);
+  }
+  .callout.teal { border-left:3px solid var(--teal); }
+  .callout.teal strong { color:var(--teal); }
+  .callout.purple { border-left:3px solid var(--purple); }
+  .callout.purple strong { color:var(--purple); }
+  .callout.amber { border-left:3px solid var(--amber); }
+  .callout.amber strong { color:var(--amber); }
+  .callout.coral { border-left:3px solid var(--coral); }
+  .callout.coral strong { color:var(--coral); }
+  .callout.blue { border-left:3px solid var(--blue); }
+  .callout.blue strong { color:var(--blue); }
+  .callout.green { border-left:3px solid var(--green); }
+  .callout.green strong { color:var(--green); }
+  .callout.pink { border-left:3px solid var(--pink); }
+  .callout.pink strong { color:var(--pink); }
+
+  .divider { border:none; border-top:1px solid var(--border); margin:2.5rem 0; }
+
+  .level-header { text-align:center; margin:3.5rem 0 2rem; }
+  .level-header h2 {
+    font-size:0.95rem; font-weight:600; color:var(--muted);
+    text-transform:uppercase; letter-spacing:3px;
+  }
+  .level-header .line { width:60px; height:2px; margin:8px auto 0; border-radius:2px; }
+
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1rem 0; }
+  @media(max-width:650px) { .grid2 { grid-template-columns:1fr; } }
+  .card {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:10px; padding:1rem 1.1rem;
+  }
+  .card h4 { font-size:0.88rem; font-weight:600; margin-bottom:0.4rem; }
+  .card p { color:var(--muted); font-size:0.82rem; }
+  .card ul { padding-left:0; list-style:none; }
+  .card li { color:var(--muted); font-size:0.82rem; padding:3px 0; padding-left:16px; position:relative; }
+  .card li::before { content:'→'; position:absolute; left:0; color:var(--border); }
+
+  .term-box {
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:8px; padding:6px 14px; margin:0.3rem 0; font-size:0.85rem;
+  }
+  .term-box .label { font-weight:600; color:var(--text); }
+  .term-box .meaning { color:var(--muted); }
+
+  .arrow-text { text-align:center; color:var(--border); font-size:1.2rem; margin:0.5rem 0; letter-spacing:3px; }
+
+  .highlight-green {
+    display:block; background:rgba(26,122,58,0.06);
+    margin:0 -1.2rem; padding:0 1.2rem; border-left:2px solid var(--green);
+  }
+  .highlight-red {
+    display:block; background:rgba(201,67,78,0.06);
+    margin:0 -1.2rem; padding:0 1.2rem; border-left:2px solid var(--coral);
+  }
+
+  table.compare {
+    width:100%; border-collapse:collapse; font-size:0.82rem; margin:1rem 0;
+  }
+  table.compare th {
+    text-align:left; padding:10px 14px; font-weight:600;
+    border-bottom:2px solid var(--border); color:var(--muted); font-size:0.78rem;
+    text-transform:uppercase; letter-spacing:1px;
+  }
+  table.compare td {
+    padding:10px 14px; border-bottom:1px solid var(--border); color:var(--muted);
+  }
+  table.compare td:first-child { color:var(--text); font-weight:500; }
+  .yes { color:var(--green); font-weight:600; }
+  .no { color:var(--coral); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="ver">Available since C# 9.0 / .NET 5 (November 2020)</div>
+  <h1><span class="g1">Records</span> in <span class="g2">C#</span></h1>
+  <p>Complete guide — what, why, when, and how — with full code examples</p>
+</div>
+
+<!-- TOC -->
+<div class="toc">
+  <h3>What's inside</h3>
+  <ol>
+    <li><strong>What is a Record?</strong> — Definition, analogy, technical terms explained</li>
+    <li><strong>Version history</strong> — C# 9 record, C# 10 record struct</li>
+    <li><strong>Class vs Record</strong> — Side-by-side comparison with code</li>
+    <li><strong>6 Superpowers</strong> — Features that record gives you for free</li>
+    <li><strong>Types of Records</strong> — record, record class, record struct</li>
+    <li><strong>Immutability</strong> — What it means + with keyword</li>
+    <li><strong>When to use Record vs Class</strong> — Decision guide</li>
+    <li><strong>Real-world scenarios</strong> — DTOs, APIs, domain events</li>
+    <li><strong>Complete flow code</strong> — Full working application</li>
+  </ol>
+</div>
+
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 1: WHAT IS A RECORD -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Part 1 — What is a record?</h2>
+  <div class="line" style="background:var(--teal)"></div>
+</div>
+
+<div class="scenario teal">
+  <span class="tag tag-teal">Definition</span>
+  <h2>A record is a special type of class designed to hold DATA</h2>
+  <p class="sub">It's like a class, but optimized for storing and comparing data rather than behavior.</p>
+
+  <p>In normal classes, you write a LOT of boilerplate code — constructors, Equals(), GetHashCode(), ToString(), etc. A <strong>record</strong> gives you ALL of that automatically in one line.</p>
+
+  <div class="term-box">
+    <span class="label">Record</span>
+    <span class="meaning">= A reference type designed for immutable data with built-in equality, ToString, and cloning</span>
+  </div>
+  <br>
+  <div class="term-box">
+    <span class="label">Immutable</span>
+    <span class="meaning">= Once created, the values CANNOT be changed. Like a printed certificate — you can't erase and rewrite it</span>
+  </div>
+  <br>
+  <div class="term-box">
+    <span class="label">Boilerplate</span>
+    <span class="meaning">= Repetitive code you have to write every time (constructor, Equals, GetHashCode, ToString)</span>
+  </div>
+  <br>
+  <div class="term-box">
+    <span class="label">Value equality</span>
+    <span class="meaning">= Two objects are "equal" if their DATA is the same, not if they're the same object in memory</span>
+  </div>
+
+  <div class="callout teal">
+    <strong>Real-life analogy:</strong> Think of an Aadhaar card. Once printed, you can't change the details on it. If two people have the same name, DOB, and number — they're considered the "same card." You compare by the DATA on the card, not by which physical card you're holding. That's exactly how a record works — immutable data with value-based comparison.
+  </div>
+
+  <h3>The simplest record — ONE line!</h3>
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">SimpleRecord.cs</span>
+      <span class="code-badge cb-record">Record</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// This ONE line creates a complete data type with:</span>
+<span class="cm">// - Constructor</span>
+<span class="cm">// - Properties (Name, Age)</span>
+<span class="cm">// - ToString()</span>
+<span class="cm">// - Equals() with value comparison</span>
+<span class="cm">// - GetHashCode()</span>
+<span class="cm">// - Deconstruct()</span>
+
+<span class="kw">public record</span> <span class="tp">Person</span>(<span class="tp">string</span> Name, <span class="tp">int</span> Age);
+
+
+<span class="cm">// Usage:</span>
+<span class="kw">var</span> p = <span class="kw">new</span> <span class="tp">Person</span>(<span class="st">"Ravi"</span>, <span class="nb">25</span>);
+Console.<span class="mt">WriteLine</span>(p);        <span class="cm">// Output: Person { Name = Ravi, Age = 25 }</span>
+Console.<span class="mt">WriteLine</span>(p.Name);   <span class="cm">// Output: Ravi</span>
+Console.<span class="mt">WriteLine</span>(p.Age);    <span class="cm">// Output: 25</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- VERSION HISTORY -->
+<div class="scenario purple">
+  <span class="tag tag-purple">Version history</span>
+  <h2>When was Record introduced?</h2>
+
+  <div class="grid2">
+    <div class="card" style="border-left:3px solid var(--purple);">
+      <h4 style="color:var(--purple);">C# 9.0 / .NET 5 (Nov 2020)</h4>
+      <ul>
+        <li><code>record</code> keyword introduced</li>
+        <li>Record is a reference type (like class)</li>
+        <li>Positional syntax: <code>record Person(string Name)</code></li>
+        <li><code>with</code> expression for cloning</li>
+      </ul>
+    </div>
+    <div class="card" style="border-left:3px solid var(--teal);">
+      <h4 style="color:var(--teal);">C# 10.0 / .NET 6 (Nov 2021)</h4>
+      <ul>
+        <li><code>record struct</code> added (value type)</li>
+        <li><code>record class</code> added (explicit, same as record)</li>
+        <li>Allows <code>sealed ToString()</code></li>
+        <li>Parameterless constructors for record struct</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 2: CLASS VS RECORD -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Part 2 — Class vs Record (the problem Record solves)</h2>
+  <div class="line" style="background:var(--coral)"></div>
+</div>
+
+<div class="scenario coral">
+  <span class="tag tag-coral">With class — so much boilerplate!</span>
+  <h2>To get proper equality + ToString in a class, look how much you write:</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">PersonClass.cs</span>
+      <span class="code-badge cb-class">Class — 45+ lines</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">public class</span> <span class="tp">PersonClass</span>
+{
+    <span class="kw">public</span> <span class="tp">string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">int</span> Age { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    <span class="cm">// Constructor</span>
+    <span class="kw">public</span> <span class="mt">PersonClass</span>(<span class="tp">string</span> name, <span class="tp">int</span> age)
+    {
+        Name = name;
+        Age = age;
+    }
+
+    <span class="cm">// ToString — so Console.WriteLine shows useful info</span>
+    <span class="kw">public override</span> <span class="tp">string</span> <span class="mt">ToString</span>()
+    {
+        <span class="kw">return</span> <span class="st">$"PersonClass {{ Name = {Name}, Age = {Age} }}"</span>;
+    }
+
+    <span class="cm">// Equals — so two persons with same data are "equal"</span>
+    <span class="kw">public override</span> <span class="tp">bool</span> <span class="mt">Equals</span>(<span class="tp">object</span> obj)
+    {
+        <span class="kw">if</span> (obj <span class="kw">is not</span> <span class="tp">PersonClass</span> other) <span class="kw">return</span> <span class="kw">false</span>;
+        <span class="kw">return</span> Name == other.Name && Age == other.Age;
+    }
+
+    <span class="cm">// GetHashCode — required when you override Equals</span>
+    <span class="kw">public override</span> <span class="tp">int</span> <span class="mt">GetHashCode</span>()
+    {
+        <span class="kw">return</span> HashCode.<span class="mt">Combine</span>(Name, Age);
+    }
+
+    <span class="cm">// == operator</span>
+    <span class="kw">public static</span> <span class="tp">bool</span> <span class="kw">operator</span> ==(<span class="tp">PersonClass</span> a, <span class="tp">PersonClass</span> b)
+    {
+        <span class="kw">if</span> (a <span class="kw">is</span> <span class="kw">null</span>) <span class="kw">return</span> b <span class="kw">is</span> <span class="kw">null</span>;
+        <span class="kw">return</span> a.<span class="mt">Equals</span>(b);
+    }
+
+    <span class="cm">// != operator</span>
+    <span class="kw">public static</span> <span class="tp">bool</span> <span class="kw">operator</span> !=(<span class="tp">PersonClass</span> a, <span class="tp">PersonClass</span> b)
+    {
+        <span class="kw">return</span> !(a == b);
+    }
+}
+
+<span class="cm">// That's 40+ lines just for a simple data holder!</span></pre>
+    </div>
+  </div>
+</div>
+
+<div class="arrow-text">▼ ▼ ▼ same thing with record ▼ ▼ ▼</div>
+
+<div class="scenario green">
+  <span class="tag tag-green">With record — ONE line!</span>
+  <h2>Record gives you ALL of the above automatically:</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">PersonRecord.cs</span>
+      <span class="code-badge cb-record">Record — 1 line</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">public record</span> <span class="tp">PersonRecord</span>(<span class="tp">string</span> Name, <span class="tp">int</span> Age);
+
+<span class="cm">// That's it! ONE line gives you:</span>
+<span class="cm">//  ✓ Constructor</span>
+<span class="cm">//  ✓ Properties (get-only, immutable)</span>
+<span class="cm">//  ✓ ToString()    → "PersonRecord { Name = Ravi, Age = 25 }"</span>
+<span class="cm">//  ✓ Equals()      → compares by VALUES, not reference</span>
+<span class="cm">//  ✓ GetHashCode() → based on property values</span>
+<span class="cm">//  ✓ == and != operators</span>
+<span class="cm">//  ✓ Deconstruct() → var (name, age) = person;</span>
+<span class="cm">//  ✓ with expression → create modified copy</span></pre>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <strong>40+ lines of class → 1 line of record.</strong> That's the main advantage. Record is not a replacement for class — it's a specialized tool for DATA types where you want value equality and immutability built in.
+  </div>
+</div>
+
+<!-- Proof of equality difference -->
+<div class="scenario blue">
+  <span class="tag tag-blue">The equality difference — proof</span>
+  <h2>Class compares by REFERENCE, Record compares by VALUE</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">EqualityProof.cs</span>
+      <span class="code-badge cb-compare">Key difference</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// ═══ CLASS — compares by REFERENCE (are they same object in memory?) ═══</span>
+<span class="kw">public class</span> <span class="tp">CarClass</span>
+{
+    <span class="kw">public</span> <span class="tp">string</span> Brand { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">int</span> Year { <span class="kw">get</span>; <span class="kw">set</span>; }
+}
+
+<span class="kw">var</span> car1 = <span class="kw">new</span> <span class="tp">CarClass</span> { Brand = <span class="st">"Toyota"</span>, Year = <span class="nb">2024</span> };
+<span class="kw">var</span> car2 = <span class="kw">new</span> <span class="tp">CarClass</span> { Brand = <span class="st">"Toyota"</span>, Year = <span class="nb">2024</span> };
+
+Console.<span class="mt">WriteLine</span>(car1 == car2);   <span class="cm">// FALSE! Different objects in memory</span>
+                                    <span class="cm">// Even though data is SAME!</span>
+
+
+<span class="cm">// ═══ RECORD — compares by VALUE (is the data the same?) ═══</span>
+<span class="kw">public record</span> <span class="tp">CarRecord</span>(<span class="tp">string</span> Brand, <span class="tp">int</span> Year);
+
+<span class="kw">var</span> car3 = <span class="kw">new</span> <span class="tp">CarRecord</span>(<span class="st">"Toyota"</span>, <span class="nb">2024</span>);
+<span class="kw">var</span> car4 = <span class="kw">new</span> <span class="tp">CarRecord</span>(<span class="st">"Toyota"</span>, <span class="nb">2024</span>);
+
+Console.<span class="mt">WriteLine</span>(car3 == car4);   <span class="cm">// TRUE! Data is same!</span>
+                                    <span class="cm">// Record compares property values</span>
+
+
+<span class="cm">// ═══ ToString difference ═══</span>
+Console.<span class="mt">WriteLine</span>(car1);   <span class="cm">// "CarClass" (useless!)</span>
+Console.<span class="mt">WriteLine</span>(car3);   <span class="cm">// "CarRecord { Brand = Toyota, Year = 2024 }" (useful!)</span></pre>
+    </div>
+  </div>
+
+  <div class="term-box">
+    <span class="label">Reference equality</span>
+    <span class="meaning">= "Are these two variables pointing to the SAME object in memory?" (class default)</span>
+  </div>
+  <br>
+  <div class="term-box">
+    <span class="label">Value equality</span>
+    <span class="meaning">= "Do these two objects contain the SAME data?" (record default)</span>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 3: 6 SUPERPOWERS -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Part 3 — 6 superpowers of records</h2>
+  <div class="line" style="background:var(--purple)"></div>
+</div>
+
+<!-- Superpower 1: Positional syntax -->
+<div class="scenario teal">
+  <span class="tag tag-teal">Superpower 1</span>
+  <h2>Positional syntax — constructor + properties in one line</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">PositionalSyntax.cs</span>
+      <span class="code-badge cb-feature">Feature</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// Positional syntax — parameters in parentheses become properties</span>
+<span class="kw">public record</span> <span class="tp">Product</span>(<span class="tp">string</span> Name, <span class="tp">double</span> Price, <span class="tp">string</span> Category);
+
+<span class="cm">// The above auto-generates:</span>
+<span class="cm">// - public string Name { get; init; }</span>
+<span class="cm">// - public double Price { get; init; }</span>
+<span class="cm">// - public string Category { get; init; }</span>
+<span class="cm">// - public Product(string Name, double Price, string Category) { ... }</span>
+
+<span class="kw">var</span> phone = <span class="kw">new</span> <span class="tp">Product</span>(<span class="st">"iPhone"</span>, <span class="nb">79999</span>, <span class="st">"Electronics"</span>);
+Console.<span class="mt">WriteLine</span>(phone.Name);   <span class="cm">// iPhone</span>
+Console.<span class="mt">WriteLine</span>(phone.Price);  <span class="cm">// 79999</span>
+
+
+<span class="cm">// You can also write it in "standard" syntax (like a class):</span>
+<span class="kw">public record</span> <span class="tp">Product2</span>
+{
+    <span class="kw">public</span> <span class="tp">string</span> Name { <span class="kw">get</span>; <span class="kw">init</span>; }
+    <span class="kw">public</span> <span class="tp">double</span> Price { <span class="kw">get</span>; <span class="kw">init</span>; }
+    <span class="kw">public</span> <span class="tp">string</span> Category { <span class="kw">get</span>; <span class="kw">init</span>; }
+}</pre>
+    </div>
+  </div>
+
+  <div class="term-box">
+    <span class="label">init</span>
+    <span class="meaning">= Like "set" but you can ONLY set the value during object creation (initialization). After that, it's locked.</span>
+  </div>
+
+  <div class="callout teal">
+    <strong>Positional syntax</strong> means the parameters in the parentheses become both constructor parameters AND properties. It's a shortcut — one line does the job of 15+ lines in a class.
+  </div>
+</div>
+
+<!-- Superpower 2: Value equality -->
+<div class="scenario purple">
+  <span class="tag tag-purple">Superpower 2</span>
+  <h2>Value equality — built-in, automatic</h2>
+  <p class="sub">Already shown above — two records with same data are equal. No code needed.</p>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">ValueEquality.cs</span>
+      <span class="code-badge cb-feature">Feature</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">public record</span> <span class="tp">Address</span>(<span class="tp">string</span> City, <span class="tp">string</span> State, <span class="tp">string</span> Pin);
+
+<span class="kw">var</span> a1 = <span class="kw">new</span> <span class="tp">Address</span>(<span class="st">"Hyderabad"</span>, <span class="st">"Telangana"</span>, <span class="st">"500001"</span>);
+<span class="kw">var</span> a2 = <span class="kw">new</span> <span class="tp">Address</span>(<span class="st">"Hyderabad"</span>, <span class="st">"Telangana"</span>, <span class="st">"500001"</span>);
+<span class="kw">var</span> a3 = <span class="kw">new</span> <span class="tp">Address</span>(<span class="st">"Chennai"</span>, <span class="st">"Tamil Nadu"</span>, <span class="st">"600001"</span>);
+
+Console.<span class="mt">WriteLine</span>(a1 == a2);  <span class="cm">// TRUE — same data</span>
+Console.<span class="mt">WriteLine</span>(a1 == a3);  <span class="cm">// FALSE — different data</span>
+
+<span class="cm">// Works in collections too!</span>
+<span class="kw">var</span> set = <span class="kw">new</span> <span class="tp">HashSet</span>&lt;<span class="tp">Address</span>&gt; { a1, a2, a3 };
+Console.<span class="mt">WriteLine</span>(set.Count);  <span class="cm">// 2 (a1 and a2 are "same", so only stored once)</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- Superpower 3: ToString -->
+<div class="scenario amber">
+  <span class="tag tag-amber">Superpower 3</span>
+  <h2>Beautiful ToString() — auto-generated</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">ToString.cs</span>
+      <span class="code-badge cb-feature">Feature</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">public record</span> <span class="tp">Order</span>(<span class="tp">int</span> Id, <span class="tp">string</span> Product, <span class="tp">double</span> Amount);
+
+<span class="kw">var</span> order = <span class="kw">new</span> <span class="tp">Order</span>(<span class="nb">101</span>, <span class="st">"Laptop"</span>, <span class="nb">89999.50</span>);
+Console.<span class="mt">WriteLine</span>(order);
+<span class="cm">// Output: Order { Id = 101, Product = Laptop, Amount = 89999.5 }</span>
+
+<span class="cm">// With a class, this would print: "Order" (useless)</span>
+<span class="cm">// With a record, it shows ALL properties automatically — great for debugging!</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- Superpower 4: with expression -->
+<div class="scenario coral">
+  <span class="tag tag-coral">Superpower 4</span>
+  <h2>with expression — create a modified COPY without changing the original</h2>
+  <p class="sub">Since records are immutable, you can't change them. But you can create a new copy with some changes.</p>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">WithExpression.cs</span>
+      <span class="code-badge cb-feature">Feature</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">public record</span> <span class="tp">Employee</span>(<span class="tp">string</span> Name, <span class="tp">string</span> Department, <span class="tp">double</span> Salary);
+
+<span class="kw">var</span> emp1 = <span class="kw">new</span> <span class="tp">Employee</span>(<span class="st">"Ravi"</span>, <span class="st">"IT"</span>, <span class="nb">60000</span>);
+
+<span class="cm">// emp1.Salary = 70000;   ← ERROR! Records are immutable — can't change!</span>
+
+<span class="cm">// Instead, use "with" to create a NEW copy with changes:</span>
+<span class="kw">var</span> emp2 = emp1 <span class="kw">with</span> { Salary = <span class="nb">70000</span> };
+
+Console.<span class="mt">WriteLine</span>(emp1);  <span class="cm">// Employee { Name = Ravi, Department = IT, Salary = 60000 }</span>
+Console.<span class="mt">WriteLine</span>(emp2);  <span class="cm">// Employee { Name = Ravi, Department = IT, Salary = 70000 }</span>
+
+<span class="cm">// emp1 is UNCHANGED — emp2 is a brand new copy with updated salary</span>
+
+<span class="cm">// Change multiple properties at once:</span>
+<span class="kw">var</span> emp3 = emp1 <span class="kw">with</span> { Department = <span class="st">"HR"</span>, Salary = <span class="nb">55000</span> };
+Console.<span class="mt">WriteLine</span>(emp3);  <span class="cm">// Employee { Name = Ravi, Department = HR, Salary = 55000 }</span></pre>
+    </div>
+  </div>
+
+  <div class="term-box">
+    <span class="label">with expression</span>
+    <span class="meaning">= Creates a CLONE of the record with some properties changed. Original stays untouched.</span>
+  </div>
+
+  <div class="callout coral">
+    <strong>Why is this useful?</strong> Imagine you're tracking employee salary history. If you just change the salary, you lose the old value. With <code>with</code>, you keep the original AND create a new version — like version control for data!
+  </div>
+</div>
+
+<!-- Superpower 5: Deconstruct -->
+<div class="scenario blue">
+  <span class="tag tag-blue">Superpower 5</span>
+  <h2>Deconstruct — break a record into individual variables</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">Deconstruct.cs</span>
+      <span class="code-badge cb-feature">Feature</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">public record</span> <span class="tp">Student</span>(<span class="tp">string</span> Name, <span class="tp">int</span> Age, <span class="tp">string</span> Course);
+
+<span class="kw">var</span> student = <span class="kw">new</span> <span class="tp">Student</span>(<span class="st">"Priya"</span>, <span class="nb">22</span>, <span class="st">"B.Tech"</span>);
+
+<span class="cm">// Deconstruct — extract each property into separate variables</span>
+<span class="kw">var</span> (name, age, course) = student;
+
+Console.<span class="mt">WriteLine</span>(name);    <span class="cm">// Priya</span>
+Console.<span class="mt">WriteLine</span>(age);     <span class="cm">// 22</span>
+Console.<span class="mt">WriteLine</span>(course);  <span class="cm">// B.Tech</span>
+
+<span class="cm">// Useful in pattern matching:</span>
+<span class="kw">if</span> (student <span class="kw">is</span> <span class="tp">Student</span>(<span class="st">"Priya"</span>, _, _))
+    Console.<span class="mt">WriteLine</span>(<span class="st">"Found Priya!"</span>);
+<span class="cm">// _ means "I don't care about this value"</span></pre>
+    </div>
+  </div>
+
+  <div class="term-box">
+    <span class="label">Deconstruct</span>
+    <span class="meaning">= Break an object into its individual pieces, like unpacking a box</span>
+  </div>
+</div>
+
+<!-- Superpower 6: Inheritance -->
+<div class="scenario green">
+  <span class="tag tag-green">Superpower 6</span>
+  <h2>Inheritance works — records can inherit from other records</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">RecordInheritance.cs</span>
+      <span class="code-badge cb-feature">Feature</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">public record</span> <span class="tp">Animal</span>(<span class="tp">string</span> Name, <span class="tp">int</span> Legs);
+<span class="kw">public record</span> <span class="tp">Dog</span>(<span class="tp">string</span> Name, <span class="tp">int</span> Legs, <span class="tp">string</span> Breed) : <span class="tp">Animal</span>(Name, Legs);
+
+<span class="kw">var</span> dog = <span class="kw">new</span> <span class="tp">Dog</span>(<span class="st">"Bruno"</span>, <span class="nb">4</span>, <span class="st">"Labrador"</span>);
+Console.<span class="mt">WriteLine</span>(dog);
+<span class="cm">// Output: Dog { Name = Bruno, Legs = 4, Breed = Labrador }</span>
+
+<span class="cm">// Equality works correctly with inheritance:</span>
+<span class="tp">Animal</span> a1 = <span class="kw">new</span> <span class="tp">Dog</span>(<span class="st">"Bruno"</span>, <span class="nb">4</span>, <span class="st">"Labrador"</span>);
+<span class="tp">Animal</span> a2 = <span class="kw">new</span> <span class="tp">Dog</span>(<span class="st">"Bruno"</span>, <span class="nb">4</span>, <span class="st">"Poodle"</span>);
+
+Console.<span class="mt">WriteLine</span>(a1 == a2);  <span class="cm">// FALSE — different Breed</span>
+<span class="cm">// Even though both are stored as Animal, record checks ALL properties including Breed!</span></pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 4: TYPES OF RECORDS -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Part 4 — Types of records</h2>
+  <div class="line" style="background:var(--amber)"></div>
+</div>
+
+<div class="scenario amber">
+  <span class="tag tag-amber">3 types</span>
+  <h2>record vs record class vs record struct</h2>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">TypesOfRecords.cs</span>
+      <span class="code-badge cb-compare">3 types</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// Type 1: record (same as record class) — C# 9+</span>
+<span class="cm">// Reference type, immutable by default, stored on HEAP</span>
+<span class="kw">public record</span> <span class="tp">UserDto</span>(<span class="tp">string</span> Name, <span class="tp">string</span> Email);
+
+
+<span class="cm">// Type 2: record class — C# 10+ (explicit, same as above)</span>
+<span class="cm">// Just a clearer way to say "this is a reference type record"</span>
+<span class="kw">public record class</span> <span class="tp">UserDto2</span>(<span class="tp">string</span> Name, <span class="tp">string</span> Email);
+
+
+<span class="cm">// Type 3: record struct — C# 10+ (.NET 6+)</span>
+<span class="cm">// VALUE type, stored on STACK, mutable by default</span>
+<span class="kw">public record struct</span> <span class="tp">Point</span>(<span class="tp">double</span> X, <span class="tp">double</span> Y);
+
+
+<span class="cm">// Type 3b: readonly record struct — C# 10+</span>
+<span class="cm">// VALUE type, immutable (best of both worlds)</span>
+<span class="kw">public readonly record struct</span> <span class="tp">Coordinate</span>(<span class="tp">double</span> Lat, <span class="tp">double</span> Lng);</pre>
+    </div>
+  </div>
+
+  <div class="term-box">
+    <span class="label">Heap</span>
+    <span class="meaning">= Memory area for reference types. Slower to allocate, cleaned by Garbage Collector.</span>
+  </div>
+  <br>
+  <div class="term-box">
+    <span class="label">Stack</span>
+    <span class="meaning">= Memory area for value types. Faster, automatically cleaned when scope ends.</span>
+  </div>
+
+  <table class="compare">
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>record / record class</th>
+        <th>record struct</th>
+        <th>readonly record struct</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Storage</td>
+        <td>Heap (reference)</td>
+        <td>Stack (value)</td>
+        <td>Stack (value)</td>
+      </tr>
+      <tr>
+        <td>Immutable by default?</td>
+        <td class="yes">Yes (init)</td>
+        <td class="no">No (mutable)</td>
+        <td class="yes">Yes (readonly)</td>
+      </tr>
+      <tr>
+        <td>Can be null?</td>
+        <td class="yes">Yes</td>
+        <td class="no">No</td>
+        <td class="no">No</td>
+      </tr>
+      <tr>
+        <td>Inheritance?</td>
+        <td class="yes">Yes</td>
+        <td class="no">No</td>
+        <td class="no">No</td>
+      </tr>
+      <tr>
+        <td>with expression?</td>
+        <td class="yes">Yes</td>
+        <td class="yes">Yes</td>
+        <td class="yes">Yes</td>
+      </tr>
+      <tr>
+        <td>Best for</td>
+        <td>DTOs, domain models</td>
+        <td>Small data (points, IDs)</td>
+        <td>Small immutable data</td>
+      </tr>
+      <tr>
+        <td>Available since</td>
+        <td>C# 9 / .NET 5</td>
+        <td>C# 10 / .NET 6</td>
+        <td>C# 10 / .NET 6</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 5: WHEN TO USE -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Part 5 — When to use Record vs Class</h2>
+  <div class="line" style="background:var(--blue)"></div>
+</div>
+
+<div class="scenario blue">
+  <span class="tag tag-blue">Decision guide</span>
+  <h2>Use Record when data matters. Use Class when behavior matters.</h2>
+
+  <div class="grid2">
+    <div class="card" style="border-left:3px solid var(--teal);">
+      <h4 style="color:var(--teal);">Use RECORD when:</h4>
+      <ul>
+        <li>The type mainly holds DATA</li>
+        <li>You need value-based equality</li>
+        <li>You want immutability (data shouldn't change)</li>
+        <li>DTOs (Data Transfer Objects) for APIs</li>
+        <li>Request/Response models</li>
+        <li>Configuration objects</li>
+        <li>Domain events</li>
+        <li>Value objects (Money, Address, Coordinate)</li>
+      </ul>
+    </div>
+    <div class="card" style="border-left:3px solid var(--purple);">
+      <h4 style="color:var(--purple);">Use CLASS when:</h4>
+      <ul>
+        <li>The type has complex BEHAVIOR (methods, logic)</li>
+        <li>You need to MODIFY the object after creation</li>
+        <li>Entity Framework entities (EF tracks changes)</li>
+        <li>Services (UserService, OrderService)</li>
+        <li>Controllers, Repositories</li>
+        <li>Objects with identity (same ID = same entity)</li>
+        <li>Long-lived mutable objects</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout blue">
+    <strong>Simple rule of thumb:</strong><br>
+    "Is this type mainly about WHAT it contains (data)?" → Record<br>
+    "Is this type mainly about WHAT it does (behavior)?" → Class
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 6: REAL WORLD SCENARIOS -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Part 6 — Real-world scenarios</h2>
+  <div class="line" style="background:var(--coral)"></div>
+</div>
+
+<div class="scenario pink">
+  <span class="tag tag-pink">Scenario 1 — API DTOs</span>
+  <h2>API request and response models — the most common use</h2>
+  <p class="sub">When you receive data from a client or send data back, the data shouldn't change during processing.</p>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">ApiDtos.cs</span>
+      <span class="code-badge cb-real">Real world</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// ═══ Request DTOs — data coming FROM the client ═══</span>
+<span class="kw">public record</span> <span class="tp">LoginRequest</span>(<span class="tp">string</span> Email, <span class="tp">string</span> Password);
+
+<span class="kw">public record</span> <span class="tp">CreateProductRequest</span>(
+    <span class="tp">string</span> Name,
+    <span class="tp">double</span> Price,
+    <span class="tp">string</span> Category,
+    <span class="tp">int</span> StockQuantity
+);
+
+
+<span class="cm">// ═══ Response DTOs — data going TO the client ═══</span>
+<span class="kw">public record</span> <span class="tp">LoginResponse</span>(<span class="tp">string</span> Token, <span class="tp">DateTime</span> ExpiresAt);
+
+<span class="kw">public record</span> <span class="tp">ProductResponse</span>(
+    <span class="tp">int</span> Id,
+    <span class="tp">string</span> Name,
+    <span class="tp">double</span> Price,
+    <span class="tp">string</span> Category
+);
+
+<span class="kw">public record</span> <span class="tp">ApiResponse</span>&lt;<span class="tp">T</span>&gt;(
+    <span class="tp">bool</span> Success,
+    <span class="tp">string</span> Message,
+    <span class="tp">T</span> Data
+);
+
+
+<span class="cm">// ═══ Usage in Controller ═══</span>
+[<span class="tp">HttpPost</span>(<span class="st">"login"</span>)]
+<span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">Login</span>([<span class="tp">FromBody</span>] <span class="tp">LoginRequest</span> request)
+{
+    <span class="cm">// request.Email and request.Password are immutable</span>
+    <span class="cm">// Nobody can accidentally change them during processing</span>
+
+    <span class="kw">var</span> token = _authService.<span class="mt">Authenticate</span>(request.Email, request.Password);
+
+    <span class="kw">var</span> response = <span class="kw">new</span> <span class="tp">ApiResponse</span>&lt;<span class="tp">LoginResponse</span>&gt;(
+        <span class="kw">true</span>,
+        <span class="st">"Login successful"</span>,
+        <span class="kw">new</span> <span class="tp">LoginResponse</span>(token, DateTime.Now.<span class="mt">AddHours</span>(<span class="nb">24</span>))
+    );
+
+    <span class="kw">return</span> <span class="mt">Ok</span>(response);
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="scenario coral">
+  <span class="tag tag-coral">Scenario 2 — Domain events</span>
+  <h2>Events that happened in the system — perfect for records</h2>
+  <p class="sub">An event is something that happened in the past — it's IMMUTABLE by nature. "Order was placed" — you can't un-place it.</p>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">DomainEvents.cs</span>
+      <span class="code-badge cb-real">Real world</span>
+    </div>
+    <div class="code-body">
+<pre><span class="cm">// Events are facts about what happened — they never change</span>
+<span class="kw">public record</span> <span class="tp">OrderPlaced</span>(<span class="tp">int</span> OrderId, <span class="tp">string</span> Customer, <span class="tp">double</span> Total, <span class="tp">DateTime</span> At);
+<span class="kw">public record</span> <span class="tp">PaymentReceived</span>(<span class="tp">int</span> OrderId, <span class="tp">double</span> Amount, <span class="tp">string</span> Method, <span class="tp">DateTime</span> At);
+<span class="kw">public record</span> <span class="tp">OrderShipped</span>(<span class="tp">int</span> OrderId, <span class="tp">string</span> TrackingId, <span class="tp">DateTime</span> At);
+
+<span class="cm">// Usage:</span>
+<span class="kw">var</span> evt = <span class="kw">new</span> <span class="tp">OrderPlaced</span>(<span class="nb">1001</span>, <span class="st">"Ravi"</span>, <span class="nb">4599.00</span>, DateTime.Now);
+Console.<span class="mt">WriteLine</span>(evt);
+<span class="cm">// OrderPlaced { OrderId = 1001, Customer = Ravi, Total = 4599, At = ... }</span>
+
+<span class="cm">// You can't change an event after it happened — immutability is perfect here!</span></pre>
+    </div>
+  </div>
+</div>
+
+<div class="scenario amber">
+  <span class="tag tag-amber">Scenario 3 — Value objects</span>
+  <h2>Money, Address, Coordinates — types defined by their values</h2>
+  <p class="sub">Two ₹500 notes are "equal" even if they're different physical notes. Value objects work the same way.</p>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">ValueObjects.cs</span>
+      <span class="code-badge cb-real">Real world</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">public record</span> <span class="tp">Money</span>(<span class="tp">decimal</span> Amount, <span class="tp">string</span> Currency)
+{
+    <span class="cm">// You CAN add methods to records!</span>
+    <span class="kw">public</span> <span class="tp">Money</span> <span class="mt">Add</span>(<span class="tp">Money</span> other)
+    {
+        <span class="kw">if</span> (Currency != other.Currency)
+            <span class="kw">throw new</span> <span class="tp">Exception</span>(<span class="st">"Cannot add different currencies"</span>);
+        <span class="kw">return</span> <span class="kw">this</span> <span class="kw">with</span> { Amount = Amount + other.Amount };
+    }
+}
+
+<span class="kw">var</span> price = <span class="kw">new</span> <span class="tp">Money</span>(<span class="nb">500</span>, <span class="st">"INR"</span>);
+<span class="kw">var</span> tax = <span class="kw">new</span> <span class="tp">Money</span>(<span class="nb">90</span>, <span class="st">"INR"</span>);
+<span class="kw">var</span> total = price.<span class="mt">Add</span>(tax);
+
+Console.<span class="mt">WriteLine</span>(total);  <span class="cm">// Money { Amount = 590, Currency = INR }</span>
+
+<span class="cm">// Equality works by value:</span>
+<span class="kw">var</span> m1 = <span class="kw">new</span> <span class="tp">Money</span>(<span class="nb">500</span>, <span class="st">"INR"</span>);
+<span class="kw">var</span> m2 = <span class="kw">new</span> <span class="tp">Money</span>(<span class="nb">500</span>, <span class="st">"INR"</span>);
+Console.<span class="mt">WriteLine</span>(m1 == m2);  <span class="cm">// TRUE — same amount and currency</span></pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 7: COMPLETE FLOW -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Part 7 — Complete flow code (full application)</h2>
+  <div class="line" style="background:var(--green)"></div>
+</div>
+
+<div class="scenario green">
+  <span class="tag tag-green">Complete working code</span>
+  <h2>E-commerce order system using Records — every feature demonstrated</h2>
+  <p class="sub">This code demonstrates every record feature in one complete flow.</p>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">Models/Records.cs — All record types</span>
+      <span class="code-badge cb-full">Models</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">using</span> System;
+<span class="kw">using</span> System.Collections.Generic;
+<span class="kw">using</span> System.Linq;
+
+<span class="kw">namespace</span> <span class="tp">ECommerceApp</span>;
+
+<span class="cm">// ═══════════════════════════════════════════════════</span>
+<span class="cm">//  RECORD 1: Product — Positional syntax (one line)</span>
+<span class="cm">// ═══════════════════════════════════════════════════</span>
+<span class="kw">public record</span> <span class="tp">Product</span>(<span class="tp">int</span> Id, <span class="tp">string</span> Name, <span class="tp">decimal</span> Price, <span class="tp">string</span> Category);
+
+
+<span class="cm">// ═══════════════════════════════════════════════════</span>
+<span class="cm">//  RECORD 2: Customer — Standard syntax (with body)</span>
+<span class="cm">// ═══════════════════════════════════════════════════</span>
+<span class="kw">public record</span> <span class="tp">Customer</span>
+{
+    <span class="kw">public</span> <span class="tp">int</span> Id { <span class="kw">get</span>; <span class="kw">init</span>; }
+    <span class="kw">public</span> <span class="tp">string</span> Name { <span class="kw">get</span>; <span class="kw">init</span>; }
+    <span class="kw">public</span> <span class="tp">string</span> Email { <span class="kw">get</span>; <span class="kw">init</span>; }
+    <span class="kw">public</span> <span class="tp">string</span> Phone { <span class="kw">get</span>; <span class="kw">init</span>; }
+}
+
+
+<span class="cm">// ═══════════════════════════════════════════════════</span>
+<span class="cm">//  RECORD 3: Address — Value object</span>
+<span class="cm">// ═══════════════════════════════════════════════════</span>
+<span class="kw">public record</span> <span class="tp">Address</span>(<span class="tp">string</span> Street, <span class="tp">string</span> City, <span class="tp">string</span> State, <span class="tp">string</span> Pin);
+
+
+<span class="cm">// ═══════════════════════════════════════════════════</span>
+<span class="cm">//  RECORD 4: OrderItem — Nested record</span>
+<span class="cm">// ═══════════════════════════════════════════════════</span>
+<span class="kw">public record</span> <span class="tp">OrderItem</span>(<span class="tp">Product</span> Product, <span class="tp">int</span> Quantity)
+{
+    <span class="cm">// Records CAN have computed properties and methods!</span>
+    <span class="kw">public</span> <span class="tp">decimal</span> TotalPrice => Product.Price * Quantity;
+}
+
+
+<span class="cm">// ═══════════════════════════════════════════════════</span>
+<span class="cm">//  RECORD 5: Order — Complex record with methods</span>
+<span class="cm">// ═══════════════════════════════════════════════════</span>
+<span class="kw">public record</span> <span class="tp">Order</span>(
+    <span class="tp">int</span> OrderId,
+    <span class="tp">Customer</span> Customer,
+    <span class="tp">Address</span> ShippingAddress,
+    <span class="tp">List</span>&lt;<span class="tp">OrderItem</span>&gt; Items,
+    <span class="tp">DateTime</span> OrderDate,
+    <span class="tp">string</span> Status = <span class="st">"Pending"</span>   <span class="cm">// Default value</span>
+)
+{
+    <span class="kw">public</span> <span class="tp">decimal</span> GrandTotal => Items.<span class="mt">Sum</span>(i => i.TotalPrice);
+    <span class="kw">public</span> <span class="tp">int</span> TotalItems => Items.<span class="mt">Sum</span>(i => i.Quantity);
+}
+
+
+<span class="cm">// ═══════════════════════════════════════════════════</span>
+<span class="cm">//  RECORD 6: Inheritance — DiscountedProduct extends Product</span>
+<span class="cm">// ═══════════════════════════════════════════════════</span>
+<span class="kw">public record</span> <span class="tp">DiscountedProduct</span>(
+    <span class="tp">int</span> Id, <span class="tp">string</span> Name, <span class="tp">decimal</span> Price, <span class="tp">string</span> Category,
+    <span class="tp">decimal</span> DiscountPercent
+) : <span class="tp">Product</span>(Id, Name, Price, Category)
+{
+    <span class="kw">public</span> <span class="tp">decimal</span> FinalPrice => Price - (Price * DiscountPercent / <span class="nb">100</span>);
+}
+
+
+<span class="cm">// ═══════════════════════════════════════════════════</span>
+<span class="cm">//  RECORD 7: Domain Events</span>
+<span class="cm">// ═══════════════════════════════════════════════════</span>
+<span class="kw">public record</span> <span class="tp">OrderPlacedEvent</span>(<span class="tp">int</span> OrderId, <span class="tp">string</span> CustomerName, <span class="tp">decimal</span> Total, <span class="tp">DateTime</span> At);
+<span class="kw">public record</span> <span class="tp">OrderShippedEvent</span>(<span class="tp">int</span> OrderId, <span class="tp">string</span> TrackingId, <span class="tp">DateTime</span> At);
+
+
+<span class="cm">// ═══════════════════════════════════════════════════</span>
+<span class="cm">//  RECORD 8: Generic API Response</span>
+<span class="cm">// ═══════════════════════════════════════════════════</span>
+<span class="kw">public record</span> <span class="tp">ApiResponse</span>&lt;<span class="tp">T</span>&gt;(<span class="tp">bool</span> Success, <span class="tp">string</span> Message, <span class="tp">T</span> Data);
+
+
+<span class="cm">// ═══════════════════════════════════════════════════</span>
+<span class="cm">//  RECORD STRUCT 9: Lightweight coordinate (C# 10+)</span>
+<span class="cm">// ═══════════════════════════════════════════════════</span>
+<span class="kw">public readonly record struct</span> <span class="tp">GeoLocation</span>(<span class="tp">double</span> Latitude, <span class="tp">double</span> Longitude);</pre>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head">
+      <span class="code-fname">Program.cs — Full demo of every feature</span>
+      <span class="code-badge cb-full">Main program</span>
+    </div>
+    <div class="code-body">
+<pre><span class="kw">using</span> System;
+<span class="kw">using</span> System.Collections.Generic;
+<span class="kw">using</span> System.Linq;
+<span class="kw">using</span> <span class="tp">ECommerceApp</span>;
+
+Console.<span class="mt">WriteLine</span>(<span class="st">"══════════════════════════════════════"</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">"   C# RECORDS — COMPLETE DEMO"</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">"══════════════════════════════════════\n"</span>);
+
+
+<span class="cm">// ═══ 1. CREATING RECORDS ═══</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">"--- 1. Creating Records ---"</span>);
+
+<span class="kw">var</span> phone = <span class="kw">new</span> <span class="tp">Product</span>(<span class="nb">1</span>, <span class="st">"Samsung Galaxy S24"</span>, <span class="nb">59999</span>, <span class="st">"Electronics"</span>);
+<span class="kw">var</span> laptop = <span class="kw">new</span> <span class="tp">Product</span>(<span class="nb">2</span>, <span class="st">"MacBook Pro"</span>, <span class="nb">199999</span>, <span class="st">"Electronics"</span>);
+<span class="kw">var</span> shirt = <span class="kw">new</span> <span class="tp">Product</span>(<span class="nb">3</span>, <span class="st">"Nike T-Shirt"</span>, <span class="nb">2499</span>, <span class="st">"Clothing"</span>);
+
+Console.<span class="mt">WriteLine</span>(phone);
+Console.<span class="mt">WriteLine</span>(laptop);
+Console.<span class="mt">WriteLine</span>(shirt);
+<span class="cm">// Product { Id = 1, Name = Samsung Galaxy S24, Price = 59999, Category = Electronics }</span>
+<span class="cm">// Product { Id = 2, Name = MacBook Pro, Price = 199999, Category = Electronics }</span>
+<span class="cm">// Product { Id = 3, Name = Nike T-Shirt, Price = 2499, Category = Clothing }</span>
+
+
+<span class="cm">// ═══ 2. VALUE EQUALITY ═══</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">"\n--- 2. Value Equality ---"</span>);
+
+<span class="kw">var</span> phone2 = <span class="kw">new</span> <span class="tp">Product</span>(<span class="nb">1</span>, <span class="st">"Samsung Galaxy S24"</span>, <span class="nb">59999</span>, <span class="st">"Electronics"</span>);
+
+Console.<span class="mt">WriteLine</span>(<span class="st">$"phone == phone2: {phone == phone2}"</span>);  <span class="cm">// TRUE</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"phone == laptop: {phone == laptop}"</span>);  <span class="cm">// FALSE</span>
+
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Same reference? {ReferenceEquals(phone, phone2)}"</span>);  <span class="cm">// FALSE</span>
+<span class="cm">// Different objects in memory, but EQUAL because data is same!</span>
+
+
+<span class="cm">// ═══ 3. WITH EXPRESSION (Non-destructive mutation) ═══</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">"\n--- 3. With Expression ---"</span>);
+
+<span class="kw">var</span> discountedPhone = phone <span class="kw">with</span> { Price = <span class="nb">49999</span> };
+
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Original:    {phone}"</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Discounted:  {discountedPhone}"</span>);
+<span class="cm">// Original stays at 59999, new copy has 49999</span>
+
+<span class="kw">var</span> renamedPhone = phone <span class="kw">with</span> { Name = <span class="st">"Samsung Galaxy S25"</span>, Price = <span class="nb">69999</span> };
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Upgraded:    {renamedPhone}"</span>);
+
+
+<span class="cm">// ═══ 4. DECONSTRUCT ═══</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">"\n--- 4. Deconstruction ---"</span>);
+
+<span class="kw">var</span> (id, name, price, category) = phone;
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Id: {id}, Name: {name}, Price: ₹{price}, Category: {category}"</span>);
+
+
+<span class="cm">// ═══ 5. CUSTOMER (Standard syntax record) ═══</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">"\n--- 5. Customer Record ---"</span>);
+
+<span class="kw">var</span> customer = <span class="kw">new</span> <span class="tp">Customer</span>
+{
+    Id = <span class="nb">1</span>,
+    Name = <span class="st">"Ravi Kumar"</span>,
+    Email = <span class="st">"ravi@example.com"</span>,
+    Phone = <span class="st">"+91-9876543210"</span>
+};
+Console.<span class="mt">WriteLine</span>(customer);
+
+
+<span class="cm">// ═══ 6. BUILDING A COMPLETE ORDER ═══</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">"\n--- 6. Complete Order ---"</span>);
+
+<span class="kw">var</span> address = <span class="kw">new</span> <span class="tp">Address</span>(<span class="st">"123 MG Road"</span>, <span class="st">"Hyderabad"</span>, <span class="st">"Telangana"</span>, <span class="st">"500001"</span>);
+
+<span class="kw">var</span> orderItems = <span class="kw">new</span> <span class="tp">List</span>&lt;<span class="tp">OrderItem</span>&gt;
+{
+    <span class="kw">new</span> <span class="tp">OrderItem</span>(phone, <span class="nb">1</span>),
+    <span class="kw">new</span> <span class="tp">OrderItem</span>(shirt, <span class="nb">2</span>)
+};
+
+<span class="kw">var</span> order = <span class="kw">new</span> <span class="tp">Order</span>(
+    OrderId: <span class="nb">1001</span>,
+    Customer: customer,
+    ShippingAddress: address,
+    Items: orderItems,
+    OrderDate: DateTime.Now
+);
+
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Order #{order.OrderId}"</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Customer: {order.Customer.Name}"</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Ship to: {order.ShippingAddress}"</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Total items: {order.TotalItems}"</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Grand total: ₹{order.GrandTotal}"</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Status: {order.Status}"</span>);
+
+<span class="kw">foreach</span> (<span class="kw">var</span> item <span class="kw">in</span> order.Items)
+{
+    Console.<span class="mt">WriteLine</span>(<span class="st">$"  - {item.Product.Name} x{item.Quantity} = ₹{item.TotalPrice}"</span>);
+}
+
+
+<span class="cm">// ═══ 7. ORDER STATUS UPDATE (with expression) ═══</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">"\n--- 7. Update Order Status ---"</span>);
+
+<span class="kw">var</span> shippedOrder = order <span class="kw">with</span> { Status = <span class="st">"Shipped"</span> };
+<span class="kw">var</span> deliveredOrder = shippedOrder <span class="kw">with</span> { Status = <span class="st">"Delivered"</span> };
+
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Original:  {order.Status}"</span>);       <span class="cm">// Pending</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Shipped:   {shippedOrder.Status}"</span>);  <span class="cm">// Shipped</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Delivered: {deliveredOrder.Status}"</span>); <span class="cm">// Delivered</span>
+<span class="cm">// All 3 exist — complete order history!</span>
+
+
+<span class="cm">// ═══ 8. INHERITANCE — DiscountedProduct ═══</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">"\n--- 8. Record Inheritance ---"</span>);
+
+<span class="kw">var</span> salePhone = <span class="kw">new</span> <span class="tp">DiscountedProduct</span>(<span class="nb">4</span>, <span class="st">"OnePlus 12"</span>, <span class="nb">49999</span>, <span class="st">"Electronics"</span>, <span class="nb">20</span>);
+Console.<span class="mt">WriteLine</span>(salePhone);
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Original: ₹{salePhone.Price}, Discount: {salePhone.DiscountPercent}%"</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Final price: ₹{salePhone.FinalPrice}"</span>);
+<span class="cm">// Final price: ₹39999.20</span>
+
+
+<span class="cm">// ═══ 9. DOMAIN EVENTS ═══</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">"\n--- 9. Domain Events ---"</span>);
+
+<span class="kw">var</span> events = <span class="kw">new</span> <span class="tp">List</span>&lt;<span class="tp">object</span>&gt;
+{
+    <span class="kw">new</span> <span class="tp">OrderPlacedEvent</span>(order.OrderId, customer.Name, order.GrandTotal, DateTime.Now),
+    <span class="kw">new</span> <span class="tp">OrderShippedEvent</span>(order.OrderId, <span class="st">"TRK-HYD-98765"</span>, DateTime.Now.<span class="mt">AddDays</span>(<span class="nb">2</span>))
+};
+
+<span class="kw">foreach</span> (<span class="kw">var</span> evt <span class="kw">in</span> events)
+    Console.<span class="mt">WriteLine</span>(evt);
+
+
+<span class="cm">// ═══ 10. GENERIC API RESPONSE ═══</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">"\n--- 10. API Response ---"</span>);
+
+<span class="kw">var</span> successResponse = <span class="kw">new</span> <span class="tp">ApiResponse</span>&lt;<span class="tp">Order</span>&gt;(<span class="kw">true</span>, <span class="st">"Order placed successfully"</span>, order);
+<span class="kw">var</span> errorResponse = <span class="kw">new</span> <span class="tp">ApiResponse</span>&lt;<span class="tp">string</span>&gt;(<span class="kw">false</span>, <span class="st">"Product not found"</span>, <span class="kw">null</span>);
+
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Success: {successResponse.Success} — {successResponse.Message}"</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Error:   {errorResponse.Success} — {errorResponse.Message}"</span>);
+
+
+<span class="cm">// ═══ 11. RECORD STRUCT ═══</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">"\n--- 11. Record Struct ---"</span>);
+
+<span class="kw">var</span> warehouse = <span class="kw">new</span> <span class="tp">GeoLocation</span>(<span class="nb">17.3850</span>, <span class="nb">78.4867</span>);
+<span class="kw">var</span> warehouse2 = <span class="kw">new</span> <span class="tp">GeoLocation</span>(<span class="nb">17.3850</span>, <span class="nb">78.4867</span>);
+Console.<span class="mt">WriteLine</span>(warehouse);
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Same location? {warehouse == warehouse2}"</span>);  <span class="cm">// TRUE</span>
+
+
+<span class="cm">// ═══ 12. USING RECORDS IN COLLECTIONS ═══</span>
+Console.<span class="mt">WriteLine</span>(<span class="st">"\n--- 12. Records in Collections ---"</span>);
+
+<span class="kw">var</span> catalog = <span class="kw">new</span> <span class="tp">List</span>&lt;<span class="tp">Product</span>&gt; { phone, laptop, shirt, phone2 };
+
+<span class="cm">// Distinct works automatically because records have value equality!</span>
+<span class="kw">var</span> unique = catalog.<span class="mt">Distinct</span>().<span class="mt">ToList</span>();
+Console.<span class="mt">WriteLine</span>(<span class="st">$"Total: {catalog.Count}, Unique: {unique.Count}"</span>);
+<span class="cm">// Total: 4, Unique: 3 (phone and phone2 are "same")</span>
+
+<span class="cm">// LINQ works beautifully with records</span>
+<span class="kw">var</span> electronics = catalog
+    .<span class="mt">Where</span>(p => p.Category == <span class="st">"Electronics"</span>)
+    .<span class="mt">OrderBy</span>(p => p.Price)
+    .<span class="mt">Select</span>(p => <span class="st">$"{p.Name}: ₹{p.Price}"</span>)
+    .<span class="mt">ToList</span>();
+
+Console.<span class="mt">WriteLine</span>(<span class="st">"Electronics (sorted by price):"</span>);
+<span class="kw">foreach</span> (<span class="kw">var</span> item <span class="kw">in</span> electronics)
+    Console.<span class="mt">WriteLine</span>(<span class="st">$"  {item}"</span>);
+
+
+Console.<span class="mt">WriteLine</span>(<span class="st">"\n══════════════════════════════════════"</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">"   DEMO COMPLETE!"</span>);
+Console.<span class="mt">WriteLine</span>(<span class="st">"══════════════════════════════════════"</span>);</pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- FINAL SUMMARY TABLE -->
+<div class="scenario teal">
+  <span class="tag tag-teal">Final summary</span>
+  <h2>Record vs Class — complete comparison</h2>
+
+  <table class="compare">
+    <thead>
+      <tr><th>Feature</th><th>Class</th><th>Record</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Primary purpose</td><td>Behavior + data</td><td>Data-focused</td></tr>
+      <tr><td>Equality</td><td class="no">Reference (same object?)</td><td class="yes">Value (same data?)</td></tr>
+      <tr><td>ToString()</td><td class="no">Type name only</td><td class="yes">All properties shown</td></tr>
+      <tr><td>Immutable by default?</td><td class="no">No (mutable)</td><td class="yes">Yes (init-only)</td></tr>
+      <tr><td>with expression</td><td class="no">Not available</td><td class="yes">Built-in cloning</td></tr>
+      <tr><td>Deconstruct</td><td class="no">Must write manually</td><td class="yes">Auto-generated</td></tr>
+      <tr><td>Boilerplate code</td><td class="no">40+ lines</td><td class="yes">1 line</td></tr>
+      <tr><td>Inheritance</td><td class="yes">Yes</td><td class="yes">Yes (record to record)</td></tr>
+      <tr><td>Can have methods?</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+      <tr><td>Use for EF entities?</td><td class="yes">Yes (recommended)</td><td class="no">Not recommended</td></tr>
+      <tr><td>Use for DTOs?</td><td>Works but verbose</td><td class="yes">Perfect fit</td></tr>
+      <tr><td>Available since</td><td>C# 1.0</td><td>C# 9.0 / .NET 5</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout teal">
+    <strong>The golden rule:</strong><br><br>
+    <strong style="color:var(--text);">Record</strong> = "I am my DATA." Two records with same data are equal. Use for DTOs, events, value objects, API models.<br><br>
+    <strong style="color:var(--text);">Class</strong> = "I am my IDENTITY." Two classes with same data can still be different objects. Use for services, entities, controllers, repositories.
+  </div>
+</div>
+
+</div>
+</body>
+</html>

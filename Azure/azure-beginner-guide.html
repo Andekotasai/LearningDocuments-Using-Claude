@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Azure for Absolute Beginners — A Friendly Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-alt: #f0ebe1;
+    --ink: #1a1a1a;
+    --ink-soft: #4a4a4a;
+    --accent: #0066ff;
+    --accent-soft: #e6efff;
+    --warm: #ff6b35;
+    --warm-soft: #ffe8dd;
+    --green: #2d8659;
+    --green-soft: #d9ecdf;
+    --rule: #d8d2c4;
+    --highlight: #fff3a8;
+    --code-bg: #1a1a1a;
+    --code-text: #f0ebe1;
+    --display: 'Fraunces', Georgia, serif;
+    --body: 'Manrope', -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ================ HEADER / HERO ================ */
+  .hero {
+    padding: 70px 7vw 90px;
+    border-bottom: 1px solid var(--rule);
+    background:
+      radial-gradient(ellipse at top right, var(--accent-soft) 0%, transparent 50%),
+      radial-gradient(ellipse at bottom left, var(--warm-soft) 0%, transparent 50%),
+      var(--bg);
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(0,0,0,0.04) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    display: inline-block;
+    padding: 6px 14px;
+    background: var(--accent-soft);
+    border-radius: 100px;
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(44px, 7vw, 88px);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+    max-width: 18ch;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--warm);
+    font-weight: 400;
+  }
+  .lede {
+    font-size: 20px;
+    max-width: 64ch;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  /* ================ TABLE OF CONTENTS ================ */
+  .toc {
+    padding: 50px 7vw;
+    background: var(--bg-alt);
+    border-bottom: 1px solid var(--rule);
+  }
+  .toc h2 {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+  }
+  .toc ol {
+    list-style: none;
+    counter-reset: toc;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px 32px;
+  }
+  .toc li {
+    counter-increment: toc;
+    padding-left: 44px;
+    position: relative;
+    font-size: 16px;
+  }
+  .toc li::before {
+    content: counter(toc, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .toc a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .toc a:hover {
+    border-bottom-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ================ MAIN CONTENT ================ */
+  main {
+    padding: 0 7vw;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  section {
+    padding: 80px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  section:last-child { border-bottom: none; }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--warm);
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  h2 {
+    font-family: var(--display);
+    font-size: clamp(32px, 4.5vw, 52px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 32px;
+    max-width: 22ch;
+  }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 600;
+    margin-top: 48px;
+    margin-bottom: 18px;
+    letter-spacing: -0.01em;
+  }
+
+  h4 {
+    font-family: var(--body);
+    font-size: 19px;
+    font-weight: 700;
+    margin-top: 28px;
+    margin-bottom: 12px;
+  }
+
+  p {
+    margin-bottom: 18px;
+    max-width: 70ch;
+  }
+
+  strong { font-weight: 700; color: var(--ink); }
+  em { font-style: italic; }
+
+  .highlight {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 2px;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--bg-alt);
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+  }
+
+  /* ================ CALLOUT BOXES ================ */
+  .analogy {
+    background: var(--warm-soft);
+    border-left: 4px solid var(--warm);
+    padding: 24px 28px;
+    margin: 28px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .analogy::before {
+    content: '🔧 Real-world analogy';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--warm);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .analogy p { margin-bottom: 8px; }
+  .analogy p:last-child { margin-bottom: 0; }
+
+  .key-point {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 24px 28px;
+    margin: 28px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .key-point::before {
+    content: '💡 Key idea';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .key-point p:last-child { margin-bottom: 0; }
+
+  .tip {
+    background: var(--green-soft);
+    border-left: 4px solid var(--green);
+    padding: 24px 28px;
+    margin: 28px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .tip::before {
+    content: '✓ Quick tip';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--green);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .tip p:last-child { margin-bottom: 0; }
+
+  /* ================ COMPARISON TABLE ================ */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    margin: 32px 0;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .compare > div {
+    padding: 28px;
+  }
+  .compare > div:first-child {
+    background: var(--bg-alt);
+    border-right: 1px solid var(--rule);
+  }
+  .compare > div:last-child {
+    background: var(--accent-soft);
+  }
+  .compare h4 {
+    margin-top: 0;
+    font-family: var(--display);
+    font-size: 22px;
+    margin-bottom: 16px;
+  }
+  .compare ul { padding-left: 20px; font-size: 15px; }
+  .compare li { margin-bottom: 8px; }
+
+  /* ================ RESOURCE CARDS ================ */
+  .resources {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    margin: 32px 0;
+  }
+  .res-card {
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 24px;
+    border-radius: 12px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .res-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+  }
+  .res-card .icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .res-card h4 {
+    margin-top: 0;
+    font-family: var(--display);
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+  .res-card p {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-bottom: 0;
+  }
+
+  /* ================ STEP LIST ================ */
+  .steps {
+    counter-reset: step;
+    list-style: none;
+    margin: 28px 0;
+  }
+  .steps li {
+    counter-increment: step;
+    padding-left: 60px;
+    position: relative;
+    margin-bottom: 24px;
+    max-width: 70ch;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: -2px;
+    width: 40px;
+    height: 40px;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .steps li strong {
+    display: block;
+    font-size: 18px;
+    margin-bottom: 6px;
+    font-family: var(--display);
+    font-weight: 600;
+  }
+
+  /* ================ TERMINOLOGY GRID ================ */
+  .terms {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 28px 0;
+  }
+  .term {
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 20px;
+    border-radius: 10px;
+  }
+  .term .word {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+  .term .meaning {
+    font-size: 15px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  /* ================ DIAGRAM BOX ================ */
+  .diagram {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 32px;
+    border-radius: 14px;
+    margin: 32px 0;
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.8;
+    overflow-x: auto;
+  }
+  .diagram .label {
+    color: var(--warm);
+    font-weight: 600;
+  }
+  .diagram .arrow {
+    color: var(--accent);
+  }
+
+  /* ================ BIG QUOTE ================ */
+  .pullquote {
+    font-family: var(--display);
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1.25;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--ink);
+    border-left: 3px solid var(--warm);
+    padding: 20px 0 20px 32px;
+    margin: 40px 0;
+    max-width: 28ch;
+  }
+
+  /* ================ FOOTER ================ */
+  footer {
+    padding: 60px 7vw;
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+  }
+  footer p { color: var(--bg); margin: 0 auto 8px; max-width: none; }
+  footer .small { font-family: var(--mono); font-size: 12px; opacity: 0.6; letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* ================ RESPONSIVE ================ */
+  @media (max-width: 720px) {
+    .compare { grid-template-columns: 1fr; }
+    .compare > div:first-child { border-right: none; border-bottom: 1px solid var(--rule); }
+    body { font-size: 16px; }
+    .hero { padding: 50px 6vw 60px; }
+    section { padding: 60px 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== HERO ========== -->
+<header class="hero">
+  <span class="eyebrow">A guide for complete beginners</span>
+  <h1>Azure, explained <em>from zero</em>.</h1>
+  <p class="lede">No assumptions. No jargon you haven't met yet. We'll start with what your local machine actually does when you run a web app, build the picture piece by piece, and arrive at Azure naturally — so every term in your future course already feels familiar.</p>
+</header>
+
+<!-- ========== TABLE OF CONTENTS ========== -->
+<nav class="toc">
+  <h2>What we'll cover</h2>
+  <ol>
+    <li><a href="#sec1">What "running an app" really means</a></li>
+    <li><a href="#sec2">The resources your local machine provides</a></li>
+    <li><a href="#sec3">Why we need a server (and what one is)</a></li>
+    <li><a href="#sec4">What "the cloud" actually is</a></li>
+    <li><a href="#sec5">What Azure provides — the parallel</a></li>
+    <li><a href="#sec6">The vocabulary you keep hearing</a></li>
+    <li><a href="#sec7">Hosting models — the four flavors</a></li>
+    <li><a href="#sec8">Azure services explained simply</a></li>
+    <li><a href="#sec9">Do you need Azure Functions to host?</a></li>
+    <li><a href="#sec10">What to learn before your Azure course</a></li>
+    <li><a href="#sec11">A suggested learning path</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ========== SECTION 1 ========== -->
+<section id="sec1">
+  <span class="section-num">— 01 —</span>
+  <h2>What "running an app" really means</h2>
+
+  <p>When you build a web application on your laptop and "run" it, something very specific happens. Your code is just text files sitting on your hard disk. They don't <em>do</em> anything by themselves. To bring them to life, your computer has to:</p>
+
+  <ol class="steps">
+    <li><strong>Read the code into memory</strong>Your operating system loads the program from the disk into RAM so it can be executed quickly.</li>
+    <li><strong>Run instructions on the CPU</strong>The CPU is the part of your computer that actually <em>does</em> things — calculates, compares, decides. Your code becomes a list of instructions for the CPU.</li>
+    <li><strong>Open a "port" to listen for requests</strong>A web app waits for someone (a browser) to ask it for a page. It listens on a numbered door called a <em>port</em> — usually port 3000, 8080, or similar when you develop locally.</li>
+    <li><strong>Send back a response</strong>When a request arrives, the app processes it (maybe reads a database, runs some logic) and sends back HTML, JSON, or whatever the browser asked for.</li>
+  </ol>
+
+  <div class="analogy">
+    <p>Think of running an app like opening a small shop. The <strong>building</strong> is the computer. The <strong>shopkeeper</strong> is the CPU doing the work. The <strong>back-room storage</strong> is RAM — quick access stuff. The <strong>warehouse</strong> is the hard disk — slow but huge. The <strong>front door with a number on it</strong> is the network port. Customers (browsers) walk up, ask for something, the shopkeeper handles it, hands them the goods.</p>
+  </div>
+
+  <p>When you stop the app on your laptop, the shop closes. The shopkeeper goes home. The door locks. Nobody else can shop there. <span class="highlight">That's why your local app is invisible to the rest of the world.</span></p>
+</section>
+
+<!-- ========== SECTION 2 ========== -->
+<section id="sec2">
+  <span class="section-num">— 02 —</span>
+  <h2>The resources your local machine actually provides</h2>
+
+  <p>You asked exactly the right question: <em>what resources does my local machine give to my app?</em> Here they are, the five things every running app consumes:</p>
+
+  <div class="terms">
+    <div class="term">
+      <div class="word">CPU</div>
+      <div class="meaning">Processing power. Every line of code your app runs uses CPU cycles. Heavy logic = more CPU needed.</div>
+    </div>
+    <div class="term">
+      <div class="word">RAM (Memory)</div>
+      <div class="meaning">Short-term workspace. Variables, loaded data, active user sessions all sit in RAM while the app runs.</div>
+    </div>
+    <div class="term">
+      <div class="word">Disk Storage</div>
+      <div class="meaning">Long-term storage. Your code files, uploaded images, database files, and logs all live on disk.</div>
+    </div>
+    <div class="term">
+      <div class="word">Network Bandwidth</div>
+      <div class="meaning">How fast data flows in and out. Locally this is your internet connection's upload/download speed.</div>
+    </div>
+    <div class="term">
+      <div class="word">Operating System</div>
+      <div class="meaning">Windows, macOS, or Linux — the layer that lets your app talk to all the hardware above.</div>
+    </div>
+    <div class="term">
+      <div class="word">Runtime / Platform</div>
+      <div class="meaning">Things like Node.js, the .NET runtime, the JVM, or Python interpreter — the engine your code needs to actually execute.</div>
+    </div>
+  </div>
+
+  <div class="key-point">
+    <p>When people say a server has "4 cores, 16 GB of RAM, 200 GB SSD" — they're describing exactly these same things. <strong>A cloud server is just another computer with these same resources, but sitting in a data center somewhere instead of on your desk.</strong></p>
+  </div>
+</section>
+
+<!-- ========== SECTION 3 ========== -->
+<section id="sec3">
+  <span class="section-num">— 03 —</span>
+  <h2>Why we need a server, and what a "server" really is</h2>
+
+  <p>Here's the simplest possible truth that confuses everyone at first:</p>
+
+  <p class="pullquote">A server is just a computer that's always on, always connected to the internet, and configured to accept incoming requests.</p>
+
+  <p>That's it. It is not a magical box. Your laptop could technically be a server — the only reasons it isn't are practical: you turn it off, your internet provider doesn't give you a fixed public address, your firewall blocks incoming traffic, and you'd burn out the hardware running it 24/7.</p>
+
+  <p>So we rent computers from companies that specialize in keeping computers running 24/7. Those companies are called <strong>cloud providers</strong>. Microsoft Azure, Amazon Web Services (AWS), and Google Cloud Platform (GCP) are the three biggest.</p>
+
+  <div class="analogy">
+    <p>Imagine you make beautiful furniture in your garage. You could sell it from your garage, but only people walking by would see it. So you rent a shop in a busy market — the market provides electricity, lights, security, plumbing, and a fixed address. You bring the furniture; they handle the building. <strong>Azure is the market. Your app is the furniture.</strong></p>
+  </div>
+</section>
+
+<!-- ========== SECTION 4 ========== -->
+<section id="sec4">
+  <span class="section-num">— 04 —</span>
+  <h2>What "the cloud" actually is</h2>
+
+  <p>"The cloud" sounds mystical. It isn't. The cloud is <span class="highlight">someone else's computer in a really big building called a data center.</span> A data center has thousands of physical computers stacked in racks, plus industrial cooling, backup power, fiber-optic cables, and security guards. Microsoft owns hundreds of these buildings around the world.</p>
+
+  <p>When you use Azure, you're renting a slice of those computers. You don't actually know which physical machine runs your app — Azure handles that. You just say "I want a server with 2 CPUs and 4 GB RAM" and Azure gives you one. If it dies, Azure quietly moves your app to another one.</p>
+
+  <div class="diagram">
+<span class="label">Your laptop</span>     <span class="arrow">→</span>   <span class="label">Internet</span>   <span class="arrow">→</span>   <span class="label">Azure data center</span>
+   (writes code)                              (a building full of computers)
+                                                       ↓
+                                              <span class="label">Your app runs here</span>
+                                              (on hardware Azure manages)
+                                                       ↓
+                                              <span class="label">Public URL</span>
+                                              (e.g. myapp.azurewebsites.net)
+                                                       ↓
+                                              <span class="label">Users worldwide</span>
+                                              can now visit your app
+  </div>
+</section>
+
+<!-- ========== SECTION 5 ========== -->
+<section id="sec5">
+  <span class="section-num">— 05 —</span>
+  <h2>What Azure provides — the same things, but rentable</h2>
+
+  <p>Here's the parallel you wanted. Side by side:</p>
+
+  <div class="compare">
+    <div>
+      <h4>On your local machine</h4>
+      <ul>
+        <li>One CPU (with cores)</li>
+        <li>Fixed RAM (e.g. 8 GB)</li>
+        <li>Fixed disk (e.g. 256 GB SSD)</li>
+        <li>Your home internet connection</li>
+        <li>Whatever OS you installed</li>
+        <li>Only you can use it</li>
+        <li>Off when laptop is closed</li>
+        <li>One physical box</li>
+      </ul>
+    </div>
+    <div>
+      <h4>On Azure</h4>
+      <ul>
+        <li>Choose CPU power (1 to 100+ cores)</li>
+        <li>Choose RAM (0.5 GB to 1 TB+)</li>
+        <li>Choose disk (any size, expandable)</li>
+        <li>Industrial-grade fiber bandwidth</li>
+        <li>Choose your OS — pre-installed</li>
+        <li>Anyone in the world can reach it</li>
+        <li>Always on, 24/7/365</li>
+        <li>Automatically backed up & replaceable</li>
+      </ul>
+    </div>
+  </div>
+
+  <p>The deeper magic: Azure can <strong>change these resources while your app is running.</strong> Got more users than expected? Azure can give you more CPU in seconds. This is called <strong>scaling</strong>, and it's one of the biggest reasons people use cloud over a single rented server.</p>
+</section>
+
+<!-- ========== SECTION 6 ========== -->
+<section id="sec6">
+  <span class="section-num">— 06 —</span>
+  <h2>The vocabulary you keep hearing</h2>
+
+  <p>Before you watch another tutorial, lock these terms in. They're the words that get thrown around without explanation in every Azure course:</p>
+
+  <div class="terms">
+    <div class="term">
+      <div class="word">Resource</div>
+      <div class="meaning">Anything you create on Azure — a server, a database, a storage account. Each one is "a resource."</div>
+    </div>
+    <div class="term">
+      <div class="word">Resource Group</div>
+      <div class="meaning">A folder that holds related resources together. You'd put one app's server + database + storage in one group.</div>
+    </div>
+    <div class="term">
+      <div class="word">Subscription</div>
+      <div class="meaning">Your billing account on Azure. All resources are billed under a subscription. A company can have many.</div>
+    </div>
+    <div class="term">
+      <div class="word">Region</div>
+      <div class="meaning">The geographic data center where your resource lives — e.g. "Central India," "East US." Closer = faster for nearby users.</div>
+    </div>
+    <div class="term">
+      <div class="word">Tenant</div>
+      <div class="meaning">Your organization's identity in Azure. Manages who is allowed to log in and do what.</div>
+    </div>
+    <div class="term">
+      <div class="word">Azure Portal</div>
+      <div class="meaning">The website (portal.azure.com) where you click around to create and manage resources.</div>
+    </div>
+    <div class="term">
+      <div class="word">CLI</div>
+      <div class="meaning">Command-Line Interface. A terminal tool to do everything the portal does, but by typing commands. Faster once you know it.</div>
+    </div>
+    <div class="term">
+      <div class="word">Deployment</div>
+      <div class="meaning">The act of taking your code from your laptop and putting it onto Azure so it can run there. "Deploying" = "uploading and starting."</div>
+    </div>
+    <div class="term">
+      <div class="word">Endpoint / URL</div>
+      <div class="meaning">The public web address Azure gives your app so users can reach it.</div>
+    </div>
+    <div class="term">
+      <div class="word">Scaling</div>
+      <div class="meaning">Adjusting resources. <em>Scale up</em> = bigger machine. <em>Scale out</em> = more machines running the same app side by side.</div>
+    </div>
+    <div class="term">
+      <div class="word">Pricing Tier / SKU</div>
+      <div class="meaning">The "size and price plan" you pick for a resource. Like choosing Small, Medium, or Large at a coffee shop.</div>
+    </div>
+    <div class="term">
+      <div class="word">SLA</div>
+      <div class="meaning">Service Level Agreement — Microsoft's promise about uptime (e.g. 99.95%). Higher SLA = costs more.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SECTION 7 ========== -->
+<section id="sec7">
+  <span class="section-num">— 07 —</span>
+  <h2>Hosting models — the four flavors</h2>
+
+  <p>This is the single most important concept in cloud. There are <strong>four ways</strong> Azure can host your app, and they differ in how much work Azure does for you versus how much you handle yourself. Learn this once and 80% of Azure makes sense.</p>
+
+  <h3>1. IaaS — Infrastructure as a Service</h3>
+  <p>Azure gives you a raw virtual computer (called a <strong>Virtual Machine</strong> or VM). You install the OS updates, install Node.js or .NET, set up the firewall, deploy your code, configure everything. Maximum control, maximum work.</p>
+  <div class="analogy">
+    <p>Renting an empty apartment. You bring all the furniture, paint the walls, fix the leaks. Total freedom, total responsibility.</p>
+  </div>
+
+  <h3>2. PaaS — Platform as a Service</h3>
+  <p>Azure gives you a managed environment. You just upload your code; Azure handles the OS, the runtime, the patches, the load balancer. <strong>This is what most beginners use.</strong> The flagship service here is <strong>Azure App Service</strong>.</p>
+  <div class="analogy">
+    <p>Renting a furnished serviced apartment. Bed, kitchen, wifi all set up. You just move your clothes in and live there. Less control, way less hassle.</p>
+  </div>
+
+  <h3>3. FaaS / Serverless — Functions as a Service</h3>
+  <p>You don't even think about a server. You upload tiny chunks of code (functions) and Azure runs them only when something triggers them — like an HTTP request or a scheduled time. You pay per execution. <strong>Azure Functions</strong> is this.</p>
+  <div class="analogy">
+    <p>A vending machine in a public hallway. It only does work when someone presses a button. You pay per snack dispensed. No "always-on" cost.</p>
+  </div>
+
+  <h3>4. SaaS — Software as a Service</h3>
+  <p>You don't host anything. You just <em>use</em> finished software someone else hosted. Gmail, Microsoft 365, Salesforce — these are SaaS. Mentioned for completeness; you won't be hosting <em>with</em> SaaS, you just consume it.</p>
+
+  <div class="key-point">
+    <p>For a typical web application like the one you described, <strong>PaaS (Azure App Service) is almost always the right starting point.</strong> It's the sweet spot — easy to deploy, you don't manage servers, and it scales when you need it to.</p>
+  </div>
+</section>
+
+<!-- ========== SECTION 8 ========== -->
+<section id="sec8">
+  <span class="section-num">— 08 —</span>
+  <h2>Azure services, explained simply</h2>
+
+  <p>Azure has hundreds of services. Don't panic — most of them you'll never touch. Here are the ones a web developer actually uses, grouped by job:</p>
+
+  <h3>Hosting your app</h3>
+  <div class="terms">
+    <div class="term">
+      <div class="word">App Service</div>
+      <div class="meaning">The friendly PaaS for hosting websites and APIs. Push your code, get a URL. <strong>Start here.</strong></div>
+    </div>
+    <div class="term">
+      <div class="word">Virtual Machines</div>
+      <div class="meaning">A raw rented computer if you need full OS control. Use when App Service can't do what you need.</div>
+    </div>
+    <div class="term">
+      <div class="word">Azure Functions</div>
+      <div class="meaning">For small, event-driven code chunks. E.g. "when a file is uploaded, resize it" or "every night at 2 AM, send a report."</div>
+    </div>
+    <div class="term">
+      <div class="word">Container Apps / AKS</div>
+      <div class="meaning">For running Docker containers. AKS = Azure Kubernetes Service, for big production setups. Skip until later.</div>
+    </div>
+    <div class="term">
+      <div class="word">Static Web Apps</div>
+      <div class="meaning">Optimized for plain frontend sites (React, Vue, plain HTML). Cheap and fast for simple cases.</div>
+    </div>
+  </div>
+
+  <h3>Storing your data</h3>
+  <div class="terms">
+    <div class="term">
+      <div class="word">Azure SQL Database</div>
+      <div class="meaning">A managed relational database (like MySQL/SQL Server). For structured data with tables and relationships.</div>
+    </div>
+    <div class="term">
+      <div class="word">Cosmos DB</div>
+      <div class="meaning">A NoSQL database — for flexible, JSON-style data. Globally distributed by default. More advanced.</div>
+    </div>
+    <div class="term">
+      <div class="word">Blob Storage</div>
+      <div class="meaning">For files: images, videos, backups, PDFs. "Blob" just means "binary large object" — a fancy word for "file."</div>
+    </div>
+    <div class="term">
+      <div class="word">Azure Files</div>
+      <div class="meaning">A network drive in the cloud — apps can read/write to it like a folder.</div>
+    </div>
+  </div>
+
+  <h3>Identity, security, networking</h3>
+  <div class="terms">
+    <div class="term">
+      <div class="word">Microsoft Entra ID</div>
+      <div class="meaning">The user-login system (formerly called Azure AD). Lets users sign in to your app with their Microsoft account.</div>
+    </div>
+    <div class="term">
+      <div class="word">Key Vault</div>
+      <div class="meaning">A safe place to store passwords, API keys, and certificates so they aren't sitting in your code.</div>
+    </div>
+    <div class="term">
+      <div class="word">Application Insights</div>
+      <div class="meaning">Watches your app and tells you when things are slow or broken. Like a dashboard for your app's health.</div>
+    </div>
+    <div class="term">
+      <div class="word">Virtual Network (VNet)</div>
+      <div class="meaning">A private network inside Azure. For security, you can put resources behind it. Advanced — learn later.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SECTION 9 ========== -->
+<section id="sec9">
+  <span class="section-num">— 09 —</span>
+  <h2>Do you need Azure Functions to host your app?</h2>
+
+  <p>Short answer: <strong>No.</strong> You asked this directly, so let's be clear.</p>
+
+  <p>Hosting your web application means putting it somewhere it can run continuously and serve users. For a normal web app (a website with pages, an API, a backend that handles user requests), you'll use <strong>Azure App Service</strong> or a <strong>Virtual Machine</strong>. That's the main hosting.</p>
+
+  <p>Azure Functions is <em>additional</em>. It's used for small side-jobs that happen occasionally — not for hosting your whole application. Examples:</p>
+
+  <ul style="margin-left: 24px; margin-bottom: 18px;">
+    <li>"When a user uploads a profile photo, automatically generate a thumbnail." — A Function does this.</li>
+    <li>"Every Monday morning, email all users their weekly summary." — A Function does this.</li>
+    <li>"When a payment succeeds in Stripe, update our database." — A Function does this.</li>
+  </ul>
+
+  <p>So your <em>main app</em> lives on App Service, and you might add Functions for these little side tasks. Or you might not need Functions at all — many apps don't.</p>
+
+  <div class="tip">
+    <p>Don't try to learn every Azure service before you start. Learn <strong>App Service + one database + Blob Storage</strong> deeply. Add other services only when you have a real reason to.</p>
+  </div>
+</section>
+
+<!-- ========== SECTION 10 ========== -->
+<section id="sec10">
+  <span class="section-num">— 10 —</span>
+  <h2>What to learn <em>before</em> your Azure course</h2>
+
+  <p>You're right to want a foundation first. If you walk into an Azure course without these basics, every other word will sound foreign. Here's the prerequisite list, in order:</p>
+
+  <ol class="steps">
+    <li><strong>How a web application actually works</strong>Client (browser) sends a request. Server receives it, runs code, talks to a database, sends back a response. Understand HTTP, requests, responses, status codes (200, 404, 500), and what a URL is made of.</li>
+    <li><strong>What an IP address and a domain name are</strong>Computers on the internet find each other by IP addresses (like 142.250.182.78). Domain names (like google.com) are human-friendly aliases. DNS is the phonebook that translates one to the other.</li>
+    <li><strong>What a port is</strong>One computer can run many programs that talk over the network. Ports are numbered doors (80 for HTTP, 443 for HTTPS, 22 for SSH). When you visit a website, you're knocking on a specific port.</li>
+    <li><strong>The basics of databases</strong>What a table is, what a row and column are, what SQL looks like. You don't need to be an expert — just know what "the database" is in your app.</li>
+    <li><strong>Basic Linux command line</strong>cd, ls, mkdir, cp, nano, ssh. Even on Windows, you'll often manage cloud servers via Linux commands. Two hours on YouTube and you're fine.</li>
+    <li><strong>What Git is</strong>The version-control system everyone uses. You'll deploy from a Git repository to Azure. GitHub is just a website that hosts Git repositories.</li>
+    <li><strong>What an environment variable is</strong>A setting your app reads at startup (like the database password). On Azure you configure these in the portal instead of hardcoding them.</li>
+    <li><strong>Client-server vs serverless mental models</strong>Just the high-level idea: traditionally an app runs on a server that's always on. Serverless means the code only runs when triggered. Both are valid. Both exist on Azure.</li>
+  </ol>
+
+  <div class="key-point">
+    <p>If those eight items feel comfortable, you'll pick up Azure surprisingly fast. Most of Azure is just <strong>old concepts in a new wrapper</strong> — a server is still a server, a database is still a database, Azure just rents them and adds buttons.</p>
+  </div>
+</section>
+
+<!-- ========== SECTION 11 ========== -->
+<section id="sec11">
+  <span class="section-num">— 11 —</span>
+  <h2>A suggested learning path</h2>
+
+  <p>Here's a sensible order for someone in your position. Don't try to do this in a day — give it a few weeks, learning a piece at a time.</p>
+
+  <div class="resources">
+    <div class="res-card">
+      <span class="icon">①</span>
+      <h4>Web fundamentals</h4>
+      <p>Watch a "How the web works" video. Understand client–server, HTTP, DNS, ports. ~3 hours.</p>
+    </div>
+    <div class="res-card">
+      <span class="icon">②</span>
+      <h4>Linux & Git basics</h4>
+      <p>Free tutorials on either. You only need command-line basics and "clone, commit, push." ~5 hours.</p>
+    </div>
+    <div class="res-card">
+      <span class="icon">③</span>
+      <h4>Azure fundamentals (AZ-900)</h4>
+      <p>Microsoft's free official beginner path. Covers regions, subscriptions, services. Free certificate exam optional.</p>
+    </div>
+    <div class="res-card">
+      <span class="icon">④</span>
+      <h4>Deploy your first app</h4>
+      <p>Take whatever you've built locally and push it to Azure App Service. Use the free tier. Hands-on beats theory.</p>
+    </div>
+    <div class="res-card">
+      <span class="icon">⑤</span>
+      <h4>Add a database</h4>
+      <p>Connect your deployed app to Azure SQL or Cosmos DB. Now you've built a real cloud application.</p>
+    </div>
+    <div class="res-card">
+      <span class="icon">⑥</span>
+      <h4>Explore one extra service</h4>
+      <p>Add Blob Storage for file uploads, or a Function for one background task. Pick based on a real need, not a checklist.</p>
+    </div>
+  </div>
+
+  <h3>Practical advice as you start</h3>
+
+  <div class="tip">
+    <p><strong>Use the free tier first.</strong> Azure gives new accounts a generous 12-month free tier plus $200 credit for the first 30 days. You can build real apps without spending anything if you stay within the free SKUs (look for "F1" tier on App Service).</p>
+  </div>
+
+  <div class="tip">
+    <p><strong>Always set a budget alert.</strong> The day you create your subscription, set an alert at, say, ₹500. Cloud bills can grow quietly if you forget to delete a resource. The alert saves you.</p>
+  </div>
+
+  <div class="tip">
+    <p><strong>Delete what you don't use.</strong> When you're done experimenting with a resource group, delete the whole group. It removes everything inside in one click. Resources you forget about are resources you pay for.</p>
+  </div>
+
+  <p style="margin-top: 40px;">That's the whole picture. You now know what your local machine actually does, what Azure replaces, what the major services are for, and which prerequisites to nail down first. When you start your course, the words will land in places you've already prepared. <span class="highlight">Welcome to cloud.</span></p>
+</section>
+
+</main>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <p style="font-family: var(--display); font-size: 24px; font-style: italic; margin-bottom: 16px;">Build small, deploy early, delete unused.</p>
+  <p class="small">A beginner's guide to Microsoft Azure</p>
+</footer>
+
+</body>
+</html>

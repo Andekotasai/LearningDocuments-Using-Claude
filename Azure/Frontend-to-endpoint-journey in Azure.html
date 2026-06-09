@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>URL to Endpoint — The Full Journey From Browser to .NET Controller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbf9f4;
+    --bg-alt: #ece8db;
+    --ink: #14181f;
+    --ink-soft: #4a5364;
+    --accent: #0d4a8d;
+    --accent-soft: #d6e3f5;
+    --dns: #d97706;
+    --dns-soft: #fde68a;
+    --lb: #16a34a;
+    --lb-soft: #d1fae5;
+    --agw: #db2777;
+    --agw-soft: #fce7f3;
+    --vm: #2563eb;
+    --vm-soft: #dbeafe;
+    --app: #7c3aed;
+    --app-soft: #ede9fe;
+    --route: #c026d3;
+    --route-soft: #fae8ff;
+    --warm: #ea580c;
+    --warm-soft: #fed7aa;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --rule: #d6d0c2;
+    --highlight: #fff3a8;
+    --display: 'Fraunces', Georgia, serif;
+    --body: 'Manrope', -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .hero {
+    padding: 70px 7vw 80px;
+    border-bottom: 1px solid var(--rule);
+    background:
+      radial-gradient(ellipse at 90% 10%, var(--accent-soft) 0%, transparent 55%),
+      radial-gradient(ellipse at 10% 90%, var(--lb-soft) 0%, transparent 55%),
+      var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.2;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    display: inline-block;
+    padding: 8px 16px;
+    background: white;
+    border: 1px solid var(--accent);
+    border-radius: 100px;
+    font-weight: 600;
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(38px, 6.5vw, 76px);
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+    max-width: 18ch;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+  }
+  .lede {
+    font-size: 20px;
+    max-width: 64ch;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  .url-display {
+    margin-top: 32px;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 14px;
+    padding: 28px 32px;
+    max-width: 800px;
+    font-family: var(--mono);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+  }
+  .url-display .label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--lb-soft);
+    margin-bottom: 14px;
+  }
+  .url-display .url-text {
+    font-size: 18px;
+    word-break: break-all;
+    line-height: 1.4;
+  }
+  .url-display .protocol { color: var(--dns-soft); }
+  .url-display .domain { color: var(--lb-soft); }
+  .url-display .path { color: var(--agw-soft); }
+
+  .toc {
+    padding: 50px 7vw;
+    background: var(--bg-alt);
+    border-bottom: 1px solid var(--rule);
+  }
+  .toc h2 {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+  }
+  .toc ol {
+    list-style: none;
+    counter-reset: tocsec;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px 28px;
+  }
+  .toc li {
+    counter-increment: tocsec;
+    padding-left: 42px;
+    position: relative;
+    font-size: 15px;
+  }
+  .toc li::before {
+    content: counter(tocsec, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .toc a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .toc a:hover { border-bottom-color: var(--accent); color: var(--accent); }
+
+  /* BIG IDEA */
+  .big-idea {
+    padding: 70px 7vw;
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+    border-bottom: 1px solid var(--rule);
+  }
+  .big-idea .label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dns-soft);
+    margin-bottom: 24px;
+  }
+  .big-idea h2 {
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(24px, 4vw, 40px);
+    line-height: 1.3;
+    max-width: 38ch;
+    margin: 0 auto;
+    color: var(--bg);
+  }
+  .big-idea h2 strong {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--dns-soft);
+  }
+
+  main {
+    padding: 0 7vw;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  section {
+    padding: 60px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  section:last-of-type { border-bottom: none; }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    margin-bottom: 14px;
+    display: block;
+    font-weight: 600;
+  }
+
+  h2.section-title {
+    font-family: var(--display);
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 22px;
+    max-width: 28ch;
+  }
+
+  .section-intro {
+    font-size: 17px;
+    color: var(--ink-soft);
+    margin-bottom: 28px;
+    max-width: 70ch;
+  }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 24px;
+    font-weight: 600;
+    margin-top: 32px;
+    margin-bottom: 12px;
+  }
+  h4 {
+    font-family: var(--body);
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: 22px;
+    margin-bottom: 10px;
+  }
+
+  p { margin-bottom: 16px; max-width: 70ch; }
+  strong { font-weight: 700; color: var(--ink); }
+  em { font-style: italic; }
+
+  .highlight {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 2px;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--bg-alt);
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    color: var(--accent);
+  }
+
+  ul.plain {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 16px;
+  }
+  ul.plain li {
+    padding-left: 26px;
+    position: relative;
+    margin-bottom: 10px;
+    max-width: 70ch;
+  }
+  ul.plain li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* POST OFFICE ANALOGY BOX */
+  .post-office {
+    background: linear-gradient(135deg, var(--warm-soft), white);
+    border: 2px solid var(--warm);
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin: 28px 0;
+  }
+  .post-office h4 {
+    margin-top: 0;
+    color: var(--warm);
+    font-family: var(--display);
+    font-size: 22px;
+    margin-bottom: 14px;
+  }
+  .post-office h4::before { content: '📬 '; }
+  .post-office .compare-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 12px 0;
+    padding: 12px 16px;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid var(--rule);
+  }
+  .post-office .compare-row .post-side {
+    border-right: 1px dashed var(--rule);
+    padding-right: 16px;
+  }
+  .post-office .compare-row .net-side {
+    padding-left: 0;
+  }
+  .post-office .compare-row .label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  .post-office .compare-row .post-side .label { color: var(--warm); }
+  .post-office .compare-row .net-side .label { color: var(--accent); }
+  .post-office .compare-row p {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  /* COMPONENT CARD */
+  .comp-card {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    border-left: 6px solid;
+  }
+  .comp-card.dns { border-left-color: var(--dns); }
+  .comp-card.lb { border-left-color: var(--lb); }
+  .comp-card.agw { border-left-color: var(--agw); }
+  .comp-card.vm { border-left-color: var(--vm); }
+  .comp-card.app { border-left-color: var(--app); }
+  .comp-card.route { border-left-color: var(--route); }
+
+  .comp-card h3 {
+    margin-top: 0;
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 700;
+  }
+  .comp-card.dns h3 { color: var(--dns); }
+  .comp-card.lb h3 { color: var(--lb); }
+  .comp-card.agw h3 { color: var(--agw); }
+  .comp-card.vm h3 { color: var(--vm); }
+  .comp-card.app h3 { color: var(--app); }
+  .comp-card.route h3 { color: var(--route); }
+  .comp-card .tagline {
+    font-family: var(--display);
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 16px;
+    margin-bottom: 16px;
+  }
+
+  /* TEXT DIAGRAM */
+  .text-diagram {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+    overflow-x: auto;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .text-diagram pre {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.65;
+    white-space: pre;
+    color: var(--ink);
+  }
+  .text-diagram .dns-c { color: var(--dns); font-weight: 700; }
+  .text-diagram .lb-c { color: var(--lb); font-weight: 700; }
+  .text-diagram .agw-c { color: var(--agw); font-weight: 700; }
+  .text-diagram .vm-c { color: var(--vm); font-weight: 700; }
+  .text-diagram .app-c { color: var(--app); font-weight: 700; }
+  .text-diagram .route-c { color: var(--route); font-weight: 700; }
+  .text-diagram .warm-c { color: var(--warm); font-weight: 700; }
+  .text-diagram .red-c { color: var(--red); font-weight: 700; }
+  .text-diagram .lbl { color: var(--ink-soft); font-style: italic; }
+
+  /* STORY */
+  .story {
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+    margin: 28px 0;
+    border: 1px solid var(--rule);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+  }
+  .story h4 {
+    margin-top: 0;
+    font-family: var(--display);
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  .story ol {
+    counter-reset: story;
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
+  }
+  .story ol li {
+    counter-increment: story;
+    padding-left: 50px;
+    position: relative;
+    margin-bottom: 16px;
+    max-width: 72ch;
+  }
+  .story ol li::before {
+    content: counter(story);
+    position: absolute;
+    left: 0;
+    top: -2px;
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  /* CALLOUTS */
+  .key {
+    background: var(--lb-soft);
+    border-left: 4px solid var(--lb);
+    padding: 20px 24px;
+    margin: 20px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .key::before {
+    content: '💡 Lock this in';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--lb);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .key p:last-child { margin-bottom: 0; }
+
+  .clarify {
+    background: var(--red-soft);
+    border-left: 4px solid var(--red);
+    padding: 20px 24px;
+    margin: 20px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .clarify::before {
+    content: '⚠️ Important';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--red);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .jargon {
+    background: var(--bg-alt);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin: 20px 0;
+    border: 1px dashed var(--ink-soft);
+  }
+  .jargon::before {
+    content: '📖 Term explained';
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .jargon .word {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .jargon p { margin-bottom: 0; font-size: 15px; }
+
+  /* COMPARE TABLE */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    font-size: 14px;
+  }
+  .compare-table th, .compare-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .compare-table th {
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table td:first-child {
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* LAYER STACK */
+  .layer-stack {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+  }
+  .layer-stack .layer {
+    background: var(--bg-alt);
+    padding: 14px 18px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    border-left: 4px solid;
+    display: grid;
+    grid-template-columns: 70px 1fr 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+  .layer-stack .layer:last-child { margin-bottom: 0; }
+  .layer-stack .layer .layer-num {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 18px;
+    text-align: center;
+  }
+  .layer-stack .layer .layer-name {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .layer-stack .layer .layer-desc {
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .layer-stack .layer.l7 { border-left-color: var(--agw); }
+  .layer-stack .layer.l7 .layer-num { color: var(--agw); }
+  .layer-stack .layer.l4 { border-left-color: var(--lb); }
+  .layer-stack .layer.l4 .layer-num { color: var(--lb); }
+  .layer-stack .layer.l3 { border-left-color: var(--accent); }
+  .layer-stack .layer.l3 .layer-num { color: var(--accent); }
+
+  /* FOOTER */
+  footer {
+    padding: 50px 7vw;
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+  }
+  footer p {
+    color: var(--bg);
+    margin: 0 auto 8px;
+    max-width: none;
+  }
+  footer .small {
+    font-family: var(--mono);
+    font-size: 12px;
+    opacity: 0.6;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 720px) {
+    body { font-size: 16px; }
+    .hero { padding: 50px 6vw 60px; }
+    section { padding: 40px 0; }
+    .comp-card { padding: 22px; }
+    .text-diagram { padding: 14px; }
+    .text-diagram pre { font-size: 10px; }
+    .post-office .compare-row { grid-template-columns: 1fr; gap: 8px; }
+    .post-office .compare-row .post-side { border-right: none; border-bottom: 1px dashed var(--rule); padding-right: 0; padding-bottom: 8px; }
+    .post-office .compare-row .net-side { padding-left: 0; padding-top: 8px; }
+    .compare-table th, .compare-table td { padding: 8px 10px; font-size: 13px; }
+    .url-display .url-text { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">URL → DNS → Load Balancer → VM → Controller</span>
+    <h1>The <em>full journey</em> of one HTTPS request.</h1>
+    <p class="lede">You asked exactly the right question. When a URL like <code>onecognizant.cognizant.com/Welcome/...</code> is typed, HOW does it find its way to a specific Azure VM, a specific .NET controller, and a specific action method? Your post office analogy is perfect — let's trace every layer of the address on the "envelope," step by step.</p>
+
+    <div class="url-display">
+      <div class="label">📨 The URL you mentioned</div>
+      <div class="url-text"><span class="protocol">https://</span><span class="domain">onecognizant.cognizant.com</span><span class="path">/Welcome/926MyCorner/MyDaillyCorner/GetGamificationPointsforWeb</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>What's inside · 10 sections</h2>
+  <ol>
+    <li><a href="#sec1">The post office analogy applied to networking</a></li>
+    <li><a href="#sec2">Breaking down the URL — every part has a job</a></li>
+    <li><a href="#sec3">DNS — turning the name into an IP address</a></li>
+    <li><a href="#sec4">The internet vs Azure — public IP vs private IP</a></li>
+    <li><a href="#sec5">Layer 4 vs Layer 7 — the two kinds of load balancers</a></li>
+    <li><a href="#sec6">Routing to specific backend pools (your key question)</a></li>
+    <li><a href="#sec7">Inside the VM — how the OS routes the packet</a></li>
+    <li><a href="#sec8">ASP.NET Core routing — controller and action selection</a></li>
+    <li><a href="#sec9">The complete envelope analogy — full trace</a></li>
+    <li><a href="#sec10">Why HTTP load balancers vs queue listeners</a></li>
+  </ol>
+</nav>
+
+<section class="big-idea">
+  <div class="label">— The whole guide in one sentence —</div>
+  <h2>Every request carries <strong>multiple addresses</strong>, each used by a different layer — DNS reads the domain, the Load Balancer reads the IP, the Application Gateway reads the URL path, the VM's OS reads the port, and the .NET app reads the route — like a post office reading the envelope layer by layer.</h2>
+</section>
+
+<main>
+
+<!-- ===== SECTION 1: POST OFFICE ANALOGY ===== -->
+<section id="sec1">
+  <span class="section-num" style="color: var(--warm);">— 01 —</span>
+  <h2 class="section-title">Your post office analogy — applied to networking</h2>
+  <p class="section-intro">Your analogy is genuinely perfect. Let me map every part of it to networking. You'll see that each "layer" of address (country → state → city → street → house → person) maps exactly to a different network component.</p>
+
+  <div class="post-office">
+    <h4>Post office vs Network — side by side</h4>
+
+    <div class="compare-row">
+      <div class="post-side">
+        <div class="label">Country (e.g., India)</div>
+        <p>Tells the international postal system "this letter needs to go to India"</p>
+      </div>
+      <div class="net-side">
+        <div class="label">DNS — Domain name (.com, .in)</div>
+        <p>Tells the internet which company/zone owns this address</p>
+      </div>
+    </div>
+
+    <div class="compare-row">
+      <div class="post-side">
+        <div class="label">State (e.g., Karnataka)</div>
+        <p>Big regional sorting center</p>
+      </div>
+      <div class="net-side">
+        <div class="label">Public IP address</div>
+        <p>Identifies the specific Azure data center / service that owns the front-facing IP</p>
+      </div>
+    </div>
+
+    <div class="compare-row">
+      <div class="post-side">
+        <div class="label">City (e.g., Bangalore)</div>
+        <p>City-level distribution center</p>
+      </div>
+      <div class="net-side">
+        <div class="label">Load Balancer</div>
+        <p>The main public entry point that receives all requests</p>
+      </div>
+    </div>
+
+    <div class="compare-row">
+      <div class="post-side">
+        <div class="label">Postal code (PIN code)</div>
+        <p>Narrows down which neighborhood/area</p>
+      </div>
+      <div class="net-side">
+        <div class="label">Application Gateway / Path-based routing</div>
+        <p>Reads the URL path to decide which backend pool gets the request</p>
+      </div>
+    </div>
+
+    <div class="compare-row">
+      <div class="post-side">
+        <div class="label">Street + house number</div>
+        <p>The specific building</p>
+      </div>
+      <div class="net-side">
+        <div class="label">VM's private IP (within VNet)</div>
+        <p>The specific VM that will handle this request</p>
+      </div>
+    </div>
+
+    <div class="compare-row">
+      <div class="post-side">
+        <div class="label">Door / apartment number</div>
+        <p>Which specific door in the building</p>
+      </div>
+      <div class="net-side">
+        <div class="label">Port number (e.g., 443)</div>
+        <p>Which service on that VM should receive the packet</p>
+      </div>
+    </div>
+
+    <div class="compare-row">
+      <div class="post-side">
+        <div class="label">Person's name on envelope</div>
+        <p>Who exactly opens the letter</p>
+      </div>
+      <div class="net-side">
+        <div class="label">URL path → Controller/Action</div>
+        <p>Which specific method in your .NET app handles this</p>
+      </div>
+    </div>
+  </div>
+
+  <p>Just like a postal worker reads the envelope layer by layer (they don't need to read the recipient's name to know which country to send it to), each network component reads only the part of the request it needs. That's why this all works at internet scale.</p>
+</section>
+
+<!-- ===== SECTION 2: BREAKING DOWN URL ===== -->
+<section id="sec2">
+  <span class="section-num" style="color: var(--dns);">— 02 —</span>
+  <h2 class="section-title">Breaking down the URL — every part has a job</h2>
+  <p class="section-intro">Let's dissect your URL piece by piece. Each part is read by a different layer of the system.</p>
+
+  <div class="text-diagram">
+<pre>  <span class="dns-c">https://</span><span class="lb-c">onecognizant.cognizant.com</span><span class="agw-c">/Welcome/926MyCorner/MyDaillyCorner/GetGamificationPointsforWeb</span>
+   ▲          ▲                            ▲
+   │          │                            │
+   │          │                            └─ <span class="agw-c">PATH</span> — read by the Application
+   │          │                                Gateway AND your ASP.NET Core app
+   │          │                                to route to the right controller/action
+   │          │
+   │          └─ <span class="lb-c">DOMAIN NAME</span> — read by DNS to find the public IP
+   │              of the Load Balancer / Application Gateway
+   │
+   └─ <span class="dns-c">PROTOCOL</span> — tells the browser to use port 443 and encrypt
+       traffic with TLS/SSL</pre>
+  </div>
+
+  <h4>The hidden parts you don't see</h4>
+  <p>The URL also implicitly contains a port number, even though you don't type it:</p>
+
+  <ul class="plain">
+    <li><code>https://</code> means "use port 443" (default for HTTPS)</li>
+    <li><code>http://</code> means "use port 80" (default for HTTP)</li>
+    <li>You CAN override: <code>https://example.com:8443/...</code> explicitly uses port 8443</li>
+  </ul>
+
+  <p>And once the request actually starts traveling, the browser adds HTTP headers — invisible to you, but critical for routing:</p>
+
+  <div class="text-diagram">
+<pre><span class="warm-c">GET /Welcome/926MyCorner/MyDaillyCorner/GetGamificationPointsforWeb HTTP/1.1</span>
+<span class="warm-c">Host: onecognizant.cognizant.com</span>                  <span class="lbl">← critical for routing!</span>
+Accept: text/html,application/xhtml+xml
+User-Agent: Mozilla/5.0 ...
+Cookie: session=abc123; lang=en
+Authorization: Bearer eyJhbGc...                  <span class="lbl">← if logged in</span>
+</pre>
+  </div>
+
+  <div class="key">
+    <p>The <strong>Host header</strong> is how a single Load Balancer or Application Gateway can serve MANY different websites. The browser includes <code>Host: onecognizant.cognizant.com</code> in every request. The gateway reads this to know which website's backend pool to route to.</p>
+  </div>
+</section>
+
+<!-- ===== SECTION 3: DNS ===== -->
+<section id="sec3">
+  <span class="section-num" style="color: var(--dns);">— 03 —</span>
+  <h2 class="section-title">DNS — turning the name into an IP address</h2>
+
+  <div class="comp-card dns">
+    <h3>Domain Name System (DNS)</h3>
+    <p class="tagline">The phone book of the internet — converts names like onecognizant.cognizant.com to IP addresses like 100.64.1.25</p>
+
+    <h4>Why DNS exists</h4>
+    <p>Computers communicate with IP addresses, not names. But humans are terrible at remembering numbers like <code>100.64.1.25</code>. DNS is the system that lets you type a memorable name in your browser, and it translates it to the actual IP behind the scenes.</p>
+
+    <h4>How DNS lookup works (the journey)</h4>
+    <div class="story">
+      <h4>When you type onecognizant.cognizant.com</h4>
+      <ol>
+        <li><strong>Browser cache check</strong> — has the browser looked this up recently? If yes, use cached IP. Skip the next steps.</li>
+        <li><strong>Operating system cache check</strong> — has Windows/macOS resolved this recently?</li>
+        <li><strong>Local resolver (your ISP's DNS server)</strong> — your computer asks the ISP's DNS server "what's the IP for onecognizant.cognizant.com?"</li>
+        <li><strong>Root DNS servers</strong> — if the ISP doesn't know, they ask root DNS: "who handles .com?"</li>
+        <li><strong>.com TLD servers</strong> — "who handles cognizant.com?"</li>
+        <li><strong>Cognizant's authoritative DNS</strong> — "what's the IP for onecognizant.cognizant.com?" — returns <code>100.64.1.25</code></li>
+        <li><strong>The answer is cached at every step</strong> — next time it's much faster</li>
+        <li><strong>Your browser now has the IP</strong> — it can finally make the HTTPS request</li>
+      </ol>
+    </div>
+
+    <h4>What that IP address actually IS in Azure</h4>
+    <p>When DNS returns <code>100.64.1.25:443</code>, this IP is the public address of an Azure resource — specifically, it would be one of these:</p>
+
+    <table class="compare-table">
+      <thead>
+        <tr><th>What the IP points to</th><th>When this happens</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Azure Load Balancer's public IP</td>
+          <td>Most common — for raw VM-based architectures</td>
+        </tr>
+        <tr>
+          <td>Application Gateway's public IP</td>
+          <td>When you need URL/path-based routing (very common for web apps)</td>
+        </tr>
+        <tr>
+          <td>Azure Front Door's IP</td>
+          <td>For global multi-region apps with CDN</td>
+        </tr>
+        <tr>
+          <td>App Service's IP</td>
+          <td>If you're using App Service directly (managed by Microsoft)</td>
+        </tr>
+        <tr>
+          <td>API Management's IP</td>
+          <td>If your API gateway is APIM</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="clarify">
+      <p>Important: <code>100.64.0.0/10</code> is actually a special "carrier-grade NAT" IP range, often used by ISPs and large internal corporate networks — not a true public internet IP. This suggests your URL is reaching an internal corporate gateway rather than the public Azure cloud directly. Most enterprises have a private DNS + private gateway in front of their Azure resources.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 4: PUBLIC vs PRIVATE IP ===== -->
+<section id="sec4">
+  <span class="section-num" style="color: var(--accent);">— 04 —</span>
+  <h2 class="section-title">The internet vs Azure — public IP vs private IP</h2>
+
+  <div class="comp-card lb">
+    <h3>Two-stage IP routing</h3>
+    <p class="tagline">Your packet travels using ONE public IP to reach Azure, then Azure translates to private IPs internally</p>
+
+    <p>You asked: "the load balancer accepts public IP, post using private IP it will communicate internally." Exactly right! Let me show you exactly how that works.</p>
+
+    <h4>Phase 1 — Public internet routing (uses the Public IP)</h4>
+    <p>Your computer doesn't know anything about Azure's private network. It only knows the public IP <code>100.64.1.25</code>. So the packet travels across the internet using normal internet routing — through your ISP, across multiple internet backbone routers, eventually arriving at the public IP's owner (Azure).</p>
+
+    <h4>Phase 2 — Inside Azure (uses Private IPs)</h4>
+    <p>Once the packet enters Azure's network, the Load Balancer / Application Gateway takes over. It receives traffic on its public IP, then forwards to the VMs using their PRIVATE IPs (inside the VNet).</p>
+
+    <div class="text-diagram">
+<pre>  <span class="lbl">PHASE 1: Public Internet</span>
+  ┌───────────────────────────────────────────────┐
+  │ Browser  →  ISP DNS  →  Internet  →  Azure   │
+  │                                               │
+  │   destination: <span class="warm-c">100.64.1.25</span>  (PUBLIC IP)         │
+  │                                               │
+  └───────────────────────────────────────────────┘
+                          │
+                          ▼  arrives at Azure
+  <span class="lbl">PHASE 2: Inside Azure VNet (Private IPs only)</span>
+  ┌───────────────────────────────────────────────┐
+  │                                               │
+  │   <span class="lb-c">Load Balancer</span> at <span class="warm-c">100.64.1.25</span>                │
+  │     │                                         │
+  │     │ Rewrites destination IP:                │
+  │     │ <span class="warm-c">100.64.1.25</span>  →  <span class="vm-c">10.0.1.7</span>  (VM's PRIVATE IP)│
+  │     │                                         │
+  │     ▼                                         │
+  │   <span class="vm-c">VM at 10.0.1.7</span>                              │
+  │   <span class="lbl">(also: 10.0.1.8, 10.0.1.9 — other VMs in pool)</span>│
+  │                                               │
+  └───────────────────────────────────────────────┘</pre>
+  </div>
+
+    <div class="jargon">
+      <div class="word">NAT (Network Address Translation)</div>
+      <p>The process of rewriting IP addresses as packets cross between networks. Azure does NAT continuously: when traffic from the internet hits a public IP, Azure rewrites the destination to a private IP before forwarding. When traffic from a VM goes OUT to the internet, Azure rewrites the source from private to public.</p>
+    </div>
+
+    <h4>The key insight</h4>
+    <p>To the public internet, your entire VNet — with maybe 50 VMs — appears as JUST ONE IP address (the Load Balancer's public IP). The 50 private IPs are completely invisible from the outside. This is both:</p>
+
+    <ul class="plain">
+      <li><strong>Security</strong> — attackers can't directly reach your VMs</li>
+      <li><strong>Flexibility</strong> — you can change which VMs are behind the LB without changing what users connect to</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== SECTION 5: LAYER 4 vs LAYER 7 ===== -->
+<section id="sec5">
+  <span class="section-num" style="color: var(--agw);">— 05 —</span>
+  <h2 class="section-title">Layer 4 vs Layer 7 — the two kinds of "load balancers"</h2>
+  <p class="section-intro">Here's a critical distinction that will answer your "how does it route based on URL?" question. There are actually TWO different kinds of load balancers in Azure, and they work at different "depths" of the request.</p>
+
+  <h4>The OSI Network Layers (simplified)</h4>
+  <p>Think of a network request like an envelope with multiple stickers on it. Each layer of the network only reads ONE sticker:</p>
+
+  <div class="layer-stack">
+    <div class="layer l7">
+      <div class="layer-num">L7</div>
+      <div class="layer-name">Application Layer</div>
+      <div class="layer-desc">HTTP method, URL path, headers, cookies, body content</div>
+    </div>
+    <div class="layer l4">
+      <div class="layer-num">L4</div>
+      <div class="layer-name">Transport Layer</div>
+      <div class="layer-desc">TCP/UDP port numbers (80, 443, 22, etc.)</div>
+    </div>
+    <div class="layer l3">
+      <div class="layer-num">L3</div>
+      <div class="layer-name">Network Layer</div>
+      <div class="layer-desc">Source IP and Destination IP addresses</div>
+    </div>
+  </div>
+
+  <h4>Azure has both types of load balancers</h4>
+
+  <div class="comp-card lb">
+    <h3>Azure Load Balancer (Layer 4)</h3>
+    <p class="tagline">Works on port and IP only. Doesn't read URL.</p>
+
+    <p><strong>What it does:</strong> Looks at the destination IP and port. Picks a VM from the backend pool. Forwards the entire raw TCP/UDP traffic. <span class="highlight">It does NOT open the packet or read the URL path.</span></p>
+
+    <p><strong>When you'd use it:</strong> Any TCP/UDP traffic — not just web. Game servers, database replicas, custom protocols. It's fast because it doesn't inspect contents.</p>
+  </div>
+
+  <div class="comp-card agw">
+    <h3>Azure Application Gateway (Layer 7)</h3>
+    <p class="tagline">Reads the URL path, host header, and content — then routes intelligently</p>
+
+    <p><strong>What it does:</strong> Acts like a smart web reverse proxy. It works only with web traffic (HTTP, HTTPS, WebSocket, and HTTP/2). It supports capabilities such as TLS termination, cookie-based session affinity, URL path-based routing, and multisite hosting.</p>
+
+    <p><strong>When you'd use it:</strong> Web apps where you need:</p>
+    <ul class="plain">
+      <li>Route <code>/api/*</code> to one backend pool, <code>/images/*</code> to another</li>
+      <li>Route requests for <code>api.mycompany.com</code> vs <code>www.mycompany.com</code> to different pools</li>
+      <li>Decrypt HTTPS at the gateway (so backend VMs don't have to)</li>
+      <li>Block malicious requests with Web Application Firewall (WAF)</li>
+    </ul>
+  </div>
+
+  <h4>Side-by-side comparison</h4>
+
+  <table class="compare-table">
+    <thead>
+      <tr><th>Feature</th><th>Load Balancer (L4)</th><th>Application Gateway (L7)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>OSI Layer</td><td>Layer 4 (TCP/UDP)</td><td>Layer 7 (HTTP/HTTPS)</td></tr>
+      <tr><td>Reads URL path</td><td>❌ No</td><td>✅ Yes</td></tr>
+      <tr><td>Reads Host header</td><td>❌ No</td><td>✅ Yes</td></tr>
+      <tr><td>SSL/TLS termination</td><td>❌ No</td><td>✅ Yes</td></tr>
+      <tr><td>WAF (firewall for web apps)</td><td>❌ No</td><td>✅ Yes</td></tr>
+      <tr><td>URL-based routing</td><td>❌ No</td><td>✅ Yes</td></tr>
+      <tr><td>Performance</td><td>Extremely high (no inspection)</td><td>High (but slower than L4)</td></tr>
+      <tr><td>Use case</td><td>Any TCP/UDP, internal LB, non-HTTP</td><td>Public-facing web apps</td></tr>
+    </tbody>
+  </table>
+
+  <div class="key">
+    <p>For your URL question — to route <code>/Welcome/...</code> to one pool and <code>/api/...</code> to another, you MUST use Application Gateway (Layer 7), NOT a basic Load Balancer (Layer 4). Layer 4 only sees port 443; it has no idea what's after the slash.</p>
+  </div>
+</section>
+
+<!-- ===== SECTION 6: ROUTING TO BACKEND POOLS ===== -->
+<section id="sec6">
+  <span class="section-num" style="color: var(--agw);">— 06 —</span>
+  <h2 class="section-title">Routing to specific backend pools — your key question</h2>
+  <p class="section-intro">You asked: "we have two different backend pools with different subnets. Each backend pool doing different task — one processing HTTP requests and other processing message queue. How does this redirect to particular backend pool?" Here's the answer.</p>
+
+  <h4>First, a critical clarification</h4>
+
+  <div class="clarify">
+    <p>HTTP request processors and message queue processors don't typically share an Application Gateway. They use DIFFERENT routing mechanisms entirely:</p>
+    <ul class="plain" style="margin-top: 10px;">
+      <li><strong>HTTP backend pool</strong> → reached via Application Gateway (path/host routing)</li>
+      <li><strong>Queue processor backend pool</strong> → does NOT receive HTTP requests at all. It PULLS messages from Service Bus / Storage Queue</li>
+    </ul>
+  </div>
+
+  <h4>How HTTP backend pool routing works (Application Gateway)</h4>
+
+  <p>If you have multiple backend pools for HTTP traffic, the Application Gateway uses <strong>routing rules</strong> based on what's in the URL. Here's how:</p>
+
+  <div class="text-diagram">
+<pre>  <span class="warm-c">REQUEST 1:</span> https://app.cognizant.com<span class="agw-c">/api/products</span>
+                                       │
+                                       ▼
+  <span class="agw-c">Application Gateway routing rules:</span>
+       │
+       ├── Rule 1: if path starts with <span class="agw-c">/api/*</span> ──► <span class="vm-c">Backend Pool: API-Servers</span>
+       │                                              (subnet 10.0.1.0/24, 3 VMs)
+       │
+       ├── Rule 2: if path starts with <span class="agw-c">/images/*</span> ──► <span class="vm-c">Backend Pool: Image-Servers</span>
+       │                                              (subnet 10.0.2.0/24, 2 VMs)
+       │
+       ├── Rule 3: if path starts with <span class="agw-c">/admin/*</span> ──► <span class="vm-c">Backend Pool: Admin-Servers</span>
+       │                                              (subnet 10.0.3.0/24, 1 VM)
+       │
+       └── Default: anything else ──► <span class="vm-c">Backend Pool: Web-Servers</span>
+                                       (subnet 10.0.4.0/24, 3 VMs)
+
+  <span class="warm-c">RESULT:</span> Request 1 has path /api/products → matches Rule 1
+  → forwarded to API-Servers pool → picks one healthy VM (say 10.0.1.5)</pre>
+  </div>
+
+  <h4>The routing logic — what's actually inside an Application Gateway</h4>
+
+  <p>An Application Gateway contains these components, each with a job:</p>
+
+  <table class="compare-table">
+    <thead>
+      <tr><th>Component</th><th>What it does</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Listeners</td>
+        <td>Receive incoming traffic. You define listeners for specific ports (443) and hostnames (app.cognizant.com).</td>
+      </tr>
+      <tr>
+        <td>Backend Pools</td>
+        <td>Groups of target VMs/IPs. You define multiple pools, one for each "type" of backend (API, images, admin, etc.).</td>
+      </tr>
+      <tr>
+        <td>HTTP Settings</td>
+        <td>How to forward to backends — port, protocol, timeouts, cookies.</td>
+      </tr>
+      <tr>
+        <td>Rules</td>
+        <td>Connects listener → URL path → backend pool. Says "this URL pattern goes to this pool."</td>
+      </tr>
+      <tr>
+        <td>Health Probes</td>
+        <td>Continuously check which VMs in each backend pool are healthy.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4>An example routing rule (configured in Azure portal)</h4>
+
+  <div class="text-diagram">
+<pre><span class="agw-c">Rule name:</span> route-api-requests
+<span class="agw-c">Listener:</span> https-listener (port 443)
+<span class="agw-c">Path-based routing:</span>
+
+   <span class="warm-c">Path pattern</span>          <span class="warm-c">Backend Pool</span>           <span class="warm-c">Backend HTTP Setting</span>
+   ──────────────────────────────────────────────────────────────────
+   /api/*               api-backend-pool       https-backend-8080
+   /images/*            image-backend-pool     http-backend-80
+   /admin/*             admin-backend-pool     https-backend-443
+   /*  (default)        web-backend-pool       https-backend-443</pre>
+  </div>
+
+  <h4>Inside .NET — where the routing continues</h4>
+
+  <p>Important: Application Gateway routes to a backend POOL, not a specific endpoint. Once the request lands on a VM, your .NET app does ANOTHER layer of routing — the controller/action selection. We'll cover that in section 8.</p>
+
+  <div class="key">
+    <p>The address on the envelope is read by MULTIPLE postal workers, each reading just their part:</p>
+    <ul style="margin-top: 10px; padding-left: 22px;">
+      <li>DNS reads the domain (which company)</li>
+      <li>Application Gateway reads the URL path prefix (which backend pool)</li>
+      <li>Load Balancer picks a specific VM in the pool</li>
+      <li>The VM's OS reads the port</li>
+      <li>ASP.NET Core reads the FULL URL path (which controller and action)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== SECTION 7: INSIDE THE VM ===== -->
+<section id="sec7">
+  <span class="section-num" style="color: var(--vm);">— 07 —</span>
+  <h2 class="section-title">Inside the VM — how the OS handles the packet</h2>
+
+  <div class="comp-card vm">
+    <h3>The Virtual Machine</h3>
+    <p class="tagline">The packet has arrived at your VM. Now the operating system takes over.</p>
+
+    <h4>Step-by-step what happens INSIDE the VM</h4>
+
+    <div class="story">
+      <h4>The packet arrives at VM 10.0.1.5:443</h4>
+      <ol>
+        <li><strong>The VM's network interface (NIC) receives the packet</strong> on its private IP (10.0.1.5). At this point, the destination IP has been rewritten by the Load Balancer from 100.64.1.25 (public) to 10.0.1.5 (private).</li>
+
+        <li><strong>OS firewall check (Windows Firewall or iptables)</strong>. Even before reaching your app, the OS checks if port 443 is allowed inbound. If yes, the packet continues. If no, it's dropped.</li>
+
+        <li><strong>The OS network stack looks at the destination port: 443</strong>. It asks: "which process on this VM is listening on port 443?" The answer is your web server (Kestrel, IIS, or Nginx).</li>
+
+        <li><strong>The web server receives the packet</strong>. For ASP.NET Core, this is Kestrel. For traditional ASP.NET on Windows, it's IIS.</li>
+
+        <li><strong>TLS/SSL decryption happens here</strong> (if Application Gateway didn't already do it). The encrypted HTTPS becomes readable HTTP.</li>
+
+        <li><strong>Now Kestrel sees the actual HTTP request</strong> — including the full URL path, headers, body. It hands this to ASP.NET Core.</li>
+
+        <li><strong>ASP.NET Core's middleware pipeline runs</strong>. Authentication, logging, CORS, etc. Each middleware can inspect the request.</li>
+
+        <li><strong>ASP.NET Core's routing system reads the URL path</strong> and matches it to a controller and action. (Detailed in next section.)</li>
+      </ol>
+    </div>
+
+    <h4>The role of ports — like apartment doors</h4>
+
+    <p>You asked how the OS knows to send the packet to a specific app inside the VM. The answer is <strong>ports</strong>. Multiple programs can run on one VM. Each binds to a specific port:</p>
+
+    <table class="compare-table">
+      <thead>
+        <tr><th>Port</th><th>Common program</th><th>What you'd find there</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>22</td><td>SSH daemon</td><td>For admin login (Linux)</td></tr>
+        <tr><td>80</td><td>HTTP web server</td><td>Your unencrypted website</td></tr>
+        <tr><td>443</td><td>HTTPS web server</td><td>Your encrypted website / ASP.NET Core app</td></tr>
+        <tr><td>1433</td><td>SQL Server</td><td>Database (only if running on VM)</td></tr>
+        <tr><td>3306</td><td>MySQL</td><td>Database</td></tr>
+        <tr><td>3389</td><td>RDP</td><td>For Windows remote desktop</td></tr>
+        <tr><td>5000-5001</td><td>ASP.NET Core dev</td><td>Default ASP.NET Core ports in dev</td></tr>
+        <tr><td>6379</td><td>Redis</td><td>Cache server</td></tr>
+      </tbody>
+    </table>
+
+    <p>When the packet arrives at the VM with destination port 443, the OS knows: "Kestrel registered itself as the listener for port 443 — hand the packet to Kestrel."</p>
+  </div>
+</section>
+
+<!-- ===== SECTION 8: ASP.NET CORE ROUTING ===== -->
+<section id="sec8">
+  <span class="section-num" style="color: var(--app);">— 08 —</span>
+  <h2 class="section-title">ASP.NET Core routing — controller and action selection</h2>
+  <p class="section-intro">You asked: "mostly we are working with IP address, then how that controller and action and route/query params will pass to backend pool VMs?" Here's the final piece.</p>
+
+  <div class="comp-card app">
+    <h3>The .NET Core routing engine</h3>
+    <p class="tagline">Inside your application, ASP.NET Core reads the URL path and matches it to a method</p>
+
+    <h4>Important truth: the URL path was THERE all along</h4>
+
+    <p>Here's something many beginners miss: the URL path <code>/Welcome/926MyCorner/MyDaillyCorner/GetGamificationPointsforWeb</code> was inside the HTTP request from the START. It traveled all the way from the browser to your VM, untouched.</p>
+
+    <p>The Load Balancer (L4) ignored it. The Application Gateway (L7) might have used the path prefix to decide which backend pool to use, but it didn't change the path. The OS just looked at the port. The web server passed the entire request to ASP.NET Core.</p>
+
+    <p>Now ASP.NET Core sees the FULL path and uses it to pick the right method.</p>
+
+    <h4>How ASP.NET Core matches URL to code</h4>
+
+    <p>In your .NET app, you have controllers like this:</p>
+
+    <div class="text-diagram">
+<pre><span class="lbl">// In your ASP.NET Core API</span>
+
+[ApiController]
+[Route(<span class="warm-c">"Welcome/[controller]"</span>)]
+public class <span class="app-c">MyDaillyCornerController</span> : ControllerBase
+{
+    [HttpGet(<span class="warm-c">"GetGamificationPointsforWeb"</span>)]
+    public async Task&lt;IActionResult&gt; <span class="app-c">GetGamificationPoints</span>(
+        [FromQuery] string userId)
+    {
+        var points = await _service.GetPointsAsync(userId);
+        return Ok(points);
+    }
+}</pre>
+    </div>
+
+    <h4>The routing match — step by step</h4>
+
+    <p>When the URL <code>/Welcome/MyDaillyCorner/GetGamificationPointsforWeb?userId=12345</code> arrives at ASP.NET Core:</p>
+
+    <div class="story">
+      <h4>The routing engine's logic</h4>
+      <ol>
+        <li><strong>Parse the path:</strong> Split the URL by <code>/</code>. Get segments: <code>["Welcome", "MyDaillyCorner", "GetGamificationPointsforWeb"]</code>.</li>
+        <li><strong>Check route templates:</strong> Look through all registered routes. Find one that matches.</li>
+        <li><strong>Match found:</strong> <code>Welcome/[controller]/GetGamificationPointsforWeb</code> matches when controller = <code>MyDaillyCorner</code>.</li>
+        <li><strong>Identify the action:</strong> The <code>[HttpGet("GetGamificationPointsforWeb")]</code> attribute tells the router this is the right action.</li>
+        <li><strong>Parse query parameters:</strong> <code>?userId=12345</code> → bind to the <code>userId</code> parameter of the method.</li>
+        <li><strong>Invoke the method:</strong> Run <code>GetGamificationPoints("12345")</code>. Get the result. Convert to JSON. Send back.</li>
+      </ol>
+    </div>
+
+    <h4>The full layered routing — visualized</h4>
+
+    <div class="text-diagram">
+<pre><span class="warm-c">User types:</span>
+   https://onecognizant.cognizant.com/Welcome/MyDaillyCorner/GetGamificationPointsforWeb?userId=12345
+
+<span class="dns-c">┌─ DNS reads:</span> onecognizant.cognizant.com → 100.64.1.25
+│
+<span class="lb-c">├─ Load Balancer reads:</span> destination = 100.64.1.25, port = 443
+│   → forwards to one VM at 10.0.1.5:443
+│
+<span class="agw-c">├─ Application Gateway (if used) reads:</span> /Welcome/...
+│   → matches "/Welcome/*" pattern → forwards to "Welcome-Pool"
+│
+<span class="vm-c">├─ VM's OS reads:</span> port 443
+│   → hands packet to Kestrel
+│
+<span class="app-c">└─ ASP.NET Core reads:</span> the FULL URL path
+    → Matches route template "Welcome/[controller]/[action]"
+    → controller = MyDaillyCorner
+    → action = GetGamificationPointsforWeb
+    → userId query param = 12345
+    → Invokes MyDaillyCornerController.GetGamificationPointsforWeb("12345")
+    → Returns JSON response</pre>
+    </div>
+
+    <div class="key">
+      <p>Notice how the URL is read in stages — each layer only reads what it needs. The Load Balancer doesn't care about controller names. ASP.NET Core doesn't care about IPs. Each does its job and passes the rest along.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 9: COMPLETE ENVELOPE ===== -->
+<section id="sec9">
+  <span class="section-num" style="color: var(--warm);">— 09 —</span>
+  <h2 class="section-title">The complete envelope analogy — full trace</h2>
+  <p class="section-intro">Let's bring it all together using your post office analogy.</p>
+
+  <div class="post-office">
+    <h4>Imagine your URL as a letter envelope with this address:</h4>
+
+    <div class="text-diagram">
+<pre>┌───────────────────────────────────────────────────────────┐
+│                                                           │
+│  TO:                                                      │
+│    <span class="app-c">Mr. GetGamificationPoints</span>            <span class="lbl">(person)</span>      │
+│    <span class="app-c">c/o MyDaillyCorner Department</span>        <span class="lbl">(controller)</span>  │
+│    Door 443                                  <span class="lbl">(port)</span>        │
+│    <span class="vm-c">House #10.0.1.5</span>                       <span class="lbl">(private IP)</span>  │
+│    <span class="agw-c">Subnet area: /Welcome</span>                <span class="lbl">(URL path)</span>    │
+│    <span class="lb-c">City: 100.64.1.25</span>                    <span class="lbl">(public IP)</span>   │
+│    <span class="dns-c">Country: onecognizant.cognizant.com</span>  <span class="lbl">(domain)</span>      │
+│                                                           │
+└───────────────────────────────────────────────────────────┘</pre>
+    </div>
+
+    <h4>How each postal worker reads it</h4>
+
+    <div class="compare-row">
+      <div class="post-side">
+        <div class="label">International sorting center</div>
+        <p>Reads: country only. Sends letter to India.</p>
+      </div>
+      <div class="net-side">
+        <div class="label">DNS server</div>
+        <p>Reads: domain name. Returns the IP (100.64.1.25).</p>
+      </div>
+    </div>
+
+    <div class="compare-row">
+      <div class="post-side">
+        <div class="label">National post (India Post)</div>
+        <p>Reads: state and city. Routes to Bangalore.</p>
+      </div>
+      <div class="net-side">
+        <div class="label">Internet routers</div>
+        <p>Read: destination IP. Forward packet across the internet to Azure.</p>
+      </div>
+    </div>
+
+    <div class="compare-row">
+      <div class="post-side">
+        <div class="label">City sorting office (Bangalore)</div>
+        <p>Reads: pincode. Routes to specific neighborhood.</p>
+      </div>
+      <div class="net-side">
+        <div class="label">Application Gateway</div>
+        <p>Reads: URL path prefix (/Welcome). Routes to "Welcome-Pool" backend.</p>
+      </div>
+    </div>
+
+    <div class="compare-row">
+      <div class="post-side">
+        <div class="label">Neighborhood post office</div>
+        <p>Reads: street and house number. Finds the right house.</p>
+      </div>
+      <div class="net-side">
+        <div class="label">Load Balancer</div>
+        <p>Picks a specific healthy VM in the pool (10.0.1.5).</p>
+      </div>
+    </div>
+
+    <div class="compare-row">
+      <div class="post-side">
+        <div class="label">Postman delivering at house</div>
+        <p>Reads: door / apartment number. Goes to right unit.</p>
+      </div>
+      <div class="net-side">
+        <div class="label">VM's OS</div>
+        <p>Reads: port (443). Hands packet to Kestrel.</p>
+      </div>
+    </div>
+
+    <div class="compare-row">
+      <div class="post-side">
+        <div class="label">Receptionist at the building</div>
+        <p>Reads: company department. Sends letter to MyDaillyCorner dept.</p>
+      </div>
+      <div class="net-side">
+        <div class="label">ASP.NET Core controller routing</div>
+        <p>Reads: controller name from URL. Matches MyDaillyCornerController.</p>
+      </div>
+    </div>
+
+    <div class="compare-row">
+      <div class="post-side">
+        <div class="label">Department secretary</div>
+        <p>Reads: person's name. Hands letter to Mr. GetGamificationPoints.</p>
+      </div>
+      <div class="net-side">
+        <div class="label">ASP.NET Core action routing</div>
+        <p>Reads: action name. Invokes GetGamificationPoints method.</p>
+      </div>
+    </div>
+  </div>
+
+  <p>Just like a letter, the URL contains <strong>every level of address</strong>. Each system reads only its layer, and the rest gets passed forward until it reaches the final recipient (your method).</p>
+</section>
+
+<!-- ===== SECTION 10: QUEUE PROCESSING ===== -->
+<section id="sec10">
+  <span class="section-num" style="color: var(--route);">— 10 —</span>
+  <h2 class="section-title">HTTP backends vs queue processors — different routing entirely</h2>
+  <p class="section-intro">You mentioned: "one backend pool processing HTTP requests, other processing message queue." Important clarification: these don't share the same routing path. Here's why.</p>
+
+  <div class="comp-card route">
+    <h3>Two different communication patterns</h3>
+
+    <h4>Pattern 1: HTTP backend (request-response, "PUSH")</h4>
+    <p>Users send requests TO the backend. The Load Balancer / Application Gateway PUSHES traffic to the VMs.</p>
+
+    <div class="text-diagram">
+<pre>  User browser → Load Balancer → <span class="vm-c">HTTP Backend Pool VMs</span>
+                  (PUSH model)         │
+                                       ▼
+                                   <span class="app-c">ASP.NET Core API</span>
+                                   Receives HTTP requests</pre>
+    </div>
+
+    <h4>Pattern 2: Queue processor (PULL model)</h4>
+    <p>Queue processors don't RECEIVE requests. They actively PULL messages from a queue (like Azure Service Bus or Storage Queue). No load balancer involved.</p>
+
+    <div class="text-diagram">
+<pre>  HTTP Backend VMs send messages to queue:
+       │
+       ▼
+  <span class="route-c">Azure Service Bus Queue</span>
+       ▲
+       │  PULL model — workers POLL the queue
+       │
+  <span class="vm-c">Queue Processor Pool VMs</span>
+  (each VM has a worker that loops:
+   "Hey queue, any messages? If yes, give me one.")</pre>
+    </div>
+
+    <h4>The full architecture in a real system</h4>
+
+    <div class="text-diagram">
+<pre>  [User] ───HTTPS───► <span class="agw-c">Application Gateway</span> ──/api/orders──► <span class="vm-c">API Pool</span>
+                                                              │
+                                                              ▼
+                                                       Place order in DB
+                                                              │
+                                                              ▼
+                                                       Send message to
+                                                       <span class="route-c">Service Bus Queue</span>
+                                                              │
+                                                              ▼ (queue holds message)
+                                                       <span class="vm-c">Queue Worker Pool</span>
+                                                              │
+                                                              ▼
+                                                       Pull message,
+                                                       process it
+                                                       (send email,
+                                                        update inventory,
+                                                        notify warehouse)</pre>
+    </div>
+
+    <h4>So how do messages get to the right worker pool?</h4>
+
+    <p>This is the key insight: <span class="highlight">there are MULTIPLE queues, one per "type" of work.</span></p>
+
+    <table class="compare-table">
+      <thead>
+        <tr><th>Queue name</th><th>Worker pool</th><th>Type of message</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>order-processing-queue</td><td>OrderWorkerPool VMs</td><td>"Process order #1234"</td></tr>
+        <tr><td>email-queue</td><td>EmailWorkerPool VMs</td><td>"Send confirmation email to user@example.com"</td></tr>
+        <tr><td>image-resize-queue</td><td>ImageWorkerPool VMs</td><td>"Resize uploaded image 5678 to 5 sizes"</td></tr>
+        <tr><td>notification-queue</td><td>NotificationWorkerPool VMs</td><td>"Send push notification to mobile users"</td></tr>
+      </tbody>
+    </table>
+
+    <p>Each worker pool's VMs are configured to LISTEN TO a specific queue. The message naturally goes to the right pool because the producer (your API) wrote it to the specific queue:</p>
+
+    <div class="text-diagram">
+<pre><span class="lbl">// In your ASP.NET Core API:</span>
+
+<span class="lbl">// Send order processing message — only OrderWorkerPool will receive this</span>
+await _serviceBus.SendMessageAsync(<span class="warm-c">"order-processing-queue"</span>, orderData);
+
+<span class="lbl">// Send email message — only EmailWorkerPool will receive this</span>
+await _serviceBus.SendMessageAsync(<span class="warm-c">"email-queue"</span>, emailData);</pre>
+    </div>
+
+    <div class="key">
+      <p>For HTTP traffic, ROUTING happens at the gateway (URL path decides backend pool). For queues, ROUTING happens at the PRODUCER (the code that sends the message decides which queue, and that queue has dedicated workers). No URL routing involved at all.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WRAP UP ===== -->
+<section>
+  <span class="section-num" style="color: var(--accent);">— Wrap up —</span>
+  <h2 class="section-title">The whole journey, in one paragraph</h2>
+
+  <p>When you type <code>https://onecognizant.cognizant.com/Welcome/MyDaillyCorner/GetGamificationPointsforWeb</code>, your browser asks DNS for the IP (returns 100.64.1.25), then opens a TLS-encrypted connection to that IP on port 443. The packet crosses the internet using the destination IP, eventually arriving at Azure where the public IP belongs to either an Application Gateway or Load Balancer. If it's an Application Gateway, it reads the URL path (<code>/Welcome/...</code>) and picks the matching backend pool. Within that pool, it picks one healthy VM and rewrites the destination IP from the public IP to that VM's private IP (e.g., 10.0.1.5). The packet travels through the VNet/Subnet, passes NSG checks, arrives at the VM, hits port 443. The OS hands it to Kestrel, which passes it to ASP.NET Core. ASP.NET Core's routing engine reads the FULL URL path and matches it to <code>MyDaillyCornerController.GetGamificationPointsforWeb()</code>, parses query parameters, runs your code, returns JSON. The response flows back the same path. Throughout this, every component reads only what it needs — DNS reads the domain, Application Gateway reads the path prefix, VM OS reads the port, ASP.NET Core reads the full path. Each is its own postal worker doing its specific job.</p>
+
+  <p style="font-family: var(--display); font-style: italic; font-size: 22px; border-left: 4px solid var(--accent); padding: 12px 0 12px 24px; margin: 28px 0; max-width: 60ch;">An envelope with seven layers of address. Seven postal workers reading just their part. The letter ends up exactly where it needs to be.</p>
+
+  <div class="key">
+    <p>Now you can answer interview questions like "how does a request flow from a user's browser to a specific .NET controller action?" with complete confidence — DNS → Public IP → Application Gateway (path-based routing) → Backend Pool → specific VM → port → web server → ASP.NET Core routing → controller → action. Seven hops. Each one a critical link.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p style="font-family: var(--display); font-size: 22px; font-style: italic; margin-bottom: 14px;">URL is the envelope. Each layer reads what it needs. The letter arrives.</p>
+  <p class="small">From URL to .NET controller · The complete request lifecycle</p>
+</footer>
+
+</body>
+</html>

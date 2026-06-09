@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SSH Explained — The Secure Way Into Your Linux VM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8faf8;
+    --bg-alt: #e6ebe6;
+    --ink: #0f1419;
+    --ink-soft: #46505f;
+    --accent: #15803d;
+    --accent-soft: #d1fae5;
+    --ssh: #15803d;
+    --ssh-soft: #d1fae5;
+    --rdp: #2563eb;
+    --rdp-soft: #dbeafe;
+    --http: #ea580c;
+    --http-soft: #fed7aa;
+    --terminal: #0d1117;
+    --terminal-text: #c9d1d9;
+    --terminal-green: #6ee787;
+    --terminal-yellow: #f1d77a;
+    --terminal-blue: #79c0ff;
+    --terminal-pink: #ff7b72;
+    --warm: #d97706;
+    --warm-soft: #fde8c6;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --purple: #7c3aed;
+    --purple-soft: #ede9fe;
+    --rule: #d4dad4;
+    --highlight: #fff3a8;
+    --display: 'Fraunces', Georgia, serif;
+    --body: 'Manrope', -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ================ HERO ================ */
+  .hero {
+    padding: 80px 7vw 90px;
+    border-bottom: 1px solid var(--rule);
+    background:
+      radial-gradient(ellipse at 90% 10%, var(--ssh-soft) 0%, transparent 55%),
+      radial-gradient(ellipse at 10% 90%, var(--accent-soft) 0%, transparent 55%),
+      var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, var(--rule) 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    display: inline-block;
+    padding: 8px 16px;
+    background: white;
+    border: 1px solid var(--accent);
+    border-radius: 100px;
+    font-weight: 600;
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(40px, 7vw, 80px);
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+    max-width: 18ch;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--ssh);
+    font-weight: 400;
+  }
+  .lede {
+    font-size: 20px;
+    max-width: 64ch;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  /* ================ TOC ================ */
+  .toc {
+    padding: 50px 7vw;
+    background: var(--bg-alt);
+    border-bottom: 1px solid var(--rule);
+  }
+  .toc h2 {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+  }
+  .toc ol {
+    list-style: none;
+    counter-reset: toc;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px 32px;
+  }
+  .toc li {
+    counter-increment: toc;
+    padding-left: 44px;
+    position: relative;
+    font-size: 16px;
+  }
+  .toc li::before {
+    content: counter(toc, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .toc a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .toc a:hover {
+    border-bottom-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ================ BIG IDEA ================ */
+  .big-idea {
+    padding: 70px 7vw;
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+    border-bottom: 1px solid var(--rule);
+  }
+  .big-idea .label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--terminal-green);
+    margin-bottom: 24px;
+  }
+  .big-idea h2 {
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(26px, 4vw, 42px);
+    line-height: 1.3;
+    max-width: 30ch;
+    margin: 0 auto;
+    color: var(--bg);
+  }
+  .big-idea h2 strong {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--terminal-green);
+  }
+
+  /* ================ MAIN ================ */
+  main {
+    padding: 0 7vw;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  section {
+    padding: 70px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  section:last-of-type { border-bottom: none; }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    margin-bottom: 14px;
+    display: block;
+    font-weight: 600;
+  }
+
+  h2.section-title {
+    font-family: var(--display);
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 28px;
+    max-width: 26ch;
+  }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 600;
+    margin-top: 40px;
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+  }
+
+  h4 {
+    font-family: var(--body);
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 24px;
+    margin-bottom: 10px;
+  }
+
+  p {
+    margin-bottom: 18px;
+    max-width: 70ch;
+  }
+
+  strong { font-weight: 700; color: var(--ink); }
+  em { font-style: italic; }
+
+  .highlight {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 2px;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--bg-alt);
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    color: var(--accent);
+  }
+
+  ul.plain {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 18px;
+  }
+  ul.plain li {
+    padding-left: 28px;
+    position: relative;
+    margin-bottom: 12px;
+    max-width: 70ch;
+  }
+  ul.plain li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ================ TERMINAL ================ */
+  .terminal {
+    background: var(--terminal);
+    color: var(--terminal-text);
+    border-radius: 12px;
+    margin: 24px 0;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+  }
+  .terminal-header {
+    background: #1c2128;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #2d333b;
+  }
+  .terminal-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .terminal-dot.red { background: #ff5f56; }
+  .terminal-dot.yellow { background: #ffbd2e; }
+  .terminal-dot.green { background: #27c93f; }
+  .terminal-title {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #8a90a0;
+    margin-left: 12px;
+  }
+  .terminal-body {
+    padding: 20px 24px;
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .terminal-body pre {
+    white-space: pre;
+    color: var(--terminal-text);
+  }
+  .prompt { color: var(--terminal-green); font-weight: 700; }
+  .cmd { color: var(--terminal-blue); }
+  .arg { color: var(--terminal-yellow); }
+  .out { color: #aab1c0; }
+  .comment { color: #6b7388; font-style: italic; }
+  .err { color: var(--terminal-pink); }
+  .high { background: rgba(255, 200, 100, 0.15); }
+
+  /* ================ CALLOUTS ================ */
+  .analogy {
+    background: var(--warm-soft);
+    border-left: 4px solid var(--warm);
+    padding: 22px 26px;
+    margin: 24px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .analogy::before {
+    content: '🏠 Picture this';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--warm);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .analogy p:last-child { margin-bottom: 0; }
+
+  .key {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 22px 26px;
+    margin: 24px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .key::before {
+    content: '💡 Lock this in';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .key p:last-child { margin-bottom: 0; }
+
+  .clarify {
+    background: var(--red-soft);
+    border-left: 4px solid var(--red);
+    padding: 22px 26px;
+    margin: 24px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .clarify::before {
+    content: '⚠️ Heads up';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--red);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .clarify p:last-child { margin-bottom: 0; }
+
+  .jargon {
+    background: var(--bg-alt);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 24px 0;
+    border: 1px dashed var(--ink-soft);
+  }
+  .jargon::before {
+    content: '📖 Term explained';
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .jargon .word {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .jargon p { margin-bottom: 0; font-size: 15px; }
+
+  /* ================ DIAGRAM ================ */
+  .diagram {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 28px;
+    margin: 32px 0;
+    overflow-x: auto;
+  }
+  .diagram pre {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.65;
+    white-space: pre;
+    color: var(--ink);
+  }
+  .diagram .ssh-c { color: var(--ssh); font-weight: 700; }
+  .diagram .rdp-c { color: var(--rdp); font-weight: 700; }
+  .diagram .http-c { color: var(--http); font-weight: 700; }
+  .diagram .warm-c { color: var(--warm); font-weight: 700; }
+  .diagram .red-c { color: var(--red); font-weight: 700; }
+  .diagram .lbl { color: var(--ink-soft); font-style: italic; }
+
+  /* ================ STORY ================ */
+  .story {
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+    margin: 32px 0;
+    border: 1px solid var(--rule);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+  }
+  .story h4 {
+    margin-top: 0;
+    font-family: var(--display);
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+  .story ol {
+    counter-reset: story;
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
+  }
+  .story ol li {
+    counter-increment: story;
+    padding-left: 50px;
+    position: relative;
+    margin-bottom: 16px;
+    max-width: 70ch;
+  }
+  .story ol li::before {
+    content: counter(story);
+    position: absolute;
+    left: 0;
+    top: -2px;
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  /* ================ COMPARE TABLE ================ */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    font-size: 15px;
+  }
+  .compare-table th, .compare-table td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .compare-table th {
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table td:first-child {
+    font-weight: 700;
+    width: 22%;
+  }
+  .compare-table .ssh-cell { color: var(--ssh); font-weight: 700; }
+  .compare-table .rdp-cell { color: var(--rdp); font-weight: 700; }
+  .compare-table .http-cell { color: var(--http); font-weight: 700; }
+
+  /* ================ MYTH REALITY ================ */
+  .myth-reality {
+    margin: 32px 0;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+  }
+  .myth, .reality {
+    padding: 26px 30px;
+  }
+  .myth {
+    background: var(--red-soft);
+    border-bottom: 1px solid var(--rule);
+  }
+  .reality { background: var(--accent-soft); }
+  .myth .label, .reality .label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .myth .label { color: var(--red); }
+  .reality .label { color: var(--accent); }
+  .myth p, .reality p {
+    margin-bottom: 0;
+    font-size: 17px;
+  }
+
+  /* ================ KEY CARDS ================ */
+  .key-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 28px 0;
+  }
+  .key-card {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 24px 26px;
+  }
+  .key-card.public {
+    background: var(--ssh-soft);
+    border-color: var(--ssh);
+  }
+  .key-card.private {
+    background: var(--red-soft);
+    border-color: var(--red);
+  }
+  .key-card h4 {
+    margin-top: 0;
+    font-family: var(--display);
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+  .key-card.public h4 { color: var(--ssh); }
+  .key-card.private h4 { color: var(--red); }
+  .key-card .icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .key-card p {
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+  .key-card p:last-child { margin-bottom: 0; }
+
+  /* ================ PULL QUOTE ================ */
+  .pullquote {
+    font-family: var(--display);
+    font-size: clamp(22px, 3vw, 32px);
+    line-height: 1.25;
+    font-weight: 400;
+    font-style: italic;
+    border-left: 4px solid var(--ssh);
+    padding: 14px 0 14px 30px;
+    margin: 36px 0;
+    max-width: 32ch;
+  }
+
+  /* ================ CHECK ================ */
+  .check {
+    background: linear-gradient(135deg, var(--accent-soft), white);
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin: 32px 0;
+    border: 1px solid var(--accent);
+  }
+  .check h4 {
+    margin-top: 0;
+    color: var(--accent);
+    font-family: var(--display);
+    font-size: 22px;
+  }
+  .check ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 14px;
+  }
+  .check ul li {
+    padding-left: 32px;
+    position: relative;
+    margin-bottom: 10px;
+    font-size: 16px;
+  }
+  .check ul li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  /* ================ FOOTER ================ */
+  footer {
+    padding: 60px 7vw;
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+  }
+  footer p {
+    color: var(--bg);
+    margin: 0 auto 8px;
+    max-width: none;
+  }
+  footer .small {
+    font-family: var(--mono);
+    font-size: 12px;
+    opacity: 0.6;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 720px) {
+    body { font-size: 16px; }
+    .hero { padding: 50px 6vw 60px; }
+    section { padding: 50px 0; }
+    .diagram { padding: 16px; }
+    .diagram pre { font-size: 11px; }
+    .terminal-body { padding: 16px; font-size: 13px; }
+    .compare-table th, .compare-table td { padding: 10px 12px; font-size: 13px; }
+    .key-cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== HERO ========== -->
+<header class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">SSH explained · Connecting to Linux VMs in Azure</span>
+    <h1>SSH — the <em>secret tunnel</em> into Linux machines.</h1>
+    <p class="lede">When you create an Ubuntu VM in Azure, you saw an "SSH option" but maybe didn't know what it meant. SSH is to Linux what RDP is to Windows — but with an interesting twist: instead of a desktop, it gives you a command line. Let's understand what it is, how it works, why Linux uses it (and not Windows), and why it's the workhorse of every cloud engineer.</p>
+  </div>
+</header>
+
+<!-- ========== TOC ========== -->
+<nav class="toc">
+  <h2>What's inside</h2>
+  <ol>
+    <li><a href="#sec1">What "SSH" means and the big idea</a></li>
+    <li><a href="#sec2">A real Azure session — what it looks like</a></li>
+    <li><a href="#sec3">What SSH actually does for you</a></li>
+    <li><a href="#sec4">SSH keys — password vs key authentication</a></li>
+    <li><a href="#sec5">How SSH works under the hood</a></li>
+    <li><a href="#sec6">SSH vs HTTP vs HTTPS</a></li>
+    <li><a href="#sec7">SSH vs RDP — Linux vs Windows</a></li>
+    <li><a href="#sec8">Why Windows doesn't use SSH by default</a></li>
+    <li><a href="#sec9">More than just login — SCP, SFTP, tunnels</a></li>
+    <li><a href="#sec10">Real workflow in Azure</a></li>
+    <li><a href="#sec11">Self-check questions</a></li>
+  </ol>
+</nav>
+
+<!-- ========== BIG IDEA ========== -->
+<section class="big-idea">
+  <div class="label">— The whole guide in one picture —</div>
+  <h2>SSH is an <strong>encrypted tunnel</strong> from your laptop into a remote computer. Once inside, you type commands and they run on the remote machine — privately, securely, and fast.</h2>
+</section>
+
+<main>
+
+<!-- ========== SEC 1: WHAT SSH MEANS ========== -->
+<section id="sec1">
+  <span class="section-num">— 01 —</span>
+  <h2 class="section-title">What does "SSH" actually mean?</h2>
+
+  <p><strong>SSH</strong> stands for <strong>Secure Shell</strong>. Let's break that down because the name actually tells you exactly what it does:</p>
+
+  <h4>"Shell"</h4>
+  <p>In computing, a <strong>shell</strong> is the program that gives you a command line — the place where you type commands and they get executed. Bash on Linux is a shell. PowerShell on Windows is a shell. When someone says "I want a shell on that server," they mean "I want a way to type commands on that server."</p>
+
+  <h4>"Secure"</h4>
+  <p>The first S stands for <em>secure</em> — meaning the connection is <strong>encrypted</strong>. Everything you type, every command, every response — all of it is scrambled so that anyone watching the network can't read it. We covered HTTPS earlier; SSH uses the same idea but for terminal sessions instead of web pages.</p>
+
+  <h4>Put them together</h4>
+  <p class="pullquote">SSH = "a secure way to get a command-line shell on a remote computer."</p>
+
+  <div class="jargon">
+    <div class="word">SSH replaced something called Telnet</div>
+    <p>Before SSH existed, people used <strong>Telnet</strong> to remotely log into computers. Telnet did the same thing but with ZERO encryption — passwords and commands traveled across the network as plain readable text. Anyone listening could steal your password. SSH was invented in 1995 specifically to fix this — same functionality, but encrypted. Today, Telnet is basically extinct; SSH is universal.</p>
+  </div>
+
+  <div class="analogy">
+    <p>Think of SSH as a secure underground tunnel between your laptop and a remote server. You walk through the tunnel (encrypted), arrive at the server's command line (the shell), and start working. Anyone watching from above (on the public internet) only sees the tunnel entrance — they have no idea what's happening inside.</p>
+  </div>
+</section>
+
+<!-- ========== SEC 2: REAL SESSION ========== -->
+<section id="sec2">
+  <span class="section-num">— 02 —</span>
+  <h2 class="section-title">A real SSH session into an Azure Ubuntu VM</h2>
+
+  <p>Let me show you what it actually looks like. Suppose you just created an Ubuntu VM in Azure with public IP <code>20.83.156.42</code> and username <code>azureuser</code>. Here's what connecting looks like:</p>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span>
+      <span class="terminal-dot yellow"></span>
+      <span class="terminal-dot green"></span>
+      <span class="terminal-title">priya@laptop: ~</span>
+    </div>
+    <div class="terminal-body"><pre><span class="comment"># From YOUR laptop:</span>
+<span class="prompt">priya@laptop:~$</span> <span class="cmd">ssh</span> <span class="arg">azureuser@20.83.156.42</span>
+
+<span class="out">The authenticity of host '20.83.156.42' can't be established.
+ED25519 key fingerprint is SHA256:Abc123...
+Are you sure you want to continue connecting (yes/no)?</span> <span class="arg">yes</span>
+
+<span class="out">Warning: Permanently added '20.83.156.42' to the list of known hosts.
+azureuser@20.83.156.42's password:</span> <span class="arg">(you type your password)</span>
+
+<span class="out">Welcome to Ubuntu 22.04 LTS (GNU/Linux 5.15.0-azure x86_64)
+ * Documentation:  https://help.ubuntu.com
+Last login: Mon May 18 09:14:22 2026</span>
+
+<span class="prompt high">azureuser@myUbuntuVM:~$</span> <span class="comment"># You are now INSIDE the VM!</span>
+<span class="prompt high">azureuser@myUbuntuVM:~$</span> <span class="cmd">pwd</span>
+<span class="out">/home/azureuser</span>
+
+<span class="prompt high">azureuser@myUbuntuVM:~$</span> <span class="cmd">uname</span> <span class="arg">-a</span>
+<span class="out">Linux myUbuntuVM 5.15.0-azure #145 SMP x86_64 GNU/Linux</span>
+
+<span class="prompt high">azureuser@myUbuntuVM:~$</span> <span class="cmd">exit</span>
+<span class="out">logout
+Connection to 20.83.156.42 closed.</span>
+<span class="prompt">priya@laptop:~$</span> <span class="comment"># Back on your laptop</span></pre></div>
+  </div>
+
+  <h4>Look carefully at the prompt</h4>
+  <p>This is the key observation. Notice the prompt at the start says <code>priya@laptop</code> — that's <strong>your laptop</strong>. After SSH connects, the prompt changes to <code>azureuser@myUbuntuVM</code> — that's <strong>the remote Azure VM</strong>. Every command you type after that runs on the Azure server, even though you're sitting at home with your laptop.</p>
+
+  <div class="key">
+    <p>Once SSH connects, your keyboard is plugged into a server thousands of kilometers away. You type a command — it runs there. The output you see came from there. It's a real-time, encrypted, low-latency keyboard extension into a remote computer.</p>
+  </div>
+</section>
+
+<!-- ========== SEC 3: WHAT SSH DOES ========== -->
+<section id="sec3">
+  <span class="section-num">— 03 —</span>
+  <h2 class="section-title">What can you actually DO with SSH?</h2>
+
+  <p>Once you're SSH'd into a server, you can do <strong>anything you could do sitting in front of it</strong> — as long as it's command-line. Here are the most common things engineers do every day via SSH:</p>
+
+  <h4>1. Install and configure software</h4>
+  <p>Need to install Node.js on your Ubuntu VM? SSH in and run <code>sudo apt install nodejs</code>. Same for Nginx, MySQL, Docker, Python — anything.</p>
+
+  <h4>2. Deploy your application</h4>
+  <p>Copy your built code to the server, unzip it, start it running. All via SSH commands.</p>
+
+  <h4>3. Read logs and debug issues</h4>
+  <p>When your app misbehaves in production, SSH in and run <code>tail -f /var/log/myapp.log</code> to watch the logs live. Find the bug.</p>
+
+  <h4>4. Restart services</h4>
+  <p>Need to restart Nginx? <code>sudo systemctl restart nginx</code>. Database acting up? Restart that too.</p>
+
+  <h4>5. Check system health</h4>
+  <p>Run <code>top</code> or <code>htop</code> to see CPU and memory usage. Run <code>df -h</code> to see disk space. Run <code>free -h</code> to see RAM.</p>
+
+  <h4>6. Move files between machines</h4>
+  <p>Via <strong>SCP</strong> or <strong>SFTP</strong> (which use SSH underneath) — you can copy files to and from the VM. We'll cover these in Section 9.</p>
+
+  <h4>7. Run scripts and automation</h4>
+  <p>Need to run a script every Monday? SSH in, set up a cron job. Or even run scripts from your laptop that execute on the remote VM.</p>
+
+  <h4>8. Edit files in place</h4>
+  <p>Use <code>nano</code> or <code>vim</code> to edit configuration files directly on the server. No need to download/edit/upload.</p>
+
+  <div class="diagram">
+<pre>
+  <span class="lbl">A real engineer's day with SSH:</span>
+
+  Morning:    <span class="ssh-c">ssh azureuser@prod-server</span>
+              → check overnight logs, see if any errors happened
+
+  Afternoon:  <span class="ssh-c">ssh azureuser@staging-server</span>
+              → deploy new app version, test it
+
+  Evening:    <span class="ssh-c">ssh azureuser@prod-server</span>
+              → if staging looked good, deploy to production
+
+  Always:     <span class="ssh-c">ssh + tail -f /var/log/app.log</span>
+              → watch logs in real time when debugging
+
+  When stuck: <span class="ssh-c">ssh azureuser@prod-server</span>
+              → run htop, check disk, look at processes
+</pre>
+  </div>
+
+  <div class="key">
+    <p>SSH is <strong>the universal Swiss Army knife for managing Linux servers</strong>. Every Linux server in the cloud, every Raspberry Pi, every router, every IoT device — they all support SSH. Learn it once, use it everywhere.</p>
+  </div>
+</section>
+
+<!-- ========== SEC 4: SSH KEYS ========== -->
+<section id="sec4">
+  <span class="section-num">— 04 —</span>
+  <h2 class="section-title">SSH keys — the password-free way to log in</h2>
+
+  <p>When creating an Azure Ubuntu VM, you see two authentication options: <strong>password</strong> or <strong>SSH public key</strong>. Most professionals choose SSH key. Let's understand why.</p>
+
+  <h4>The problem with passwords</h4>
+  <p>Passwords can be:</p>
+  <ul class="plain">
+    <li>Stolen if you type them in front of someone</li>
+    <li>Brute-forced — attackers try millions of guesses per second</li>
+    <li>Reused across services (one leak = all accounts compromised)</li>
+    <li>Forgotten</li>
+  </ul>
+
+  <h4>The SSH key approach</h4>
+  <p>Instead of a password, you use a <strong>pair of files</strong> — two long strings of mathematical garbage that are linked together cryptographically. They come in two halves:</p>
+
+  <div class="key-cards">
+    <div class="key-card public">
+      <span class="icon">🔓</span>
+      <h4>Public key</h4>
+      <p>Lives <strong>on the server</strong> (e.g., in the Ubuntu VM in Azure).</p>
+      <p>Can be shared with anyone. You can email it, post it publicly — doesn't matter.</p>
+      <p>Used to <em>verify</em> that incoming connections are legitimate.</p>
+    </div>
+    <div class="key-card private">
+      <span class="icon">🔐</span>
+      <h4>Private key</h4>
+      <p>Lives <strong>on your laptop only</strong>. Never share it. Never email it.</p>
+      <p>If someone steals this file, they can log in as you.</p>
+      <p>Used to <em>prove</em> who you are when connecting.</p>
+    </div>
+  </div>
+
+  <h4>How they work together</h4>
+  <p>The math is clever: <strong>anything encrypted with one key can only be decrypted with the other</strong>. So when you try to log in:</p>
+
+  <div class="story">
+    <h4>The key-based handshake (simplified)</h4>
+    <ol>
+      <li>You run <code>ssh azureuser@20.83.156.42</code></li>
+      <li>The server says: "Prove you have the private key. Decrypt this challenge I'm encrypting with your public key."</li>
+      <li>Your laptop uses your private key to decrypt the challenge and sends back the answer.</li>
+      <li>The server verifies the answer. Yes, only someone with the real private key could have decrypted that.</li>
+      <li>You're logged in — no password ever exchanged across the network.</li>
+    </ol>
+  </div>
+
+  <h4>How you create the keys</h4>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">generating SSH keys</span>
+    </div>
+    <div class="terminal-body"><pre><span class="prompt">priya@laptop:~$</span> <span class="cmd">ssh-keygen</span> <span class="arg">-t ed25519 -C "priya@example.com"</span>
+
+<span class="out">Generating public/private ed25519 key pair.
+Enter file in which to save the key (/home/priya/.ssh/id_ed25519): </span><span class="arg">(press Enter)</span>
+<span class="out">Enter passphrase (empty for no passphrase): </span><span class="arg">(optional extra password)</span>
+
+<span class="out">Your identification has been saved in /home/priya/.ssh/id_ed25519</span>
+<span class="out">Your public key has been saved in /home/priya/.ssh/id_ed25519.pub</span>
+
+<span class="prompt">priya@laptop:~$</span> <span class="comment"># Now you have:</span>
+<span class="prompt">priya@laptop:~$</span> <span class="comment">#   id_ed25519     ← private key (never share)</span>
+<span class="prompt">priya@laptop:~$</span> <span class="comment">#   id_ed25519.pub ← public key (share with servers)</span></pre></div>
+  </div>
+
+  <h4>When creating an Azure VM</h4>
+  <p>You'll be asked to either:</p>
+  <ul class="plain">
+    <li><strong>Upload your existing public key</strong> (the <code>.pub</code> file's contents — paste it into Azure)</li>
+    <li><strong>Let Azure generate a new key pair</strong> — you download the private key when the VM is created</li>
+  </ul>
+
+  <p>Azure places the public key on the VM. From then on, you can SSH in using your private key — no password.</p>
+
+  <div class="clarify">
+    <p><strong>Never share your private key.</strong> Treat it like a master house key. If someone gets your private key, they can log in as you on every server where your public key is installed. Lost private keys are a security incident — you need to remove the public key from every server it was on.</p>
+  </div>
+
+  <div class="key">
+    <p>SSH keys are why most Linux engineers don't even know their server passwords. They never type a password to SSH — the key files do all the proving automatically.</p>
+  </div>
+</section>
+
+<!-- ========== SEC 5: HOW SSH WORKS UNDER THE HOOD ========== -->
+<section id="sec5">
+  <span class="section-num">— 05 —</span>
+  <h2 class="section-title">How SSH works under the hood</h2>
+
+  <p>Now you've seen what SSH looks like to use it. Let's peek at what's actually happening at the network level:</p>
+
+  <h4>The four phases of an SSH connection</h4>
+
+  <div class="story">
+    <h4>From command to logged-in</h4>
+    <ol>
+      <li><strong>TCP connection.</strong> Your SSH client opens a network connection to the server's IP on <strong>port 22</strong> (the default SSH port).</li>
+      <li><strong>Version exchange.</strong> Both sides announce what version of SSH they support, so they can speak a compatible protocol.</li>
+      <li><strong>Key exchange + encryption setup.</strong> Both sides agree on a secret encryption key using clever math (Diffie-Hellman algorithm). From now on, everything is encrypted.</li>
+      <li><strong>Authentication.</strong> The server verifies who you are — either by password or by checking your SSH key signature.</li>
+      <li><strong>Session.</strong> You're in. The server runs a shell (like bash) and connects its input/output to your encrypted connection. You type commands; they go through the tunnel, run on the server, and the output comes back.</li>
+    </ol>
+  </div>
+
+  <div class="diagram">
+<pre>
+       <span class="lbl">YOUR LAPTOP</span>                                  <span class="lbl">UBUNTU VM (Azure)</span>
+
+  ┌─────────────────────┐                          ┌─────────────────────┐
+  │  SSH client         │                          │  SSH server         │
+  │  (built into        │                          │  (sshd service,     │
+  │   macOS / Linux /   │                          │   running on Linux) │
+  │   modern Windows)   │                          │                     │
+  └──────────┬──────────┘                          └──────────┬──────────┘
+             │                                                │
+             │  1. <span class="ssh-c">TCP connect to port 22</span>                  │
+             ├───────────────────────────────────────────────►│
+             │                                                │
+             │  2. <span class="ssh-c">Version exchange</span>                        │
+             │◄──────────────────────────────────────────────►│
+             │                                                │
+             │  3. <span class="ssh-c">Key exchange (Diffie-Hellman)</span>           │
+             │◄══════════════════════════════════════════════►│
+             │     <span class="warm-c">Now encrypted from here on</span>             │
+             │                                                │
+             │  4. <span class="ssh-c">Authentication (password or SSH key)</span>    │
+             ├═══════════════════════════════════════════════►│
+             │                                                │
+             │  5. <span class="ssh-c">Shell session begins</span>                    │
+             │◄══════════════════════════════════════════════►│
+             │     Every keystroke encrypted, every output    │
+             │     encrypted. Anyone sniffing the network     │
+             │     sees only gibberish.                       │
+             ▼                                                ▼
+       Your screen shows                              Server runs your
+       command output                                 commands
+</pre>
+  </div>
+
+  <div class="jargon">
+    <div class="word">sshd (SSH daemon)</div>
+    <p><strong>Daemon</strong> is a Linux/Unix term for a program that runs continuously in the background. <strong>sshd</strong> is the SSH daemon — the program on the server that listens for incoming SSH connections on port 22. Without sshd running, nobody can SSH in. Every Linux server in the cloud has sshd running by default.</p>
+  </div>
+</section>
+
+<!-- ========== SEC 6: SSH vs HTTP HTTPS ========== -->
+<section id="sec6">
+  <span class="section-num">— 06 —</span>
+  <h2 class="section-title">SSH vs HTTP vs HTTPS — how are they different?</h2>
+
+  <p>You learned about HTTP and HTTPS earlier (web protocols). SSH might sound similar at first — they're all network protocols, after all. But they serve very different purposes. Here's the clear comparison:</p>
+
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th class="http-cell">HTTP</th>
+        <th class="http-cell">HTTPS</th>
+        <th class="ssh-cell">SSH</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>What it's for</td>
+        <td>Loading web pages and APIs</td>
+        <td>Loading web pages and APIs (secured)</td>
+        <td>Remotely controlling a computer's command line</td>
+      </tr>
+      <tr>
+        <td>Default port</td>
+        <td>80</td>
+        <td>443</td>
+        <td>22</td>
+      </tr>
+      <tr>
+        <td>Encrypted?</td>
+        <td>❌ No</td>
+        <td>✅ Yes</td>
+        <td>✅ Yes (always)</td>
+      </tr>
+      <tr>
+        <td>Used by</td>
+        <td>Browsers, mobile apps, APIs</td>
+        <td>Browsers, mobile apps, APIs</td>
+        <td>Developers, sysadmins, automation tools</td>
+      </tr>
+      <tr>
+        <td>Interactive?</td>
+        <td>One request → one response, done</td>
+        <td>Same</td>
+        <td>Continuous session — back and forth</td>
+      </tr>
+      <tr>
+        <td>Stateless?</td>
+        <td>Yes (no memory between requests)</td>
+        <td>Yes</td>
+        <td>No — your session is remembered the whole time</td>
+      </tr>
+      <tr>
+        <td>Who initiates</td>
+        <td>Client (browser)</td>
+        <td>Client (browser)</td>
+        <td>Client (your SSH program)</td>
+      </tr>
+      <tr>
+        <td>What you see</td>
+        <td>A webpage in your browser</td>
+        <td>A webpage in your browser</td>
+        <td>A command line in your terminal</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4>The key conceptual difference</h4>
+  <p>HTTP/HTTPS are <strong>request-response</strong> protocols. You ask for something, you get it, the conversation is over. Then you ask for the next thing — a new conversation.</p>
+
+  <p>SSH is a <strong>session</strong> protocol. You connect once, and you stay connected for an extended period — typing commands, getting responses, typing more commands. It's a continuous interactive conversation.</p>
+
+  <div class="analogy">
+    <p><strong>HTTP/HTTPS = sending text messages.</strong> Each one is a complete, separate communication. You ask "what time is it?" → get answer → conversation done.<br><br>
+    <strong>SSH = a phone call.</strong> You dial once, stay connected, talk back and forth as long as you want. When you're done, you hang up.</p>
+  </div>
+
+  <h4>When you'd use each</h4>
+
+  <ul class="plain">
+    <li><strong>HTTPS</strong> — visiting websites, using APIs, downloading files, interacting with cloud services. Your users use this to reach your app.</li>
+    <li><strong>SSH</strong> — managing a server, deploying code, debugging, configuring software. <em>You</em> use this to manage your servers.</li>
+  </ul>
+
+  <div class="key">
+    <p>Both your app's users (via HTTPS) and you (via SSH) might be talking to the same Azure VM. Users hit port 443 to see your website. You hit port 22 to maintain the server. They're two completely separate doors into the same building.</p>
+  </div>
+</section>
+
+<!-- ========== SEC 7: SSH vs RDP ========== -->
+<section id="sec7">
+  <span class="section-num">— 07 —</span>
+  <h2 class="section-title">SSH vs RDP — the Linux vs Windows divide</h2>
+
+  <p>You already met RDP in an earlier guide. Now let's directly compare it to SSH. Both let you remotely access another computer, but they have different philosophies:</p>
+
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th class="ssh-cell">SSH (Linux)</th>
+        <th class="rdp-cell">RDP (Windows)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>What you see</td>
+        <td>A text-only command line</td>
+        <td>A full graphical desktop with mouse and icons</td>
+      </tr>
+      <tr>
+        <td>Default port</td>
+        <td>22</td>
+        <td>3389</td>
+      </tr>
+      <tr>
+        <td>Network usage</td>
+        <td>Tiny — just text</td>
+        <td>Larger — streaming images, sound</td>
+      </tr>
+      <tr>
+        <td>Speed over slow networks</td>
+        <td>Excellent (works on dial-up)</td>
+        <td>Sluggish on slow networks</td>
+      </tr>
+      <tr>
+        <td>Authentication</td>
+        <td>Key-based by default (more secure)</td>
+        <td>Password-based by default</td>
+      </tr>
+      <tr>
+        <td>Scriptable / automatable</td>
+        <td>Easy — runs commands directly</td>
+        <td>Hard — designed for human interaction</td>
+      </tr>
+      <tr>
+        <td>How you connect</td>
+        <td><code>ssh user@ip</code> command</td>
+        <td>Double-click .rdp file</td>
+      </tr>
+      <tr>
+        <td>Cross-platform</td>
+        <td>Works from Windows, Mac, Linux</td>
+        <td>Mainly designed for Windows; clients exist for Mac/Linux</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4>The deeper philosophy</h4>
+  <p>Linux has always been a command-line-first operating system. Most administration is done by typing commands. So a text-based remote access tool (SSH) is perfect — it gives you everything you need without the bandwidth cost of streaming a desktop.</p>
+
+  <p>Windows has always been a GUI-first operating system. Most administration is done by clicking. So a graphical remote access tool (RDP) makes sense — you need to see the screen to interact with it.</p>
+
+  <p class="pullquote">Linux is built around the keyboard. Windows is built around the mouse. SSH matches Linux's keyboard culture; RDP matches Windows' mouse culture.</p>
+</section>
+
+<!-- ========== SEC 8: WHY NO SSH ON WINDOWS ========== -->
+<section id="sec8">
+  <span class="section-num">— 08 —</span>
+  <h2 class="section-title">Why doesn't Windows show "SSH" by default in Azure?</h2>
+
+  <p>This is exactly the right question to ask. When creating an Ubuntu VM in Azure, you see "SSH" as the authentication option. When creating a Windows VM, you see "password" instead. Why the difference?</p>
+
+  <h4>Historical reason</h4>
+  <p>SSH was invented in 1995 in the Unix/Linux world. It was designed for Unix-style systems where commands rule. Windows didn't even have a real command-line until PowerShell came in 2006.</p>
+
+  <p>For decades, Microsoft did things their own way — they had their own remote management tools (RDP, PowerShell remoting, WMI) and never adopted SSH. Linux administrators used SSH; Windows administrators used RDP. The cultures were separate.</p>
+
+  <h4>The change in 2018</h4>
+  <p>Microsoft actually <strong>added official SSH support to Windows in 2018</strong>. Windows 10 and Windows Server 2019+ now include OpenSSH (the standard SSH implementation) built-in. You CAN install and enable SSH on a Windows VM.</p>
+
+  <h4>So why isn't it the default in Azure?</h4>
+  <p>Two reasons:</p>
+
+  <ul class="plain">
+    <li><strong>Most Windows things are graphical.</strong> Installing software via wizards, configuring Active Directory, managing IIS, editing Group Policy — these are all easier with a mouse. Giving administrators a text-only shell wouldn't let them do most Windows admin tasks.</li>
+    <li><strong>Backward compatibility.</strong> RDP has been the Windows way for 20+ years. All Windows admins know it. Switching the default would confuse everyone.</li>
+  </ul>
+
+  <div class="myth-reality">
+    <div class="myth">
+      <div class="label">❌ Misconception</div>
+      <p>"SSH doesn't work on Windows at all."</p>
+    </div>
+    <div class="reality">
+      <div class="label">✓ Reality</div>
+      <p>SSH works on Windows — Microsoft added official support in 2018. But it's not the DEFAULT way to connect to Windows VMs because most Windows administration is graphical, and RDP fits Windows better. You can enable SSH on a Windows VM if you want; it's just not the typical choice.</p>
+    </div>
+  </div>
+
+  <h4>The reverse also works</h4>
+  <p>You can ALSO RDP into Linux if you really want a graphical desktop (using XRDP), but it's unusual. Linux admins prefer SSH because almost all Linux admin is text-based, and SSH is faster and lighter.</p>
+
+  <div class="key">
+    <p>The convention is: <strong>Linux = SSH (port 22), Windows = RDP (port 3389)</strong>. Both can technically support both protocols, but Azure defaults to the natural fit for each OS — which is why your Ubuntu VM showed an SSH option and your Windows VM showed an RDP option.</p>
+  </div>
+</section>
+
+<!-- ========== SEC 9: SSH SUPERPOWERS ========== -->
+<section id="sec9">
+  <span class="section-num">— 09 —</span>
+  <h2 class="section-title">SSH does way more than just login — its hidden superpowers</h2>
+
+  <p>SSH isn't just about logging in. The same protocol provides a few other essential tools that every cloud engineer uses constantly:</p>
+
+  <h4>SCP — Secure Copy</h4>
+  <p><strong>SCP</strong> = Secure CoPy. It lets you copy files between your laptop and a remote server, using SSH for the transfer. The file is encrypted in transit.</p>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">scp examples</span>
+    </div>
+    <div class="terminal-body"><pre><span class="comment"># Copy a local file TO the remote server:</span>
+<span class="prompt">$</span> <span class="cmd">scp</span> <span class="arg">myapp.zip azureuser@20.83.156.42:/home/azureuser/</span>
+
+<span class="comment"># Copy a file FROM the remote server to your laptop:</span>
+<span class="prompt">$</span> <span class="cmd">scp</span> <span class="arg">azureuser@20.83.156.42:/var/log/app.log ./local-app.log</span>
+
+<span class="comment"># Copy a whole folder (note the -r flag):</span>
+<span class="prompt">$</span> <span class="cmd">scp</span> <span class="arg">-r ./mywebsite/ azureuser@20.83.156.42:/var/www/</span></pre></div>
+  </div>
+
+  <h4>SFTP — Secure File Transfer Protocol</h4>
+  <p><strong>SFTP</strong> is like SCP but with an interactive interface. It feels more like an old FTP session — you can browse remote folders, list files, navigate, then copy what you want. Apps like FileZilla and WinSCP use SFTP under the hood.</p>
+
+  <h4>SSH Tunneling (port forwarding)</h4>
+  <p>This is a power feature. SSH can tunnel ANY TCP traffic through itself. Suppose your database server in Azure isn't exposed to the internet (good — it's safer), but you need to connect to it from your laptop to query data. You can:</p>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">ssh tunnel</span>
+    </div>
+    <div class="terminal-body"><pre><span class="comment"># Tunnel: local port 5432 → server's local port 5432 (postgres)</span>
+<span class="prompt">$</span> <span class="cmd">ssh</span> <span class="arg">-L 5432:localhost:5432 azureuser@20.83.156.42</span>
+
+<span class="comment"># Now from another terminal on your laptop, connect to localhost:5432
+# and it actually goes through the SSH tunnel to the remote server.</span>
+<span class="prompt">$</span> <span class="cmd">psql</span> <span class="arg">-h localhost -p 5432 -U dbuser</span>
+<span class="out">Connected to remote database via secure tunnel!</span></pre></div>
+  </div>
+
+  <p>Your database stays private. You access it as if it were local. Encrypted. Magic.</p>
+
+  <h4>Running a command without staying connected</h4>
+  <p>Sometimes you just want to run one command and get the result, not stay logged in:</p>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">one-shot commands</span>
+    </div>
+    <div class="terminal-body"><pre><span class="comment"># Run a single command on the remote VM, then exit:</span>
+<span class="prompt">$</span> <span class="cmd">ssh</span> <span class="arg">azureuser@20.83.156.42</span> <span class="cmd">"df -h"</span>
+<span class="out">Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1        30G   12G   18G  40% /</span>
+
+<span class="prompt">$</span> <span class="comment"># Back on your laptop, didn't need to stay logged in</span></pre></div>
+  </div>
+
+  <p>This is incredibly useful for automation scripts.</p>
+
+  <div class="jargon">
+    <div class="word">OpenSSH</div>
+    <p>The most popular free implementation of SSH. Built into every modern Linux, macOS, and (since 2018) Windows. When people say "install SSH," they almost always mean install OpenSSH. It includes the <code>ssh</code>, <code>scp</code>, <code>sftp</code>, and <code>ssh-keygen</code> commands.</p>
+  </div>
+</section>
+
+<!-- ========== SEC 10: REAL WORKFLOW ========== -->
+<section id="sec10">
+  <span class="section-num">— 10 —</span>
+  <h2 class="section-title">A real workflow — creating an Ubuntu VM and using SSH</h2>
+
+  <p>Let's put it all together with a realistic Azure workflow:</p>
+
+  <div class="story">
+    <h4>From "I need a Linux server" to a deployed app</h4>
+    <ol>
+      <li>You go to Azure portal and click "Create VM."</li>
+      <li>You choose Ubuntu 22.04 as the image, size B2s (2 CPUs, 4 GB RAM).</li>
+      <li>For authentication, you choose <strong>SSH public key</strong> (recommended) and either upload your existing public key or let Azure generate a new one.</li>
+      <li>You configure the NSG: allow inbound SSH on port 22 (initially from any IP for testing, later restrict to your office IP).</li>
+      <li>Azure creates the VM. You get a public IP, e.g., <code>20.83.156.42</code>.</li>
+      <li>From your laptop's terminal, you connect:<br><code>ssh azureuser@20.83.156.42</code></li>
+      <li>You're now inside the Ubuntu VM. You install your tools:<br><code>sudo apt update</code><br><code>sudo apt install nginx nodejs git</code></li>
+      <li>You clone your code:<br><code>git clone https://github.com/you/myapp.git</code></li>
+      <li>You configure Nginx, set up the app, run it.</li>
+      <li>Your app is now serving traffic on port 443 (HTTPS).</li>
+      <li>Days later, you need to deploy an update. SSH in again, pull the new code, restart the app — all via SSH.</li>
+      <li>Something goes wrong? SSH in, look at the logs: <code>tail -f /var/log/myapp/error.log</code></li>
+      <li>That's the daily life of managing a Linux VM in the cloud.</li>
+    </ol>
+  </div>
+
+  <h4>Security best practices</h4>
+
+  <ul class="plain">
+    <li><strong>Use SSH keys, never passwords.</strong> Passwords can be brute-forced; keys can't.</li>
+    <li><strong>Restrict port 22 in NSG.</strong> Only allow your office IP, not the whole internet.</li>
+    <li><strong>Disable root login via SSH.</strong> Always log in as a regular user, then use <code>sudo</code> for admin tasks.</li>
+    <li><strong>Consider Azure Bastion.</strong> Like for RDP, Bastion provides browser-based SSH without exposing port 22 publicly.</li>
+    <li><strong>Use a passphrase on your private key.</strong> Extra layer of protection if your laptop is stolen.</li>
+    <li><strong>Rotate keys periodically.</strong> Generate new ones every year, remove old public keys from servers.</li>
+  </ul>
+
+  <div class="key">
+    <p>Combined with everything you learned earlier — VNets, NSGs, public/private IPs — you now have a complete picture of how engineers actually work with Linux servers in Azure. SSH is the doorway in.</p>
+  </div>
+</section>
+
+<!-- ========== SEC 11: SELF CHECK ========== -->
+<section id="sec11">
+  <span class="section-num">— Self-check —</span>
+  <h2 class="section-title">Can you answer these now?</h2>
+
+  <div class="check">
+    <h4>Try in your own words</h4>
+    <ul>
+      <li>What does SSH stand for? <em>(Secure Shell)</em></li>
+      <li>What port does SSH use by default? <em>(22)</em></li>
+      <li>What's the main thing SSH gives you on a remote computer? <em>(A command-line shell — a text interface to run commands)</em></li>
+      <li>Why is SSH "secure"? <em>(All traffic is encrypted from end to end)</em></li>
+      <li>What protocol did SSH replace, and why? <em>(Telnet — which sent everything as readable plain text)</em></li>
+      <li>What's the difference between SSH public and private keys? <em>(Public key lives on the server, can be shared; private key lives only on your laptop, must be kept secret)</em></li>
+      <li>What's the biggest difference between SSH and HTTPS? <em>(HTTPS is for one-off web requests; SSH is for ongoing interactive sessions where you type commands)</em></li>
+      <li>What's the biggest difference between SSH and RDP? <em>(SSH gives a text command-line; RDP gives a full graphical desktop)</em></li>
+      <li>Why doesn't Windows use SSH by default? <em>(Windows is GUI-first; most Windows admin tasks need a graphical interface, so RDP fits better. Windows DOES support SSH now, just not by default)</em></li>
+      <li>What does SCP do? <em>(Securely copy files between your laptop and a remote server, using SSH underneath)</em></li>
+      <li>If you need to access a database that has no public IP, how could SSH help? <em>(SSH tunneling — forward a local port through SSH to reach the private database)</em></li>
+      <li>Where does the SSH server live? <em>(On the remote machine, running as the sshd daemon, listening on port 22)</em></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========== WRAP UP ========== -->
+<section>
+  <span class="section-num">— Wrap up —</span>
+  <h2 class="section-title">The whole guide in three sentences</h2>
+
+  <p><strong>SSH (Secure Shell)</strong> is an encrypted protocol that gives you a command-line connection to a remote computer — typically a Linux server in the cloud. You use it to manage the server: install software, deploy code, read logs, restart services, copy files — anything that can be done by typing commands. It's the default way to connect to Linux VMs (port 22) just like RDP is the default for Windows (port 3389), and it's the tool every cloud engineer uses every single day.</p>
+
+  <p class="pullquote">HTTPS gets web pages to users. SSH gets engineers into servers. Both are secure. Both use encryption. They serve completely different humans for completely different reasons.</p>
+
+  <div class="key">
+    <p>You now understand all three of the major protocols in cloud work: <strong>HTTP/HTTPS</strong> for users reaching apps, <strong>RDP</strong> for engineers reaching Windows VMs, and <strong>SSH</strong> for engineers reaching Linux VMs. Together they cover 95% of how humans and computers talk to cloud servers.</p>
+  </div>
+</section>
+
+</main>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <p style="font-family: var(--display); font-size: 24px; font-style: italic; margin-bottom: 16px;">Encrypted tunnel. Command line on the other end. That's SSH.</p>
+  <p class="small">SSH explained · For Linux VMs in Azure</p>
+</footer>
+
+</body>
+</html>

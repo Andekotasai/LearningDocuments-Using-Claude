@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Angular RxJS & NgRx Operators - Complete Beginner Guide</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d2e;
+    --border: #2a2d3e;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --accent3: #ff6b6b;
+    --accent4: #ffd93d;
+    --text: #e1e4ed;
+    --muted: #8b8fa3;
+    --code-bg: #141620;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 20px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  h1 {
+    font-size: 2.2rem;
+    text-align: center;
+    margin: 30px 0;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  h2 {
+    font-size: 1.6rem;
+    color: var(--accent);
+    margin: 40px 0 15px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+  }
+  h3 {
+    font-size: 1.25rem;
+    color: var(--accent2);
+    margin: 30px 0 10px;
+  }
+  h4 {
+    font-size: 1.05rem;
+    color: var(--accent4);
+    margin: 20px 0 8px;
+  }
+  p { margin: 10px 0; color: var(--text); }
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 40px;
+    font-size: 1.05rem;
+  }
+
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 25px 30px;
+    margin: 30px 0;
+  }
+  .toc h3 { margin-top: 0; color: var(--accent); }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin: 6px 0; }
+  .toc a { color: var(--accent2); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 25px;
+    margin: 20px 0;
+  }
+  .card.highlight {
+    border-left: 4px solid var(--accent);
+  }
+  .card.tip {
+    border-left: 4px solid var(--accent2);
+  }
+  .card.warning {
+    border-left: 4px solid var(--accent3);
+  }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    overflow-x: auto;
+    margin: 12px 0;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+  code {
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88rem;
+  }
+  p code, li code {
+    background: var(--code-bg);
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: var(--accent2);
+  }
+
+  .comment { color: #6a9955; }
+  .keyword { color: #c586c0; }
+  .string { color: #ce9178; }
+  .func { color: #dcdcaa; }
+  .type { color: #4ec9b0; }
+  .number { color: #b5cea8; }
+  .operator { color: #d4d4d4; }
+  .param { color: #9cdcfe; }
+
+  .flow-diagram {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin: 15px 0;
+    font-family: monospace;
+    text-align: center;
+    color: var(--accent4);
+    font-size: 0.95rem;
+    line-height: 2;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin: 2px 4px;
+  }
+  .badge.rxjs { background: #6c63ff33; color: var(--accent); border: 1px solid var(--accent); }
+  .badge.ngrx { background: #ff6b6b33; color: var(--accent3); border: 1px solid var(--accent3); }
+  .badge.creation { background: #00d4aa33; color: var(--accent2); border: 1px solid var(--accent2); }
+  .badge.transform { background: #ffd93d33; color: var(--accent4); border: 1px solid var(--accent4); }
+  .badge.filter { background: #ff6b6b33; color: var(--accent3); border: 1px solid var(--accent3); }
+  .badge.combine { background: #6c63ff33; color: var(--accent); border: 1px solid var(--accent); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    text-align: left;
+  }
+  th { background: #1e2235; color: var(--accent2); }
+  tr:nth-child(even) { background: #161829; }
+
+  .operator-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .operator-num {
+    background: var(--accent);
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 768px) {
+    body { padding: 10px; }
+    h1 { font-size: 1.6rem; }
+    pre { font-size: 0.8rem; padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Angular RxJS & NgRx Operators</h1>
+<p class="subtitle">A Complete Beginner-Friendly Guide with Real-Time Examples, Step-by-Step Execution & Sample Data</p>
+
+<!-- TABLE OF CONTENTS -->
+<div class="toc">
+<h3>Table of Contents</h3>
+<ol>
+  <li><a href="#foundations">Foundation: Observable, pipe() & subscribe() — How They Really Work</a></li>
+  <li><a href="#pipe-vs-subscribe">Why Use pipe() Before subscribe()? (5 Clear Reasons)</a></li>
+  <li><a href="#async-vs-subscribe">async Pipe vs Manual subscribe — When to Use Which?</a></li>
+  <li><a href="#intro">What are Operators? (The Big Picture)</a></li>
+  <li><a href="#rxjs-transform">Transformation Operators</a> — map, switchMap, mergeMap, concatMap, exhaustMap</li>
+  <li><a href="#rxjs-filter">Filtering Operators</a> — filter, distinctUntilChanged, debounceTime, take, takeUntil, skip, first</li>
+  <li><a href="#rxjs-combine">Combination Operators</a> — combineLatest, forkJoin, merge, withLatestFrom, zip</li>
+  <li><a href="#rxjs-utility">Utility Operators</a> — tap, delay, finalize, catchError, retry, startWith, shareReplay</li>
+  <li><a href="#rxjs-creation">Creation Operators</a> — of, from, interval, timer, Subject, BehaviorSubject</li>
+  <li><a href="#ngrx">NgRx Operators</a> — select, ofType, createEffect, createSelector</li>
+  <li><a href="#cheatsheet">Cheat Sheet: Which Operator to Use When?</a></li>
+</ol>
+</div>
+
+<!-- ============================================================== -->
+<!-- SECTION 1: FOUNDATIONS -->
+<!-- ============================================================== -->
+<h2 id="foundations">1. Foundation: Observable, pipe() & subscribe() — How They Really Work</h2>
+
+<div class="card highlight">
+<p><strong>The #1 confusion for beginners:</strong> An Observable is NOT data. It's a <strong>recipe</strong> — a blueprint that describes HOW to get data. Nothing happens until someone "cooks" that recipe by subscribing.</p>
+</div>
+
+<div class="flow-diagram">
+Observable = a RECIPE written on paper 📝
+subscribe() = actually COOKING that recipe 🍳
+async pipe = Angular COOKS it for you automatically 🤖
+
+Without cooking (subscribe or async), the recipe just sits there doing nothing!
+</div>
+
+<div class="card">
+<h4>Proof: Observable does NOTHING without subscribe</h4>
+<pre><code><span class="comment">// ❌ This code does ABSOLUTELY NOTHING — no API call is made!</span>
+<span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>(<span class="string">'/api/products'</span>);
+<span class="comment">// No subscribe → No HTTP call → No data → Nothing happens</span>
+
+<span class="comment">// ❌ Adding pipe() also does nothing — it just adds steps to the recipe:</span>
+<span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>(<span class="string">'/api/products'</span>).<span class="func">pipe</span>(
+  <span class="func">tap</span>(<span class="param">data</span> => console.<span class="func">log</span>(<span class="param">data</span>)),    <span class="comment">// ❌ never prints!</span>
+  <span class="func">map</span>(<span class="param">data</span> => <span class="param">data</span>.<span class="param">length</span>)           <span class="comment">// ❌ never runs!</span>
+);
+<span class="comment">// Still no subscribe → still nothing happens!</span>
+
+<span class="comment">// ✅ Only when you subscribe does it execute:</span>
+<span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>(<span class="string">'/api/products'</span>).<span class="func">pipe</span>(
+  <span class="func">tap</span>(<span class="param">data</span> => console.<span class="func">log</span>(<span class="param">data</span>)),    <span class="comment">// ✅ NOW it prints</span>
+  <span class="func">map</span>(<span class="param">data</span> => <span class="param">data</span>.<span class="param">length</span>)           <span class="comment">// ✅ NOW it runs</span>
+).<span class="func">subscribe</span>(<span class="param">length</span> => {
+  console.<span class="func">log</span>(<span class="param">length</span>);               <span class="comment">// ✅ NOW you get the result</span>
+});
+</code></pre>
+</div>
+
+<div class="card">
+<h4>What does assigning an Observable to a variable actually do?</h4>
+<pre><code><span class="comment">// This does NOT call the API!</span>
+<span class="comment">// It just stores the RECIPE (the Observable pipeline) in a variable</span>
+<span class="keyword">this</span>.<span class="param">products$</span> = <span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>&lt;<span class="type">Product</span>[]&gt;(<span class="string">'/api/products'</span>).<span class="func">pipe</span>(
+  <span class="func">map</span>(<span class="param">products</span> => <span class="param">products</span>.<span class="func">filter</span>(<span class="param">p</span> => <span class="param">p</span>.<span class="param">price</span> > <span class="number">500</span>))
+);
+
+<span class="comment">// At this point:</span>
+<span class="comment">// products$ = Observable (a blueprint, NOT actual data)</span>
+<span class="comment">// ❌ API has NOT been called yet</span>
+<span class="comment">// ❌ No data exists yet</span>
+<span class="comment">// ❌ Nothing has happened!</span>
+<span class="comment">// products$ is just sitting there waiting for someone to subscribe</span>
+</code></pre>
+
+<div class="flow-diagram">
+products$ = this.http.get(...).pipe(map(...))
+     │
+     │   What is products$?
+     │   → It's an Observable (a recipe/blueprint)
+     │   → NOT actual data
+     │   → API has NOT been called
+     │
+     ├── Option A: Use in TEMPLATE with async pipe
+     │     &lt;div *ngFor="let p of products$ | async"&gt;
+     │     → async pipe calls subscribe FOR you
+     │     → API gets called
+     │     → Data displays
+     │     → Auto-unsubscribes on destroy ✅
+     │
+     └── Option B: Use in TYPESCRIPT with subscribe
+           .subscribe(data =&gt; { ... })
+           → YOU call subscribe manually
+           → API gets called
+           → You run your logic
+           → YOU must unsubscribe yourself ⚠️
+</div>
+</div>
+
+<div class="card tip">
+<h4>The async pipe is the HERO — it subscribes for you!</h4>
+<pre><code><span class="comment">// In your component — just build the recipe</span>
+<span class="keyword">this</span>.<span class="param">products$</span> = <span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>&lt;<span class="type">Product</span>[]&gt;(<span class="string">'/api/products'</span>).<span class="func">pipe</span>(
+  <span class="func">map</span>(<span class="param">products</span> => <span class="param">products</span>.<span class="func">filter</span>(<span class="param">p</span> => <span class="param">p</span>.<span class="param">price</span> > <span class="number">500</span>))
+);
+<span class="comment">// No .subscribe() here! Just the recipe.</span>
+</code></pre>
+<pre><code><span class="comment">&lt;!-- In template — async pipe does 3 things: --&gt;</span>
+<span class="comment">&lt;!-- 1. Calls .subscribe()  → triggers the HTTP call --&gt;</span>
+<span class="comment">&lt;!-- 2. Unwraps the data    → gives you the actual array --&gt;</span>
+<span class="comment">&lt;!-- 3. Calls .unsubscribe() when component is destroyed --&gt;</span>
+
+<span class="comment">&lt;div *ngFor="let p of products$ | async"&gt;</span>
+<span class="comment">  {{ p.name }} — ${{ p.price }}</span>
+<span class="comment">&lt;/div&gt;</span>
+</code></pre>
+</div>
+
+
+<!-- ============================================================== -->
+<!-- SECTION 2: WHY PIPE BEFORE SUBSCRIBE -->
+<!-- ============================================================== -->
+<h2 id="pipe-vs-subscribe">2. Why Use pipe() Before subscribe()? (5 Clear Reasons)</h2>
+
+<div class="card highlight">
+<p><strong>Common question:</strong> "Can't I just do everything inside subscribe with plain JavaScript? Why use pipe operators at all?"</p>
+<p>You <strong>can</strong> write plain JS inside subscribe for simple cases. But pipe operators give you superpowers that plain JS simply cannot do. Here's why:</p>
+</div>
+
+<div class="card warning">
+<h4>First — you CANNOT use RxJS operators inside subscribe</h4>
+<pre><code><span class="comment">// ✅ This works — plain JS inside subscribe</span>
+<span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>&lt;<span class="type">Product</span>[]&gt;(<span class="string">'/api/products'</span>)
+  .<span class="func">subscribe</span>(<span class="param">products</span> => {
+    <span class="keyword">const</span> <span class="param">filtered</span> = <span class="param">products</span>.<span class="func">filter</span>(<span class="param">p</span> => <span class="param">p</span>.<span class="param">price</span> > <span class="number">500</span>);
+    <span class="keyword">this</span>.<span class="param">products</span> = <span class="param">filtered</span>;
+  });
+
+
+<span class="comment">// ❌ This does NOT work — operators inside subscribe</span>
+<span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>&lt;<span class="type">Product</span>[]&gt;(<span class="string">'/api/products'</span>)
+  .<span class="func">subscribe</span>(<span class="param">products</span> => {
+    <span class="func">debounceTime</span>(<span class="number">300</span>);        <span class="comment">// ❌ Error! This is an RxJS operator</span>
+    <span class="func">switchMap</span>(<span class="param">term</span> => ...);   <span class="comment">// ❌ Error! Not a regular function</span>
+    <span class="func">distinctUntilChanged</span>();   <span class="comment">// ❌ Error! Only works in pipe()</span>
+  });
+</code></pre>
+</div>
+
+<div class="card">
+<h4>Reason 1: Some things are IMPOSSIBLE inside subscribe</h4>
+<pre><code><span class="comment">// ❌ How would you "debounce" inside subscribe?</span>
+<span class="comment">// subscribe fires AFTER the value arrives — too late to delay it!</span>
+<span class="keyword">this</span>.<span class="param">searchInput</span>.<span class="param">valueChanges</span>
+  .<span class="func">subscribe</span>(<span class="param">term</span> => {
+    <span class="comment">// The value already arrived here</span>
+    <span class="comment">// You CANNOT wait 300ms and cancel previous values</span>
+    <span class="comment">// debounceTime only works BEFORE subscribe, in the pipe</span>
+  });
+
+<span class="comment">// ✅ Only possible with pipe</span>
+<span class="keyword">this</span>.<span class="param">searchInput</span>.<span class="param">valueChanges</span>.<span class="func">pipe</span>(
+  <span class="func">debounceTime</span>(<span class="number">300</span>),           <span class="comment">// waits 300ms — controls WHEN values arrive</span>
+  <span class="func">distinctUntilChanged</span>(),      <span class="comment">// blocks duplicates — controls WHICH values arrive</span>
+  <span class="func">switchMap</span>(<span class="param">term</span> => <span class="keyword">this</span>.<span class="param">api</span>.<span class="func">search</span>(<span class="param">term</span>))  <span class="comment">// cancels old requests</span>
+).<span class="func">subscribe</span>(<span class="param">results</span> => {
+  <span class="keyword">this</span>.<span class="param">results</span> = <span class="param">results</span>;      <span class="comment">// only the final, clean result arrives here</span>
+});
+</code></pre>
+</div>
+
+<div class="card">
+<h4>Reason 2: You lose the ability to CANCEL previous operations</h4>
+<pre><code><span class="comment">// ❌ BAD — inside subscribe, you can't cancel the old API call</span>
+<span class="keyword">this</span>.<span class="param">route</span>.<span class="param">params</span>.<span class="func">subscribe</span>(<span class="param">params</span> => {
+  <span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>(<span class="string">'/api/products/'</span> + <span class="param">params</span>.<span class="param">id</span>)
+    .<span class="func">subscribe</span>(<span class="param">product</span> => {
+      <span class="keyword">this</span>.<span class="param">product</span> = <span class="param">product</span>;
+      <span class="comment">// Navigate fast: /products/1 → /products/2 → /products/3</span>
+      <span class="comment">// ALL 3 API calls run! Product might show stale data from call 1!</span>
+    });
+});
+
+<span class="comment">// ✅ GOOD — switchMap cancels old API calls automatically</span>
+<span class="keyword">this</span>.<span class="param">route</span>.<span class="param">params</span>.<span class="func">pipe</span>(
+  <span class="func">switchMap</span>(<span class="param">params</span> => <span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>(<span class="string">'/api/products/'</span> + <span class="param">params</span>.<span class="param">id</span>))
+  <span class="comment">// Navigate: /products/1 → /products/2 → /products/3</span>
+  <span class="comment">// Only product 3 loads! Previous calls are cancelled!</span>
+).<span class="func">subscribe</span>(<span class="param">product</span> => {
+  <span class="keyword">this</span>.<span class="param">product</span> = <span class="param">product</span>;  <span class="comment">// always the correct, latest product</span>
+});
+</code></pre>
+</div>
+
+<div class="card">
+<h4>Reason 3: Nested subscribes create "Callback Hell"</h4>
+<pre><code><span class="comment">// ❌ BAD — nested subscribes (messy, hard to read, memory leaks)</span>
+<span class="keyword">this</span>.<span class="param">store</span>.<span class="func">select</span>(<span class="param">selectUser</span>).<span class="func">subscribe</span>(<span class="param">user</span> => {
+  <span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>(<span class="string">'/api/orders/'</span> + <span class="param">user</span>.<span class="param">id</span>).<span class="func">subscribe</span>(<span class="param">orders</span> => {
+    <span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>(<span class="string">'/api/recommendations/'</span> + <span class="param">orders</span>[<span class="number">0</span>].<span class="param">id</span>).<span class="func">subscribe</span>(<span class="param">recs</span> => {
+      <span class="keyword">this</span>.<span class="param">recommendations</span> = <span class="param">recs</span>;
+      <span class="comment">// 3 levels deep! 😱</span>
+      <span class="comment">// Each subscribe needs its own unsubscribe!</span>
+      <span class="comment">// Error handling is a nightmare!</span>
+    });
+  });
+});
+
+<span class="comment">// ✅ GOOD — flat chain with pipe (clean, readable, one subscribe)</span>
+<span class="keyword">this</span>.<span class="param">store</span>.<span class="func">select</span>(<span class="param">selectUser</span>).<span class="func">pipe</span>(
+  <span class="func">switchMap</span>(<span class="param">user</span> => <span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>(<span class="string">'/api/orders/'</span> + <span class="param">user</span>.<span class="param">id</span>)),
+  <span class="func">switchMap</span>(<span class="param">orders</span> => <span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>(<span class="string">'/api/recommendations/'</span> + <span class="param">orders</span>[<span class="number">0</span>].<span class="param">id</span>))
+).<span class="func">subscribe</span>(<span class="param">recs</span> => {
+  <span class="keyword">this</span>.<span class="param">recommendations</span> = <span class="param">recs</span>;
+  <span class="comment">// Flat! Clean! One subscribe! Easy error handling!</span>
+});
+</code></pre>
+</div>
+
+<div class="card">
+<h4>Reason 4: You can't use async pipe in template</h4>
+<pre><code><span class="comment">// ❌ If you do everything in subscribe, you must manage state manually</span>
+<span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>(<span class="string">'/api/products'</span>).<span class="func">subscribe</span>(<span class="param">data</span> => {
+  <span class="keyword">this</span>.<span class="param">products</span> = <span class="param">data</span>;    <span class="comment">// manual assignment</span>
+  <span class="comment">// must also manually unsubscribe in ngOnDestroy!</span>
+});
+
+<span class="comment">// ✅ With pipe, you can use async pipe — Angular handles EVERYTHING</span>
+<span class="keyword">this</span>.<span class="param">products$</span> = <span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>&lt;<span class="type">Product</span>[]&gt;(<span class="string">'/api/products'</span>).<span class="func">pipe</span>(
+  <span class="func">map</span>(<span class="param">products</span> => <span class="param">products</span>.<span class="func">filter</span>(<span class="param">p</span> => <span class="param">p</span>.<span class="param">price</span> > <span class="number">500</span>))
+);
+
+<span class="comment">// In template:</span>
+<span class="comment">// &lt;div *ngFor="let p of products$ | async"&gt;</span>
+<span class="comment">//   {{ p.name }}</span>
+<span class="comment">// &lt;/div&gt;</span>
+<span class="comment">// Angular subscribes AND unsubscribes automatically! 🎉</span>
+</code></pre>
+</div>
+
+<div class="card">
+<h4>Reason 5: Error handling is cleaner</h4>
+<pre><code><span class="comment">// ❌ Inside subscribe — error kills everything</span>
+<span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>(<span class="string">'/api/products'</span>).<span class="func">subscribe</span>({
+  <span class="func">next</span>: <span class="param">data</span> => <span class="keyword">this</span>.<span class="param">products</span> = <span class="param">data</span>,
+  <span class="func">error</span>: <span class="param">err</span> => {
+    <span class="comment">// Error happened, but you can't retry or provide fallback easily</span>
+    console.<span class="func">error</span>(<span class="param">err</span>);
+  }
+});
+
+<span class="comment">// ✅ With pipe — catch, retry, and recover</span>
+<span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>(<span class="string">'/api/products'</span>).<span class="func">pipe</span>(
+  <span class="func">retry</span>(<span class="number">3</span>),                              <span class="comment">// auto-retry 3 times</span>
+  <span class="func">catchError</span>(<span class="param">err</span> => {
+    <span class="keyword">this</span>.<span class="param">snackbar</span>.<span class="func">open</span>(<span class="string">'API failed!'</span>);
+    <span class="keyword">return</span> <span class="func">of</span>([]);                        <span class="comment">// fallback to empty array</span>
+  })
+).<span class="func">subscribe</span>(<span class="param">data</span> => {
+  <span class="keyword">this</span>.<span class="param">products</span> = <span class="param">data</span>;  <span class="comment">// either real data or [] fallback</span>
+});
+</code></pre>
+</div>
+
+<div class="card tip">
+<h4>Summary: pipe() vs subscribe()</h4>
+<table>
+  <tr><th>pipe() operators</th><th>subscribe() callback</th></tr>
+  <tr><td>Controls <strong>WHEN</strong> data flows</td><td>Receives <strong>FINAL</strong> data</td></tr>
+  <tr><td>Can cancel (switchMap)</td><td>Cannot cancel anything</td></tr>
+  <tr><td>Can delay (debounceTime)</td><td>Too late to delay</td></tr>
+  <tr><td>Can retry (retry)</td><td>Cannot retry</td></tr>
+  <tr><td>Flat chain (no nesting)</td><td>Nested = callback hell</td></tr>
+  <tr><td>Works with async pipe</td><td>Must manage manually</td></tr>
+  <tr><td>Composable &amp; reusable</td><td>One-time, throwable logic</td></tr>
+</table>
+<p><strong>Golden rule:</strong> Do as much work as possible inside <code>pipe()</code>, and keep <code>subscribe()</code> as simple as possible — ideally just assigning the final result.</p>
+</div>
+
+
+<!-- ============================================================== -->
+<!-- SECTION 3: ASYNC PIPE VS SUBSCRIBE -->
+<!-- ============================================================== -->
+<h2 id="async-vs-subscribe">3. async Pipe vs Manual subscribe — When to Use Which?</h2>
+
+<div class="card">
+<h4>CASE 1: You just need to DISPLAY data in template → Use async pipe</h4>
+<pre><code><span class="comment">// Component — just build the recipe, no subscribe!</span>
+<span class="keyword">this</span>.<span class="param">products$</span> = <span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>&lt;<span class="type">Product</span>[]&gt;(<span class="string">'/api/products'</span>).<span class="func">pipe</span>(
+  <span class="func">map</span>(<span class="param">products</span> => <span class="param">products</span>.<span class="func">filter</span>(<span class="param">p</span> => <span class="param">p</span>.<span class="param">price</span> > <span class="number">500</span>))
+);
+
+<span class="comment">// Template — async pipe subscribes for you</span>
+<span class="comment">// &lt;div *ngFor="let p of products$ | async"&gt;{{ p.name }}&lt;/div&gt;</span>
+<span class="comment">// ✅ No manual subscribe</span>
+<span class="comment">// ✅ No manual unsubscribe</span>
+<span class="comment">// ✅ Angular handles everything</span>
+</code></pre>
+</div>
+
+<div class="card">
+<h4>CASE 2: You need to DO SOMETHING with the data in TypeScript → Use subscribe</h4>
+<pre><code><span class="comment">// Example: after saving, navigate to another page</span>
+<span class="keyword">this</span>.<span class="param">http</span>.<span class="func">post</span>(<span class="string">'/api/products'</span>, <span class="param">newProduct</span>).<span class="func">pipe</span>(
+  <span class="func">tap</span>(() => <span class="keyword">this</span>.<span class="param">snackbar</span>.<span class="func">open</span>(<span class="string">'Saved!'</span>))
+).<span class="func">subscribe</span>(<span class="param">savedProduct</span> => {
+  <span class="comment">// Need to run TypeScript logic AFTER the API responds</span>
+  <span class="keyword">this</span>.<span class="param">router</span>.<span class="func">navigate</span>([<span class="string">'/products'</span>, <span class="param">savedProduct</span>.<span class="param">id</span>]);
+  <span class="comment">// async pipe can't do this — it only displays in template!</span>
+});
+</code></pre>
+</div>
+
+<div class="card">
+<h4>CASE 3: You need data in BOTH TypeScript AND template → Use subscribe + assign</h4>
+<pre><code><span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>&lt;<span class="type">Product</span>[]&gt;(<span class="string">'/api/products'</span>).<span class="func">subscribe</span>(<span class="param">products</span> => {
+  <span class="keyword">this</span>.<span class="param">products</span> = <span class="param">products</span>;           <span class="comment">// for use in TypeScript logic</span>
+  <span class="keyword">this</span>.<span class="param">totalPrice</span> = <span class="param">products</span>.<span class="func">reduce</span>(  <span class="comment">// calculate something</span>
+    (<span class="param">sum</span>, <span class="param">p</span>) => <span class="param">sum</span> + <span class="param">p</span>.<span class="param">price</span>, <span class="number">0</span>
+  );
+});
+<span class="comment">// ⚠️ Remember: YOU must unsubscribe in ngOnDestroy!</span>
+</code></pre>
+</div>
+
+<div class="card tip">
+<h4>Quick Decision Guide</h4>
+<table>
+  <tr><th>Question</th><th>Answer</th><th>Use</th></tr>
+  <tr><td>Just showing data in HTML?</td><td>Yes</td><td><code>async</code> pipe ✅</td></tr>
+  <tr><td>Need to navigate after API call?</td><td>Yes</td><td>manual <code>subscribe</code></td></tr>
+  <tr><td>Need to call another function after API?</td><td>Yes</td><td>manual <code>subscribe</code></td></tr>
+  <tr><td>Need to update multiple properties?</td><td>Yes</td><td>manual <code>subscribe</code></td></tr>
+  <tr><td>Displaying data + no side effects?</td><td>Yes</td><td><code>async</code> pipe ✅</td></tr>
+  <tr><td>POST / PUT / DELETE request?</td><td>Yes</td><td>manual <code>subscribe</code></td></tr>
+</table>
+<p><strong>Rule of thumb:</strong> If you just need to display data → <code>async</code> pipe. If you need to run logic after the response → <code>subscribe</code>.</p>
+</div>
+
+
+<!-- ============================================================== -->
+<!-- SECTION 4: WHAT ARE OPERATORS -->
+<!-- ============================================================== -->
+<h2 id="intro">4. What are Operators? (The Big Picture)</h2>
+
+<div class="card highlight">
+<p><strong>Think of it like a water pipe system:</strong></p>
+<p>Data flows through a pipe (called an <strong>Observable</strong>). Operators are like <strong>filters, valves, and splitters</strong> you attach to that pipe to change, filter, combine, or control the water (data) before it reaches the tap (your component).</p>
+</div>
+
+<div class="flow-diagram">
+Source (API / Event / Store)
+  ↓
+Observable (the pipe)
+  ↓
+operator1() → transforms data
+  ↓
+operator2() → filters data
+  ↓
+.subscribe() → you receive the final result
+</div>
+
+<pre><code><span class="comment">// Basic syntax — pipe() chains operators together</span>
+<span class="param">source$</span>.<span class="func">pipe</span>(
+  <span class="func">operator1</span>(),     <span class="comment">// step 1: do something to the data</span>
+  <span class="func">operator2</span>(),     <span class="comment">// step 2: do something else</span>
+  <span class="func">operator3</span>()      <span class="comment">// step 3: and so on...</span>
+).<span class="func">subscribe</span>(<span class="param">result</span> => {
+  <span class="comment">// final result arrives here</span>
+});
+</code></pre>
+
+<div class="card tip">
+<p><strong>Sample Data we'll use throughout this guide:</strong></p>
+<pre><code><span class="comment">// Imagine we have an e-commerce app with these:</span>
+<span class="keyword">const</span> <span class="param">users</span> = [
+  { <span class="param">id</span>: <span class="number">1</span>, <span class="param">name</span>: <span class="string">'Alice'</span>, <span class="param">role</span>: <span class="string">'admin'</span> },
+  { <span class="param">id</span>: <span class="number">2</span>, <span class="param">name</span>: <span class="string">'Bob'</span>, <span class="param">role</span>: <span class="string">'user'</span> },
+  { <span class="param">id</span>: <span class="number">3</span>, <span class="param">name</span>: <span class="string">'Charlie'</span>, <span class="param">role</span>: <span class="string">'user'</span> }
+];
+
+<span class="keyword">const</span> <span class="param">products</span> = [
+  { <span class="param">id</span>: <span class="number">101</span>, <span class="param">name</span>: <span class="string">'Laptop'</span>, <span class="param">price</span>: <span class="number">999</span> },
+  { <span class="param">id</span>: <span class="number">102</span>, <span class="param">name</span>: <span class="string">'Phone'</span>, <span class="param">price</span>: <span class="number">699</span> },
+  { <span class="param">id</span>: <span class="number">103</span>, <span class="param">name</span>: <span class="string">'Tablet'</span>, <span class="param">price</span>: <span class="number">499</span> }
+];
+
+<span class="keyword">const</span> <span class="param">searchTerms</span> = [<span class="string">'L'</span>, <span class="string">'La'</span>, <span class="string">'Lap'</span>, <span class="string">'Lapt'</span>, <span class="string">'Laptop'</span>];
+</code></pre>
+</div>
+
+
+<!-- ============================================================== -->
+<!-- SECTION 5: TRANSFORMATION OPERATORS -->
+<!-- ============================================================== -->
+<h2 id="rxjs-transform">5. Transformation Operators</h2>
+<p>These operators <strong>change</strong> the data flowing through the pipe.</p>
+
+<!-- MAP -->
+<h3><span class="operator-num">1</span> map() <span class="badge rxjs">RxJS</span> <span class="badge transform">Transform</span></h3>
+
+<div class="card">
+<p><strong>What it does:</strong> Takes each value and transforms it into something else — like a factory assembly line that modifies each item.</p>
+<p><strong>When to use:</strong> Whenever you need to reshape data from an API response, extract a property, or calculate a new value.</p>
+
+<h4>Syntax</h4>
+<pre><code><span class="keyword">import</span> { <span class="func">map</span> } <span class="keyword">from</span> <span class="string">'rxjs/operators'</span>;
+
+<span class="param">source$</span>.<span class="func">pipe</span>(
+  <span class="func">map</span>(<span class="param">value</span> => <span class="comment">/* return transformed value */</span>)
+)
+</code></pre>
+
+<h4>Step-by-Step with Sample Data</h4>
+<pre><code><span class="keyword">import</span> { of } <span class="keyword">from</span> <span class="string">'rxjs'</span>;
+<span class="keyword">import</span> { map } <span class="keyword">from</span> <span class="string">'rxjs/operators'</span>;
+
+<span class="comment">// Step 1: Create an observable from our products array</span>
+<span class="keyword">const</span> <span class="param">products$</span> = <span class="func">of</span>(
+  { <span class="param">id</span>: <span class="number">101</span>, <span class="param">name</span>: <span class="string">'Laptop'</span>, <span class="param">price</span>: <span class="number">999</span> },
+  { <span class="param">id</span>: <span class="number">102</span>, <span class="param">name</span>: <span class="string">'Phone'</span>,  <span class="param">price</span>: <span class="number">699</span> },
+  { <span class="param">id</span>: <span class="number">103</span>, <span class="param">name</span>: <span class="string">'Tablet'</span>, <span class="param">price</span>: <span class="number">499</span> }
+);
+
+<span class="comment">// Step 2: Use map to extract only the product names</span>
+<span class="param">products$</span>.<span class="func">pipe</span>(
+  <span class="func">map</span>(<span class="param">product</span> => <span class="param">product</span>.<span class="param">name</span>)
+  <span class="comment">// Emission 1: { id:101, name:'Laptop', price:999 }  →  'Laptop'</span>
+  <span class="comment">// Emission 2: { id:102, name:'Phone',  price:699 }  →  'Phone'</span>
+  <span class="comment">// Emission 3: { id:103, name:'Tablet', price:499 }  →  'Tablet'</span>
+).<span class="func">subscribe</span>(<span class="param">name</span> => console.<span class="func">log</span>(<span class="param">name</span>));
+
+<span class="comment">// Output:  'Laptop'  'Phone'  'Tablet'</span>
+</code></pre>
+
+<h4>Real-Time Scenario: API response transformation</h4>
+<pre><code><span class="comment">// In your Angular service</span>
+@<span class="type">Injectable</span>({ <span class="param">providedIn</span>: <span class="string">'root'</span> })
+<span class="keyword">export class</span> <span class="type">ProductService</span> {
+
+  <span class="func">constructor</span>(<span class="keyword">private</span> <span class="param">http</span>: <span class="type">HttpClient</span>) {}
+
+  <span class="comment">// Case 1: Extract just the data array from API response</span>
+  <span class="func">getProducts</span>(): <span class="type">Observable</span>&lt;<span class="type">Product</span>[]&gt; {
+    <span class="keyword">return</span> <span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>&lt;{ <span class="param">data</span>: <span class="type">Product</span>[], <span class="param">status</span>: <span class="type">string</span> }&gt;(<span class="string">'/api/products'</span>)
+      .<span class="func">pipe</span>(
+        <span class="func">map</span>(<span class="param">response</span> => <span class="param">response</span>.<span class="param">data</span>)
+        <span class="comment">// API returns: { data: [...products], status: 'ok' }</span>
+        <span class="comment">// After map:  [...products]  ← only the array!</span>
+      );
+  }
+
+  <span class="comment">// Case 2: Add a computed field to each product</span>
+  <span class="func">getProductsWithTax</span>(): <span class="type">Observable</span>&lt;<span class="type">Product</span>[]&gt; {
+    <span class="keyword">return</span> <span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>&lt;<span class="type">Product</span>[]&gt;(<span class="string">'/api/products'</span>)
+      .<span class="func">pipe</span>(
+        <span class="func">map</span>(<span class="param">products</span> => <span class="param">products</span>.<span class="func">map</span>(<span class="param">p</span> => ({
+          ...<span class="param">p</span>,
+          <span class="param">priceWithTax</span>: <span class="param">p</span>.<span class="param">price</span> * <span class="number">1.18</span>   <span class="comment">// add 18% tax</span>
+        })))
+        <span class="comment">// Input:  [{ name:'Laptop', price: 999 }, ...]</span>
+        <span class="comment">// Output: [{ name:'Laptop', price: 999, priceWithTax: 1178.82 }, ...]</span>
+      );
+  }
+
+  <span class="comment">// Case 3: Transform data structure for a dropdown</span>
+  <span class="func">getProductDropdownOptions</span>(): <span class="type">Observable</span>&lt;{ <span class="param">label</span>: <span class="type">string</span>, <span class="param">value</span>: <span class="type">number</span> }[]&gt; {
+    <span class="keyword">return</span> <span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>&lt;<span class="type">Product</span>[]&gt;(<span class="string">'/api/products'</span>)
+      .<span class="func">pipe</span>(
+        <span class="func">map</span>(<span class="param">products</span> => <span class="param">products</span>.<span class="func">map</span>(<span class="param">p</span> => ({
+          <span class="param">label</span>: <span class="param">p</span>.<span class="param">name</span>,
+          <span class="param">value</span>: <span class="param">p</span>.<span class="param">id</span>
+        })))
+      );
+  }
+}
+</code></pre>
+
+<div class="card warning">
+<h4>⚠️ Common Confusion: RxJS map() vs JavaScript Array.map()</h4>
+<p>In the <code>getProductsWithTax()</code> example above, there are TWO different <code>map</code> functions. They share the same name but do completely different jobs:</p>
+<pre><code><span class="comment">// What the HTTP call emits (ONE emission — the whole array):</span>
+<span class="comment">// ┌────────────────────────────────────────────────┐</span>
+<span class="comment">// │  [ {name:'Laptop', price:999},                 │  ← this is ONE value</span>
+<span class="comment">// │    {name:'Phone',  price:699},                 │     flowing through</span>
+<span class="comment">// │    {name:'Tablet', price:499} ]                │     the RxJS pipe</span>
+<span class="comment">// └────────────────────────────────────────────────┘</span>
+
+.<span class="func">pipe</span>(
+  <span class="func">map</span>(<span class="param">products</span> => ...)
+  <span class="comment">//   ^^^^^^^^</span>
+  <span class="comment">//   products = the ENTIRE array (one emission)</span>
+  <span class="comment">//   products.price ❌ doesn't exist! arrays don't have .price</span>
+  <span class="comment">//   products.map() ✅ loop through each item in the array</span>
+)
+
+<span class="comment">// So the structure is:</span>
+<span class="comment">// RxJS map          →  receives the whole array (the stream emission)</span>
+<span class="comment">//   └── Array.map   →  loops through each object inside the array</span>
+
+<span class="func">map</span>(<span class="param">products</span> =>              <span class="comment">// RxJS map: products = [{...}, {...}, {...}]</span>
+  <span class="param">products</span>.<span class="func">map</span>(<span class="param">p</span> => ({       <span class="comment">// Array.map: p = {name:'Laptop', price:999}</span>
+    ...<span class="param">p</span>,
+    <span class="param">priceWithTax</span>: <span class="param">p</span>.<span class="param">price</span> * <span class="number">1.18</span>
+  }))
+)
+</code></pre>
+<p><strong>Quick rule:</strong> RxJS <code>map</code> transforms <em>stream emissions</em>. Array <code>.map</code> transforms <em>items inside an array</em>. Since HTTP returns an array wrapped in a single emission, you often need both.</p>
+</div>
+</div>
+
+<!-- SWITCHMAP -->
+<h3><span class="operator-num">2</span> switchMap() <span class="badge rxjs">RxJS</span> <span class="badge transform">Transform</span></h3>
+
+<div class="card">
+<p><strong>What it does:</strong> When a new value arrives, it <strong>cancels the previous inner observable</strong> and switches to a new one. Think of it like changing TV channels — when you switch, the old channel stops.</p>
+<p><strong>When to use:</strong> Search boxes, route parameter changes, dropdown selections — anywhere only the <em>latest</em> request matters.</p>
+
+<h4>Syntax</h4>
+<pre><code><span class="keyword">import</span> { <span class="func">switchMap</span> } <span class="keyword">from</span> <span class="string">'rxjs/operators'</span>;
+
+<span class="param">source$</span>.<span class="func">pipe</span>(
+  <span class="func">switchMap</span>(<span class="param">value</span> => <span class="comment">/* return a new Observable */</span>)
+)
+</code></pre>
+
+<h4>Step-by-Step with Sample Data</h4>
+<div class="flow-diagram">
+User types: 'L' → API call for 'L' starts...
+User types: 'La' → ❌ CANCEL 'L' call → API call for 'La' starts...
+User types: 'Lap' → ❌ CANCEL 'La' call → API call for 'Lap' starts...
+Only the LAST request ('Lap') completes and returns results!
+</div>
+
+<pre><code><span class="comment">// In your component</span>
+<span class="keyword">export class</span> <span class="type">SearchComponent</span> <span class="keyword">implements</span> <span class="type">OnInit</span> {
+  <span class="param">searchControl</span> = <span class="keyword">new</span> <span class="type">FormControl</span>(<span class="string">''</span>);
+  <span class="param">results$</span>: <span class="type">Observable</span>&lt;<span class="type">Product</span>[]&gt;;
+
+  <span class="func">constructor</span>(<span class="keyword">private</span> <span class="param">productService</span>: <span class="type">ProductService</span>) {}
+
+  <span class="func">ngOnInit</span>() {
+    <span class="keyword">this</span>.<span class="param">results$</span> = <span class="keyword">this</span>.<span class="param">searchControl</span>.<span class="param">valueChanges</span>.<span class="func">pipe</span>(
+
+      <span class="comment">// Step 1: Wait 300ms after user stops typing</span>
+      <span class="func">debounceTime</span>(<span class="number">300</span>),
+
+      <span class="comment">// Step 2: Only proceed if the value actually changed</span>
+      <span class="func">distinctUntilChanged</span>(),
+
+      <span class="comment">// Step 3: switchMap cancels the previous API call</span>
+      <span class="comment">// and makes a NEW call with the latest search term</span>
+      <span class="func">switchMap</span>(<span class="param">term</span> => <span class="keyword">this</span>.<span class="param">productService</span>.<span class="func">search</span>(<span class="param">term</span>))
+
+      <span class="comment">// Execution flow:</span>
+      <span class="comment">// User types 'L'     → waits 300ms... types again, so timer resets</span>
+      <span class="comment">// User types 'La'    → waits 300ms... types again, so timer resets</span>
+      <span class="comment">// User types 'Lap'   → waits 300ms... no more typing!</span>
+      <span class="comment">// → distinctUntilChanged: 'Lap' is new? YES → proceed</span>
+      <span class="comment">// → switchMap: cancel any running request, call search('Lap')</span>
+      <span class="comment">// → Result: [{ name: 'Laptop', price: 999 }]</span>
+    );
+  }
+}
+</code></pre>
+
+<h4>Real-Time Scenario: Route parameter changes</h4>
+<pre><code><span class="comment">// When user navigates: /products/101 → /products/102 → /products/103</span>
+<span class="comment">// switchMap cancels the old product fetch and loads the new one</span>
+
+<span class="keyword">export class</span> <span class="type">ProductDetailComponent</span> <span class="keyword">implements</span> <span class="type">OnInit</span> {
+  <span class="param">product$</span>: <span class="type">Observable</span>&lt;<span class="type">Product</span>&gt;;
+
+  <span class="func">constructor</span>(
+    <span class="keyword">private</span> <span class="param">route</span>: <span class="type">ActivatedRoute</span>,
+    <span class="keyword">private</span> <span class="param">productService</span>: <span class="type">ProductService</span>
+  ) {}
+
+  <span class="func">ngOnInit</span>() {
+    <span class="keyword">this</span>.<span class="param">product$</span> = <span class="keyword">this</span>.<span class="param">route</span>.<span class="param">params</span>.<span class="func">pipe</span>(
+      <span class="func">switchMap</span>(<span class="param">params</span> => <span class="keyword">this</span>.<span class="param">productService</span>.<span class="func">getById</span>(<span class="param">params</span>[<span class="string">'id'</span>]))
+      <span class="comment">// Navigate to /products/101 → fetching product 101...</span>
+      <span class="comment">// Navigate to /products/102 → ❌ cancel 101, fetch 102</span>
+      <span class="comment">// Result: only product 102 data arrives</span>
+    );
+  }
+}
+</code></pre>
+</div>
+
+<!-- MERGEMAP -->
+<h3><span class="operator-num">3</span> mergeMap() (aka flatMap) <span class="badge rxjs">RxJS</span> <span class="badge transform">Transform</span></h3>
+
+<div class="card">
+<p><strong>What it does:</strong> Maps each value to an Observable, and <strong>runs all of them concurrently</strong> (at the same time). Unlike switchMap, it does NOT cancel previous ones.</p>
+<p><strong>When to use:</strong> When you want ALL requests to complete — like saving multiple items, sending multiple notifications, or bulk operations.</p>
+
+<div class="flow-diagram">
+switchMap:  A→ ❌cancel  B→ ❌cancel  C→ ✅ result   (only last)
+mergeMap:   A→ ✅ result  B→ ✅ result  C→ ✅ result   (ALL results)
+concatMap:  A→ ✅ wait... B→ ✅ wait... C→ ✅ result   (one by one)
+</div>
+
+<pre><code><span class="comment">// Real-Time Scenario: Saving multiple items to server simultaneously</span>
+
+<span class="keyword">export class</span> <span class="type">CartService</span> {
+  <span class="func">constructor</span>(<span class="keyword">private</span> <span class="param">http</span>: <span class="type">HttpClient</span>) {}
+
+  <span class="comment">// Save multiple cart items AT THE SAME TIME</span>
+  <span class="func">saveAllCartItems</span>(<span class="param">items</span>: <span class="type">CartItem</span>[]): <span class="type">Observable</span>&lt;<span class="type">any</span>&gt; {
+    <span class="keyword">return</span> <span class="func">from</span>(<span class="param">items</span>).<span class="func">pipe</span>(
+      <span class="comment">// from() emits each item one by one:</span>
+      <span class="comment">// Emit 1: { productId: 101, qty: 2 }</span>
+      <span class="comment">// Emit 2: { productId: 102, qty: 1 }</span>
+      <span class="comment">// Emit 3: { productId: 103, qty: 3 }</span>
+
+      <span class="func">mergeMap</span>(<span class="param">item</span> => <span class="keyword">this</span>.<span class="param">http</span>.<span class="func">post</span>(<span class="string">'/api/cart'</span>, <span class="param">item</span>))
+      <span class="comment">// mergeMap fires ALL 3 HTTP calls at the same time!</span>
+      <span class="comment">// POST /api/cart { productId: 101, qty: 2 }  →  running...</span>
+      <span class="comment">// POST /api/cart { productId: 102, qty: 1 }  →  running...</span>
+      <span class="comment">// POST /api/cart { productId: 103, qty: 3 }  →  running...</span>
+      <span class="comment">// All 3 complete independently, results arrive as they finish</span>
+    );
+  }
+}
+</code></pre>
+</div>
+
+<!-- CONCATMAP -->
+<h3><span class="operator-num">4</span> concatMap() <span class="badge rxjs">RxJS</span> <span class="badge transform">Transform</span></h3>
+
+<div class="card">
+<p><strong>What it does:</strong> Like mergeMap, but waits for each inner Observable to <strong>complete before starting the next</strong>. Maintains order — like a queue.</p>
+<p><strong>When to use:</strong> When order matters — sequential file uploads, step-by-step API calls, transactions.</p>
+
+<pre><code><span class="comment">// Real-Time Scenario: Sequential file uploads (order matters!)</span>
+
+<span class="keyword">export class</span> <span class="type">UploadService</span> {
+  <span class="func">constructor</span>(<span class="keyword">private</span> <span class="param">http</span>: <span class="type">HttpClient</span>) {}
+
+  <span class="func">uploadFilesSequentially</span>(<span class="param">files</span>: <span class="type">File</span>[]): <span class="type">Observable</span>&lt;<span class="type">any</span>&gt; {
+    <span class="keyword">return</span> <span class="func">from</span>(<span class="param">files</span>).<span class="func">pipe</span>(
+      <span class="func">concatMap</span>((<span class="param">file</span>, <span class="param">index</span>) => {
+        <span class="keyword">const</span> <span class="param">formData</span> = <span class="keyword">new</span> <span class="type">FormData</span>();
+        <span class="param">formData</span>.<span class="func">append</span>(<span class="string">'file'</span>, <span class="param">file</span>);
+        <span class="keyword">return</span> <span class="keyword">this</span>.<span class="param">http</span>.<span class="func">post</span>(<span class="string">'/api/upload'</span>, <span class="param">formData</span>);
+      })
+      <span class="comment">// Execution:</span>
+      <span class="comment">// File 1: uploading... ✅ done!</span>
+      <span class="comment">// File 2: uploading... ✅ done!    ← waits for File 1</span>
+      <span class="comment">// File 3: uploading... ✅ done!    ← waits for File 2</span>
+    );
+  }
+}
+</code></pre>
+</div>
+
+<!-- EXHAUSTMAP -->
+<h3><span class="operator-num">5</span> exhaustMap() <span class="badge rxjs">RxJS</span> <span class="badge transform">Transform</span></h3>
+
+<div class="card">
+<p><strong>What it does:</strong> Ignores new values while the current inner Observable is still running. Like a "please wait" sign — once processing starts, new requests are rejected until it finishes.</p>
+<p><strong>When to use:</strong> Preventing duplicate form submissions, login buttons, payment processing.</p>
+
+<pre><code><span class="comment">// Real-Time Scenario: Prevent double-click on payment button</span>
+
+<span class="keyword">export class</span> <span class="type">PaymentComponent</span> {
+  <span class="param">payClick$</span> = <span class="keyword">new</span> <span class="type">Subject</span>&lt;<span class="type">void</span>&gt;();
+
+  <span class="func">ngOnInit</span>() {
+    <span class="keyword">this</span>.<span class="param">payClick$</span>.<span class="func">pipe</span>(
+      <span class="func">exhaustMap</span>(() => <span class="keyword">this</span>.<span class="param">paymentService</span>.<span class="func">processPayment</span>(<span class="keyword">this</span>.<span class="param">order</span>))
+      <span class="comment">// Click 1: → processPayment() starts... (takes 3 seconds)</span>
+      <span class="comment">// Click 2: → ❌ IGNORED (still processing click 1)</span>
+      <span class="comment">// Click 3: → ❌ IGNORED (still processing click 1)</span>
+      <span class="comment">// Click 1 completes: ✅ Payment done!</span>
+      <span class="comment">// Click 4: → processPayment() starts... (now it accepts again)</span>
+    ).<span class="func">subscribe</span>(<span class="param">result</span> => {
+      console.<span class="func">log</span>(<span class="string">'Payment successful!'</span>, <span class="param">result</span>);
+    });
+  }
+
+  <span class="func">onPayClick</span>() {
+    <span class="keyword">this</span>.<span class="param">payClick$</span>.<span class="func">next</span>();
+  }
+}
+</code></pre>
+
+<h4>Comparison Table: The 4 "Map" Operators</h4>
+<table>
+  <tr><th>Operator</th><th>Behavior</th><th>Previous Request</th><th>Best For</th></tr>
+  <tr><td><code>switchMap</code></td><td>Switch to latest</td><td>❌ Cancelled</td><td>Search, navigation</td></tr>
+  <tr><td><code>mergeMap</code></td><td>Run all at once</td><td>✅ Keeps running</td><td>Bulk saves, parallel calls</td></tr>
+  <tr><td><code>concatMap</code></td><td>Queue (one by one)</td><td>✅ Waits in line</td><td>Sequential uploads, order matters</td></tr>
+  <tr><td><code>exhaustMap</code></td><td>Ignore until done</td><td>✅ Keeps running, rejects new</td><td>Submit buttons, payments</td></tr>
+</table>
+</div>
+
+<!-- ============================================================== -->
+<!-- SECTION 6: FILTERING OPERATORS -->
+<!-- ============================================================== -->
+<h2 id="rxjs-filter">6. Filtering Operators</h2>
+<p>These operators <strong>decide which data passes through</strong> and which gets dropped.</p>
+
+<!-- FILTER -->
+<h3><span class="operator-num">6</span> filter() <span class="badge rxjs">RxJS</span> <span class="badge filter">Filter</span></h3>
+
+<div class="card">
+<p><strong>What it does:</strong> Like Array.filter() — only lets values through that pass a condition.</p>
+
+<pre><code><span class="keyword">import</span> { of } <span class="keyword">from</span> <span class="string">'rxjs'</span>;
+<span class="keyword">import</span> { filter } <span class="keyword">from</span> <span class="string">'rxjs/operators'</span>;
+
+<span class="comment">// Sample: Filter only admin users</span>
+<span class="keyword">const</span> <span class="param">users$</span> = <span class="func">of</span>(
+  { <span class="param">id</span>: <span class="number">1</span>, <span class="param">name</span>: <span class="string">'Alice'</span>,   <span class="param">role</span>: <span class="string">'admin'</span> },
+  { <span class="param">id</span>: <span class="number">2</span>, <span class="param">name</span>: <span class="string">'Bob'</span>,     <span class="param">role</span>: <span class="string">'user'</span> },
+  { <span class="param">id</span>: <span class="number">3</span>, <span class="param">name</span>: <span class="string">'Charlie'</span>, <span class="param">role</span>: <span class="string">'user'</span> }
+);
+
+<span class="param">users$</span>.<span class="func">pipe</span>(
+  <span class="func">filter</span>(<span class="param">user</span> => <span class="param">user</span>.<span class="param">role</span> === <span class="string">'admin'</span>)
+  <span class="comment">// Alice (admin)   → ✅ passes through</span>
+  <span class="comment">// Bob (user)      → ❌ blocked</span>
+  <span class="comment">// Charlie (user)  → ❌ blocked</span>
+).<span class="func">subscribe</span>(<span class="param">user</span> => console.<span class="func">log</span>(<span class="param">user</span>.<span class="param">name</span>));
+<span class="comment">// Output: 'Alice'</span>
+
+<span class="comment">// Real-Time: Filter only products under $700</span>
+<span class="keyword">this</span>.<span class="param">productService</span>.<span class="func">getProducts</span>().<span class="func">pipe</span>(
+  <span class="func">map</span>(<span class="param">products</span> => <span class="param">products</span>.<span class="func">filter</span>(<span class="param">p</span> => <span class="param">p</span>.<span class="param">price</span> &lt; <span class="number">700</span>))
+  <span class="comment">// Note: here we use Array.filter inside map (on the array)</span>
+  <span class="comment">// RxJS filter is for filtering EMISSIONS, not array items</span>
+);
+</code></pre>
+</div>
+
+<!-- DISTINCTUNTILCHANGED -->
+<h3><span class="operator-num">7</span> distinctUntilChanged() <span class="badge rxjs">RxJS</span> <span class="badge filter">Filter</span></h3>
+
+<div class="card">
+<p><strong>What it does:</strong> Only emits when the current value is <strong>different from the previous</strong> one. Stops duplicate consecutive values.</p>
+
+<pre><code><span class="keyword">import</span> { of } <span class="keyword">from</span> <span class="string">'rxjs'</span>;
+<span class="keyword">import</span> { distinctUntilChanged } <span class="keyword">from</span> <span class="string">'rxjs/operators'</span>;
+
+<span class="comment">// Simple example</span>
+<span class="func">of</span>(<span class="number">1</span>, <span class="number">1</span>, <span class="number">2</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">1</span>).<span class="func">pipe</span>(
+  <span class="func">distinctUntilChanged</span>()
+  <span class="comment">// 1 → ✅ emit (first value)</span>
+  <span class="comment">// 1 → ❌ same as previous, skip</span>
+  <span class="comment">// 2 → ✅ emit (different from 1)</span>
+  <span class="comment">// 2 → ❌ same as previous, skip</span>
+  <span class="comment">// 3 → ✅ emit (different from 2)</span>
+  <span class="comment">// 1 → ✅ emit (different from 3, even though 1 appeared before!)</span>
+).<span class="func">subscribe</span>(console.<span class="func">log</span>);
+<span class="comment">// Output: 1, 2, 3, 1</span>
+
+<span class="comment">// With objects — use a custom comparator</span>
+<span class="param">store</span>.<span class="func">pipe</span>(
+  <span class="func">select</span>(<span class="param">selectUser</span>),
+  <span class="func">distinctUntilChanged</span>((<span class="param">prev</span>, <span class="param">curr</span>) => <span class="param">prev</span>.<span class="param">id</span> === <span class="param">curr</span>.<span class="param">id</span>)
+  <span class="comment">// Only emits when the user's id actually changes</span>
+);
+</code></pre>
+</div>
+
+<!-- DEBOUNCETIME -->
+<h3><span class="operator-num">8</span> debounceTime() <span class="badge rxjs">RxJS</span> <span class="badge filter">Filter</span></h3>
+
+<div class="card">
+<p><strong>What it does:</strong> Waits for a pause in emissions. Only emits after the source has been <strong>silent for X milliseconds</strong>. Like waiting for someone to finish talking before responding.</p>
+
+<pre><code><span class="comment">// Real-Time: Search input — wait for user to stop typing</span>
+
+<span class="keyword">this</span>.<span class="param">searchInput</span>.<span class="param">valueChanges</span>.<span class="func">pipe</span>(
+  <span class="func">debounceTime</span>(<span class="number">300</span>)   <span class="comment">// wait 300ms of silence</span>
+  <span class="comment">// User types: 'L' (at 0ms)</span>
+  <span class="comment">//   → starts 300ms timer...</span>
+  <span class="comment">// User types: 'a' (at 100ms)</span>
+  <span class="comment">//   → RESET timer! starts new 300ms timer...</span>
+  <span class="comment">// User types: 'p' (at 200ms)</span>
+  <span class="comment">//   → RESET timer! starts new 300ms timer...</span>
+  <span class="comment">// ...silence for 300ms...</span>
+  <span class="comment">// → ✅ EMIT: 'Lap' (at 500ms)</span>
+).<span class="func">subscribe</span>(<span class="param">term</span> => <span class="keyword">this</span>.<span class="func">search</span>(<span class="param">term</span>));
+</code></pre>
+</div>
+
+<!-- TAKE, TAKEUNTIL, SKIP, FIRST -->
+<h3><span class="operator-num">9</span> take() / takeUntil() / skip() / first() <span class="badge rxjs">RxJS</span> <span class="badge filter">Filter</span></h3>
+
+<div class="card">
+<pre><code><span class="keyword">import</span> { of, interval, Subject } <span class="keyword">from</span> <span class="string">'rxjs'</span>;
+<span class="keyword">import</span> { take, takeUntil, skip, first } <span class="keyword">from</span> <span class="string">'rxjs/operators'</span>;
+
+<span class="comment">// ── take(n): Take first N values, then complete ──</span>
+<span class="func">of</span>(<span class="number">10</span>, <span class="number">20</span>, <span class="number">30</span>, <span class="number">40</span>, <span class="number">50</span>).<span class="func">pipe</span>(
+  <span class="func">take</span>(<span class="number">3</span>)
+  <span class="comment">// 10 → ✅   20 → ✅   30 → ✅   40 → ❌ (already took 3)   50 → ❌</span>
+).<span class="func">subscribe</span>(console.<span class="func">log</span>);
+<span class="comment">// Output: 10, 20, 30</span>
+
+
+<span class="comment">// ── takeUntil(notifier$): Keep taking until notifier emits ──</span>
+<span class="comment">// THE MOST IMPORTANT PATTERN FOR UNSUBSCRIBING!</span>
+<span class="keyword">export class</span> <span class="type">MyComponent</span> <span class="keyword">implements</span> <span class="type">OnInit</span>, <span class="type">OnDestroy</span> {
+  <span class="keyword">private</span> <span class="param">destroy$</span> = <span class="keyword">new</span> <span class="type">Subject</span>&lt;<span class="type">void</span>&gt;();
+
+  <span class="func">ngOnInit</span>() {
+    <span class="func">interval</span>(<span class="number">1000</span>).<span class="func">pipe</span>(
+      <span class="func">takeUntil</span>(<span class="keyword">this</span>.<span class="param">destroy$</span>)    <span class="comment">// auto-unsubscribe when destroy$ emits</span>
+    ).<span class="func">subscribe</span>(<span class="param">val</span> => console.<span class="func">log</span>(<span class="param">val</span>));
+  }
+
+  <span class="func">ngOnDestroy</span>() {
+    <span class="keyword">this</span>.<span class="param">destroy$</span>.<span class="func">next</span>();       <span class="comment">// signal: "stop everything!"</span>
+    <span class="keyword">this</span>.<span class="param">destroy$</span>.<span class="func">complete</span>();    <span class="comment">// clean up the subject itself</span>
+  }
+}
+
+
+<span class="comment">// ── skip(n): Skip first N values ──</span>
+<span class="func">of</span>(<span class="number">10</span>, <span class="number">20</span>, <span class="number">30</span>, <span class="number">40</span>).<span class="func">pipe</span>(
+  <span class="func">skip</span>(<span class="number">2</span>)
+  <span class="comment">// 10 → ❌   20 → ❌   30 → ✅   40 → ✅</span>
+).<span class="func">subscribe</span>(console.<span class="func">log</span>);
+<span class="comment">// Output: 30, 40</span>
+
+
+<span class="comment">// ── first(): Take ONLY the first value, then complete ──</span>
+<span class="func">of</span>(<span class="number">10</span>, <span class="number">20</span>, <span class="number">30</span>).<span class="func">pipe</span>(
+  <span class="func">first</span>()
+).<span class="func">subscribe</span>(console.<span class="func">log</span>);
+<span class="comment">// Output: 10 (then completes immediately)</span>
+
+<span class="comment">// first() with condition:</span>
+<span class="func">of</span>(<span class="number">10</span>, <span class="number">20</span>, <span class="number">30</span>).<span class="func">pipe</span>(
+  <span class="func">first</span>(<span class="param">val</span> => <span class="param">val</span> > <span class="number">15</span>)
+).<span class="func">subscribe</span>(console.<span class="func">log</span>);
+<span class="comment">// Output: 20 (first value > 15)</span>
+</code></pre>
+</div>
+
+<!-- ============================================================== -->
+<!-- SECTION 7: COMBINATION OPERATORS -->
+<!-- ============================================================== -->
+<h2 id="rxjs-combine">7. Combination Operators</h2>
+<p>These operators <strong>merge multiple streams</strong> into one.</p>
+
+<!-- COMBINELATEST -->
+<h3><span class="operator-num">10</span> combineLatest() <span class="badge rxjs">RxJS</span> <span class="badge combine">Combine</span></h3>
+
+<div class="card">
+<p><strong>What it does:</strong> Combines the <strong>latest value from each source</strong>. Emits whenever ANY source emits (after all sources have emitted at least once).</p>
+<p><strong>When to use:</strong> When you need data from multiple sources that update independently — like combining filters, or combining user data with their orders.</p>
+
+<div class="flow-diagram">
+Source A:   --1-----------3-------->
+Source B:   ------'x'--'y'-------->
+Combined:   ------[1,x]-[1,y]-[3,y]->
+                   ↑      ↑     ↑
+              A=1,B=x  A=1,B=y  A=3,B=y (latest from each)
+</div>
+
+<pre><code><span class="comment">// Real-Time Scenario: Dashboard with multiple filters</span>
+
+<span class="keyword">export class</span> <span class="type">ProductListComponent</span> <span class="keyword">implements</span> <span class="type">OnInit</span> {
+  <span class="param">categoryFilter$</span> = <span class="keyword">new</span> <span class="type">BehaviorSubject</span>&lt;<span class="type">string</span>&gt;(<span class="string">'all'</span>);
+  <span class="param">priceFilter$</span> = <span class="keyword">new</span> <span class="type">BehaviorSubject</span>&lt;<span class="type">number</span>&gt;(<span class="number">1000</span>);
+  <span class="param">sortBy$</span> = <span class="keyword">new</span> <span class="type">BehaviorSubject</span>&lt;<span class="type">string</span>&gt;(<span class="string">'name'</span>);
+
+  <span class="param">filteredProducts$</span>: <span class="type">Observable</span>&lt;<span class="type">Product</span>[]&gt;;
+
+  <span class="func">ngOnInit</span>() {
+    <span class="keyword">this</span>.<span class="param">filteredProducts$</span> = <span class="func">combineLatest</span>([
+      <span class="keyword">this</span>.<span class="param">productService</span>.<span class="func">getProducts</span>(),
+      <span class="keyword">this</span>.<span class="param">categoryFilter$</span>,
+      <span class="keyword">this</span>.<span class="param">priceFilter$</span>,
+      <span class="keyword">this</span>.<span class="param">sortBy$</span>
+    ]).<span class="func">pipe</span>(
+      <span class="func">map</span>(([<span class="param">products</span>, <span class="param">category</span>, <span class="param">maxPrice</span>, <span class="param">sortBy</span>]) => {
+        <span class="comment">// Step 1: Filter by category</span>
+        <span class="keyword">let</span> <span class="param">result</span> = <span class="param">category</span> === <span class="string">'all'</span>
+          ? <span class="param">products</span>
+          : <span class="param">products</span>.<span class="func">filter</span>(<span class="param">p</span> => <span class="param">p</span>.<span class="param">category</span> === <span class="param">category</span>);
+
+        <span class="comment">// Step 2: Filter by price</span>
+        <span class="param">result</span> = <span class="param">result</span>.<span class="func">filter</span>(<span class="param">p</span> => <span class="param">p</span>.<span class="param">price</span> &lt;= <span class="param">maxPrice</span>);
+
+        <span class="comment">// Step 3: Sort</span>
+        <span class="keyword">return</span> <span class="param">result</span>.<span class="func">sort</span>((<span class="param">a</span>, <span class="param">b</span>) => <span class="param">a</span>[<span class="param">sortBy</span>] > <span class="param">b</span>[<span class="param">sortBy</span>] ? <span class="number">1</span> : -<span class="number">1</span>);
+      })
+    );
+    <span class="comment">// When user changes category → re-runs with latest price & sort</span>
+    <span class="comment">// When user changes price → re-runs with latest category & sort</span>
+    <span class="comment">// Always uses the LATEST value from each source!</span>
+  }
+}
+</code></pre>
+</div>
+
+<!-- FORKJOIN -->
+<h3><span class="operator-num">11</span> forkJoin() <span class="badge rxjs">RxJS</span> <span class="badge combine">Combine</span></h3>
+
+<div class="card">
+<p><strong>What it does:</strong> Waits for ALL observables to <strong>complete</strong>, then emits the last value from each as an array. Like <code>Promise.all()</code>.</p>
+<p><strong>When to use:</strong> When you need data from multiple API calls before showing a page — like loading a dashboard.</p>
+
+<pre><code><span class="comment">// Real-Time Scenario: Load all data needed for a dashboard page</span>
+
+<span class="keyword">export class</span> <span class="type">DashboardComponent</span> <span class="keyword">implements</span> <span class="type">OnInit</span> {
+  <span class="param">isLoading</span> = <span class="keyword">true</span>;
+
+  <span class="func">ngOnInit</span>() {
+    <span class="func">forkJoin</span>({
+      <span class="param">users</span>:    <span class="keyword">this</span>.<span class="param">userService</span>.<span class="func">getAll</span>(),       <span class="comment">// API call 1</span>
+      <span class="param">products</span>: <span class="keyword">this</span>.<span class="param">productService</span>.<span class="func">getAll</span>(),    <span class="comment">// API call 2</span>
+      <span class="param">orders</span>:   <span class="keyword">this</span>.<span class="param">orderService</span>.<span class="func">getAll</span>()      <span class="comment">// API call 3</span>
+    }).<span class="func">subscribe</span>({
+      <span class="func">next</span>: (<span class="param">data</span>) => {
+        <span class="comment">// ALL 3 calls have completed!</span>
+        <span class="comment">// data = {</span>
+        <span class="comment">//   users: [...all users...],</span>
+        <span class="comment">//   products: [...all products...],</span>
+        <span class="comment">//   orders: [...all orders...]</span>
+        <span class="comment">// }</span>
+        <span class="keyword">this</span>.<span class="param">users</span> = <span class="param">data</span>.<span class="param">users</span>;
+        <span class="keyword">this</span>.<span class="param">products</span> = <span class="param">data</span>.<span class="param">products</span>;
+        <span class="keyword">this</span>.<span class="param">orders</span> = <span class="param">data</span>.<span class="param">orders</span>;
+        <span class="keyword">this</span>.<span class="param">isLoading</span> = <span class="keyword">false</span>;
+      },
+      <span class="func">error</span>: (<span class="param">err</span>) => {
+        <span class="comment">// If ANY call fails, the whole forkJoin fails</span>
+        console.<span class="func">error</span>(<span class="string">'Dashboard load failed'</span>, <span class="param">err</span>);
+      }
+    });
+  }
+}
+</code></pre>
+
+<h4>combineLatest vs forkJoin</h4>
+<table>
+  <tr><th>Feature</th><th>combineLatest</th><th>forkJoin</th></tr>
+  <tr><td>Emits</td><td>Every time any source updates</td><td>Once, when ALL complete</td></tr>
+  <tr><td>Requires completion?</td><td>No</td><td>Yes</td></tr>
+  <tr><td>Use for</td><td>Ongoing streams (filters, store)</td><td>One-time calls (API loading)</td></tr>
+</table>
+</div>
+
+<!-- WITHLATESTFROM -->
+<h3><span class="operator-num">12</span> withLatestFrom() <span class="badge rxjs">RxJS</span> <span class="badge combine">Combine</span></h3>
+
+<div class="card">
+<p><strong>What it does:</strong> When the source emits, it grabs the <strong>latest value from other observables</strong> and combines them. The other observables don't trigger emissions on their own.</p>
+
+<pre><code><span class="comment">// Real-Time Scenario: Save button needs current form data + user info</span>
+
+<span class="keyword">this</span>.<span class="param">saveClick$</span>.<span class="func">pipe</span>(
+  <span class="func">withLatestFrom</span>(
+    <span class="keyword">this</span>.<span class="param">store</span>.<span class="func">select</span>(<span class="param">selectCurrentUser</span>),   <span class="comment">// grab latest user</span>
+    <span class="keyword">this</span>.<span class="param">form</span>.<span class="param">valueChanges</span>                  <span class="comment">// grab latest form data</span>
+  )
+).<span class="func">subscribe</span>(([<span class="param">_click</span>, <span class="param">user</span>, <span class="param">formData</span>]) => {
+  <span class="comment">// Only fires when save button is clicked!</span>
+  <span class="comment">// NOT when user or form changes</span>
+  <span class="keyword">this</span>.<span class="param">service</span>.<span class="func">save</span>({ ...<span class="param">formData</span>, <span class="param">userId</span>: <span class="param">user</span>.<span class="param">id</span> });
+});
+</code></pre>
+</div>
+
+<!-- MERGE -->
+<h3><span class="operator-num">13</span> merge() <span class="badge rxjs">RxJS</span> <span class="badge combine">Combine</span></h3>
+
+<div class="card">
+<p><strong>What it does:</strong> Merges multiple observables into one — any emission from any source passes through. Like combining multiple streams into one river.</p>
+
+<pre><code><span class="comment">// Real-Time: Listen to multiple event sources</span>
+
+<span class="keyword">const</span> <span class="param">clicks$</span>   = <span class="func">fromEvent</span>(document, <span class="string">'click'</span>);
+<span class="keyword">const</span> <span class="param">keypresses$</span> = <span class="func">fromEvent</span>(document, <span class="string">'keypress'</span>);
+<span class="keyword">const</span> <span class="param">touches$</span>  = <span class="func">fromEvent</span>(document, <span class="string">'touchstart'</span>);
+
+<span class="comment">// Detect ANY user activity (for idle timeout)</span>
+<span class="func">merge</span>(<span class="param">clicks$</span>, <span class="param">keypresses$</span>, <span class="param">touches$</span>).<span class="func">pipe</span>(
+  <span class="func">debounceTime</span>(<span class="number">300000</span>)   <span class="comment">// 5 minutes of no activity</span>
+).<span class="func">subscribe</span>(() => {
+  <span class="keyword">this</span>.<span class="func">showIdleWarning</span>();
+});
+</code></pre>
+</div>
+
+
+<!-- ============================================================== -->
+<!-- SECTION 8: UTILITY OPERATORS -->
+<!-- ============================================================== -->
+<h2 id="rxjs-utility">8. Utility Operators</h2>
+<p>These operators add <strong>side effects, error handling, and caching</strong>.</p>
+
+<!-- TAP -->
+<h3><span class="operator-num">14</span> tap() <span class="badge rxjs">RxJS</span></h3>
+
+<div class="card">
+<p><strong>What it does:</strong> Lets you "peek" at the data without modifying it — perfect for logging, debugging, or side effects.</p>
+
+<pre><code><span class="keyword">this</span>.<span class="param">productService</span>.<span class="func">getProducts</span>().<span class="func">pipe</span>(
+  <span class="func">tap</span>(<span class="param">products</span> => console.<span class="func">log</span>(<span class="string">'Raw API response:'</span>, <span class="param">products</span>)),
+  <span class="func">map</span>(<span class="param">products</span> => <span class="param">products</span>.<span class="func">filter</span>(<span class="param">p</span> => <span class="param">p</span>.<span class="param">price</span> > <span class="number">500</span>)),
+  <span class="func">tap</span>(<span class="param">filtered</span> => console.<span class="func">log</span>(<span class="string">'After filter:'</span>, <span class="param">filtered</span>)),
+  <span class="func">tap</span>(<span class="param">filtered</span> => <span class="keyword">this</span>.<span class="param">isLoading</span> = <span class="keyword">false</span>)    <span class="comment">// side effect: hide spinner</span>
+).<span class="func">subscribe</span>();
+<span class="comment">// tap does NOT change the data — it just lets you observe it</span>
+</code></pre>
+</div>
+
+<!-- CATCHERROR -->
+<h3><span class="operator-num">15</span> catchError() <span class="badge rxjs">RxJS</span></h3>
+
+<div class="card">
+<p><strong>What it does:</strong> Catches errors in the observable chain and lets you handle them gracefully — return a fallback value, show a message, or retry.</p>
+
+<pre><code><span class="keyword">import</span> { catchError } <span class="keyword">from</span> <span class="string">'rxjs/operators'</span>;
+<span class="keyword">import</span> { of, EMPTY } <span class="keyword">from</span> <span class="string">'rxjs'</span>;
+
+<span class="comment">// Case 1: Return fallback data</span>
+<span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>&lt;<span class="type">Product</span>[]&gt;(<span class="string">'/api/products'</span>).<span class="func">pipe</span>(
+  <span class="func">catchError</span>(<span class="param">error</span> => {
+    console.<span class="func">error</span>(<span class="string">'API failed!'</span>, <span class="param">error</span>);
+    <span class="keyword">return</span> <span class="func">of</span>([]);     <span class="comment">// return empty array as fallback</span>
+  })
+);
+
+<span class="comment">// Case 2: Show error message and return nothing</span>
+<span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>(<span class="string">'/api/data'</span>).<span class="func">pipe</span>(
+  <span class="func">catchError</span>(<span class="param">error</span> => {
+    <span class="keyword">this</span>.<span class="param">snackBar</span>.<span class="func">open</span>(<span class="string">'Something went wrong!'</span>, <span class="string">'Close'</span>);
+    <span class="keyword">return</span> EMPTY;      <span class="comment">// complete without emitting anything</span>
+  })
+);
+
+<span class="comment">// Case 3: Re-throw with custom error</span>
+<span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>(<span class="string">'/api/data'</span>).<span class="func">pipe</span>(
+  <span class="func">catchError</span>(<span class="param">error</span> => {
+    <span class="keyword">return</span> <span class="func">throwError</span>(() => <span class="keyword">new</span> <span class="type">Error</span>(<span class="string">'Custom error: '</span> + <span class="param">error</span>.<span class="param">message</span>));
+  })
+);
+</code></pre>
+</div>
+
+<!-- RETRY -->
+<h3><span class="operator-num">16</span> retry() <span class="badge rxjs">RxJS</span></h3>
+
+<div class="card">
+<p><strong>What it does:</strong> If an error occurs, automatically re-subscribes (retries) a specified number of times.</p>
+
+<pre><code><span class="comment">// Real-Time: Retry a flaky API call up to 3 times</span>
+<span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>(<span class="string">'/api/products'</span>).<span class="func">pipe</span>(
+  <span class="func">retry</span>(<span class="number">3</span>),               <span class="comment">// retry up to 3 times on error</span>
+  <span class="func">catchError</span>(<span class="param">err</span> => {
+    <span class="comment">// only reaches here if ALL 3 retries also failed</span>
+    <span class="keyword">return</span> <span class="func">of</span>([]);
+  })
+  <span class="comment">// Attempt 1: ❌ error → retry</span>
+  <span class="comment">// Attempt 2: ❌ error → retry</span>
+  <span class="comment">// Attempt 3: ❌ error → retry</span>
+  <span class="comment">// Attempt 4: ❌ error → catchError handles it</span>
+);
+</code></pre>
+</div>
+
+<!-- STARTWITH -->
+<h3><span class="operator-num">17</span> startWith() <span class="badge rxjs">RxJS</span></h3>
+
+<div class="card">
+<p><strong>What it does:</strong> Emits a specified value <strong>immediately before</strong> the source starts emitting.</p>
+
+<pre><code><span class="comment">// Real-Time: Provide initial value for a filter</span>
+<span class="keyword">this</span>.<span class="param">searchInput</span>.<span class="param">valueChanges</span>.<span class="func">pipe</span>(
+  <span class="func">startWith</span>(<span class="string">''</span>)    <span class="comment">// emit '' immediately so combineLatest works</span>
+);
+
+<span class="comment">// Real-Time: Loading state</span>
+<span class="keyword">this</span>.<span class="param">productService</span>.<span class="func">getProducts</span>().<span class="func">pipe</span>(
+  <span class="func">map</span>(<span class="param">products</span> => ({ <span class="param">loading</span>: <span class="keyword">false</span>, <span class="param">data</span>: <span class="param">products</span> })),
+  <span class="func">startWith</span>({ <span class="param">loading</span>: <span class="keyword">true</span>, <span class="param">data</span>: [] })
+  <span class="comment">// Immediately: { loading: true,  data: [] }    ← user sees spinner</span>
+  <span class="comment">// After API:   { loading: false, data: [...] }  ← user sees products</span>
+);
+</code></pre>
+</div>
+
+<!-- SHAREREPLAY -->
+<h3><span class="operator-num">18</span> shareReplay() <span class="badge rxjs">RxJS</span></h3>
+
+<div class="card">
+<p><strong>What it does:</strong> Shares a single subscription among multiple subscribers AND replays the last N values to new subscribers. Prevents duplicate API calls!</p>
+
+<pre><code><span class="comment">// WITHOUT shareReplay — 3 components = 3 API calls!</span>
+<span class="comment">// WITH shareReplay    — 3 components = 1 API call, result shared</span>
+
+@<span class="type">Injectable</span>({ <span class="param">providedIn</span>: <span class="string">'root'</span> })
+<span class="keyword">export class</span> <span class="type">ConfigService</span> {
+  <span class="keyword">private</span> <span class="param">config$</span>: <span class="type">Observable</span>&lt;<span class="type">AppConfig</span>&gt;;
+
+  <span class="func">constructor</span>(<span class="keyword">private</span> <span class="param">http</span>: <span class="type">HttpClient</span>) {}
+
+  <span class="func">getConfig</span>(): <span class="type">Observable</span>&lt;<span class="type">AppConfig</span>&gt; {
+    <span class="keyword">if</span> (!<span class="keyword">this</span>.<span class="param">config$</span>) {
+      <span class="keyword">this</span>.<span class="param">config$</span> = <span class="keyword">this</span>.<span class="param">http</span>.<span class="func">get</span>&lt;<span class="type">AppConfig</span>&gt;(<span class="string">'/api/config'</span>).<span class="func">pipe</span>(
+        <span class="func">shareReplay</span>(<span class="number">1</span>)    <span class="comment">// cache the last 1 value</span>
+      );
+    }
+    <span class="keyword">return</span> <span class="keyword">this</span>.<span class="param">config$</span>;
+    <span class="comment">// Component A subscribes: → API call made, result cached</span>
+    <span class="comment">// Component B subscribes: → gets cached result immediately (no API call!)</span>
+    <span class="comment">// Component C subscribes: → gets cached result immediately (no API call!)</span>
+  }
+}
+</code></pre>
+</div>
+
+
+<!-- ============================================================== -->
+<!-- SECTION 6: CREATION OPERATORS -->
+<!-- ============================================================== -->
+<h2 id="rxjs-creation">9. Creation Operators & Subjects</h2>
+
+<div class="card">
+<pre><code><span class="keyword">import</span> { of, from, interval, timer, Subject, BehaviorSubject } <span class="keyword">from</span> <span class="string">'rxjs'</span>;
+
+<span class="comment">// ── of() : Emit these specific values, then complete ──</span>
+<span class="func">of</span>(<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>).<span class="func">subscribe</span>(console.<span class="func">log</span>);
+<span class="comment">// Output: 1, 2, 3 (then completes)</span>
+
+<span class="func">of</span>([<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>]).<span class="func">subscribe</span>(console.<span class="func">log</span>);
+<span class="comment">// Output: [1, 2, 3] (the whole array as ONE emission)</span>
+
+
+<span class="comment">// ── from() : Convert array/promise/iterable to observable ──</span>
+<span class="func">from</span>([<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>]).<span class="func">subscribe</span>(console.<span class="func">log</span>);
+<span class="comment">// Output: 1, 2, 3 (each item emitted separately)</span>
+
+<span class="func">from</span>(<span class="func">fetch</span>(<span class="string">'/api/data'</span>)).<span class="func">subscribe</span>(console.<span class="func">log</span>);
+<span class="comment">// Converts a Promise into an Observable</span>
+
+
+<span class="comment">// ── interval() : Emit incrementing numbers every X ms ──</span>
+<span class="func">interval</span>(<span class="number">1000</span>).<span class="func">pipe</span>(<span class="func">take</span>(<span class="number">5</span>)).<span class="func">subscribe</span>(console.<span class="func">log</span>);
+<span class="comment">// 0 (at 1s), 1 (at 2s), 2 (at 3s), 3 (at 4s), 4 (at 5s)</span>
+
+
+<span class="comment">// ── timer() : Wait X ms, then emit (or emit every Y ms after) ──</span>
+<span class="func">timer</span>(<span class="number">2000</span>).<span class="func">subscribe</span>(() => console.<span class="func">log</span>(<span class="string">'2 seconds passed!'</span>));
+<span class="func">timer</span>(<span class="number">0</span>, <span class="number">1000</span>).<span class="func">pipe</span>(<span class="func">take</span>(<span class="number">5</span>)).<span class="func">subscribe</span>(console.<span class="func">log</span>);
+<span class="comment">// 0 (immediately), 1 (1s), 2 (2s), 3 (3s), 4 (4s)</span>
+
+
+<span class="comment">// ── Subject : Both an Observable AND an Observer ──</span>
+<span class="keyword">const</span> <span class="param">subject</span> = <span class="keyword">new</span> <span class="type">Subject</span>&lt;<span class="type">string</span>&gt;();
+<span class="param">subject</span>.<span class="func">subscribe</span>(<span class="param">val</span> => console.<span class="func">log</span>(<span class="string">'Subscriber A:'</span>, <span class="param">val</span>));
+<span class="param">subject</span>.<span class="func">next</span>(<span class="string">'Hello'</span>);  <span class="comment">// Subscriber A: Hello</span>
+<span class="param">subject</span>.<span class="func">subscribe</span>(<span class="param">val</span> => console.<span class="func">log</span>(<span class="string">'Subscriber B:'</span>, <span class="param">val</span>));
+<span class="param">subject</span>.<span class="func">next</span>(<span class="string">'World'</span>);  <span class="comment">// Subscriber A: World, Subscriber B: World</span>
+
+
+<span class="comment">// ── BehaviorSubject : Subject that remembers its last value ──</span>
+<span class="keyword">const</span> <span class="param">bs</span> = <span class="keyword">new</span> <span class="type">BehaviorSubject</span>&lt;<span class="type">string</span>&gt;(<span class="string">'initial'</span>);  <span class="comment">// requires initial value</span>
+<span class="param">bs</span>.<span class="func">subscribe</span>(<span class="param">val</span> => console.<span class="func">log</span>(<span class="string">'Sub A:'</span>, <span class="param">val</span>));
+<span class="comment">// Immediately prints: 'Sub A: initial' (replays last value)</span>
+<span class="param">bs</span>.<span class="func">next</span>(<span class="string">'updated'</span>);   <span class="comment">// Sub A: updated</span>
+<span class="param">bs</span>.<span class="func">subscribe</span>(<span class="param">val</span> => console.<span class="func">log</span>(<span class="string">'Sub B:'</span>, <span class="param">val</span>));
+<span class="comment">// Immediately prints: 'Sub B: updated' (replays last value)</span>
+console.<span class="func">log</span>(<span class="param">bs</span>.<span class="param">value</span>);  <span class="comment">// 'updated' — can access current value synchronously</span>
+</code></pre>
+</div>
+
+
+<!-- ============================================================== -->
+<!-- SECTION 7: NGRX OPERATORS -->
+<!-- ============================================================== -->
+<h2 id="ngrx">10. NgRx Operators</h2>
+<p>NgRx is Angular's <strong>state management</strong> library. It uses RxJS under the hood but adds its own special operators.</p>
+
+<div class="card highlight">
+<p><strong>NgRx Flow (simple words):</strong></p>
+<div class="flow-diagram">
+Component dispatches ACTION → "Hey store, something happened!"
+       ↓
+REDUCER receives action → "OK, let me update the state"
+       ↓
+STORE holds new state → "Here's the updated data"
+       ↓
+SELECTOR reads state → "Component, here's what you asked for"
+       ↓
+EFFECT handles side effects → "I'll call the API for you"
+</div>
+</div>
+
+<!-- SELECT -->
+<h3><span class="operator-num">19</span> store.select() / createSelector() <span class="badge ngrx">NgRx</span></h3>
+
+<div class="card">
+<p><strong>What it does:</strong> Reads a specific piece of state from the store. <code>createSelector</code> creates memoized (cached) selectors for performance.</p>
+
+<pre><code><span class="comment">// ── Step 1: Define your state shape ──</span>
+<span class="keyword">export interface</span> <span class="type">AppState</span> {
+  <span class="param">products</span>: {
+    <span class="param">items</span>: <span class="type">Product</span>[];
+    <span class="param">loading</span>: <span class="type">boolean</span>;
+    <span class="param">error</span>: <span class="type">string</span> | <span class="type">null</span>;
+  };
+}
+
+<span class="comment">// ── Step 2: Create selectors (in products.selectors.ts) ──</span>
+<span class="keyword">import</span> { createSelector, createFeatureSelector } <span class="keyword">from</span> <span class="string">'@ngrx/store'</span>;
+
+<span class="comment">// Feature selector — grabs the 'products' slice of state</span>
+<span class="keyword">const</span> <span class="param">selectProductState</span> = <span class="func">createFeatureSelector</span>&lt;<span class="type">AppState</span>[<span class="string">'products'</span>]&gt;(<span class="string">'products'</span>);
+
+<span class="comment">// Derived selectors — compute specific values from the state</span>
+<span class="keyword">export const</span> <span class="param">selectAllProducts</span> = <span class="func">createSelector</span>(
+  <span class="param">selectProductState</span>,
+  (<span class="param">state</span>) => <span class="param">state</span>.<span class="param">items</span>
+  <span class="comment">// Input: { items: [...], loading: true, error: null }</span>
+  <span class="comment">// Output: [...]  (just the items array)</span>
+);
+
+<span class="keyword">export const</span> <span class="param">selectProductsLoading</span> = <span class="func">createSelector</span>(
+  <span class="param">selectProductState</span>,
+  (<span class="param">state</span>) => <span class="param">state</span>.<span class="param">loading</span>
+);
+
+<span class="keyword">export const</span> <span class="param">selectExpensiveProducts</span> = <span class="func">createSelector</span>(
+  <span class="param">selectAllProducts</span>,     <span class="comment">// reuses the selector above!</span>
+  (<span class="param">products</span>) => <span class="param">products</span>.<span class="func">filter</span>(<span class="param">p</span> => <span class="param">p</span>.<span class="param">price</span> > <span class="number">500</span>)
+  <span class="comment">// This is MEMOIZED — if products haven't changed,</span>
+  <span class="comment">// it returns the cached result without re-filtering!</span>
+);
+
+<span class="comment">// ── Step 3: Use in component ──</span>
+<span class="keyword">export class</span> <span class="type">ProductListComponent</span> {
+  <span class="param">products$</span> = <span class="keyword">this</span>.<span class="param">store</span>.<span class="func">select</span>(<span class="param">selectAllProducts</span>);
+  <span class="param">loading$</span> = <span class="keyword">this</span>.<span class="param">store</span>.<span class="func">select</span>(<span class="param">selectProductsLoading</span>);
+  <span class="param">expensive$</span> = <span class="keyword">this</span>.<span class="param">store</span>.<span class="func">select</span>(<span class="param">selectExpensiveProducts</span>);
+
+  <span class="func">constructor</span>(<span class="keyword">private</span> <span class="param">store</span>: <span class="type">Store</span>&lt;<span class="type">AppState</span>&gt;) {}
+}
+
+<span class="comment">&lt;!-- In template --&gt;</span>
+<span class="comment">&lt;div *ngIf="loading$ | async"&gt;Loading...&lt;/div&gt;</span>
+<span class="comment">&lt;div *ngFor="let product of products$ | async"&gt;</span>
+<span class="comment">  {{ product.name }} - ${{ product.price }}</span>
+<span class="comment">&lt;/div&gt;</span>
+</code></pre>
+</div>
+
+<!-- OFTYPE & CREATEEFFECT -->
+<h3><span class="operator-num">20</span> ofType() & createEffect() <span class="badge ngrx">NgRx</span></h3>
+
+<div class="card">
+<p><strong>What they do:</strong> <code>ofType</code> filters actions by their type (like a filter for actions). <code>createEffect</code> creates side effects that respond to actions — typically API calls.</p>
+
+<pre><code><span class="comment">// ── Step 1: Define actions (products.actions.ts) ──</span>
+<span class="keyword">import</span> { createAction, props } <span class="keyword">from</span> <span class="string">'@ngrx/store'</span>;
+
+<span class="keyword">export const</span> <span class="param">loadProducts</span>      = <span class="func">createAction</span>(<span class="string">'[Products] Load'</span>);
+<span class="keyword">export const</span> <span class="param">loadProductsSuccess</span> = <span class="func">createAction</span>(
+  <span class="string">'[Products] Load Success'</span>,
+  <span class="func">props</span>&lt;{ <span class="param">products</span>: <span class="type">Product</span>[] }&gt;()
+);
+<span class="keyword">export const</span> <span class="param">loadProductsFailure</span> = <span class="func">createAction</span>(
+  <span class="string">'[Products] Load Failure'</span>,
+  <span class="func">props</span>&lt;{ <span class="param">error</span>: <span class="type">string</span> }&gt;()
+);
+
+
+<span class="comment">// ── Step 2: Define reducer (products.reducer.ts) ──</span>
+<span class="keyword">import</span> { createReducer, on } <span class="keyword">from</span> <span class="string">'@ngrx/store'</span>;
+
+<span class="keyword">const</span> <span class="param">initialState</span> = {
+  <span class="param">items</span>: [] <span class="keyword">as</span> <span class="type">Product</span>[],
+  <span class="param">loading</span>: <span class="keyword">false</span>,
+  <span class="param">error</span>: <span class="keyword">null</span> <span class="keyword">as</span> <span class="type">string</span> | <span class="type">null</span>
+};
+
+<span class="keyword">export const</span> <span class="param">productReducer</span> = <span class="func">createReducer</span>(
+  <span class="param">initialState</span>,
+
+  <span class="func">on</span>(<span class="param">loadProducts</span>, (<span class="param">state</span>) => ({
+    ...<span class="param">state</span>, <span class="param">loading</span>: <span class="keyword">true</span>, <span class="param">error</span>: <span class="keyword">null</span>
+  })),
+
+  <span class="func">on</span>(<span class="param">loadProductsSuccess</span>, (<span class="param">state</span>, { <span class="param">products</span> }) => ({
+    ...<span class="param">state</span>, <span class="param">items</span>: <span class="param">products</span>, <span class="param">loading</span>: <span class="keyword">false</span>
+  })),
+
+  <span class="func">on</span>(<span class="param">loadProductsFailure</span>, (<span class="param">state</span>, { <span class="param">error</span> }) => ({
+    ...<span class="param">state</span>, <span class="param">loading</span>: <span class="keyword">false</span>, <span class="param">error</span>
+  }))
+);
+
+
+<span class="comment">// ── Step 3: Define effect with ofType (products.effects.ts) ──</span>
+<span class="keyword">import</span> { Actions, createEffect, ofType } <span class="keyword">from</span> <span class="string">'@ngrx/effects'</span>;
+
+@<span class="type">Injectable</span>()
+<span class="keyword">export class</span> <span class="type">ProductEffects</span> {
+
+  <span class="comment">// This effect listens for the 'loadProducts' action</span>
+  <span class="param">loadProducts$</span> = <span class="func">createEffect</span>(() =>
+    <span class="keyword">this</span>.<span class="param">actions$</span>.<span class="func">pipe</span>(
+
+      <span class="comment">// Step A: Filter — only react to 'loadProducts' action</span>
+      <span class="func">ofType</span>(<span class="param">loadProducts</span>),
+      <span class="comment">// ALL actions flow through actions$, but ofType only lets</span>
+      <span class="comment">// '[Products] Load' through — all others are ignored</span>
+
+      <span class="comment">// Step B: Call API (switchMap cancels if dispatched again)</span>
+      <span class="func">switchMap</span>(() =>
+        <span class="keyword">this</span>.<span class="param">productService</span>.<span class="func">getAll</span>().<span class="func">pipe</span>(
+
+          <span class="comment">// Step C: Success → dispatch success action</span>
+          <span class="func">map</span>(<span class="param">products</span> => <span class="func">loadProductsSuccess</span>({ <span class="param">products</span> })),
+
+          <span class="comment">// Step D: Error → dispatch failure action</span>
+          <span class="func">catchError</span>(<span class="param">error</span> =>
+            <span class="func">of</span>(<span class="func">loadProductsFailure</span>({ <span class="param">error</span>: <span class="param">error</span>.<span class="param">message</span> }))
+          )
+        )
+      )
+    )
+  );
+
+  <span class="func">constructor</span>(
+    <span class="keyword">private</span> <span class="param">actions$</span>: <span class="type">Actions</span>,
+    <span class="keyword">private</span> <span class="param">productService</span>: <span class="type">ProductService</span>
+  ) {}
+}
+
+
+<span class="comment">// ── Step 4: Component dispatches the action ──</span>
+<span class="keyword">export class</span> <span class="type">ProductListComponent</span> <span class="keyword">implements</span> <span class="type">OnInit</span> {
+  <span class="param">products$</span> = <span class="keyword">this</span>.<span class="param">store</span>.<span class="func">select</span>(<span class="param">selectAllProducts</span>);
+  <span class="param">loading$</span>  = <span class="keyword">this</span>.<span class="param">store</span>.<span class="func">select</span>(<span class="param">selectProductsLoading</span>);
+
+  <span class="func">constructor</span>(<span class="keyword">private</span> <span class="param">store</span>: <span class="type">Store</span>) {}
+
+  <span class="func">ngOnInit</span>() {
+    <span class="keyword">this</span>.<span class="param">store</span>.<span class="func">dispatch</span>(<span class="func">loadProducts</span>());
+    <span class="comment">// This triggers the ENTIRE flow:</span>
+    <span class="comment">// 1. dispatch(loadProducts()) → action enters the system</span>
+    <span class="comment">// 2. Reducer: sets loading=true</span>
+    <span class="comment">// 3. Effect: ofType catches it → calls API</span>
+    <span class="comment">// 4. API returns data</span>
+    <span class="comment">// 5. Effect: dispatches loadProductsSuccess({ products })</span>
+    <span class="comment">// 6. Reducer: sets items=products, loading=false</span>
+    <span class="comment">// 7. Selector: emits new products array to component</span>
+    <span class="comment">// 8. Template: re-renders with new data</span>
+  }
+}
+</code></pre>
+
+<div class="flow-diagram">
+FULL NgRx FLOW:
+
+Component: dispatch(loadProducts())
+    ↓
+Reducer: state = { ...state, loading: true }
+    ↓
+Effect: ofType(loadProducts) → switchMap → API call
+    ↓
+API returns [Laptop, Phone, Tablet]
+    ↓
+Effect: dispatch(loadProductsSuccess({ products }))
+    ↓
+Reducer: state = { items: [...], loading: false }
+    ↓
+Selector: selectAllProducts → [Laptop, Phone, Tablet]
+    ↓
+Component: products$ emits → template re-renders!
+</div>
+</div>
+
+
+<!-- ============================================================== -->
+<!-- SECTION 8: CHEAT SHEET -->
+<!-- ============================================================== -->
+<h2 id="cheatsheet">11. Cheat Sheet: Which Operator to Use When?</h2>
+
+<div class="card">
+<table>
+  <tr><th>Scenario</th><th>Operator(s)</th><th>Why</th></tr>
+  <tr><td>Search box / autocomplete</td><td><code>debounceTime</code> + <code>distinctUntilChanged</code> + <code>switchMap</code></td><td>Wait for pause, skip duplicates, cancel old requests</td></tr>
+  <tr><td>Route parameter change</td><td><code>switchMap</code></td><td>Cancel old page load, load new one</td></tr>
+  <tr><td>Form submit / payment button</td><td><code>exhaustMap</code></td><td>Prevent double submission</td></tr>
+  <tr><td>Bulk save / parallel requests</td><td><code>mergeMap</code></td><td>Run all at once</td></tr>
+  <tr><td>Sequential file uploads</td><td><code>concatMap</code></td><td>One at a time, preserve order</td></tr>
+  <tr><td>Load multiple APIs at once</td><td><code>forkJoin</code></td><td>Wait for all to complete</td></tr>
+  <tr><td>Multiple filters on a list</td><td><code>combineLatest</code></td><td>Re-evaluate when any filter changes</td></tr>
+  <tr><td>Button click + grab store data</td><td><code>withLatestFrom</code></td><td>Trigger on click, read latest state</td></tr>
+  <tr><td>Cache API responses</td><td><code>shareReplay(1)</code></td><td>Share result, replay to late subscribers</td></tr>
+  <tr><td>Unsubscribe on component destroy</td><td><code>takeUntil(destroy$)</code></td><td>Auto-cleanup, prevent memory leaks</td></tr>
+  <tr><td>Transform API response shape</td><td><code>map</code></td><td>Reshape data</td></tr>
+  <tr><td>Handle API errors gracefully</td><td><code>catchError</code></td><td>Return fallback or show message</td></tr>
+  <tr><td>Retry failed API calls</td><td><code>retry(3)</code> + <code>catchError</code></td><td>Auto-retry before giving up</td></tr>
+  <tr><td>Debug observable chain</td><td><code>tap</code></td><td>Log without changing data</td></tr>
+  <tr><td>Provide initial/default value</td><td><code>startWith</code></td><td>Emit immediately before source</td></tr>
+  <tr><td>NgRx: Read state</td><td><code>store.select()</code> + <code>createSelector</code></td><td>Memoized state reading</td></tr>
+  <tr><td>NgRx: Handle side effects</td><td><code>createEffect</code> + <code>ofType</code></td><td>React to actions, call APIs</td></tr>
+</table>
+</div>
+
+<div class="card tip">
+<h3>Golden Rules for Beginners</h3>
+<p><strong>1.</strong> Always <code>unsubscribe</code>! Use <code>takeUntil</code>, the <code>async</code> pipe, or <code>take(1)</code>.</p>
+<p><strong>2.</strong> Use <code>switchMap</code> for search/navigation (most common map operator).</p>
+<p><strong>3.</strong> Use <code>exhaustMap</code> for button clicks that call APIs.</p>
+<p><strong>4.</strong> Use <code>tap</code> for debugging — put it anywhere in the pipe to see what's flowing.</p>
+<p><strong>5.</strong> Use <code>catchError</code> INSIDE <code>switchMap</code> for effects — otherwise one error kills the whole effect forever.</p>
+<p><strong>6.</strong> Prefer the <code>async</code> pipe in templates — it handles subscribe/unsubscribe automatically.</p>
+</p>
+</div>
+
+</div>
+<script>
+  // Fix for anchor links inside iframes — handle click manually
+  document.querySelectorAll('.toc a[href^="#"]').forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      const targetId = this.getAttribute('href').substring(1);
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>

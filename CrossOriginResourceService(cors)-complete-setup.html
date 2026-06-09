@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CORS Complete Setup — Every Piece Explained</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0e0f14;--surface:#161821;--surface2:#1c1e2b;--surface3:#232636;--border:#2c2f42;--text:#e4e6f0;--muted:#8890a8;--teal:#34d1a0;--teal-dim:rgba(52,209,160,0.07);--teal-border:rgba(52,209,160,0.2);--purple:#a78bfa;--purple-dim:rgba(167,139,250,0.07);--purple-border:rgba(167,139,250,0.2);--amber:#fbbf24;--amber-dim:rgba(251,191,36,0.06);--amber-border:rgba(251,191,36,0.18);--coral:#fb7185;--coral-dim:rgba(251,113,133,0.06);--coral-border:rgba(251,113,133,0.18);--blue:#60a5fa;--blue-dim:rgba(96,165,250,0.06);--blue-border:rgba(96,165,250,0.18);--green:#4ade80;--green-dim:rgba(74,222,128,0.06);--green-border:rgba(74,222,128,0.18);--kw:#c792ea;--tp:#82aaff;--st:#c3e88d;--cm:#5c6380;--mt:#ecc48d;--nb:#f78c6c;--cr:#ff5370}
+  *{margin:0;padding:0;box-sizing:border-box}body{background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;font-weight:400;line-height:1.75;padding:2.5rem 1.5rem 4rem}.container{max-width:920px;margin:0 auto}
+  .hero{text-align:center;padding:2rem 0 2.5rem;border-bottom:1px solid var(--border);margin-bottom:3rem}.hero h1{font-size:2rem;font-weight:700;margin-bottom:.3rem}.hero h1 .g1{color:var(--teal)}.hero h1 .g2{color:var(--coral)}.hero p{color:var(--muted);font-size:1rem}
+  .scenario{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden}.scenario::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}.scenario.teal::before{background:var(--teal)}.scenario.purple::before{background:var(--purple)}.scenario.amber::before{background:var(--amber)}.scenario.coral::before{background:var(--coral)}.scenario.blue::before{background:var(--blue)}.scenario.green::before{background:var(--green)}
+  .tag{display:inline-block;font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;padding:4px 12px;border-radius:6px;margin-bottom:.8rem}.tag-teal{color:var(--teal);background:var(--teal-dim);border:1px solid var(--teal-border)}.tag-purple{color:var(--purple);background:var(--purple-dim);border:1px solid var(--purple-border)}.tag-amber{color:var(--amber);background:var(--amber-dim);border:1px solid var(--amber-border)}.tag-coral{color:var(--coral);background:var(--coral-dim);border:1px solid var(--coral-border)}.tag-blue{color:var(--blue);background:var(--blue-dim);border:1px solid var(--blue-border)}.tag-green{color:var(--green);background:var(--green-dim);border:1px solid var(--green-border)}
+  .scenario h2{font-size:1.3rem;font-weight:600;margin-bottom:.3rem}.scenario .sub{color:var(--muted);font-size:.88rem;margin-bottom:1.2rem}.scenario h3{font-size:1rem;font-weight:600;margin:1.5rem 0 .5rem}.scenario p,.scenario li{color:var(--muted);font-size:.88rem;margin-bottom:.5rem}.scenario strong{color:var(--text);font-weight:600}
+  .code-block{background:var(--surface2);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:.8rem 0 1.2rem}.code-head{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:var(--surface3);border-bottom:1px solid var(--border)}.code-fname{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted)}.code-badge{font-size:.58rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;padding:2px 9px;border-radius:6px}
+  .cb-svc{color:var(--teal);background:var(--teal-dim)}.cb-mid{color:var(--purple);background:var(--purple-dim)}.cb-ctrl{color:var(--amber);background:var(--amber-dim)}.cb-flow{color:var(--blue);background:var(--blue-dim)}.cb-full{color:var(--green);background:var(--green-dim)}.cb-wrong{color:var(--cr);background:rgba(255,83,112,0.1)}
+  .code-body{padding:1rem 1.2rem;overflow-x:auto}.code-body pre{font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.85;color:var(--text);white-space:pre}
+  .kw{color:var(--kw)}.tp{color:var(--tp)}.st{color:var(--st)}.cm{color:var(--cm)}.mt{color:var(--mt)}.nb{color:var(--nb)}.cr{color:var(--cr)}
+  .callout{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0;font-size:.85rem;color:var(--muted)}.callout.teal{border-left:3px solid var(--teal)}.callout.teal strong{color:var(--teal)}.callout.purple{border-left:3px solid var(--purple)}.callout.purple strong{color:var(--purple)}.callout.amber{border-left:3px solid var(--amber)}.callout.amber strong{color:var(--amber)}.callout.coral{border-left:3px solid var(--coral)}.callout.coral strong{color:var(--coral)}.callout.blue{border-left:3px solid var(--blue)}.callout.blue strong{color:var(--blue)}.callout.green{border-left:3px solid var(--green)}.callout.green strong{color:var(--green)}
+  .divider{border:none;border-top:1px solid var(--border);margin:2.5rem 0}
+  .term-box{display:inline-flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 14px;margin:.3rem 0;font-size:.85rem}.term-box .label{font-weight:600;color:var(--text)}.term-box .meaning{color:var(--muted)}
+  .level-header{text-align:center;margin:3.5rem 0 2rem}.level-header h2{font-size:.95rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:3px}.level-header .line{width:60px;height:2px;margin:8px auto 0;border-radius:2px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}@media(max-width:650px){.grid2{grid-template-columns:1fr}}
+  .card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.1rem}.card h4{font-size:.88rem;font-weight:600;margin-bottom:.4rem}.card p{color:var(--muted);font-size:.82rem}
+  .highlight-green{display:block;background:rgba(74,222,128,0.05);margin:0 -1.2rem;padding:0 1.2rem;border-left:2px solid var(--green)}
+  .highlight-red{display:block;background:rgba(251,113,133,0.05);margin:0 -1.2rem;padding:0 1.2rem;border-left:2px solid var(--coral)}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="hero">
+  <h1><span class="g1">CORS</span> — <span class="g2">Complete Setup</span></h1>
+  <p>All 3 parts explained — Service, Middleware, Attribute — and why ALL are needed</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 1: WHY ALL 3 -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scenario coral">
+  <span class="tag tag-coral">Your question answered first</span>
+  <h2>YES — you need ALL 3 parts. [EnableCors] alone does NOTHING.</h2>
+  <p class="sub">Each part has a specific job. Remove any one and CORS breaks.</p>
+
+  <div class="term-box"><span class="label">AddCors()</span><span class="meaning">= DEFINES the policies (the rules). "AllowEveryone means allow any origin. OnlyOurCompany means allow only admin.mycompany.com." Without this, no policies exist.</span></div><br>
+  <div class="term-box"><span class="label">UseCors()</span><span class="meaning">= ENFORCES the policies. The middleware that actually checks every incoming request against the policies. Without this, policies exist but nobody checks them.</span></div><br>
+  <div class="term-box"><span class="label">[EnableCors("name")]</span><span class="meaning">= ASSIGNS a policy to a specific endpoint. "This endpoint uses THIS policy." Without this (or a default policy), the middleware doesn't know which policy to apply to which endpoint.</span></div>
+
+  <div class="callout coral">
+    <strong>Analogy — a company security system:</strong><br><br>
+    <strong style="color:var(--teal)">AddCors()</strong> = Writing the security RULEBOOK — "Rule 1: Visitors allowed on Floor 1. Rule 2: Only employees on Floor 2."<br><br>
+    <strong style="color:var(--purple)">UseCors()</strong> = Hiring the security GUARD who sits at the door and checks every person against the rulebook.<br><br>
+    <strong style="color:var(--amber)">[EnableCors]</strong> = Putting a SIGN on each floor — "This floor uses Rule 1" or "This floor uses Rule 2."<br><br>
+    If you write the rulebook but don't hire a guard → nobody checks. If you hire a guard but no rulebook → guard doesn't know the rules. If you have both but no signs on floors → guard doesn't know which rule applies where.
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 2: WHAT HAPPENS IF YOU MISS ONE -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scenario amber">
+  <span class="tag tag-amber">What breaks if you miss a part?</span>
+  <h2>Each missing piece causes a different problem</h2>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">MissingParts.cs</span><span class="code-badge cb-wrong">What breaks</span></div>
+    <div class="code-body">
+<pre><span class="cm">// ═══ MISSING AddCors() — no policies defined ═══</span>
+<span class="cm">// builder.Services.AddCors(...)  ← MISSING!</span>
+app.<span class="mt">UseCors</span>();
+<span class="cm">// [EnableCors("AllowAll")] on controller</span>
+<span class="cm">// RESULT: CRASH! "No CORS policy found with name 'AllowAll'"</span>
+<span class="cm">// Because you never DEFINED the policy — it doesn't exist</span>
+
+
+<span class="cm">// ═══ MISSING UseCors() — no middleware to check ═══</span>
+builder.Services.<span class="mt">AddCors</span>(options => { <span class="cm">/* policies defined */</span> });
+<span class="cm">// app.UseCors()  ← MISSING!</span>
+<span class="cm">// [EnableCors("AllowAll")] on controller</span>
+<span class="cm">// RESULT: CORS headers NEVER added to responses!</span>
+<span class="cm">// Browser blocks the request because no Access-Control headers come back.</span>
+<span class="cm">// Policies exist but nobody is checking/applying them.</span>
+
+
+<span class="cm">// ═══ MISSING [EnableCors] — no policy assigned to endpoint ═══</span>
+builder.Services.<span class="mt">AddCors</span>(options => { <span class="cm">/* policies defined */</span> });
+app.<span class="mt">UseCors</span>();
+<span class="cm">// NO [EnableCors] on controller, NO default policy</span>
+<span class="cm">// RESULT: Middleware runs but finds no policy for this endpoint.</span>
+<span class="cm">// No CORS headers added. Browser blocks cross-origin requests.</span></pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 3: COMPLETE CODE — PER-ENDPOINT POLICY -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Complete code — per-endpoint CORS policies</h2>
+  <div class="line" style="background:var(--teal)"></div>
+</div>
+
+<div class="scenario teal">
+  <span class="tag tag-teal">Complete code — [EnableCors] on each method</span>
+  <h2>Different CORS policies for different endpoints</h2>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">Program.cs — Full setup</span><span class="code-badge cb-full">Complete</span></div>
+    <div class="code-body">
+<pre><span class="kw">var</span> builder = WebApplication.<span class="mt">CreateBuilder</span>(args);
+
+builder.Services.<span class="mt">AddControllers</span>();
+
+
+<span class="cm">// ════════════════════════════════════════════════════════</span>
+<span class="cm">// PART 1: AddCors() — DEFINE the policies (the rulebook)</span>
+<span class="cm">// This runs at STARTUP — just creates the rules</span>
+<span class="cm">// ════════════════════════════════════════════════════════</span>
+<span class="highlight-green">builder.Services.<span class="mt">AddCors</span>(options =></span>
+<span class="highlight-green">{</span>
+<span class="highlight-green">    <span class="cm">// Policy 1: Allow everyone (for public endpoints)</span></span>
+<span class="highlight-green">    options.<span class="mt">AddPolicy</span>(<span class="st">"AllowEveryone"</span>, policy =></span>
+<span class="highlight-green">    {</span>
+<span class="highlight-green">        policy.<span class="mt">AllowAnyOrigin</span>()</span>
+<span class="highlight-green">              .<span class="mt">AllowAnyHeader</span>()</span>
+<span class="highlight-green">              .<span class="mt">AllowAnyMethod</span>();</span>
+<span class="highlight-green">    });</span>
+<span class="highlight-green"></span>
+<span class="highlight-green">    <span class="cm">// Policy 2: Only our frontend app (for user-specific endpoints)</span></span>
+<span class="highlight-green">    options.<span class="mt">AddPolicy</span>(<span class="st">"OnlyOurApp"</span>, policy =></span>
+<span class="highlight-green">    {</span>
+<span class="highlight-green">        policy.<span class="mt">WithOrigins</span>(<span class="st">"https://myapp.com"</span>, <span class="st">"https://www.myapp.com"</span>)</span>
+<span class="highlight-green">              .<span class="mt">AllowAnyHeader</span>()</span>
+<span class="highlight-green">              .<span class="mt">AllowAnyMethod</span>()</span>
+<span class="highlight-green">              .<span class="mt">AllowCredentials</span>();</span>
+<span class="highlight-green">    });</span>
+<span class="highlight-green"></span>
+<span class="highlight-green">    <span class="cm">// Policy 3: Only admin portal (for admin endpoints)</span></span>
+<span class="highlight-green">    options.<span class="mt">AddPolicy</span>(<span class="st">"AdminOnly"</span>, policy =></span>
+<span class="highlight-green">    {</span>
+<span class="highlight-green">        policy.<span class="mt">WithOrigins</span>(<span class="st">"https://admin.mycompany.com"</span>)</span>
+<span class="highlight-green">              .<span class="mt">WithMethods</span>(<span class="st">"GET"</span>, <span class="st">"POST"</span>, <span class="st">"DELETE"</span>)</span>
+<span class="highlight-green">              .<span class="mt">AllowAnyHeader</span>();</span>
+<span class="highlight-green">    });</span>
+<span class="highlight-green">});</span>
+
+
+<span class="kw">var</span> app = builder.<span class="mt">Build</span>();
+
+
+<span class="cm">// ════════════════════════════════════════════════════════</span>
+<span class="cm">// PART 2: UseCors() — ENFORCE the policies (the guard)</span>
+<span class="cm">// This adds the middleware to the pipeline</span>
+<span class="cm">// NOTE: Must be AFTER UseRouting, BEFORE UseAuthorization</span>
+<span class="cm">// ════════════════════════════════════════════════════════</span>
+app.<span class="mt">UseRouting</span>();          <span class="cm">// Step 1: Figure out WHICH endpoint</span>
+<span class="highlight-green">app.<span class="mt">UseCors</span>();             <span class="cm">// Step 2: Check CORS for that endpoint</span></span>
+app.<span class="mt">UseAuthentication</span>();   <span class="cm">// Step 3: Who are you?</span>
+app.<span class="mt">UseAuthorization</span>();    <span class="cm">// Step 4: Can you do this?</span>
+
+app.<span class="mt">MapControllers</span>();
+app.<span class="mt">Run</span>();</pre>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">Controllers/ProductController.cs — [EnableCors] on methods</span><span class="code-badge cb-ctrl">Controller</span></div>
+    <div class="code-body">
+<pre><span class="kw">using</span> Microsoft.AspNetCore.Cors;
+
+[<span class="tp">ApiController</span>]
+[<span class="tp">Route</span>(<span class="st">"api/[controller]"</span>)]
+<span class="kw">public class</span> <span class="tp">ProductController</span> : <span class="tp">ControllerBase</span>
+{
+    <span class="cm">// ════════════════════════════════════════════════════</span>
+    <span class="cm">// PART 3: [EnableCors] — ASSIGN policy to endpoint</span>
+    <span class="cm">// This tells UseCors middleware: "for THIS endpoint,</span>
+    <span class="cm">// use THIS specific policy"</span>
+    <span class="cm">// ════════════════════════════════════════════════════</span>
+
+
+    <span class="cm">// Public — anyone can browse products</span>
+<span class="highlight-green">    [<span class="tp">EnableCors</span>(<span class="st">"AllowEveryone"</span>)]</span>
+    [<span class="tp">HttpGet</span>]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">GetAll</span>()
+    {
+        <span class="kw">return</span> <span class="mt">Ok</span>(<span class="kw">new</span>[] { <span class="st">"iPhone"</span>, <span class="st">"Laptop"</span>, <span class="st">"Shirt"</span> });
+    }
+
+
+    <span class="cm">// Only our app — users adding to cart</span>
+<span class="highlight-green">    [<span class="tp">EnableCors</span>(<span class="st">"OnlyOurApp"</span>)]</span>
+    [<span class="tp">HttpPost</span>(<span class="st">"cart"</span>)]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">AddToCart</span>([<span class="tp">FromBody</span>] <span class="tp">CartItem</span> item)
+    {
+        <span class="kw">return</span> <span class="mt">Ok</span>(<span class="st">$"Added {item.Name} to cart"</span>);
+    }
+
+
+    <span class="cm">// Only admin portal — deleting products</span>
+<span class="highlight-green">    [<span class="tp">EnableCors</span>(<span class="st">"AdminOnly"</span>)]</span>
+    [<span class="tp">HttpDelete</span>(<span class="st">"{id}"</span>)]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">Delete</span>(<span class="tp">int</span> id)
+    {
+        <span class="kw">return</span> <span class="mt">Ok</span>(<span class="st">$"Deleted product {id}"</span>);
+    }
+
+
+    <span class="cm">// [DisableCors] — completely block cross-origin requests</span>
+<span class="highlight-green">    [<span class="tp">DisableCors</span>]</span>
+    [<span class="tp">HttpPost</span>(<span class="st">"internal-sync"</span>)]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">InternalSync</span>()
+    {
+        <span class="cm">// Only same-origin requests allowed (no cross-origin at all)</span>
+        <span class="kw">return</span> <span class="mt">Ok</span>(<span class="st">"Synced"</span>);
+    }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 4: TRACE THE FLOW -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scenario blue">
+  <span class="tag tag-blue">Trace — what happens for each request</span>
+  <h2>Watch each request go through all 3 parts</h2>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">Request flow traced</span><span class="code-badge cb-flow">Flow</span></div>
+    <div class="code-body">
+<pre><span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="cm">// REQUEST 1: Random website tries to GET products</span>
+<span class="cm">// GET /api/product</span>
+<span class="cm">// Origin: https://random-site.com</span>
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+
+<span class="cm">// UseRouting():  "This goes to GetAll() method"</span>
+<span class="cm">// UseCors():     "GetAll has [EnableCors('AllowEveryone')]"</span>
+<span class="cm">//               "AllowEveryone policy = AllowAnyOrigin"</span>
+<span class="cm">//               "random-site.com → ALLOWED ✓"</span>
+<span class="cm">//               Adds header: Access-Control-Allow-Origin: *</span>
+<span class="cm">// Endpoint:     Executes → returns ["iPhone", "Laptop", "Shirt"]</span>
+<span class="cm">// Browser:      Sees Access-Control header → shows data ✓</span>
+
+
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="cm">// REQUEST 2: Random website tries to ADD to cart</span>
+<span class="cm">// POST /api/product/cart</span>
+<span class="cm">// Origin: https://random-site.com</span>
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+
+<span class="cm">// UseRouting():  "This goes to AddToCart() method"</span>
+<span class="cm">// UseCors():     "AddToCart has [EnableCors('OnlyOurApp')]"</span>
+<span class="cm">//               "OnlyOurApp policy = only myapp.com allowed"</span>
+<span class="cm">//               "random-site.com → BLOCKED ✗"</span>
+<span class="cm">//               Does NOT add Access-Control headers</span>
+<span class="cm">// Endpoint:     NEVER EXECUTES!</span>
+<span class="cm">// Browser:      No Access-Control header → blocks response ✗</span>
+
+
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="cm">// REQUEST 3: Our app tries to ADD to cart</span>
+<span class="cm">// POST /api/product/cart</span>
+<span class="cm">// Origin: https://myapp.com</span>
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+
+<span class="cm">// UseRouting():  "This goes to AddToCart() method"</span>
+<span class="cm">// UseCors():     "AddToCart has [EnableCors('OnlyOurApp')]"</span>
+<span class="cm">//               "OnlyOurApp policy = only myapp.com allowed"</span>
+<span class="cm">//               "myapp.com → ALLOWED ✓"</span>
+<span class="cm">//               Adds header: Access-Control-Allow-Origin: https://myapp.com</span>
+<span class="cm">// Endpoint:     Executes → returns "Added iPhone to cart"</span>
+<span class="cm">// Browser:      Sees header → shows data ✓</span>
+
+
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+<span class="cm">// REQUEST 4: Admin portal tries to DELETE</span>
+<span class="cm">// DELETE /api/product/5</span>
+<span class="cm">// Origin: https://admin.mycompany.com</span>
+<span class="cm">// ═══════════════════════════════════════════════════════</span>
+
+<span class="cm">// UseRouting():  "This goes to Delete() method"</span>
+<span class="cm">// UseCors():     "Delete has [EnableCors('AdminOnly')]"</span>
+<span class="cm">//               "AdminOnly policy = only admin.mycompany.com"</span>
+<span class="cm">//               "admin.mycompany.com → ALLOWED ✓"</span>
+<span class="cm">// Endpoint:     Executes → returns "Deleted product 5"</span></pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 5: ALTERNATIVE — DEFAULT POLICY -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="level-header">
+  <h2>Alternative — one default policy for ALL endpoints</h2>
+  <div class="line" style="background:var(--purple)"></div>
+</div>
+
+<div class="scenario purple">
+  <span class="tag tag-purple">Simpler approach — no [EnableCors] needed</span>
+  <h2>If ALL endpoints use the SAME CORS policy, you don't need [EnableCors]</h2>
+  <p class="sub">Pass the policy name directly to UseCors() — it applies to every endpoint automatically.</p>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">Program.cs — Default policy (no attribute needed)</span><span class="code-badge cb-full">Simple</span></div>
+    <div class="code-body">
+<pre><span class="kw">var</span> builder = WebApplication.<span class="mt">CreateBuilder</span>(args);
+builder.Services.<span class="mt">AddControllers</span>();
+
+<span class="cm">// Define ONE policy</span>
+builder.Services.<span class="mt">AddCors</span>(options =>
+{
+    options.<span class="mt">AddPolicy</span>(<span class="st">"MyPolicy"</span>, policy =>
+    {
+        policy.<span class="mt">WithOrigins</span>(<span class="st">"https://myapp.com"</span>)
+              .<span class="mt">AllowAnyHeader</span>()
+              .<span class="mt">AllowAnyMethod</span>();
+    });
+});
+
+<span class="kw">var</span> app = builder.<span class="mt">Build</span>();
+
+app.<span class="mt">UseRouting</span>();
+<span class="highlight-green">app.<span class="mt">UseCors</span>(<span class="st">"MyPolicy"</span>);   <span class="cm">// ← Pass policy name HERE = applies to ALL endpoints</span></span>
+app.<span class="mt">UseAuthentication</span>();
+app.<span class="mt">UseAuthorization</span>();
+app.<span class="mt">MapControllers</span>();
+app.<span class="mt">Run</span>();</pre>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">Controller — NO [EnableCors] needed!</span><span class="code-badge cb-ctrl">Clean</span></div>
+    <div class="code-body">
+<pre>[<span class="tp">ApiController</span>]
+[<span class="tp">Route</span>(<span class="st">"api/[controller]"</span>)]
+<span class="kw">public class</span> <span class="tp">ProductController</span> : <span class="tp">ControllerBase</span>
+{
+    <span class="cm">// No [EnableCors] anywhere — "MyPolicy" applies to ALL automatically</span>
+
+    [<span class="tp">HttpGet</span>]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">GetAll</span>() => <span class="mt">Ok</span>(<span class="st">"products"</span>);
+
+    [<span class="tp">HttpPost</span>]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">Create</span>() => <span class="mt">Ok</span>(<span class="st">"created"</span>);
+
+    [<span class="tp">HttpDelete</span>(<span class="st">"{id}"</span>)]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">Delete</span>(<span class="tp">int</span> id) => <span class="mt">Ok</span>(<span class="st">"deleted"</span>);
+
+    <span class="cm">// Want to EXCLUDE one endpoint from CORS?</span>
+    [<span class="tp">DisableCors</span>]    <span class="cm">// ← Only this endpoint is excluded</span>
+    [<span class="tp">HttpPost</span>(<span class="st">"internal"</span>)]
+    <span class="kw">public</span> <span class="tp">IActionResult</span> <span class="mt">Internal</span>() => <span class="mt">Ok</span>(<span class="st">"internal"</span>);
+}</pre>
+    </div>
+  </div>
+
+  <div class="callout purple">
+    <strong>Another alternative — AddDefaultPolicy():</strong> Instead of passing the policy name to UseCors(), you can define a default policy. Then just call <code>app.UseCors()</code> without any name — it picks up the default automatically.
+  </div>
+
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">Default policy approach</span><span class="code-badge cb-full">Default</span></div>
+    <div class="code-body">
+<pre>builder.Services.<span class="mt">AddCors</span>(options =>
+{
+    <span class="cm">// AddDefaultPolicy — no name needed</span>
+    options.<span class="mt">AddDefaultPolicy</span>(policy =>
+    {
+        policy.<span class="mt">WithOrigins</span>(<span class="st">"https://myapp.com"</span>)
+              .<span class="mt">AllowAnyHeader</span>()
+              .<span class="mt">AllowAnyMethod</span>();
+    });
+});
+
+<span class="cm">// No policy name needed — uses the default</span>
+app.<span class="mt">UseCors</span>();   <span class="cm">// ← automatically picks up the default policy</span></pre>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PART 6: SUMMARY -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scenario green">
+  <span class="tag tag-green">Summary — when to use what</span>
+  <h2>3 approaches to apply CORS policies</h2>
+
+  <div class="grid2">
+    <div class="card" style="border-left:3px solid var(--teal);">
+      <h4 style="color:var(--teal);">Same policy for ALL endpoints</h4>
+      <p><code>AddCors()</code> with one policy</p>
+      <p><code>UseCors("PolicyName")</code> — pass name in middleware</p>
+      <p>No [EnableCors] needed on controllers</p>
+      <p style="color:var(--green)">Simplest approach</p>
+    </div>
+    <div class="card" style="border-left:3px solid var(--purple);">
+      <h4 style="color:var(--purple);">Different policies per endpoint</h4>
+      <p><code>AddCors()</code> with multiple policies</p>
+      <p><code>UseCors()</code> — no name (middleware just enforces)</p>
+      <p><code>[EnableCors("name")]</code> on each endpoint</p>
+      <p style="color:var(--amber)">More flexible, more control</p>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <strong>The golden rule:</strong><br><br>
+    <strong style="color:var(--teal)">AddCors()</strong> = ALWAYS needed. Defines what policies exist.<br>
+    <strong style="color:var(--purple)">UseCors()</strong> = ALWAYS needed. The middleware that enforces policies at runtime.<br>
+    <strong style="color:var(--amber)">[EnableCors]</strong> = Only needed when you have DIFFERENT policies for different endpoints. If one policy for all → pass name to <code>UseCors("name")</code> instead.<br><br>
+    <strong style="color:var(--text)">All 3 parts are part of ONE system.</strong> AddCors creates the rules. UseCors is the guard. [EnableCors] is the sign that tells the guard which rule to check. Remove any one and the system doesn't work.
+  </div>
+</div>
+
+</div>
+</body>
+</html>

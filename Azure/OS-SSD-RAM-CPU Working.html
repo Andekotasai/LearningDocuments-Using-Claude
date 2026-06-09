@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>How Your Computer Actually Works — A Beginner's Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdfcf8;
+    --bg-alt: #f1ede2;
+    --ink: #1c1c1c;
+    --ink-soft: #4a4a4a;
+    --accent: #d94f2a;
+    --accent-soft: #ffe6dc;
+    --blue: #1e5fb8;
+    --blue-soft: #dde9fb;
+    --green: #2d7a4f;
+    --green-soft: #d6ebde;
+    --yellow: #f4c430;
+    --yellow-soft: #fdf3ce;
+    --purple: #6b3aa0;
+    --purple-soft: #ebdef7;
+    --rule: #d8d2c4;
+    --highlight: #fff3a8;
+    --display: 'Fraunces', Georgia, serif;
+    --body: 'Manrope', -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ================ HERO ================ */
+  .hero {
+    padding: 80px 7vw 90px;
+    border-bottom: 1px solid var(--rule);
+    background:
+      radial-gradient(ellipse at 80% 20%, var(--accent-soft) 0%, transparent 55%),
+      radial-gradient(ellipse at 10% 90%, var(--blue-soft) 0%, transparent 50%),
+      var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.18;
+    pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    display: inline-block;
+    padding: 8px 16px;
+    background: white;
+    border: 1px solid var(--accent);
+    border-radius: 100px;
+    font-weight: 600;
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(40px, 7vw, 84px);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+    max-width: 18ch;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+  }
+  .lede {
+    font-size: 20px;
+    max-width: 60ch;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  /* ================ THE BIG ANALOGY BANNER ================ */
+  .big-analogy {
+    padding: 70px 7vw;
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+    border-bottom: 1px solid var(--rule);
+  }
+  .big-analogy .label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 24px;
+  }
+  .big-analogy h2 {
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(28px, 4.5vw, 48px);
+    line-height: 1.2;
+    max-width: 24ch;
+    margin: 0 auto;
+    color: var(--bg);
+  }
+  .big-analogy h2 strong {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--yellow);
+  }
+
+  /* ================ MAIN ================ */
+  main {
+    padding: 0 7vw;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  section {
+    padding: 80px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  section:last-of-type { border-bottom: none; }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    margin-bottom: 14px;
+    display: block;
+    font-weight: 600;
+  }
+
+  h2.section-title {
+    font-family: var(--display);
+    font-size: clamp(32px, 4.5vw, 52px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 32px;
+    max-width: 24ch;
+  }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 600;
+    margin-top: 48px;
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  h4 {
+    font-family: var(--body);
+    font-size: 19px;
+    font-weight: 700;
+    margin-top: 24px;
+    margin-bottom: 10px;
+  }
+
+  p {
+    margin-bottom: 18px;
+    max-width: 70ch;
+  }
+
+  strong { font-weight: 700; color: var(--ink); }
+  em { font-style: italic; }
+
+  .highlight {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 2px;
+  }
+
+  ul.plain {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 18px;
+  }
+  ul.plain li {
+    padding-left: 28px;
+    position: relative;
+    margin-bottom: 12px;
+    max-width: 70ch;
+  }
+  ul.plain li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ================ COMPONENT CARDS ================ */
+  .component-card {
+    margin: 40px 0;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    overflow: hidden;
+    background: white;
+  }
+  .component-card .head {
+    padding: 28px 32px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .component-card .badge {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    flex-shrink: 0;
+  }
+  .component-card.cpu .head { background: var(--accent-soft); }
+  .component-card.cpu .badge { background: var(--accent); color: white; }
+  .component-card.ram .head { background: var(--blue-soft); }
+  .component-card.ram .badge { background: var(--blue); color: white; }
+  .component-card.disk .head { background: var(--green-soft); }
+  .component-card.disk .badge { background: var(--green); color: white; }
+  .component-card.os .head { background: var(--purple-soft); }
+  .component-card.os .badge { background: var(--purple); color: white; }
+  .component-card.gpu .head { background: var(--yellow-soft); }
+  .component-card.gpu .badge { background: var(--yellow); color: var(--ink); }
+
+  .component-card h3 {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 32px;
+    font-weight: 700;
+  }
+  .component-card .subtitle {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-top: 4px;
+    display: block;
+  }
+  .component-card .body {
+    padding: 32px;
+  }
+  .component-card .body h4:first-child {
+    margin-top: 0;
+  }
+
+  /* ================ ANALOGY BOX ================ */
+  .analogy {
+    background: var(--yellow-soft);
+    border-left: 4px solid var(--yellow);
+    padding: 22px 26px;
+    margin: 24px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .analogy::before {
+    content: '🏠 Picture this';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #b88d10;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .analogy p:last-child { margin-bottom: 0; }
+
+  .clarify {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 22px 26px;
+    margin: 24px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .clarify::before {
+    content: '⚠️ Common confusion';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .clarify p:last-child { margin-bottom: 0; }
+
+  .key {
+    background: var(--blue-soft);
+    border-left: 4px solid var(--blue);
+    padding: 22px 26px;
+    margin: 24px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .key::before {
+    content: '💡 Lock this in';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--blue);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .key p:last-child { margin-bottom: 0; }
+
+  /* ================ STORY FLOW ================ */
+  .story {
+    background: var(--bg-alt);
+    padding: 36px;
+    border-radius: 14px;
+    margin: 32px 0;
+    border: 1px solid var(--rule);
+  }
+  .story h4 {
+    margin-top: 0;
+    font-family: var(--display);
+    font-size: 22px;
+  }
+  .story ol {
+    counter-reset: story;
+    list-style: none;
+    padding: 0;
+    margin: 20px 0 0;
+  }
+  .story ol li {
+    counter-increment: story;
+    padding-left: 50px;
+    position: relative;
+    margin-bottom: 18px;
+    max-width: 70ch;
+  }
+  .story ol li::before {
+    content: counter(story);
+    position: absolute;
+    left: 0;
+    top: -2px;
+    width: 32px;
+    height: 32px;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  /* ================ COMPARISON TABLE ================ */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 28px 0;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+  }
+  .compare-table th, .compare-table td {
+    padding: 16px 20px;
+    text-align: left;
+    font-size: 15px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .compare-table th {
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table td:first-child {
+    font-weight: 700;
+    width: 22%;
+  }
+
+  /* ================ DIAGRAM ================ */
+  .flow-diagram {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 36px;
+    border-radius: 14px;
+    margin: 32px 0;
+    overflow-x: auto;
+  }
+  .flow-diagram pre {
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre;
+    color: var(--bg);
+  }
+  .flow-diagram .label-cpu { color: #ff8866; font-weight: 700; }
+  .flow-diagram .label-ram { color: #66a3ff; font-weight: 700; }
+  .flow-diagram .label-disk { color: #88dd88; font-weight: 700; }
+  .flow-diagram .label-os { color: #cc99ff; font-weight: 700; }
+  .flow-diagram .arrow { color: var(--yellow); }
+
+  /* ================ PULL QUOTE ================ */
+  .pullquote {
+    font-family: var(--display);
+    font-size: clamp(24px, 3.2vw, 36px);
+    line-height: 1.25;
+    font-weight: 400;
+    font-style: italic;
+    border-left: 4px solid var(--accent);
+    padding: 16px 0 16px 32px;
+    margin: 40px 0;
+    max-width: 30ch;
+  }
+
+  /* ================ CHECK LIST ================ */
+  .check {
+    background: var(--green-soft);
+    border-radius: 14px;
+    padding: 32px 36px;
+    margin: 32px 0;
+    border: 1px solid var(--green);
+  }
+  .check h4 {
+    margin-top: 0;
+    color: var(--green);
+    font-family: var(--display);
+    font-size: 22px;
+  }
+  .check ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 16px;
+  }
+  .check ul li {
+    padding-left: 32px;
+    position: relative;
+    margin-bottom: 12px;
+    font-size: 16px;
+  }
+  .check ul li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--green);
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  /* ================ FOOTER ================ */
+  footer {
+    padding: 60px 7vw;
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+  }
+  footer p {
+    color: var(--bg);
+    margin: 0 auto 8px;
+    max-width: none;
+  }
+  footer .small {
+    font-family: var(--mono);
+    font-size: 12px;
+    opacity: 0.6;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 720px) {
+    body { font-size: 16px; }
+    .hero { padding: 50px 6vw 60px; }
+    section { padding: 60px 0; }
+    .component-card .head { flex-direction: column; align-items: flex-start; gap: 16px; padding: 22px; }
+    .component-card .body { padding: 24px; }
+    .compare-table th, .compare-table td { padding: 12px 14px; font-size: 14px; }
+    .compare-table td:first-child { width: 30%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== HERO ========== -->
+<header class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">From-zero computer fundamentals</span>
+    <h1>How a computer <em>actually</em> works.</h1>
+    <p class="lede">Before clouds, servers, and Azure — let's understand what happens inside the laptop on your lap. Every part, what it does, and how they pass work to each other. By the end you'll never confuse RAM, CPU, OS, and SSD again.</p>
+  </div>
+</header>
+
+<!-- ========== THE BIG ANALOGY ========== -->
+<section class="big-analogy">
+  <div class="label">— The whole guide in one picture —</div>
+  <h2>A computer is like a <strong>kitchen</strong>. The chef is the CPU. The countertop is RAM. The pantry is the SSD. The kitchen rules are the OS.</h2>
+</section>
+
+<main>
+
+<!-- ========== SECTION 1: WHAT YOU GOT RIGHT/WRONG ========== -->
+<section>
+  <span class="section-num">— 01 —</span>
+  <h2 class="section-title">First, let's correct what you said</h2>
+
+  <p>You wrote a few things — let's check each one carefully so you start with the right picture:</p>
+
+  <ul class="plain">
+    <li><strong>"OS is like CPU, useful for computations and calculations."</strong> — Half wrong. The <em>CPU</em> does computations. The <em>OS</em> is software, not hardware — it's the manager that tells the CPU what to do, decides which app gets resources, and keeps everything organized. Two completely different things.</li>
+    <li><strong>"SSD is storage."</strong> — Correct! ✓ This is your long-term storage. Files stay here even when the laptop is off.</li>
+    <li><strong>"RAM means simple data read; if we open multiple apps, their data is stored in RAM."</strong> — Mostly right ✓ but let's sharpen it. RAM holds the data and code of <em>currently running</em> apps. It's not just "for reading" — apps both read from and write to RAM constantly. RAM is fast, temporary working space.</li>
+  </ul>
+
+  <div class="key">
+    <p>Here's the cleanest summary you can hold onto: <strong>CPU does the work. RAM is the temporary workspace. SSD is the permanent warehouse. OS is the manager telling everyone what to do.</strong></p>
+  </div>
+</section>
+
+<!-- ========== SECTION 2: THE KITCHEN ANALOGY ========== -->
+<section>
+  <span class="section-num">— 02 —</span>
+  <h2 class="section-title">The kitchen analogy — keep this in your head</h2>
+
+  <p>Imagine a busy restaurant kitchen. Every part of your computer maps perfectly to something in that kitchen. We'll come back to this analogy again and again — you'll start to feel each component naturally.</p>
+
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>In a kitchen</th>
+        <th>In your computer</th>
+        <th>What it does</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>The chef</td>
+        <td>CPU</td>
+        <td>Does the actual cooking — chops, mixes, cooks. The active worker.</td>
+      </tr>
+      <tr>
+        <td>The countertop</td>
+        <td>RAM</td>
+        <td>Where ingredients sit while being used. Small, fast to reach, cleared after each dish.</td>
+      </tr>
+      <tr>
+        <td>The pantry / fridge</td>
+        <td>SSD (Storage)</td>
+        <td>Where everything is kept long-term. Bigger but slower to reach.</td>
+      </tr>
+      <tr>
+        <td>The kitchen manager</td>
+        <td>Operating System</td>
+        <td>Decides who cooks what, who uses which counter, when to clean up.</td>
+      </tr>
+      <tr>
+        <td>Plating station</td>
+        <td>GPU (graphics card)</td>
+        <td>Specialist for one job — making the final dish look good (drawing pixels).</td>
+      </tr>
+      <tr>
+        <td>Order window</td>
+        <td>Network card</td>
+        <td>Where orders come in from outside (the internet) and dishes go out.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="pullquote">A computer doesn't "have a CPU and RAM." A computer <em>is</em> these parts working together.</p>
+</section>
+
+<!-- ========== SECTION 3: CPU ========== -->
+<section>
+  <span class="section-num">— 03 —</span>
+  <h2 class="section-title">The CPU — the chef who does the actual work</h2>
+
+  <div class="component-card cpu">
+    <div class="head">
+      <div class="badge">⚙️</div>
+      <div>
+        <h3>CPU</h3>
+        <span class="subtitle">Central Processing Unit · The brain</span>
+      </div>
+    </div>
+    <div class="body">
+      <h4>What it actually is</h4>
+      <p>A small chip — about the size of a postage stamp — soldered onto your laptop's main circuit board. It's the only part of your computer that <strong>actually does anything.</strong> It executes instructions. Add these two numbers. Compare these letters. Move this byte from here to there. Billions of tiny operations per second.</p>
+
+      <h4>What it does</h4>
+      <ul class="plain">
+        <li>Reads instructions one at a time and executes them</li>
+        <li>Performs math (addition, multiplication, comparisons)</li>
+        <li>Decides what to do next based on the result (if-this-then-that)</li>
+        <li>Tells RAM and SSD what to fetch or save</li>
+      </ul>
+
+      <h4>Cores and what they mean</h4>
+      <p>Modern CPUs have multiple <strong>cores</strong> — think of cores as multiple chefs in the same kitchen. A "4-core CPU" can genuinely do four things at the exact same moment. More cores = more work done in parallel.</p>
+
+      <h4>Clock speed</h4>
+      <p>Measured in <strong>GHz</strong> (gigahertz). A 3 GHz CPU can perform ~3 billion basic operations per second per core. Higher GHz = faster individual work.</p>
+
+      <div class="analogy">
+        <p>A chef who chops, stirs, and tastes — but never stores anything themselves. After each action, the chef puts the result back on the counter (RAM) or in the pantry (SSD) for safekeeping. The chef is fast but has a <em>tiny</em> memory of their own (called <strong>CPU cache</strong> — even smaller and faster than RAM).</p>
+      </div>
+
+      <div class="clarify">
+        <p>The CPU does NOT remember anything between operations on its own. It always works <em>with</em> RAM. When people say "the CPU is processing your data," what's really happening is: data sits in RAM → CPU grabs a piece → does the math → puts the result back in RAM. Over and over, billions of times per second.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SECTION 4: RAM ========== -->
+<section>
+  <span class="section-num">— 04 —</span>
+  <h2 class="section-title">RAM — the countertop where work happens</h2>
+
+  <div class="component-card ram">
+    <div class="head">
+      <div class="badge">⚡</div>
+      <div>
+        <h3>RAM</h3>
+        <span class="subtitle">Random Access Memory · Working memory</span>
+      </div>
+    </div>
+    <div class="body">
+      <h4>What it actually is</h4>
+      <p>Small chips on your laptop's motherboard. RAM is <strong>fast, temporary, and volatile</strong> — meaning the moment electricity stops, everything in RAM disappears. That's why unsaved work is lost when your laptop crashes.</p>
+
+      <h4>What it does</h4>
+      <p>RAM holds the data and code of every program that's currently running, so the CPU can grab it instantly. When you open Chrome, Chrome's program code is copied from your SSD into RAM. Every tab you have open — its content sits in RAM. Every variable in a running program — RAM. <span class="highlight">RAM is the "active workspace" of your computer.</span></p>
+
+      <h4>Why we need RAM at all (why not just use SSD?)</h4>
+      <p>Because SSD is roughly <strong>100 to 1,000 times slower</strong> than RAM. If the CPU had to fetch every piece of data from the SSD, your computer would feel painfully slow. RAM exists as a fast layer between the slow storage and the super-fast CPU.</p>
+
+      <h4>Sizes you'll see</h4>
+      <ul class="plain">
+        <li><strong>8 GB</strong> — basic laptops, fine for browsing and light work</li>
+        <li><strong>16 GB</strong> — typical for developers; comfortable for most things</li>
+        <li><strong>32 GB+</strong> — heavy users, video editors, big projects</li>
+      </ul>
+
+      <div class="analogy">
+        <p>The countertop in the kitchen. The chef (CPU) places ingredients there to work with. The bigger the counter (more RAM), the more dishes the chef can prepare at once. If the counter fills up, the chef has to keep running back to the pantry (SSD) — that's when your computer feels slow.</p>
+      </div>
+
+      <div class="key">
+        <p>You were on the right track when you said opening multiple apps puts data in RAM. To be precise: <strong>every running program loads into RAM</strong>. The more apps open, the more RAM is used. When RAM fills up, the OS starts shuffling things to disk (called "paging" or "swap"), which is why old laptops crawl when too much is open.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SECTION 5: SSD ========== -->
+<section>
+  <span class="section-num">— 05 —</span>
+  <h2 class="section-title">SSD — the pantry that remembers everything</h2>
+
+  <div class="component-card disk">
+    <div class="head">
+      <div class="badge">💾</div>
+      <div>
+        <h3>SSD / HDD</h3>
+        <span class="subtitle">Solid State Drive · Long-term storage</span>
+      </div>
+    </div>
+    <div class="body">
+      <h4>What it actually is</h4>
+      <p>Your computer's permanent storage — usually an <strong>SSD</strong> (Solid State Drive) in modern laptops, or sometimes still an older <strong>HDD</strong> (Hard Disk Drive) which uses a spinning magnetic disk. Both do the same job: keep your data even when the power is off.</p>
+
+      <h4>What it stores</h4>
+      <ul class="plain">
+        <li>The Operating System itself (Windows, macOS, etc.)</li>
+        <li>Every installed application (Chrome, VS Code, games)</li>
+        <li>All your files (documents, photos, videos, code)</li>
+        <li>System files needed for the computer to start up</li>
+      </ul>
+
+      <h4>SSD vs HDD — the simple difference</h4>
+      <p>An <strong>HDD</strong> has a physically spinning disk and a moving arm — like a record player. An <strong>SSD</strong> has no moving parts; it's all chips. SSDs are 5–20× faster, more reliable, silent, but cost a bit more per GB. Almost all modern laptops use SSD.</p>
+
+      <h4>Sizes you'll see</h4>
+      <ul class="plain">
+        <li><strong>256 GB</strong> — small but enough for basic users</li>
+        <li><strong>512 GB</strong> — sweet spot for most people</li>
+        <li><strong>1 TB</strong> (1024 GB) — comfortable, fits everything</li>
+        <li><strong>2 TB+</strong> — for heavy file users (videographers, gamers)</li>
+      </ul>
+
+      <div class="analogy">
+        <p>The pantry and fridge in the kitchen. Everything's there, organized on shelves. But the chef has to physically walk over and grab things — slower than reaching for what's on the counter. When the chef takes ingredients out to use, they go on the counter (RAM). When the chef is done, leftovers go back in the pantry.</p>
+      </div>
+
+      <div class="clarify">
+        <p>Many people confuse <em>storage</em> (SSD) with <em>memory</em> (RAM). They are NOT the same thing. Storage is permanent and large. Memory is temporary and fast. A computer with "1 TB and 16 GB" means 1 TB of SSD storage and 16 GB of RAM — completely different physical chips with completely different jobs.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SECTION 6: OS ========== -->
+<section>
+  <span class="section-num">— 06 —</span>
+  <h2 class="section-title">OS — the manager who runs the kitchen</h2>
+
+  <div class="component-card os">
+    <div class="head">
+      <div class="badge">🎛️</div>
+      <div>
+        <h3>Operating System</h3>
+        <span class="subtitle">Windows · macOS · Linux · The orchestrator</span>
+      </div>
+    </div>
+    <div class="body">
+      <h4>What it actually is</h4>
+      <p>The OS is <strong>software</strong> — not a physical thing. It's a giant program that starts running the moment you press the power button. It's stored on your SSD, but the second you turn the laptop on, the OS loads itself into RAM and takes charge of everything.</p>
+
+      <h4>What it does</h4>
+      <ul class="plain">
+        <li><strong>Manages all hardware:</strong> tells the CPU what to do, allocates RAM to apps, reads/writes the SSD</li>
+        <li><strong>Runs your applications:</strong> when you double-click Chrome, the OS finds Chrome on the SSD, loads it into RAM, hands it to the CPU to execute</li>
+        <li><strong>Provides a user interface:</strong> the desktop, windows, taskbar, mouse cursor — all OS</li>
+        <li><strong>Handles devices:</strong> keyboard, mouse, screen, speakers, network — the OS talks to all of them</li>
+        <li><strong>Manages files:</strong> the folder structure (C:\Users\You) is created and maintained by the OS</li>
+        <li><strong>Enforces security:</strong> passwords, permissions, deciding which app can access what</li>
+      </ul>
+
+      <h4>The big OS families</h4>
+      <ul class="plain">
+        <li><strong>Windows</strong> — Microsoft's OS, runs on most laptops</li>
+        <li><strong>macOS</strong> — Apple's OS, runs only on Macs</li>
+        <li><strong>Linux</strong> — free, open-source. Runs on developer laptops and almost every cloud server in the world (including most Azure servers!)</li>
+      </ul>
+
+      <div class="analogy">
+        <p>The kitchen manager. They don't cook themselves. They tell each chef what to make, decide which counter is whose, schedule when dishes go out, make sure no two chefs grab the same knife at the same time. Without the manager, the kitchen would be chaos — even with great chefs, ingredients, and counters.</p>
+      </div>
+
+      <div class="key">
+        <p>This is the most important thing to understand: <strong>without an OS, the rest of your computer is useless.</strong> The CPU doesn't know what to do without instructions. The OS is what brings the hardware to life and lets you actually <em>use</em> the machine.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SECTION 7: HOW THEY WORK TOGETHER ========== -->
+<section>
+  <span class="section-num">— 07 —</span>
+  <h2 class="section-title">How they all link together — a real-life story</h2>
+
+  <p>Now the magic part. Let's trace exactly what happens when you double-click Chrome to open it. Watch how all four components work as a team:</p>
+
+  <div class="story">
+    <h4>You double-click the Chrome icon. Here's what happens, step by step:</h4>
+    <ol>
+      <li>Your <strong>mouse</strong> sends a click signal. The <strong>OS</strong> receives the signal and figures out: "User clicked the Chrome icon."</li>
+      <li>The OS looks up Chrome's location on the <strong>SSD</strong> (something like <code>C:\Program Files\Google\Chrome\chrome.exe</code>).</li>
+      <li>The OS asks the SSD to copy Chrome's program code into <strong>RAM</strong>. (This is why apps take a moment to open — the file is being moved from slow storage to fast memory.)</li>
+      <li>The OS reserves a chunk of RAM for Chrome to use as its workspace.</li>
+      <li>The OS tells the <strong>CPU</strong>: "Start executing the Chrome instructions that are now in RAM."</li>
+      <li>The CPU begins reading Chrome's instructions one by one from RAM, executing each — drawing the window, loading bookmarks, preparing tabs.</li>
+      <li>You type a URL. The keyboard sends keystrokes to the OS. The OS passes them to Chrome (which is just sitting in RAM). Chrome's code runs on the CPU and displays the letters on screen.</li>
+      <li>Chrome asks the OS: "Please use the network card to send this web request to google.com." The OS handles it. The page comes back. Chrome puts the page data into its RAM workspace and tells the CPU to render it on screen.</li>
+      <li>You close Chrome. The OS reclaims the RAM Chrome was using, frees it up for other apps. Chrome itself still sits on the SSD, waiting to be opened again.</li>
+    </ol>
+  </div>
+
+  <div class="flow-diagram">
+<pre>
+   YOU click Chrome
+        │
+        ▼
+   <span class="label-os">[ OPERATING SYSTEM ]</span>  ← receives the click, decides what to do
+        │
+        │ "Load Chrome from SSD into RAM"
+        ▼
+   <span class="label-disk">[ SSD ]</span>  ─────copy chrome.exe─────▶  <span class="label-ram">[ RAM ]</span>
+                                              │
+                                              │ "Now run these instructions"
+                                              ▼
+                                         <span class="label-cpu">[ CPU ]</span>
+                                              │
+                                              │ executes line by line,
+                                              │ writes results back to <span class="label-ram">RAM</span>
+                                              ▼
+                                         You see Chrome
+                                         open on screen ✓
+
+   The <span class="label-os">OS</span> is in charge the whole time, coordinating everything.
+</pre>
+  </div>
+
+  <p class="pullquote">CPU works on data. RAM holds the data being worked on. SSD stores the data when the work is done. OS decides who does what, when.</p>
+</section>
+
+<!-- ========== SECTION 8: THE SPEED HIERARCHY ========== -->
+<section>
+  <span class="section-num">— 08 —</span>
+  <h2 class="section-title">The speed hierarchy — why all four are needed</h2>
+
+  <p>Here's a question worth asking: <em>if RAM is so fast, why don't we just have a giant RAM and skip the SSD?</em> Or: <em>if SSD is so big, why not run everything from there?</em></p>
+
+  <p>The answer is a classic engineering trade-off — fast things are expensive and small, big things are cheap and slow. So computers use a <strong>hierarchy</strong>:</p>
+
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>Layer</th>
+        <th>Speed (relative)</th>
+        <th>Size (typical)</th>
+        <th>Cost</th>
+        <th>Permanent?</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>CPU registers</td>
+        <td>Instant</td>
+        <td>A few bytes</td>
+        <td>Built in</td>
+        <td>No</td>
+      </tr>
+      <tr>
+        <td>CPU cache</td>
+        <td>~1× (fastest external)</td>
+        <td>A few MB</td>
+        <td>Very expensive</td>
+        <td>No</td>
+      </tr>
+      <tr>
+        <td>RAM</td>
+        <td>~10× slower than cache</td>
+        <td>8–32 GB</td>
+        <td>Moderate</td>
+        <td>No (lost on power-off)</td>
+      </tr>
+      <tr>
+        <td>SSD</td>
+        <td>~1,000× slower than RAM</td>
+        <td>256 GB – 2 TB</td>
+        <td>Affordable</td>
+        <td>Yes</td>
+      </tr>
+      <tr>
+        <td>HDD</td>
+        <td>~10,000× slower than RAM</td>
+        <td>1 – 10+ TB</td>
+        <td>Cheapest</td>
+        <td>Yes</td>
+      </tr>
+      <tr>
+        <td>Network / Cloud</td>
+        <td>Even slower (depends)</td>
+        <td>Effectively unlimited</td>
+        <td>Pay-as-you-go</td>
+        <td>Yes</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="key">
+    <p>This is why your computer has all four working together: the CPU keeps the most-needed data in its tiny cache, the next-most-needed in RAM, everything else on SSD. The OS is constantly shuffling data between these layers to keep the fast stuff full of what you actually need <em>right now</em>.</p>
+  </div>
+</section>
+
+<!-- ========== SECTION 9: CHECKING UNDERSTANDING ========== -->
+<section>
+  <span class="section-num">— 09 —</span>
+  <h2 class="section-title">Quick check — can you answer these?</h2>
+
+  <p>Don't move on until you can answer these naturally. They're the "have you got it?" test:</p>
+
+  <div class="check">
+    <h4>Self-check questions</h4>
+    <ul>
+      <li>If I save a Word document and then close my laptop, where is the file? <em>(SSD)</em></li>
+      <li>If Word is currently open, where is the document I'm typing into? <em>(RAM, until I save)</em></li>
+      <li>What part actually executes the code that lets me type? <em>(CPU)</em></li>
+      <li>What decides which app gets CPU time when I have 10 apps open? <em>(OS)</em></li>
+      <li>If my laptop crashes before I save, why is my work gone? <em>(It was only in RAM, which clears on power loss)</em></li>
+      <li>Why does adding more RAM make a slow computer feel faster? <em>(More space to keep apps active without shuffling to slow SSD)</em></li>
+      <li>If I install a new game, where does it get stored? <em>(SSD)</em></li>
+      <li>What loads first when I press the power button? <em>(The OS, from SSD into RAM)</em></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========== SECTION 10: WHY THIS MATTERS FOR CLOUD ========== -->
+<section>
+  <span class="section-num">— 10 —</span>
+  <h2 class="section-title">Why this matters for Azure</h2>
+
+  <p>Now you have the foundation. Here's the bridge to your cloud journey:</p>
+
+  <p>A server in an Azure data center is <strong>literally the same thing as your laptop</strong> — just bigger, more powerful, and locked in a building. It has a CPU, RAM, an SSD, and an OS. When you "host an app on Azure," what's actually happening is:</p>
+
+  <ul class="plain">
+    <li>Azure gives you access to a computer in their building</li>
+    <li>That computer has its own CPU, RAM, SSD, and OS</li>
+    <li>Your application code gets copied to that computer's SSD</li>
+    <li>The OS on that computer loads your app into its RAM</li>
+    <li>Its CPU runs your app, exactly like your laptop runs Chrome</li>
+    <li>The only difference: that computer has a public address on the internet, so users worldwide can reach it</li>
+  </ul>
+
+  <div class="key">
+    <p>When an Azure tutorial says <em>"choose 2 vCPUs, 4 GB RAM, 30 GB storage"</em>— you now know exactly what they mean. You're choosing how powerful the chef is, how big the countertop is, and how big the pantry is for the computer you're renting.</p>
+  </div>
+
+  <p class="pullquote">Cloud is not magic. It's just someone else's kitchen, set up better than yours.</p>
+
+  <p>You're now ready to revisit the Azure guide with a much clearer head. Every term in it — CPU, RAM, storage, OS — will land where it should.</p>
+</section>
+
+</main>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <p style="font-family: var(--display); font-size: 24px; font-style: italic; margin-bottom: 16px;">CPU does. RAM holds. SSD remembers. OS manages.</p>
+  <p class="small">Computer fundamentals · Built for absolute beginners</p>
+</footer>
+
+</body>
+</html>

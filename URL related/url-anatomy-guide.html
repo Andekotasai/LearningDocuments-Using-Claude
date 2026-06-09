@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URL Anatomy — Complete Guide</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181b24;
+      --surface2: #1e2230;
+      --border: #2a2e3d;
+      --text: #e0e2ec;
+      --text-dim: #8b90a5;
+      --accent: #6ee7b7;
+      --accent2: #60a5fa;
+      --accent3: #f472b6;
+      --accent4: #fbbf24;
+      --accent5: #a78bfa;
+      --code-bg: #141620;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      line-height: 1.75;
+      padding: 3rem 1.5rem;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* ── HEADER ── */
+    .hero {
+      text-align: center;
+      margin-bottom: 4rem;
+      padding: 3rem 2rem;
+      background: linear-gradient(135deg, #181b2490, #1e223090);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle at 30% 40%, rgba(110,231,183,0.06), transparent 50%),
+                  radial-gradient(circle at 70% 60%, rgba(96,165,250,0.06), transparent 50%);
+      pointer-events: none;
+    }
+    .hero h1 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 0.5rem;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--text-dim); font-size: 1.05rem; }
+
+    /* ── URL VISUALIZER ── */
+    .url-visual {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem 1.5rem 1.5rem;
+      margin-bottom: 3.5rem;
+      overflow-x: auto;
+    }
+    .url-visual h3 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 1.2rem;
+    }
+    .url-parts {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .url-parts .proto { color: var(--accent); font-weight: 700; }
+    .url-parts .sep { color: var(--text-dim); }
+    .url-parts .sub { color: var(--accent5); font-weight: 600; }
+    .url-parts .domain { color: var(--accent2); font-weight: 700; }
+    .url-parts .ext { color: var(--accent3); font-weight: 600; }
+    .url-parts .port { color: var(--accent4); font-weight: 700; }
+    .url-parts .path { color: #94a3b8; font-weight: 500; }
+
+    .url-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .url-legend span {
+      font-size: 0.78rem;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .url-legend .l-proto { color: var(--accent); }
+    .url-legend .l-sep { color: var(--text-dim); }
+    .url-legend .l-sub { color: var(--accent5); }
+    .url-legend .l-domain { color: var(--accent2); }
+    .url-legend .l-ext { color: var(--accent3); }
+    .url-legend .l-port { color: var(--accent4); }
+    .url-legend .l-path { color: #94a3b8; }
+
+    /* ── SECTIONS ── */
+    .section {
+      margin-bottom: 3rem;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.2rem;
+    }
+    .section-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      width: 30px; height: 30px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .section h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem 1.8rem;
+    }
+    .card p { margin-bottom: 0.8rem; color: var(--text); }
+    .card p:last-child { margin-bottom: 0; }
+
+    .highlight {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+    }
+
+    /* Color coded numbers */
+    .s1 .section-num { background: rgba(110,231,183,0.15); color: var(--accent); }
+    .s2 .section-num { background: rgba(96,165,250,0.15); color: var(--accent2); }
+    .s3 .section-num { background: rgba(244,114,182,0.15); color: var(--accent3); }
+    .s4 .section-num { background: rgba(251,191,36,0.15); color: var(--accent4); }
+    .s5 .section-num { background: rgba(167,139,250,0.15); color: var(--accent5); }
+    .s6 .section-num { background: rgba(148,163,184,0.15); color: #94a3b8; }
+    .s7 .section-num { background: rgba(110,231,183,0.15); color: var(--accent); }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 1rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    thead th {
+      text-align: left;
+      padding: 0.7rem 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-dim);
+      border-bottom: 1px solid var(--border);
+    }
+    tbody td {
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody td:first-child {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+    }
+
+    /* ── CALLOUT ── */
+    .callout {
+      background: rgba(110,231,183,0.06);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 1rem 1.4rem;
+      margin-top: 1rem;
+      font-size: 0.93rem;
+    }
+    .callout strong { color: var(--accent); }
+
+    .callout-blue {
+      background: rgba(96,165,250,0.06);
+      border-left-color: var(--accent2);
+    }
+    .callout-blue strong { color: var(--accent2); }
+
+    /* ── FORMAT BOX ── */
+    .format-box {
+      background: var(--code-bg);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 1.2rem 1.5rem;
+      margin: 1rem 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── LIST STYLE ── */
+    .card ul {
+      padding-left: 1.2rem;
+      margin: 0.5rem 0;
+    }
+    .card ul li {
+      margin-bottom: 0.4rem;
+      color: var(--text);
+    }
+    .card ul li::marker { color: var(--text-dim); }
+
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 1.5rem; }
+      .url-parts { font-size: 0.9rem; }
+      .card { padding: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- HERO -->
+    <div class="hero">
+      <h1>🔗 <span>URL</span> Anatomy Guide</h1>
+      <p>Understanding every piece of a web address — simply explained</p>
+    </div>
+
+    <!-- URL VISUALIZER -->
+    <div class="url-visual">
+      <h3>▸ Your URL Breakdown</h3>
+      <div class="url-parts">
+        <span class="proto">https</span><span class="sep">://</span><span class="sub">github</span><span class="sep">.</span><span class="domain">cognizant</span><span class="sep">.</span><span class="ext">.com</span><span class="sep"></span><span class="port" style="opacity:0.4">(: 443 hidden)</span><span class="sep"></span><span class="path">/Financials</span>
+      </div>
+      <div class="url-legend">
+        <span class="l-proto">● Protocol</span>
+        <span class="l-sep">● Separator ://</span>
+        <span class="l-sub">● Subdomain</span>
+        <span class="l-domain">● Domain</span>
+        <span class="l-ext">● Extension (TLD)</span>
+        <span class="l-port">● Port (hidden)</span>
+        <span class="l-path">● Path</span>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION 1: PROTOCOL -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="section s1">
+      <div class="section-header">
+        <div class="section-num">1</div>
+        <h2>Protocol — <span class="highlight" style="color:var(--accent)">https</span></h2>
+      </div>
+      <div class="card">
+        <p><strong>What is it?</strong> A protocol is a set of rules that decides <em>how</em> your browser and the server talk to each other. Think of it like choosing a language before a conversation.</p>
+        <p><strong>In your URL:</strong> <span class="highlight">https</span> means the connection is <strong>encrypted & secure</strong> (the "S" = Secure).</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Protocol</th><th>Purpose</th><th>Default Port</th></tr></thead>
+            <tbody>
+              <tr><td style="color:var(--accent)">http</td><td>Normal web browsing (not encrypted)</td><td>80</td></tr>
+              <tr><td style="color:var(--accent)">https</td><td>Secure web browsing (encrypted)</td><td>443</td></tr>
+              <tr><td style="color:var(--accent)">ftp</td><td>File transfer</td><td>21</td></tr>
+              <tr><td style="color:var(--accent)">ssh</td><td>Secure shell (remote access)</td><td>22</td></tr>
+              <tr><td style="color:var(--accent)">ws / wss</td><td>WebSocket (real-time communication)</td><td>80 / 443</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION 2: THE :// SEPARATOR -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="section s2">
+      <div class="section-header">
+        <div class="section-num">2</div>
+        <h2>The Separator — <span class="highlight" style="color:var(--accent2)">://</span></h2>
+      </div>
+      <div class="card">
+        <p><strong>What is it?</strong> The <span class="highlight">://</span> is just a fixed separator that says: <em>"Everything before me is the protocol, everything after me is the address."</em></p>
+        <p>It has no special technical meaning beyond separating the protocol from the rest. It was designed by Tim Berners-Lee when he invented URLs. Even he later said the <span class="highlight">//</span> part was unnecessary — but it stuck!</p>
+        <div class="format-box">
+          <span style="color:var(--accent)">protocol</span><span style="color:var(--text-dim)">://</span><span style="color:var(--accent2)">address-goes-here</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION 3: DOMAIN + EXTENSION (.com) -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="section s3">
+      <div class="section-header">
+        <div class="section-num">3</div>
+        <h2>Domain Name & Extension — <span class="highlight" style="color:var(--accent3)">.com</span></h2>
+      </div>
+      <div class="card">
+        <p><strong>What is a Domain?</strong> A human-friendly name for a server's IP address. Instead of remembering <span class="highlight">192.168.1.1</span>, you just type <span class="highlight">cognizant.com</span>.</p>
+        <p><strong>What is .com?</strong> It is called a <strong>TLD (Top-Level Domain)</strong> — the extension after the last dot. It tells you the <em>category or country</em> of the website.</p>
+        <p><strong>.com</strong> specifically stands for <strong>"commercial"</strong> — originally meant for businesses, now the most common extension on the internet.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>TLD</th><th>Meaning</th><th>Used For</th></tr></thead>
+            <tbody>
+              <tr><td style="color:var(--accent3)">.com</td><td>Commercial</td><td>Businesses, general websites</td></tr>
+              <tr><td style="color:var(--accent3)">.org</td><td>Organization</td><td>Non-profits, communities</td></tr>
+              <tr><td style="color:var(--accent3)">.net</td><td>Network</td><td>Tech/infrastructure companies</td></tr>
+              <tr><td style="color:var(--accent3)">.edu</td><td>Education</td><td>Universities, schools (US)</td></tr>
+              <tr><td style="color:var(--accent3)">.gov</td><td>Government</td><td>Government agencies</td></tr>
+              <tr><td style="color:var(--accent3)">.in</td><td>India</td><td>Country-code TLD for India</td></tr>
+              <tr><td style="color:var(--accent3)">.io</td><td>Indian Ocean (now tech)</td><td>Tech startups, developer tools</td></tr>
+              <tr><td style="color:var(--accent3)">.co.in</td><td>Commercial India</td><td>Indian businesses</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <strong>💡 Special Case:</strong> In <span class="highlight">github.cognizant.com</span>, the word <strong>"github"</strong> is a <strong>subdomain</strong>. It means Cognizant is hosting their own private GitHub server under their domain. A subdomain is like a "sub-address" within a main domain — e.g., <span class="highlight">mail.google.com</span>, <span class="highlight">drive.google.com</span>.
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION 4: PORT NUMBER -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="section s4">
+      <div class="section-header">
+        <div class="section-num">4</div>
+        <h2>Port Number — <span class="highlight" style="color:var(--accent4)">:4200</span></h2>
+      </div>
+      <div class="card">
+        <p><strong>What is it?</strong> A port is a numbered "door" on a server. One server can run many services — the port tells the browser <em>which service</em> to connect to.</p>
+
+        <h3 style="color:var(--accent4); margin: 1.2rem 0 0.6rem; font-size:1.05rem;">🔍 Why can't you see a port in most URLs?</h3>
+        <p>Because <strong>every protocol has a default port</strong>. When you use the default, the browser hides it automatically.</p>
+
+        <div class="format-box">
+          <span style="color:var(--text-dim)">https://cognizant.com</span> → browser secretly uses <span style="color:var(--accent4)">:443</span><br/>
+          <span style="color:var(--text-dim)">http://cognizant.com</span> → browser secretly uses <span style="color:var(--accent4)">:80</span>
+        </div>
+
+        <p>So your URL <span class="highlight">https://github.cognizant.com/Financials</span> is actually <span class="highlight">https://github.cognizant.com<strong style="color:var(--accent4)">:443</strong>/Financials</span> — the <span class="highlight">:443</span> is just hidden.</p>
+
+        <h3 style="color:var(--accent4); margin: 1.2rem 0 0.6rem; font-size:1.05rem;">📋 When CAN you see a port number?</h3>
+        <ul>
+          <li><strong>Local development</strong> — e.g., <span class="highlight">localhost:4200</span> (Angular), <span class="highlight">localhost:3000</span> (React), <span class="highlight">localhost:8080</span> (Spring Boot)</li>
+          <li><strong>Non-standard ports</strong> — when a server runs on a port different from the default (80/443)</li>
+          <li><strong>Multiple services on one machine</strong> — e.g., app on :3000 and API on :8080</li>
+          <li><strong>Internal/corporate tools</strong> — like <span class="highlight">jira.company.com:8080</span></li>
+        </ul>
+
+        <h3 style="color:var(--accent4); margin: 1.2rem 0 0.6rem; font-size:1.05rem;">📋 When is the port HIDDEN?</h3>
+        <ul>
+          <li><strong>Production websites</strong> — they always use default ports (80 or 443)</li>
+          <li><strong>Any site using https:// without a port</strong> — browser uses 443 by default</li>
+          <li><strong>Any site using http:// without a port</strong> — browser uses 80 by default</li>
+        </ul>
+
+        <h3 style="color:var(--accent4); margin: 1.2rem 0 0.6rem; font-size:1.05rem;">🔎 How to find the hidden port?</h3>
+        <p>You can't always see it in the URL, but here's how to check:</p>
+        <ul>
+          <li><strong>Browser DevTools</strong> → Press <span class="highlight">F12</span> → Go to <strong>Network</strong> tab → Click any request → Check "Remote Address" — it shows <span class="highlight">IP:PORT</span></li>
+          <li><strong>Command Line</strong> → Run <span class="highlight">curl -v https://example.com</span> — it shows the port in connection info</li>
+          <li><strong>Just know the rule</strong> → <span class="highlight">https = 443</span>, <span class="highlight">http = 80</span>. If no port is shown, it's the default.</li>
+        </ul>
+
+        <div class="callout-blue callout">
+          <strong>🧠 Quick Rule:</strong> If you see a port in the URL → it's non-standard. If you don't see a port → it's the default for that protocol (443 for https, 80 for http).
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION 5: THE PATH (/) -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="section s6">
+      <div class="section-header">
+        <div class="section-num">5</div>
+        <h2>The Path — <span class="highlight" style="color:#94a3b8">/Financials</span></h2>
+      </div>
+      <div class="card">
+        <p><strong>What is the <span class="highlight">/</span> after the domain?</strong> It marks the beginning of the <strong>path</strong> — like a folder structure on the server. It tells the server <em>which specific page or resource</em> you want.</p>
+        <p>Think of it like a file system: <span class="highlight">/Financials</span> means "go to the Financials section."</p>
+        <div class="format-box">
+          <span style="color:var(--accent2)">domain.com</span><span style="color:#94a3b8">/folder/subfolder/page</span>
+        </div>
+        <p><strong>Examples:</strong></p>
+        <ul>
+          <li><span class="highlight">github.com/microsoft/vscode</span> → org "microsoft", repo "vscode"</li>
+          <li><span class="highlight">amazon.in/electronics/mobiles</span> → category path</li>
+          <li><span class="highlight">example.com/api/v2/users</span> → API endpoint path</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SECTION 6: COMPLETE FORMAT -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="section s7">
+      <div class="section-header">
+        <div class="section-num">6</div>
+        <h2>Complete URL Format</h2>
+      </div>
+      <div class="card">
+        <p>Here is the full pattern of any URL:</p>
+        <div class="format-box" style="text-align:left; line-height:2.2;">
+          <span style="color:var(--accent)">protocol</span><span style="color:var(--text-dim)">://</span><span style="color:var(--accent5)">subdomain</span><span style="color:var(--text-dim)">.</span><span style="color:var(--accent2)">domain</span><span style="color:var(--accent3)">.tld</span><span style="color:var(--accent4)">:port</span><span style="color:#94a3b8">/path</span><span style="color:var(--text-dim)">?query=value</span><span style="color:var(--accent3)">#fragment</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Part</th><th>Example</th><th>Required?</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td style="color:var(--accent)">Protocol</td><td>https</td><td>✅ Yes</td><td>How to communicate</td></tr>
+              <tr><td style="color:var(--text-dim)">://</td><td>://</td><td>✅ Yes</td><td>Separator (always fixed)</td></tr>
+              <tr><td style="color:var(--accent5)">Subdomain</td><td>github</td><td>❌ Optional</td><td>Sub-section of domain</td></tr>
+              <tr><td style="color:var(--accent2)">Domain</td><td>cognizant</td><td>✅ Yes</td><td>Which server to connect</td></tr>
+              <tr><td style="color:var(--accent3)">TLD</td><td>.com</td><td>✅ Yes</td><td>Category / country</td></tr>
+              <tr><td style="color:var(--accent4)">Port</td><td>:443</td><td>❌ Optional</td><td>Which door on the server</td></tr>
+              <tr><td style="color:#94a3b8">Path</td><td>/Financials</td><td>❌ Optional</td><td>Which page / resource</td></tr>
+              <tr><td style="color:var(--text-dim)">Query</td><td>?search=ai</td><td>❌ Optional</td><td>Extra parameters / filters</td></tr>
+              <tr><td style="color:var(--accent3)">Fragment</td><td>#section2</td><td>❌ Optional</td><td>Jump to a section on the page</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div style="text-align:center; padding: 2rem 0; color:var(--text-dim); font-size:0.85rem; border-top: 1px solid var(--border); margin-top:2rem;">
+      URL Anatomy Guide — Built with ♥ by Claude
+    </div>
+
+  </div>
+</body>
+</html>

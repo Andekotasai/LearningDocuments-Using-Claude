@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HttpClient Issues Explained — Socket Exhaustion & DNS Staleness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;500;700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1115;
+    --bg-card: #171a21;
+    --bg-soft: #1f232c;
+    --border: #2a2f3a;
+    --text: #e6e8ec;
+    --text-dim: #a0a6b1;
+    --accent: #ff7849;      /* warm orange */
+    --accent-2: #6ee7b7;    /* mint */
+    --accent-3: #fbbf24;    /* amber */
+    --danger: #f87171;
+    --code-bg: #0b0d12;
+    --code-border: #232734;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter Tight', sans-serif;
+    line-height: 1.7;
+    font-size: 17px;
+    padding: 40px 24px 80px;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(255, 120, 73, 0.08), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(110, 231, 183, 0.05), transparent 40%);
+  }
+
+  .container { max-width: 920px; margin: 0 auto; }
+
+  /* Header */
+  .hero {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 40px;
+    margin-bottom: 50px;
+  }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(38px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 18px;
+  }
+  h1 .ital { font-style: italic; color: var(--accent-2); font-weight: 400; }
+  .lede {
+    font-size: 19px;
+    color: var(--text-dim);
+    max-width: 680px;
+  }
+
+  /* Section headings */
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 36px;
+    font-weight: 700;
+    margin-top: 70px;
+    margin-bottom: 8px;
+    letter-spacing: -0.015em;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+  h2 .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 24px;
+    font-weight: 600;
+    margin-top: 36px;
+    margin-bottom: 14px;
+    color: var(--text);
+  }
+  h4 {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    margin-top: 24px;
+    margin-bottom: 10px;
+    color: var(--accent-2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .section-sub {
+    color: var(--text-dim);
+    margin-bottom: 28px;
+    font-size: 16px;
+  }
+
+  /* Paragraphs and lists */
+  p { margin-bottom: 16px; color: var(--text); }
+  ul, ol { margin: 14px 0 20px 26px; }
+  li { margin-bottom: 10px; }
+
+  strong { color: var(--accent-3); font-weight: 600; }
+  em.term {
+    color: var(--accent-2);
+    font-style: normal;
+    font-weight: 500;
+    border-bottom: 1px dotted var(--accent-2);
+    cursor: help;
+  }
+
+  /* Code */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--accent-3);
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    overflow-x: auto;
+    margin: 18px 0 22px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text);
+    font-size: 14px;
+  }
+  .kw { color: #c084fc; }
+  .str { color: var(--accent-2); }
+  .com { color: #6b7280; font-style: italic; }
+  .typ { color: var(--accent-3); }
+
+  /* Callout boxes */
+  .callout {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    padding: 20px 24px;
+    border-radius: 6px;
+    margin: 22px 0;
+  }
+  .callout.good { border-left-color: var(--accent-2); }
+  .callout.bad { border-left-color: var(--danger); }
+  .callout-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+  .callout.good .callout-title { color: var(--accent-2); }
+  .callout.bad .callout-title { color: var(--danger); }
+
+  /* Glossary / term box */
+  .term-box {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin: 14px 0 22px;
+  }
+  .term-box .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  .term-box .term-name {
+    font-family: 'Fraunces', serif;
+    font-size: 19px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .term-box p { font-size: 15px; color: var(--text-dim); margin: 0; }
+
+  /* Diagram blocks */
+  .diagram {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin: 22px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-x: auto;
+    color: var(--text-dim);
+    white-space: pre;
+  }
+  .diagram .hot { color: var(--danger); }
+  .diagram .ok { color: var(--accent-2); }
+  .diagram .warn { color: var(--accent-3); }
+
+  /* Table of scenarios */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 15px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 12px 14px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--bg-soft);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-3);
+  }
+  td:first-child {
+    font-weight: 600;
+    color: var(--accent-2);
+    width: 35%;
+  }
+
+  /* Final summary */
+  .summary-card {
+    background: linear-gradient(135deg, rgba(255, 120, 73, 0.08), rgba(110, 231, 183, 0.05));
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    margin-top: 60px;
+  }
+  .summary-card h2 { margin-top: 0; }
+
+  /* TOC */
+  .toc {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 40px;
+  }
+  .toc h4 { margin-top: 0; }
+  .toc ol { margin-left: 20px; }
+  .toc a {
+    color: var(--text-dim);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--border);
+  }
+  .toc a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  hr.divider {
+    border: 0;
+    border-top: 1px dashed var(--border);
+    margin: 50px 0;
+  }
+
+  /* Lifetime cards */
+  .lifetime-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin: 24px 0;
+  }
+  @media (max-width: 700px) {
+    .lifetime-grid { grid-template-columns: 1fr; }
+  }
+  .lifetime-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 22px;
+  }
+  .lifetime-card .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+  .lifetime-card .name {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .lifetime-card .badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .badge.singleton { background: rgba(110, 231, 183, 0.15); color: var(--accent-2); border: 1px solid rgba(110, 231, 183, 0.3); }
+  .badge.transient { background: rgba(251, 191, 36, 0.15); color: var(--accent-3); border: 1px solid rgba(251, 191, 36, 0.3); }
+  .badge.pooled    { background: rgba(255, 120, 73, 0.15); color: var(--accent); border: 1px solid rgba(255, 120, 73, 0.3); }
+  .lifetime-card p {
+    font-size: 14.5px;
+    color: var(--text-dim);
+    margin: 0;
+  }
+
+  /* Flowchart container */
+  .flowchart {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 30px 20px;
+    margin: 24px 0;
+    overflow-x: auto;
+  }
+  .flowchart svg {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+    height: auto;
+  }
+  .flow-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--border);
+    font-size: 13px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .flow-legend .swatch {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+
+  /* Pattern explanation box */
+  .pattern-box {
+    background: linear-gradient(135deg, rgba(192, 132, 252, 0.06), rgba(110, 231, 183, 0.04));
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin: 24px 0;
+  }
+  .pattern-box .pattern-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #c084fc;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="hero">
+    <div class="eyebrow">.NET HttpClient — Deep Dive</div>
+    <h1>Socket Exhaustion <span class="ital">&amp;</span> DNS Staleness</h1>
+    <p class="lede">Two real problems that hit production C# apps using <code>HttpClient</code> incorrectly. This guide explains what they are, why they happen, what goes wrong inside your code, and when you'll hit them — in plain language.</p>
+  </header>
+
+  <nav class="toc">
+    <h4>What's inside</h4>
+    <ol>
+      <li><a href="#background">Background you need first</a></li>
+      <li><a href="#socket">Issue 1 — Socket Exhaustion</a></li>
+      <li><a href="#dns">Issue 2 — DNS Staleness / DNS Change Issue</a></li>
+      <li><a href="#compare">Side-by-side comparison</a></li>
+      <li><a href="#fix">How <code>IHttpClientFactory</code> fixes both</a></li>
+      <li><a href="#factory-pattern">The Factory Design Pattern inside <code>IHttpClientFactory</code></a></li>
+      <li><a href="#lifetimes">Lifetimes of factory, client, and handler</a></li>
+      <li><a href="#handler-concepts">What is a Handler and what is a Handler Pool?</a></li>
+      <li><a href="#handler-role">What <code>HttpMessageHandler</code> actually does</a></li>
+      <li><a href="#flowchart">End-to-end flow chart</a></li>
+      <li><a href="#concurrent">Concurrent requests — multiple users at once</a></li>
+      <li><a href="#summary">Summary</a></li>
+    </ol>
+  </nav>
+
+  <!-- ============================================================== -->
+  <section id="background">
+    <h2><span class="num">00</span>Background you need first</h2>
+    <p class="section-sub">Before we explain the two problems, here are the technical terms used throughout. Read these once — everything later will make sense.</p>
+
+    <div class="term-box">
+      <div class="label">Term</div>
+      <div class="term-name">Socket</div>
+      <p>A socket is one end of a network connection between two computers. When your app talks to <code>api.example.com</code>, the operating system opens a socket on your machine and another on the server. Every active HTTP call uses a socket. Your OS has a limited number of sockets available (typically thousands, but not unlimited).</p>
+    </div>
+
+    <div class="term-box">
+      <div class="label">Term</div>
+      <div class="term-name">Port</div>
+      <p>Each socket is identified by a port number (a 16-bit number, so 0–65535). When your client opens a connection, the OS assigns it a free "ephemeral" (temporary) port. Roughly 16,000–28,000 of these are available per machine. Once they all run out, no new outgoing connections can be made.</p>
+    </div>
+
+    <div class="term-box">
+      <div class="label">Term</div>
+      <div class="term-name">TCP</div>
+      <p>The protocol HTTP runs on top of. Opening a TCP connection takes time — there's a three-way handshake, plus a TLS handshake for HTTPS. This is why reusing connections is much faster than opening new ones.</p>
+    </div>
+
+    <div class="term-box">
+      <div class="label">Term</div>
+      <div class="term-name">TIME_WAIT state</div>
+      <p>When a TCP connection closes, the OS does <strong>not</strong> immediately free the socket. It keeps it in a <code>TIME_WAIT</code> state for about <strong>240 seconds (4 minutes)</strong> on Windows by default, to make sure any late packets from the other side get handled cleanly. During this time, the port number is still occupied and unavailable for new connections.</p>
+    </div>
+
+    <div class="term-box">
+      <div class="label">Term</div>
+      <div class="term-name">DNS (Domain Name System)</div>
+      <p>The system that translates a human-readable name like <code>api.example.com</code> into an IP address like <code>52.21.43.18</code>. Your app can only connect to IP addresses, not names, so every HTTP call starts with a DNS lookup (or uses a cached result).</p>
+    </div>
+
+    <div class="term-box">
+      <div class="label">Term</div>
+      <div class="term-name">HttpMessageHandler</div>
+      <p>The internal engine inside <code>HttpClient</code> that actually does the networking work — opening sockets, doing DNS, managing the connection pool. <code>HttpClient</code> itself is just a thin wrapper around it. <strong>The handler is the expensive part.</strong></p>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ============================================================== -->
+  <section id="socket">
+    <h2><span class="num">01</span>Socket Exhaustion</h2>
+    <p class="section-sub">What it is, why it happens, and the exact code pattern that triggers it.</p>
+
+    <h3>What "socket exhaustion" means in simple words</h3>
+    <p>Your machine <strong>runs out of available ports</strong> to make new outgoing network connections. When this happens, any new HTTP call will fail — not because the remote server is down, not because the network is broken, but because <em class="term">your own machine has no free ports left</em>.</p>
+
+    <h3>The bad code pattern that causes it</h3>
+    <p>This is the exact pattern that causes socket exhaustion:</p>
+
+<pre><code><span class="com">// BAD — creates a new HttpClient for every call</span>
+<span class="kw">public async</span> <span class="typ">Task</span>&lt;<span class="typ">string</span>&gt; <span class="typ">GetDataAsync</span>()
+{
+    <span class="kw">using</span> (<span class="kw">var</span> client = <span class="kw">new</span> <span class="typ">HttpClient</span>())   <span class="com">// new instance every call!</span>
+    {
+        <span class="kw">return await</span> client.GetStringAsync(<span class="str">"https://api.example.com/data"</span>);
+    }
+}   <span class="com">// 'using' disposes client here — but the socket stays in TIME_WAIT for ~4 min</span></code></pre>
+
+    <p>If your app calls <code>GetDataAsync()</code> 1,000 times in a loop or once per second under load, you create 1,000 sockets. Each one, after disposal, sits in <code>TIME_WAIT</code> for 4 minutes.</p>
+
+    <h3>What's happening inside the code, step by step</h3>
+    <ol>
+      <li>You write <code>new HttpClient()</code>.</li>
+      <li>The runtime creates a new internal <code>HttpMessageHandler</code> with its own connection pool.</li>
+      <li>You make a request. The OS picks a free ephemeral port (say port 49152) and opens a TCP+TLS connection.</li>
+      <li>The response comes back. You exit the <code>using</code> block, which calls <code>Dispose()</code> on the <code>HttpClient</code>.</li>
+      <li><strong>Critical:</strong> <code>Dispose()</code> closes the underlying handler and tells the OS to close the socket — but the OS does NOT free the port immediately. It puts the connection into <code>TIME_WAIT</code> for ~240 seconds.</li>
+      <li>Next call comes in. <code>new HttpClient()</code> again. New port assigned (49153). Same cycle.</li>
+      <li>After enough rapid calls, all ports in the ephemeral range are stuck in <code>TIME_WAIT</code>. The OS has nothing to give the next request.</li>
+      <li>You see this exception: <code>SocketException: Only one usage of each socket address (protocol/network address/port) is normally permitted</code> or <code>HttpRequestException</code>.</li>
+    </ol>
+
+    <h3>Visualizing the damage</h3>
+    <div class="diagram">Time →
+
+t=0s    Call 1 → opens port 49152 → done → port 49152 <span class="hot">[TIME_WAIT]</span>
+t=1s    Call 2 → opens port 49153 → done → port 49153 <span class="hot">[TIME_WAIT]</span>
+t=2s    Call 3 → opens port 49154 → done → port 49154 <span class="hot">[TIME_WAIT]</span>
+...
+t=N     <span class="hot">all ports stuck in TIME_WAIT</span> → next call fails ❌
+
+t=240s  ports 49152, 49153 finally free
+          (but by now you've burned through thousands more)</div>
+
+    <h3>When will you face it?</h3>
+    <table>
+      <tr>
+        <th>Scenario</th>
+        <th>Will you hit it?</th>
+      </tr>
+      <tr>
+        <td>Console app, 5 API calls total, then exits</td>
+        <td>No. Process exits before the problem builds up.</td>
+      </tr>
+      <tr>
+        <td>Background worker calling an API every second, running 24/7</td>
+        <td>Yes. After roughly 30–60 minutes you'll run out of ports.</td>
+      </tr>
+      <tr>
+        <td>Web API that creates <code>new HttpClient()</code> in every controller action, under real traffic</td>
+        <td>Yes — and this is the classic production outage. Service starts failing under load with no obvious cause.</td>
+      </tr>
+      <tr>
+        <td>Bulk job that loops 10,000 times calling an API as fast as possible</td>
+        <td>Yes, almost immediately.</td>
+      </tr>
+    </table>
+
+    <h3>What's the impact?</h3>
+    <ul>
+      <li><strong>Cascading failures:</strong> Once ports run out, every outgoing call fails — not just to one API, but to all external services. Your database call might also fail if it uses TCP.</li>
+      <li><strong>Self-healing is slow:</strong> The OS only releases ports after 4 minutes. So even if you stop the load, the machine stays broken for several minutes.</li>
+      <li><strong>Hard to diagnose:</strong> The error message says "socket address" but nothing tells you it's your own code creating <code>HttpClient</code> instances.</li>
+      <li><strong>Affects the whole machine:</strong> Other apps on the same server can also fail because they share the same ephemeral port pool.</li>
+    </ul>
+
+    <div class="callout bad">
+      <div class="callout-title">⚠ The trap</div>
+      <p style="margin:0">Wrapping <code>HttpClient</code> in <code>using</code> <strong>feels</strong> correct because <code>HttpClient</code> implements <code>IDisposable</code>. Every C# developer is taught "dispose what you create." But this is the one case where the disciplined disposal pattern is the bug. Disposing eagerly is what creates the TIME_WAIT pileup.</p>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ============================================================== -->
+  <section id="dns">
+    <h2><span class="num">02</span>DNS Staleness (DNS Change Issue)</h2>
+    <p class="section-sub">The opposite problem. What if you go too far the other way and use a single static <code>HttpClient</code> forever?</p>
+
+    <h3>The "fix" that creates a new problem</h3>
+    <p>Once developers learn about socket exhaustion, the common advice they read is: <strong>"Make HttpClient a singleton — one shared instance for the whole app."</strong> That works for socket exhaustion, but it creates a different, sneakier bug.</p>
+
+<pre><code><span class="com">// "Fixes" socket exhaustion but creates DNS staleness</span>
+<span class="kw">public class</span> <span class="typ">ApiService</span>
+{
+    <span class="kw">private static readonly</span> <span class="typ">HttpClient</span> _client = <span class="kw">new</span> <span class="typ">HttpClient</span>();
+    <span class="com">// ↑ lives for the lifetime of the application</span>
+
+    <span class="kw">public async</span> <span class="typ">Task</span>&lt;<span class="typ">string</span>&gt; <span class="typ">GetAsync</span>()
+        =&gt; <span class="kw">await</span> _client.GetStringAsync(<span class="str">"https://api.example.com/data"</span>);
+}</code></pre>
+
+    <h3>What "DNS staleness" means in simple words</h3>
+    <p>Your <code>HttpClient</code> looks up <code>api.example.com</code> once, gets the IP address (say <code>52.21.43.18</code>), and <strong>keeps using that IP forever</strong> — even after the real IP behind that domain has changed.</p>
+
+    <h3>Why does the IP change?</h3>
+    <ul>
+      <li><strong>Cloud deployments:</strong> Services hosted on AWS, Azure, GCP often have IP addresses that change. When the service is redeployed, the new instance gets a new IP. The DNS record is updated, but your app doesn't know.</li>
+      <li><strong>Load balancers:</strong> Services behind a load balancer return different IPs over time as instances are added/removed.</li>
+      <li><strong>Failover:</strong> If the primary server goes down, DNS is updated to point at a backup server with a different IP. Your app still hits the dead IP.</li>
+      <li><strong>Blue/green deployments:</strong> A common deployment pattern where traffic is switched from one set of servers to another by changing DNS.</li>
+    </ul>
+
+    <h3>What's happening inside the code, step by step</h3>
+    <ol>
+      <li>App starts. You create one static <code>HttpClient</code>.</li>
+      <li>First call to <code>api.example.com</code>. <code>HttpClient</code> asks the OS to resolve the name. DNS returns <code>52.21.43.18</code>.</li>
+      <li>An HTTP connection is made to <code>52.21.43.18</code>. Both the resolved IP and the TCP connection are cached inside the handler's connection pool.</li>
+      <li>Future calls re-use the same pooled connection. <strong>No new DNS lookup is performed.</strong></li>
+      <li>Some time later, the API team redeploys to a new server. The DNS record for <code>api.example.com</code> is updated to point at <code>54.85.10.99</code>. <strong>Old server is shut down.</strong></li>
+      <li>Your app — still holding the old connection or still resolving from its internal cache — keeps trying <code>52.21.43.18</code>.</li>
+      <li>Result: connection errors, timeouts, or worse, requests silently going to the wrong place.</li>
+    </ol>
+
+    <h3>Visualizing the issue</h3>
+    <div class="diagram">Day 1:
+  App starts → DNS lookup → api.example.com = <span class="ok">52.21.43.18</span>
+  Pool opens connection to <span class="ok">52.21.43.18</span> → reused for all calls ✓
+
+Day 30 (server redeployed):
+  DNS now says    api.example.com = <span class="ok">54.85.10.99</span>
+  Your app still thinks api.example.com = <span class="hot">52.21.43.18</span>
+  Calls fail or hit a dead/wrong server ❌
+
+  No restart? No recovery. The bug stays until app restarts.</div>
+
+    <h3>When will you face it?</h3>
+    <table>
+      <tr>
+        <th>Scenario</th>
+        <th>Will you hit it?</th>
+      </tr>
+      <tr>
+        <td>Console app that runs for 30 seconds and exits</td>
+        <td>No. The app doesn't live long enough for DNS to drift.</td>
+      </tr>
+      <tr>
+        <td>Long-running web API or background service calling cloud services</td>
+        <td>Yes. The longer the process runs without restart, the higher the risk.</td>
+      </tr>
+      <tr>
+        <td>App talking to a microservice in the same cluster that gets redeployed</td>
+        <td>Yes. Microservices in Kubernetes/cloud platforms get new IPs on every restart.</td>
+      </tr>
+      <tr>
+        <td>App calling a third-party API behind a CDN or load balancer</td>
+        <td>Yes. CDN edge IPs rotate frequently.</td>
+      </tr>
+    </table>
+
+    <h3>What's the impact?</h3>
+    <ul>
+      <li><strong>Silent failures after deployments:</strong> The hardest kind. Your app worked fine yesterday, today it fails — but nothing in your code changed. The dependency moved.</li>
+      <li><strong>Survives restarts of the other service, not yours:</strong> If their service is redeployed, only restarting <em>your</em> app fixes the issue. People often spend hours wondering why "just restarting fixes it."</li>
+      <li><strong>Intermittent and confusing:</strong> If DNS has multiple IPs and the handler holds a connection to one that becomes invalid, only some calls fail.</li>
+      <li><strong>Defeats the whole point of DNS:</strong> DNS exists so you don't have to hardcode IPs. A long-lived <code>HttpClient</code> effectively hardcodes one for you.</li>
+    </ul>
+
+    <div class="callout bad">
+      <div class="callout-title">⚠ The trap</div>
+      <p style="margin:0">Making <code>HttpClient</code> a static singleton is widely recommended online. It's not wrong — but it's incomplete. It solves socket exhaustion at the cost of DNS staleness. The correct answer is to use the <strong>same handler for a while, then rotate it</strong> — which is exactly what <code>IHttpClientFactory</code> does for you.</p>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ============================================================== -->
+  <section id="compare">
+    <h2><span class="num">03</span>Side-by-side comparison</h2>
+    <p class="section-sub">The two issues are opposites. Understanding the contrast clarifies why neither extreme is right.</p>
+
+    <table>
+      <tr>
+        <th>Aspect</th>
+        <th>Socket Exhaustion</th>
+        <th>DNS Staleness</th>
+      </tr>
+      <tr>
+        <td>Cause</td>
+        <td>Too many <code>HttpClient</code> instances (one per call)</td>
+        <td>One <code>HttpClient</code> instance lives forever</td>
+      </tr>
+      <tr>
+        <td>Symptom</td>
+        <td>Failure under high load — "no free ports"</td>
+        <td>Failure after the remote service's IP changes</td>
+      </tr>
+      <tr>
+        <td>How fast it hits</td>
+        <td>Minutes to hours under load</td>
+        <td>Days to weeks (whenever the dependency moves)</td>
+      </tr>
+      <tr>
+        <td>How obvious</td>
+        <td>App-wide outage, clear connection errors</td>
+        <td>Sneaky — looks fine until the other side changes</td>
+      </tr>
+      <tr>
+        <td>Recovery</td>
+        <td>Wait ~4 min for OS to free ports</td>
+        <td>Restart your application</td>
+      </tr>
+      <tr>
+        <td>Fixed by</td>
+        <td>Reusing <code>HttpClient</code></td>
+        <td>Rotating <code>HttpClient</code>'s handler periodically</td>
+      </tr>
+    </table>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ============================================================== -->
+  <section id="fix">
+    <h2><span class="num">04</span>How <code>IHttpClientFactory</code> fixes both</h2>
+    <p class="section-sub">The factory takes the middle path. It reuses handlers (avoiding socket exhaustion) but rotates them every 2 minutes (avoiding DNS staleness).</p>
+
+    <h3>The clever idea</h3>
+    <p>The factory keeps a pool of <code>HttpMessageHandler</code> instances. Each handler holds its open TCP connections and DNS resolutions. When you call <code>CreateClient()</code>, you get a lightweight <code>HttpClient</code> wrapping a handler from the pool.</p>
+
+    <ul>
+      <li><strong>Reusing the handler</strong> = TCP connections are reused, no new ports opened → no socket exhaustion.</li>
+      <li><strong>Rotating the handler every 2 minutes</strong> = old handler is retired, a new one starts fresh with a new DNS lookup → no DNS staleness.</li>
+    </ul>
+
+    <h3>The flow inside <code>IHttpClientFactory</code></h3>
+    <div class="diagram">Handler pool lifecycle:
+
+  t=0 min    Handler A created → DNS lookup → IP cached → connections opened
+  t=0..2     CreateClient() returns HttpClient wrapping Handler A
+  t=2 min    Handler A marked for retirement
+             Handler B created → fresh DNS lookup (gets latest IP)
+  t=2..4     CreateClient() returns HttpClient wrapping Handler B
+  t=4 min    Handler B retired, Handler C created → fresh DNS again
+             ... and so on
+
+  Sockets are reused (no exhaustion) AND DNS refreshes (no staleness) ✓</div>
+
+    <h3>Recommended usage</h3>
+<pre><code><span class="com">// In Startup / Program.cs</span>
+services.<span class="typ">AddHttpClient</span>();
+
+<span class="com">// In your service</span>
+<span class="kw">public class</span> <span class="typ">MyService</span>
+{
+    <span class="kw">private readonly</span> <span class="typ">IHttpClientFactory</span> _factory;
+    <span class="kw">public</span> <span class="typ">MyService</span>(<span class="typ">IHttpClientFactory</span> factory) =&gt; _factory = factory;
+
+    <span class="kw">public async</span> <span class="typ">Task</span>&lt;<span class="typ">string</span>&gt; <span class="typ">GetAsync</span>()
+    {
+        <span class="kw">var</span> client = _factory.CreateClient();   <span class="com">// cheap, do NOT dispose</span>
+        <span class="kw">return await</span> client.GetStringAsync(<span class="str">"https://api.example.com/data"</span>);
+    }
+}</code></pre>
+
+    <div class="callout good">
+      <div class="callout-title">✓ Rule of thumb</div>
+      <p style="margin:0">For anything beyond a tiny throwaway script: <strong>use <code>IHttpClientFactory</code></strong>. Do not <code>new HttpClient()</code> per request. Do not hold a forever-static <code>HttpClient</code>. Let the factory manage the lifetime.</p>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ============================================================== -->
+  <section id="factory-pattern">
+    <h2><span class="num">05</span>The Factory Design Pattern inside <code>IHttpClientFactory</code></h2>
+    <p class="section-sub">The word "Factory" in the name is literal — this is a textbook example of the Factory design pattern. Here's exactly what happens inside when you call <code>CreateClient()</code>.</p>
+
+    <h3>What is the Factory pattern, in one paragraph?</h3>
+    <p>The Factory pattern is a design pattern where you don't construct an object directly with <code>new</code>. Instead, you call a method on a "factory" object that builds and returns the object for you. <strong>The factory hides all the construction complexity</strong> — you don't know (and don't care) what happens inside; you just receive a ready-to-use object.</p>
+
+    <div class="pattern-box">
+      <div class="pattern-label">Pattern in action</div>
+      <p style="margin-bottom:10px"><strong>Without factory:</strong> you write all the construction code yourself.</p>
+<pre><code><span class="kw">var</span> handler = <span class="kw">new</span> <span class="typ">SocketsHttpHandler</span> {
+    PooledConnectionLifetime = <span class="typ">TimeSpan</span>.FromMinutes(<span class="str">2</span>),
+    MaxConnectionsPerServer = <span class="str">100</span>,
+    <span class="com">// ... many more settings</span>
+};
+<span class="kw">var</span> client = <span class="kw">new</span> <span class="typ">HttpClient</span>(handler);</code></pre>
+
+      <p style="margin-bottom:10px"><strong>With factory:</strong> one line. The factory does it all for you.</p>
+<pre><code><span class="kw">var</span> client = _factory.CreateClient();</code></pre>
+    </div>
+
+    <h3>What happens inside <code>CreateClient()</code> — step by step</h3>
+    <p>Microsoft's actual implementation is in a class called <code>DefaultHttpClientFactory</code>. Here is a simplified version of what runs inside when you call <code>CreateClient("myClient")</code>:</p>
+
+<pre><code><span class="com">// Simplified pseudocode of what's inside DefaultHttpClientFactory</span>
+<span class="kw">public</span> <span class="typ">HttpClient</span> <span class="typ">CreateClient</span>(<span class="kw">string</span> name)
+{
+    <span class="com">// STEP 1 — Get a handler from the pool (or build one if none exists)</span>
+    <span class="typ">HttpMessageHandler</span> handler = CreateHandler(name);
+
+    <span class="com">// STEP 2 — Wrap the handler in a brand new HttpClient instance</span>
+    <span class="typ">HttpClient</span> client = <span class="kw">new</span> <span class="typ">HttpClient</span>(handler, disposeHandler: <span class="kw">false</span>);
+    <span class="com">//                                       ↑ KEY: factory keeps owning the handler</span>
+
+    <span class="com">// STEP 3 — Apply any registered configuration (BaseAddress, headers, etc.)</span>
+    ApplyConfiguredOptions(client, name);
+
+    <span class="com">// STEP 4 — Return the wrapped client</span>
+    <span class="kw">return</span> client;
+}
+
+<span class="kw">private</span> <span class="typ">HttpMessageHandler</span> <span class="typ">CreateHandler</span>(<span class="kw">string</span> name)
+{
+    <span class="com">// Look in the pool — is there a live handler for this name?</span>
+    <span class="kw">var</span> entry = _activeHandlers.GetOrAdd(name, BuildNewHandlerEntry);
+
+    <span class="com">// If the handler has crossed its 2-minute lifetime, retire it and build new one</span>
+    <span class="kw">if</span> (entry.IsExpired)
+    {
+        MoveToExpiredQueue(entry);  <span class="com">// will be GC'd when no requests using it</span>
+        entry = BuildNewHandlerEntry(name);
+        _activeHandlers[name] = entry;
+    }
+
+    <span class="kw">return</span> entry.Handler;
+}</code></pre>
+
+    <h3>What does <code>CreateClient()</code> actually return?</h3>
+    <p>It returns an <code>HttpClient</code> instance. But here's the critical detail you must understand:</p>
+    <ul>
+      <li>The <code>HttpClient</code> object itself is <strong>brand new every time</strong> — a lightweight wrapper.</li>
+      <li>The <code>HttpMessageHandler</code> inside it is <strong>shared from the pool</strong> — the same handler is given to many <code>HttpClient</code> wrappers across the app.</li>
+      <li><code>disposeHandler: false</code> is passed when constructing the HttpClient — so even if your code disposes the HttpClient, the underlying handler is NOT destroyed. The factory owns the handler's lifetime, not you.</li>
+    </ul>
+
+    <div class="callout good">
+      <div class="callout-title">✓ Key insight</div>
+      <p style="margin:0">The Factory pattern lets the factory <strong>separate two lifecycles</strong>: the cheap HttpClient wrapper (throwaway, transient) and the expensive handler (pooled, reused, rotated). You couldn't easily achieve this if you constructed <code>HttpClient</code> yourself with <code>new</code>.</p>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ============================================================== -->
+  <section id="lifetimes">
+    <h2><span class="num">06</span>Lifetimes of factory, client, and handler</h2>
+    <p class="section-sub">When you call <code>services.AddHttpClient()</code>, three different things get three different lifetimes. This is one of the most confusing parts — let's nail it down.</p>
+
+    <div class="lifetime-grid">
+      <div class="lifetime-card">
+        <div class="label">Lifetime 1</div>
+        <div class="name">IHttpClientFactory</div>
+        <span class="badge singleton">Singleton</span>
+        <p>One instance for the entire application. <strong>Must be singleton</strong> — otherwise the handler pool would be lost every time. The singleton is what holds the shared pool across all requests, all controllers, all background services.</p>
+      </div>
+
+      <div class="lifetime-card">
+        <div class="label">Lifetime 2</div>
+        <div class="name">HttpClient (returned by CreateClient)</div>
+        <span class="badge transient">Transient</span>
+        <p>A brand new wrapper every time you call <code>CreateClient()</code>. It's cheap to create — just an API surface. You shouldn't store it long-term; just create, use, discard. Do <strong>not</strong> dispose it manually.</p>
+      </div>
+
+      <div class="lifetime-card">
+        <div class="label">Lifetime 3</div>
+        <div class="name">HttpMessageHandler</div>
+        <span class="badge pooled">Pooled (~2 minutes)</span>
+        <p>Lives inside the factory's pool. The <strong>same handler instance is shared</strong> across many HttpClient wrappers. After 2 minutes (default <code>PooledConnectionLifetime</code>), it's marked expired and a fresh handler is built. The old one is garbage-collected once all in-flight calls finish.</p>
+      </div>
+
+      <div class="lifetime-card">
+        <div class="label">Bonus</div>
+        <div class="name">HttpClient (injected directly)</div>
+        <span class="badge transient">Transient</span>
+        <p>If you inject <code>HttpClient</code> directly (not <code>IHttpClientFactory</code>), DI gives you a transient HttpClient — but internally it still uses the singleton factory to get its handler. Same benefits, simpler syntax.</p>
+      </div>
+    </div>
+
+    <h3>Why these specific lifetimes?</h3>
+    <ul>
+      <li><strong>Singleton factory</strong> because the pool must persist across the whole app lifetime. If the factory were transient, each call would create a brand new pool — defeating the entire point.</li>
+      <li><strong>Transient HttpClient</strong> because the wrapper is cheap, and making it transient means callers don't have to worry about thread-safety, headers leaking between calls, etc.</li>
+      <li><strong>Pooled handler</strong> with a 2-minute lifetime because that's the sweet spot: long enough to reuse TCP connections (solving socket exhaustion) but short enough to refresh DNS (solving DNS staleness).</li>
+    </ul>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ============================================================== -->
+  <section id="handler-concepts">
+    <h2><span class="num">07</span>What is a Handler and what is a Handler Pool?</h2>
+    <p class="section-sub">Before diving into what the handler does mechanically, let's nail down what these two terms actually mean. Without this, everything else gets confusing.</p>
+
+    <h3>What is a "handler"?</h3>
+    <p>A <strong>handler</strong> in .NET HTTP terminology means a class called <code>HttpMessageHandler</code> (and its concrete implementation, usually <code>SocketsHttpHandler</code> on modern .NET).</p>
+
+    <div class="pattern-box">
+      <div class="pattern-label">The right mental model</div>
+      <p style="margin-bottom:8px"><strong><code>HttpClient</code> is the steering wheel. <code>HttpMessageHandler</code> is the engine.</strong></p>
+      <ul style="margin-bottom:0">
+        <li>The <code>HttpClient</code> is the friendly API surface you call — <code>GetAsync</code>, <code>PostAsync</code>, <code>PutAsync</code>, <code>SendAsync</code>. It's just methods that take your request and pass it inward.</li>
+        <li>The <code>HttpMessageHandler</code> is the engine sitting underneath. It is the part that actually does the work — opening TCP sockets, resolving DNS, doing TLS handshakes, sending bytes over the wire, reading bytes back, managing the connection pool.</li>
+      </ul>
+    </div>
+
+    <h3>Why "the handler is the expensive thing"</h3>
+    <p>People often hear "creating a new <code>HttpClient</code> is expensive." That phrasing is misleading. The <code>HttpClient</code> wrapper itself is trivially cheap — it's just a thin object with some methods. <strong>The expensive part is the handler inside it.</strong></p>
+
+    <p>The handler is expensive because it holds heavy, real-world resources:</p>
+    <ul>
+      <li><strong>Open TCP connections (sockets)</strong> — actual network connections to remote servers, ready to send/receive data.</li>
+      <li><strong>Cached DNS results</strong> — domain-to-IP mappings already resolved, so future requests skip the DNS lookup.</li>
+      <li><strong>TLS session state</strong> — negotiated cipher suites, derived session keys, certificate chains. Setting these up takes multiple network round-trips.</li>
+      <li><strong>Connection pool internals</strong> — bookkeeping for which sockets are idle, which are in use, when to open more, when to close idle ones.</li>
+    </ul>
+
+    <h3>A diagram of one handler</h3>
+    <div class="diagram">┌────────────────────────────────────────────────────┐
+│  HttpClient  (cheap wrapper — just an API surface) │
+│  ┌──────────────────────────────────────────────┐  │
+│  │  HttpMessageHandler  (expensive engine)      │  │
+│  │                                              │  │
+│  │  • Open TCP connections to api.example.com   │  │
+│  │  • DNS cache: api.example.com → 52.21.43.18  │  │
+│  │  • TLS session state                         │  │
+│  │  • Connection pool internals                 │  │
+│  │                                              │  │
+│  └──────────────────────────────────────────────┘  │
+└────────────────────────────────────────────────────┘</div>
+
+    <h3>What is a "handler pool"?</h3>
+    <p>The <strong>handler pool</strong> is the factory's internal storage — a collection of <code>HttpMessageHandler</code> instances organized by name, with rules for when to reuse them and when to throw them away.</p>
+
+    <div class="pattern-box">
+      <div class="pattern-label">Real-world analogy</div>
+      <p style="margin:0">Imagine a hotel with a small fleet of taxis (handlers). When a guest (your code) wants a ride (an HTTP call), the concierge (the factory) gives them a driver from the fleet. Multiple guests can share the fleet because there are multiple cars. The hotel rotates taxis out of service every 2 minutes for maintenance (handler rotation). New taxis are brought in to replace them.</p>
+    </div>
+
+    <h3>What the pool looks like inside the factory</h3>
+    <p>Inside <code>DefaultHttpClientFactory</code>, the pool is roughly a dictionary keyed by "client name." Each entry holds the currently active handler for that name. Here's a sketch:</p>
+
+    <div class="diagram">Handler Pool (inside DefaultHttpClientFactory — singleton)
+│
+├─ Entry "default" 
+│   ├─ Active handler:    Handler-A  (created 10:00:00, expires 10:02:00)
+│   │                     ├── DNS cache: api.example.com → 52.21.43.18
+│   │                     └── Open sockets to api.example.com
+│   │
+│   └─ Expired handlers:  [Handler-X, Handler-Y]
+│                         (waiting for in-flight calls to finish, then GC'd)
+│
+├─ Entry "github-api"      (a named client with different config)
+│   └─ Active handler:    Handler-B
+│                         ├── DNS cache: api.github.com → 140.82.114.6
+│                         └── Open sockets to api.github.com
+│
+└─ Entry "internal-svc"
+    └─ Active handler:    Handler-C
+                          └── ... etc.</div>
+
+    <p>Three important things to notice in this structure:</p>
+    <ul>
+      <li><strong>One active handler per client name.</strong> When you call <code>CreateClient("github-api")</code>, you always get the active handler for that name (wrapped in a new HttpClient). When you call <code>CreateClient()</code> with no name, you get the active handler for "default."</li>
+      <li><strong>Expired handlers are kept around briefly.</strong> They're not destroyed instantly at the 2-minute mark — they sit in a waiting list until all their in-flight requests finish, then the garbage collector cleans them up. This is what makes rotation safe — ongoing requests don't break.</li>
+      <li><strong>Named clients have separate handlers.</strong> "default" and "github-api" each have their own handler in the pool because they may have different configurations (different base URLs, different headers, different timeouts).</li>
+    </ul>
+
+    <h3>How CreateClient() works against this pool</h3>
+    <p>Now you can read the factory's logic clearly:</p>
+    <ol>
+      <li>You call <code>_factory.CreateClient()</code> (or <code>CreateClient("github-api")</code>).</li>
+      <li>Factory looks up the entry for that name (or "default" if no name given).</li>
+      <li>Factory checks: is the active handler still within its 2-minute lifetime?
+        <ul>
+          <li><strong>Yes</strong> → use it as-is.</li>
+          <li><strong>No</strong> → move the old one to the expired list, build a new handler, store it as active.</li>
+        </ul>
+      </li>
+      <li>Factory wraps the chosen handler in a brand new <code>HttpClient</code> instance (with <code>disposeHandler: false</code>).</li>
+      <li>Returns the <code>HttpClient</code> to you.</li>
+    </ol>
+
+    <h3>Why does the pool exist at all?</h3>
+    <p>The pool is the mechanism that makes the whole factory pattern work. Without it:</p>
+    <ul>
+      <li>If the factory built a fresh handler on every <code>CreateClient()</code> call, you'd be back to the socket exhaustion problem — every request opens new TCP connections.</li>
+      <li>If the factory kept one handler forever, you'd be back to the DNS staleness problem — the cached DNS never refreshes.</li>
+      <li>The pool gives the factory a place to <strong>hold onto handlers for a controlled amount of time</strong> (default 2 minutes), reuse them while they're valid, and rotate them out when they get stale. That's the entire mechanism.</li>
+    </ul>
+
+    <div class="callout good">
+      <div class="callout-title">✓ Two definitions to remember</div>
+      <p style="margin-bottom:6px"><strong>Handler</strong> = the network engine. The class (<code>HttpMessageHandler</code> / <code>SocketsHttpHandler</code>) that holds open sockets, DNS cache, TLS state, and does the real networking work when a request is sent.</p>
+      <p style="margin:0"><strong>Handler pool</strong> = the factory's internal storage of handlers, organized by client name, with rotation rules. The mechanism that lets handlers be shared and reused across many <code>HttpClient</code> wrappers while being safely retired every 2 minutes.</p>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ============================================================== -->
+  <section id="handler-role">
+    <h2><span class="num">08</span>What <code>HttpMessageHandler</code> actually does</h2>
+    <p class="section-sub">If <code>HttpClient</code> is the steering wheel, the handler is the engine. Here is what the engine actually does when a request flows through it.</p>
+
+    <h3>The handler is responsible for everything network-related</h3>
+    <p>When you call <code>client.GetStringAsync("https://api.example.com/data")</code>, the HttpClient passes that request to its inner <code>HttpMessageHandler</code> (concrete type: <code>SocketsHttpHandler</code> on modern .NET). The handler then:</p>
+
+    <ol>
+      <li><strong>DNS resolution.</strong> Looks up <code>api.example.com</code>. If it has resolved this name recently, the result is cached. If not, it asks the OS resolver, which may go to a DNS server. Result: an IP address like <code>52.21.43.18</code>.</li>
+      <li><strong>Connection lookup.</strong> Checks its internal connection pool — is there already an open, idle TCP connection to that IP and port? If yes, reuse it (huge speed win — skips steps 3 and 4).</li>
+      <li><strong>TCP socket creation.</strong> If no reusable connection exists, ask the OS for a new socket. The OS assigns a free ephemeral port (e.g., 49152). A TCP three-way handshake is performed with the server.</li>
+      <li><strong>TLS handshake.</strong> For HTTPS, perform the TLS handshake on top of the new TCP connection. Negotiate cipher, exchange certificates, derive session keys.</li>
+      <li><strong>Send request bytes.</strong> Serialize the HTTP request (method, headers, body) and write it to the socket.</li>
+      <li><strong>Receive response bytes.</strong> Read the HTTP response off the socket. Hand it back to the HttpClient.</li>
+      <li><strong>Park the connection.</strong> Instead of closing the socket, return it to the connection pool so the <em>next</em> request to the same server can reuse it.</li>
+    </ol>
+
+    <h3>What the handler caches and reuses</h3>
+    <ul>
+      <li><strong>Open TCP sockets</strong> — kept in the connection pool, reused across requests.</li>
+      <li><strong>DNS results</strong> — once resolved, the IP is remembered for the lifetime of the handler.</li>
+      <li><strong>TLS session state</strong> — allows faster reconnects via session resumption.</li>
+    </ul>
+
+    <h3>This is exactly why the handler must rotate — but what does "rotate" actually mean?</h3>
+    <p>Here's the subtle point most explanations skip. "Rotation" does <strong>not</strong> mean the factory modifies the existing handler or clears its cache. It means the factory <strong>throws away the entire handler and builds a brand new one</strong>. Think of it like swapping out the whole engine, not refueling the old one.</p>
+
+    <p>Let's walk through it in extreme detail with a real timeline.</p>
+
+    <h4>t = 0:00 — Handler A is created</h4>
+    <ul>
+      <li>The factory builds Handler A. It is a brand new <code>SocketsHttpHandler</code> object, <strong>completely empty inside</strong>: no DNS cached, no TCP sockets open, no TLS session state.</li>
+      <li>At this exact moment, no DNS lookup has happened and no socket exists. The handler is just an empty engine sitting in the pool, waiting for work.</li>
+    </ul>
+
+    <h4>t = 0:00:01 — first request flows through Handler A</h4>
+    <ul>
+      <li>Your code calls <code>client.GetStringAsync("https://api.example.com/data")</code>.</li>
+      <li>Handler A has nothing cached, so it does the full sequence: DNS lookup → gets <code>52.21.43.18</code> → caches the result inside Handler A.</li>
+      <li>Asks the OS for a TCP socket → gets ephemeral port 49152 → opens connection to <code>52.21.43.18:443</code> → does TLS handshake → caches the open socket and TLS session inside Handler A.</li>
+      <li>Sends the request, gets the response back, <strong>parks the socket in Handler A's pool</strong> instead of closing it.</li>
+    </ul>
+
+    <h4>t = 0:00:02 to t = 1:59:59 — Handler A serves many requests</h4>
+    <ul>
+      <li>Every subsequent request finds the cached DNS result (<code>52.21.43.18</code>) and the open socket on port 49152 already inside Handler A.</li>
+      <li>No new DNS lookup. No new socket. No new TLS handshake. Just write the request to the existing socket, read the response back.</li>
+      <li>This is why reuse is so fast — <strong>steps 1, 3, and 4 of the handler's job are skipped entirely</strong>.</li>
+      <li>No new ports are burned, even under heavy load. <strong>This is what prevents socket exhaustion.</strong></li>
+    </ul>
+
+    <h4>t = 2:00:00 — the rotation moment</h4>
+    <ul>
+      <li>The factory checks: "Has Handler A passed its 2-minute lifetime?" → Yes.</li>
+      <li>Factory builds <strong>Handler B</strong> — a brand new, empty handler object. No DNS cached. No sockets. No TLS state. Just like Handler A was at t = 0:00.</li>
+      <li>Handler A is moved to an "expired" list. <strong>Importantly, Handler A is NOT killed yet.</strong> It may still have in-flight requests using its open sockets. Those finish naturally.</li>
+      <li>Once all in-flight requests using Handler A complete, no code references it anymore. The .NET garbage collector eventually destroys it, which closes its sockets cleanly.</li>
+      <li><strong>At this exact rotation moment, no DNS lookup happens, no new socket opens.</strong> The factory just swapped engines. The new engine is empty, waiting.</li>
+    </ul>
+
+    <h4>t = 2:00:01 — first request after rotation</h4>
+    <ul>
+      <li>Your code calls <code>_factory.CreateClient()</code> again and sends a request.</li>
+      <li>The request flows through Handler B. Handler B has nothing cached.</li>
+      <li>Handler B does a <strong>fresh DNS lookup</strong> for <code>api.example.com</code>:
+        <ul>
+          <li>If the IP hasn't changed → it gets <code>52.21.43.18</code> again. Fine.</li>
+          <li>If the API was redeployed and DNS updated → it gets the new IP, e.g., <code>54.85.10.99</code>. <strong>This is the DNS staleness fix.</strong> Handler A would have kept using the stale IP forever; Handler B picks up the new one because it does a fresh lookup.</li>
+        </ul>
+      </li>
+      <li>Asks the OS for a new TCP socket → gets a new ephemeral port (e.g., 49200) → opens TCP+TLS → caches everything inside Handler B.</li>
+      <li>From t = 2:00:01 to t = 4:00:00, Handler B serves all requests using its own cached DNS and sockets — until <em>it</em> hits the 2-minute mark and gets replaced by Handler C.</li>
+    </ul>
+
+    <h3>Direct answer: does rotation itself open new sockets and do DNS?</h3>
+    <p>Almost, but not exactly. Here's the precise sequence:</p>
+    <ol>
+      <li>At t = 2:00, rotation creates a new empty handler. <strong>At this exact moment, no DNS lookup happens, no socket opens.</strong> Just an empty handler sits in the pool.</li>
+      <li>The next time someone calls <code>CreateClient()</code> and sends a request, that request flows through the new handler.</li>
+      <li>Because the new handler has nothing cached, it is <strong>forced</strong> to do a fresh DNS lookup and open a fresh TCP socket.</li>
+      <li>From then on, the new handler caches and reuses these for the next 2 minutes.</li>
+    </ol>
+    <p>So "rotation" isn't an active event that does network I/O by itself. It's more like <strong>wiping the slate clean</strong> — discarding the old cached state so the very next request is forced to start fresh.</p>
+
+    <h3>Visual timeline of two rotations</h3>
+    <div class="diagram">t=0:00    ┌─────────────────────────────────┐
+          │ Handler A (NEW, empty)          │  ← created
+          │  • DNS: (none)                  │
+          │  • Sockets: (none)              │
+          └─────────────────────────────────┘
+
+t=0:01    ┌─────────────────────────────────┐
+          │ Handler A                       │
+          │  • DNS: <span class="ok">52.21.43.18</span> ✓           │  ← cached by 1st request
+          │  • Socket on port 49152 ✓       │  ← opened by 1st request
+          └─────────────────────────────────┘
+
+t=1:59    ┌─────────────────────────────────┐
+          │ Handler A                       │
+          │  • DNS: 52.21.43.18             │  ← still reused, no new lookups
+          │  • Socket on port 49152         │  ← still reused, no new sockets
+          └─────────────────────────────────┘
+
+t=2:00    ┌─────────────────────────────────┐    ┌─────────────────────────────────┐
+          │ Handler A <span class="warn">(EXPIRED)</span>            │    │ Handler B (NEW, empty)          │
+          │  • will be GC'd later           │    │  • DNS: (none)                  │  ← created
+          │  • sockets close when last      │    │  • Sockets: (none)              │
+          │    request finishes             │    └─────────────────────────────────┘
+          └─────────────────────────────────┘
+                                                  <span class="warn">↑ NO DNS lookup or socket opens YET</span>
+
+t=2:01    ┌─────────────────────────────────┐
+          │ Handler B                       │
+          │  • DNS: <span class="ok">54.85.10.99</span> ✓           │  ← fresh DNS lookup happens NOW
+          │  • Socket on port 49200 ✓       │  ← fresh socket opens NOW
+          └─────────────────────────────────┘     (triggered by 1st request after rotation)
+
+t=4:00    Handler B expires. Handler C is created. Cycle repeats.</div>
+
+    <h3>Why this design is the perfect middle ground</h3>
+    <p>Now look at the two failure modes again with this timeline in mind:</p>
+    <ul>
+      <li><strong>If we kept Handler A forever</strong> (singleton HttpClient approach): the cached DNS in Handler A would never refresh. When the API team redeploys at t = 3:00 and DNS now points to <code>54.85.10.99</code>, Handler A keeps trying <code>52.21.43.18</code>. <span style="color:var(--danger)"><strong>DNS staleness.</strong></span></li>
+      <li><strong>If we built a new handler for every request</strong> (<code>new HttpClient()</code> in a loop): at t=0:01 a fresh handler opens port 49152, then disposes — port goes into TIME_WAIT. Next request: another fresh handler opens port 49153, then disposes — TIME_WAIT. After enough rapid requests: <span style="color:var(--danger)"><strong>socket exhaustion.</strong></span></li>
+      <li><strong>With 2-minute rotation</strong>: during those 2 minutes, the same handler serves all requests → TCP and DNS reused → no socket exhaustion. Every 2 minutes a new handler is created → next request is forced to do fresh DNS → no DNS staleness. <span style="color:var(--accent-2)"><strong>Both problems solved with one mechanism.</strong></span></li>
+    </ul>
+
+    <div class="callout good">
+      <div class="callout-title">✓ One-sentence summary of the handler</div>
+      <p style="margin:0">The <code>HttpMessageHandler</code> is the part that actually does the networking — DNS, sockets, TCP, TLS, connection pooling — and the factory rotates it every 2 minutes so connection reuse is maximized while DNS stays fresh.</p>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ============================================================== -->
+  <section id="flowchart">
+    <h2><span class="num">09</span>End-to-end flow chart</h2>
+    <p class="section-sub">Following a single call from your code all the way through the factory, the pool, the handler, and back. This diagram ties together everything covered in this document.</p>
+
+    <div class="flowchart">
+      <svg viewBox="0 0 880 1180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flow chart of HttpClient request through IHttpClientFactory">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#a0a6b1"/>
+          </marker>
+          <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff7849"/>
+          </marker>
+          <marker id="arrow-mint" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#6ee7b7"/>
+          </marker>
+        </defs>
+
+        <style>
+          .node-rect { stroke-width: 1.5; rx: 8; ry: 8; }
+          .n-user { fill: #1f232c; stroke: #6ee7b7; }
+          .n-factory { fill: #1f232c; stroke: #ff7849; }
+          .n-pool { fill: #1f232c; stroke: #c084fc; }
+          .n-handler { fill: #1f232c; stroke: #fbbf24; }
+          .n-net { fill: #1f232c; stroke: #f87171; }
+          .n-decision { fill: #1f232c; stroke: #a0a6b1; }
+
+          .title-text { fill: #e6e8ec; font-family: 'Inter Tight', sans-serif; font-size: 14px; font-weight: 600; }
+          .sub-text { fill: #a0a6b1; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; }
+          .label-text { fill: #a0a6b1; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+          .step-text { fill: #ff7849; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; }
+
+          .line { stroke: #a0a6b1; stroke-width: 1.5; fill: none; }
+          .line-orange { stroke: #ff7849; stroke-width: 1.8; fill: none; }
+          .line-mint { stroke: #6ee7b7; stroke-width: 1.8; fill: none; }
+          .line-dashed { stroke: #6b7280; stroke-width: 1.3; fill: none; stroke-dasharray: 5,4; }
+        </style>
+
+        <!-- STEP 1: User code -->
+        <text x="440" y="32" text-anchor="middle" class="step-text">STEP 1 — YOUR CODE</text>
+        <rect x="280" y="48" width="320" height="68" class="node-rect n-user"/>
+        <text x="440" y="74" text-anchor="middle" class="title-text">Your service / controller</text>
+        <text x="440" y="96" text-anchor="middle" class="sub-text">var client = _factory.CreateClient();</text>
+
+        <!-- arrow down -->
+        <path d="M 440 116 L 440 150" class="line-orange" marker-end="url(#arrow-orange)"/>
+
+        <!-- STEP 2: Factory -->
+        <text x="440" y="172" text-anchor="middle" class="step-text">STEP 2 — FACTORY (singleton)</text>
+        <rect x="220" y="188" width="440" height="92" class="node-rect n-factory"/>
+        <text x="440" y="216" text-anchor="middle" class="title-text">IHttpClientFactory</text>
+        <text x="440" y="236" text-anchor="middle" class="sub-text">DefaultHttpClientFactory (concrete impl)</text>
+        <text x="440" y="258" text-anchor="middle" class="label-text">CreateClient() → look into handler pool</text>
+
+        <!-- arrow down -->
+        <path d="M 440 280 L 440 314" class="line-orange" marker-end="url(#arrow-orange)"/>
+
+        <!-- STEP 3: Pool lookup -->
+        <text x="440" y="336" text-anchor="middle" class="step-text">STEP 3 — POOL LOOKUP</text>
+        <polygon points="440,355 640,420 440,485 240,420" class="node-rect n-decision" style="rx:0"/>
+        <text x="440" y="408" text-anchor="middle" class="title-text">Live handler in pool</text>
+        <text x="440" y="428" text-anchor="middle" class="title-text">for this client name?</text>
+        <text x="440" y="452" text-anchor="middle" class="sub-text">(under 2-min lifetime?)</text>
+
+        <!-- arrow YES (right) -->
+        <path d="M 640 420 L 720 420 L 720 555" class="line-mint" marker-end="url(#arrow-mint)"/>
+        <text x="680" y="412" text-anchor="middle" class="label-text" fill="#6ee7b7">YES — reuse</text>
+
+        <!-- arrow NO (left) -->
+        <path d="M 240 420 L 160 420 L 160 555" class="line-orange" marker-end="url(#arrow-orange)"/>
+        <text x="200" y="412" text-anchor="middle" class="label-text" fill="#ff7849">NO — build new</text>
+
+        <!-- STEP 4 LEFT: Build new handler -->
+        <text x="160" y="528" text-anchor="middle" class="step-text">STEP 4a — BUILD</text>
+        <rect x="40" y="556" width="240" height="120" class="node-rect n-handler"/>
+        <text x="160" y="582" text-anchor="middle" class="title-text">Create new handler</text>
+        <text x="160" y="606" text-anchor="middle" class="sub-text">new SocketsHttpHandler</text>
+        <text x="160" y="624" text-anchor="middle" class="sub-text">• Fresh DNS lookup</text>
+        <text x="160" y="640" text-anchor="middle" class="sub-text">• Empty connection pool</text>
+        <text x="160" y="656" text-anchor="middle" class="sub-text">• Retire old handler (if any)</text>
+        <text x="160" y="670" text-anchor="middle" class="sub-text">  → GC after in-flight done</text>
+
+        <!-- STEP 4 RIGHT: Reuse handler -->
+        <text x="720" y="528" text-anchor="middle" class="step-text">STEP 4b — REUSE</text>
+        <rect x="600" y="556" width="240" height="120" class="node-rect n-handler"/>
+        <text x="720" y="582" text-anchor="middle" class="title-text">Use pooled handler</text>
+        <text x="720" y="606" text-anchor="middle" class="sub-text">Same HttpMessageHandler</text>
+        <text x="720" y="624" text-anchor="middle" class="sub-text">• Cached DNS reused</text>
+        <text x="720" y="640" text-anchor="middle" class="sub-text">• Open TCP sockets reused</text>
+        <text x="720" y="656" text-anchor="middle" class="sub-text">• TLS sessions reused</text>
+        <text x="720" y="670" text-anchor="middle" class="sub-text">  → no port burned</text>
+
+        <!-- merge arrows -->
+        <path d="M 160 676 L 160 720 L 440 720" class="line" marker-end="url(#arrow)"/>
+        <path d="M 720 676 L 720 720 L 440 720" class="line" marker-end="url(#arrow)"/>
+
+        <!-- STEP 5: Wrap in HttpClient -->
+        <text x="440" y="752" text-anchor="middle" class="step-text">STEP 5 — WRAP &amp; RETURN</text>
+        <rect x="220" y="768" width="440" height="92" class="node-rect n-factory"/>
+        <text x="440" y="796" text-anchor="middle" class="title-text">Factory wraps handler in new HttpClient</text>
+        <text x="440" y="818" text-anchor="middle" class="sub-text">new HttpClient(handler, disposeHandler: false)</text>
+        <text x="440" y="840" text-anchor="middle" class="label-text">Lightweight wrapper → returned to your code</text>
+
+        <!-- arrow down to handler doing work -->
+        <path d="M 440 860 L 440 894" class="line-orange" marker-end="url(#arrow-orange)"/>
+
+        <!-- STEP 6: Handler does the network work -->
+        <text x="440" y="916" text-anchor="middle" class="step-text">STEP 6 — HANDLER DOES THE NETWORK WORK</text>
+        <rect x="120" y="932" width="640" height="160" class="node-rect n-net"/>
+        <text x="440" y="958" text-anchor="middle" class="title-text">HttpMessageHandler (the engine)</text>
+        <text x="440" y="980" text-anchor="middle" class="sub-text">Resolve DNS → open or reuse TCP socket → TLS handshake</text>
+        <text x="440" y="996" text-anchor="middle" class="sub-text">→ send HTTP request → receive HTTP response</text>
+        <text x="440" y="1016" text-anchor="middle" class="sub-text">→ return connection to pool (do NOT close)</text>
+        <text x="440" y="1048" text-anchor="middle" class="label-text">Caches inside handler: DNS results · TCP sockets · TLS sessions</text>
+        <text x="440" y="1072" text-anchor="middle" class="label-text">These get rebuilt fresh when handler is rotated at 2-min mark</text>
+
+        <!-- arrow back to user -->
+        <path d="M 760 982 C 850 982 850 82 600 82" class="line-mint" marker-end="url(#arrow-mint)"/>
+        <text x="850" y="540" text-anchor="middle" class="label-text" transform="rotate(90 850 540)" fill="#6ee7b7">response flows back to your code</text>
+
+        <!-- Side note about rotation -->
+        <path d="M 40 230 L 220 230" class="line-dashed"/>
+        <text x="130" y="220" text-anchor="middle" class="label-text">background timer</text>
+        <text x="130" y="248" text-anchor="middle" class="label-text">2-min rotation</text>
+      </svg>
+
+      <div class="flow-legend">
+        <span><span class="swatch" style="background:#6ee7b7"></span>Your code</span>
+        <span><span class="swatch" style="background:#ff7849"></span>Factory (singleton)</span>
+        <span><span class="swatch" style="background:#c084fc"></span>Pool lookup</span>
+        <span><span class="swatch" style="background:#fbbf24"></span>Handler (pooled)</span>
+        <span><span class="swatch" style="background:#f87171"></span>Network I/O</span>
+      </div>
+    </div>
+
+    <h3>Reading the flow chart in plain English</h3>
+    <ol>
+      <li><strong>Step 1.</strong> Your service calls <code>_factory.CreateClient()</code>.</li>
+      <li><strong>Step 2.</strong> The singleton <code>IHttpClientFactory</code> (concrete class <code>DefaultHttpClientFactory</code>) receives the call.</li>
+      <li><strong>Step 3.</strong> The factory looks in its internal pool. Decision: is there a live handler for this client name, still under the 2-minute lifetime?</li>
+      <li><strong>Step 4a (NO).</strong> Build a fresh handler → does a fresh DNS lookup → starts with empty connection pool. The previous handler (if any) is moved to an "expired" queue, garbage-collected once all in-flight calls using it finish.</li>
+      <li><strong>Step 4b (YES).</strong> Reuse the pooled handler. Its cached DNS, open TCP sockets, and TLS sessions are all reused. No new port burned. No new DNS lookup.</li>
+      <li><strong>Step 5.</strong> Factory wraps the chosen handler in a new lightweight <code>HttpClient</code> (with <code>disposeHandler: false</code> so disposing the client never kills the shared handler), then returns it to your code.</li>
+      <li><strong>Step 6.</strong> When you actually call <code>GetStringAsync(...)</code>, the handler does the real work: DNS, socket, TLS, send, receive, and parks the connection back in the pool. The response flows back to your code.</li>
+    </ol>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ============================================================== -->
+  <section id="concurrent">
+    <h2><span class="num">10</span>Concurrent requests — multiple users at once</h2>
+    <p class="section-sub">A real-world scenario: three users hit your API at the same time, and each triggers an outbound HTTP call. How does one shared handler serve them all in parallel? Don't they collide on the same socket?</p>
+
+    <h3>The scenario</h3>
+    <p>Imagine your ASP.NET Core Web API. Three users send a PUT request simultaneously. Inside the controller, each request makes an outbound call to <code>api.example.com</code> using <code>IHttpClientFactory</code>.</p>
+
+<pre><code>User 1 ──► Your API ──► HTTP PUT to api.example.com  ┐
+User 2 ──► Your API ──► HTTP PUT to api.example.com  ├── all at the same time
+User 3 ──► Your API ──► HTTP PUT to api.example.com  ┘</code></pre>
+
+    <p>The question: do all three share one socket? Different sockets? How does it actually work?</p>
+
+    <h3>Short answer</h3>
+    <div class="callout good">
+      <div class="callout-title">✓ The key idea</div>
+      <p style="margin:0"><strong>Each concurrent request gets its own TCP socket</strong> from the handler's connection pool. All three sockets are managed by the same shared <code>HttpMessageHandler</code>. There is no waiting, no queueing — they truly run in parallel. The key insight: <strong>sockets are reused across time, not shared across simultaneous requests.</strong></p>
+    </div>
+
+    <h3>Why one socket can't serve multiple requests simultaneously</h3>
+    <p>A TCP socket is like a phone line. Once you're talking to someone on it, <strong>no one else can use that exact line at the same moment</strong>. HTTP/1.1 is request-response — one request goes down the wire, you wait for the response, then the line is free for the next request.</p>
+
+    <p>So if Handler A only had ONE open socket and 3 requests arrived simultaneously, two of them would have to wait. That would be slow. To prevent this, the handler maintains a <strong>connection pool</strong> — multiple open sockets to the same destination, ready to be used in parallel.</p>
+
+    <h3>Step-by-step: what happens with 3 concurrent users</h3>
+    <p>At t = 0:00, all three requests arrive at the exact same instant. Handler A is the active handler.</p>
+
+    <h4>Initial pool state</h4>
+    <div class="diagram">Handler A's connection pool to api.example.com:
+┌─────────────────────────────────────────────┐
+│  (pool is empty — no sockets opened yet)    │
+└─────────────────────────────────────────────┘</div>
+
+    <h4>Request from User 1 arrives</h4>
+    <ul>
+      <li>Asks Handler A for a connection.</li>
+      <li>Pool is empty. Opens Socket #1 on ephemeral port 49152.</li>
+      <li>Marks Socket #1 as "in use." Sends User 1's PUT request on it.</li>
+    </ul>
+
+    <h4>Request from User 2 arrives (a microsecond later)</h4>
+    <ul>
+      <li>Asks Handler A for a connection.</li>
+      <li>Socket #1 is busy with User 1. Opens Socket #2 on port 49153.</li>
+      <li>Sends User 2's PUT request on Socket #2 — <strong>in parallel with User 1</strong>.</li>
+    </ul>
+
+    <h4>Request from User 3 arrives</h4>
+    <ul>
+      <li>Asks Handler A for a connection.</li>
+      <li>Sockets #1 and #2 both busy. Checks <code>MaxConnectionsPerServer</code> limit — still below it.</li>
+      <li>Opens Socket #3 on port 49154. Sends User 3's PUT request on it.</li>
+    </ul>
+
+    <h4>All three running in parallel</h4>
+    <div class="diagram">Handler A's connection pool:
+┌─────────────────────────────────────────────┐
+│  Socket #1 (port 49152) — <span class="hot">busy ← User 1</span>    │
+│  Socket #2 (port 49153) — <span class="hot">busy ← User 2</span>    │
+│  Socket #3 (port 49154) — <span class="hot">busy ← User 3</span>    │
+└─────────────────────────────────────────────┘
+        ↑ three TCP connections, three PUT requests, all live at once</div>
+
+    <h3>What happens when each response comes back</h3>
+    <p>When User 1's response arrives, Socket #1 is marked "idle" again — but <strong>not closed</strong>. It stays open, ready to serve the next request to the same server. Same for User 2 and User 3.</p>
+
+    <div class="diagram">After all 3 responses arrived:
+┌─────────────────────────────────────────────┐
+│  Socket #1 (port 49152) — <span class="ok">idle (reusable)</span>   │
+│  Socket #2 (port 49153) — <span class="ok">idle (reusable)</span>   │
+│  Socket #3 (port 49154) — <span class="ok">idle (reusable)</span>   │
+└─────────────────────────────────────────────┘
+   ↑ Pool now has 3 ready-to-go sockets for future users</div>
+
+    <p>If a 4th user sends a request a moment later, the pool already has Socket #1, #2, #3 sitting idle. It grabs whichever is available — <strong>no new socket opens</strong>.</p>
+
+    <h3>The critical contrast with the broken approach</h3>
+    <p>This is where you can clearly see why <code>IHttpClientFactory</code> beats <code>new HttpClient()</code> for every request.</p>
+
+    <div class="callout bad">
+      <div class="callout-title">⚠ Broken — new HttpClient() per user</div>
+      <pre style="margin:8px 0 0; background:transparent; border:none; padding:0"><code>User 1 → new HttpClient → socket on 49152 → dispose → port 49152 <span class="hot">[TIME_WAIT 4 min]</span>
+User 2 → new HttpClient → socket on 49153 → dispose → port 49153 <span class="hot">[TIME_WAIT 4 min]</span>
+User 3 → new HttpClient → socket on 49154 → dispose → port 49154 <span class="hot">[TIME_WAIT 4 min]</span></code></pre>
+      <p style="margin:10px 0 0">Three different ports, all burned for 4 minutes each. Under sustained traffic (thousands of users per minute), ports exhaust quickly.</p>
+    </div>
+
+    <div class="callout good">
+      <div class="callout-title">✓ Correct — IHttpClientFactory with shared handler</div>
+      <pre style="margin:8px 0 0; background:transparent; border:none; padding:0"><code>User 1 → CreateClient → pooled Socket #1 → response → Socket #1 <span class="ok">back to pool</span>
+User 2 → CreateClient → pooled Socket #2 → response → Socket #2 <span class="ok">back to pool</span>
+User 3 → CreateClient → pooled Socket #3 → response → Socket #3 <span class="ok">back to pool</span>
+
+Next user → CreateClient → grabs Socket #1 from pool → <span class="ok">NO new socket opened</span></code></pre>
+      <p style="margin:10px 0 0">After the first burst of traffic, the pool stabilizes at however many concurrent sockets are needed. <strong>No new ports get burned afterward</strong>, no matter how many users hit your API.</p>
+    </div>
+
+    <h3>The HttpClient wrapper part — important detail</h3>
+    <p>Each user's request goes through a <strong>different HttpClient instance</strong> (because <code>CreateClient()</code> returns a new wrapper every call). But all three wrappers <strong>share the same underlying handler</strong>, which is why they share the same connection pool.</p>
+
+    <div class="diagram">User 1's request → HttpClient wrapper #1 ──┐
+User 2's request → HttpClient wrapper #2 ──┼──► <span class="ok">same Handler A</span> ──► shared pool
+User 3's request → HttpClient wrapper #3 ──┘                            (Sockets #1, #2, #3)
+
+  ↑ wrappers are independent (no header leakage)
+  ↑ but the heavy networking machinery is shared</div>
+
+    <h3>What if you hit truly huge concurrent load?</h3>
+    <p>What if 10,000 users hit your API simultaneously? The pool grows up to <code>MaxConnectionsPerServer</code> open sockets. If that limit is hit:</p>
+    <ul>
+      <li>New requests <strong>wait</strong> for an in-use socket to become idle.</li>
+      <li>Once one becomes free, a waiting request gets it.</li>
+    </ul>
+    <p>This is <strong>flow control</strong> — protects you and the downstream server from being overwhelmed. You can tune <code>MaxConnectionsPerServer</code> based on your needs (e.g., set it to 100 if calling a small downstream service that can only handle 100 parallel connections).</p>
+
+    <h3>What if these 3 users were hitting different servers?</h3>
+    <p>Important detail: the connection pool is <strong>per-destination-host</strong>, not global. If User 1 calls <code>api.example.com</code>, User 2 calls <code>api.stripe.com</code>, User 3 calls <code>api.github.com</code>, the handler maintains <strong>three separate connection sub-pools</strong> inside it — one per host.</p>
+
+    <div class="diagram">Handler A:
+├─ Pool for api.example.com: Socket #1 (port 49152)
+├─ Pool for api.stripe.com:  Socket #2 (port 49153)
+└─ Pool for api.github.com:  Socket #3 (port 49154)</div>
+
+    <p>Sockets to one server are never reused for a different server — they're physical TCP connections to specific IPs, after all.</p>
+
+    <h3>Summary in 3 bullets</h3>
+    <ul>
+      <li><strong>Concurrent requests run in parallel on different sockets.</strong> The handler's connection pool maintains as many open sockets as needed, up to <code>MaxConnectionsPerServer</code>.</li>
+      <li><strong>Sockets are reused across time, not across simultaneous requests.</strong> A socket serves one request at a time, then returns to the pool for the next caller.</li>
+      <li><strong>HttpClient wrappers are different per request, but the underlying handler (and its connection pool) is shared.</strong> That's how the factory pattern keeps wrappers cheap while keeping connection reuse efficient.</li>
+    </ul>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ============================================================== -->
+  <section id="summary" class="summary-card">
+    <h2><span class="num">11</span>Summary</h2>
+
+    <h4>Socket Exhaustion in one line</h4>
+    <p>You create too many <code>HttpClient</code>s; each one's socket sits in <code>TIME_WAIT</code> for ~4 minutes after disposal; you run out of ports; new requests fail.</p>
+
+    <h4>DNS Staleness in one line</h4>
+    <p>You hold one <code>HttpClient</code> forever; it caches the first IP it resolves; when the real IP changes, your app keeps using the dead/wrong one.</p>
+
+    <h4>Factory pattern in one line</h4>
+    <p><code>IHttpClientFactory</code> is a Factory pattern implementation. <code>CreateClient()</code> picks a pooled handler, wraps it in a brand new <code>HttpClient</code>, and returns it to you — hiding all construction complexity.</p>
+
+    <h4>Lifetimes in one line</h4>
+    <p>Factory is <strong>singleton</strong>, HttpClient is <strong>transient</strong> (cheap wrapper, new every call), handler is <strong>pooled and rotated every 2 minutes</strong>.</p>
+
+    <h4>HttpMessageHandler in one line</h4>
+    <p>The engine inside HttpClient — handles DNS, TCP sockets, TLS, and connection pooling. Reusing it avoids socket exhaustion; rotating it every 2 minutes avoids DNS staleness.</p>
+
+    <h4>The fix in one line</h4>
+    <p>Use <code>IHttpClientFactory</code> — it pools and reuses handlers (preventing exhaustion) and rotates them every ~2 minutes (preventing staleness).</p>
+
+    <h4>When will I actually see these issues?</h4>
+    <ul>
+      <li>Socket exhaustion: <strong>any long-running app under load</strong> that creates <code>HttpClient</code> per call. Web APIs, background workers, bulk jobs.</li>
+      <li>DNS staleness: <strong>any long-running app</strong> that uses a singleton <code>HttpClient</code> and depends on services whose IPs can change (cloud services, microservices, load-balanced endpoints).</li>
+      <li>Neither: <strong>short-lived console scripts</strong> that exit in seconds.</li>
+    </ul>
+  </section>
+
+</div>
+</body>
+</html>

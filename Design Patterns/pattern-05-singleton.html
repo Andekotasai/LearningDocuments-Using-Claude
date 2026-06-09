@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pattern #5 — Singleton Pattern | ASP.NET Design Patterns</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181b24;
+    --surface2: #1e222d;
+    --border: #2a2f3d;
+    --text: #e2e4ea;
+    --text-dim: #8b90a0;
+    --accent: #60a5fa;
+    --accent2: #a78bfa;
+    --accent3: #34d399;
+    --accent4: #fb923c;
+    --danger: #f87171;
+    --pink: #f472b6;
+    --code-bg: #12141c;
+    --keyword: #c084fc;
+    --string: #86efac;
+    --comment: #6b7280;
+    --type: #67e8f9;
+    --number: #fbbf24;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; font-size: 16px; }
+  .container { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+
+  .hero { text-align: center; padding: 60px 20px 50px; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 600px; height: 600px; background: radial-gradient(circle, rgba(244,114,182,0.1) 0%, transparent 70%); pointer-events: none; }
+  .hero .pattern-num { font-size: 0.75rem; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--pink); margin-bottom: 8px; }
+  .hero h1 { font-size: 2.8rem; font-weight: 800; letter-spacing: -1px; background: linear-gradient(135deg, var(--pink), var(--accent2), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+  .hero .subtitle { font-size: 1.1rem; color: var(--text-dim); font-weight: 300; }
+
+  .section { margin: 50px 0; }
+  .section-label { display: inline-block; font-size: 0.7rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--pink); background: rgba(244,114,182,0.1); padding: 4px 12px; border-radius: 4px; margin-bottom: 12px; }
+  h2 { font-size: 1.9rem; font-weight: 700; margin-bottom: 20px; letter-spacing: -0.5px; }
+  h3 { font-size: 1.35rem; font-weight: 600; margin: 30px 0 14px; color: var(--pink); }
+  h4 { font-size: 1.1rem; font-weight: 600; margin: 24px 0 10px; color: var(--accent); }
+  p { margin-bottom: 16px; color: var(--text); font-weight: 300; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; margin: 20px 0; }
+  .card.highlight { border-left: 3px solid var(--accent); }
+  .card.warn { border-left: 3px solid var(--accent4); background: rgba(251,146,60,0.04); }
+  .card.success { border-left: 3px solid var(--accent3); background: rgba(52,211,153,0.04); }
+  .card.danger { border-left: 3px solid var(--danger); background: rgba(248,113,113,0.04); }
+  .card.pink { border-left: 3px solid var(--pink); background: rgba(244,114,182,0.04); }
+  .card-title { font-weight: 600; font-size: 1.05rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+
+  .vocab { background: var(--surface2); border: 1px dashed var(--border); border-radius: 8px; padding: 16px 20px; margin: 16px 0; }
+  .vocab-term { font-weight: 600; color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; }
+  .vocab-def { color: var(--text-dim); font-size: 0.92rem; margin-top: 4px; }
+
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px; overflow-x: auto; margin: 16px 0; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 1.7; }
+  code { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; }
+  .inline-code { background: var(--surface2); padding: 2px 7px; border-radius: 4px; color: var(--accent); font-size: 0.85em; }
+  .kw { color: var(--keyword); }
+  .str { color: var(--string); }
+  .cmt { color: var(--comment); font-style: italic; }
+  .tp { color: var(--type); }
+  .num { color: var(--number); }
+  .fn { color: #60a5fa; }
+
+  .analogy { background: linear-gradient(135deg, rgba(244,114,182,0.08), rgba(167,139,250,0.08)); border: 1px solid rgba(244,114,182,0.2); border-radius: 12px; padding: 24px; margin: 20px 0; }
+  .analogy-title { font-weight: 600; color: var(--pink); margin-bottom: 8px; font-size: 1rem; }
+
+  .step { display: flex; gap: 16px; margin: 20px 0; align-items: flex-start; }
+  .step-num { flex-shrink: 0; width: 36px; height: 36px; background: linear-gradient(135deg, var(--pink), var(--accent2)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; color: #0f1117; }
+  .step-content { flex: 1; padding-top: 5px; }
+  .step-content h4 { margin: 0 0 6px; color: var(--text); }
+
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+  @media (max-width: 640px) { .compare { grid-template-columns: 1fr; } .hero h1 { font-size: 2rem; } .obj-grid { grid-template-columns: 1fr !important; } }
+  .compare-bad, .compare-good { border-radius: 10px; padding: 20px; border: 1px solid var(--border); }
+  .compare-bad { background: rgba(248,113,113,0.05); border-top: 3px solid var(--danger); }
+  .compare-good { background: rgba(52,211,153,0.05); border-top: 3px solid var(--accent3); }
+  .compare-label { font-weight: 600; font-size: 0.85rem; margin-bottom: 10px; letter-spacing: 0.5px; }
+  .compare-bad .compare-label { color: var(--danger); }
+  .compare-good .compare-label { color: var(--accent3); }
+
+  .flow { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 20px 0; padding: 24px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); }
+  .flow-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 18px; font-weight: 500; font-size: 0.9rem; text-align: center; }
+  .flow-arrow { color: var(--pink); font-size: 1.2rem; font-weight: 700; }
+
+  .divider { height: 1px; background: linear-gradient(to right, transparent, var(--border), transparent); margin: 50px 0; }
+
+  .file-tree { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 2; margin: 16px 0; }
+  .file-tree .folder { color: var(--accent); }
+  .file-tree .file { color: var(--text-dim); }
+  .file-tree .highlight-file { color: var(--accent3); font-weight: 600; }
+
+  /* Object diagram */
+  .obj-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+  .obj-box { border-radius: 10px; padding: 16px; text-align: center; border: 1px solid var(--border); }
+  .obj-box.single { background: rgba(52,211,153,0.08); border: 2px solid var(--accent3); }
+  .obj-box.multi { background: rgba(248,113,113,0.06); border: 1px dashed var(--danger); }
+  .obj-label { font-size: 0.78rem; color: var(--text-dim); margin-top: 6px; font-weight: 300; }
+  .obj-icon { font-size: 1.4rem; }
+  .obj-name { font-weight: 600; font-size: 0.85rem; margin-top: 4px; }
+
+  /* Scenario cards */
+  .scenario { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin: 14px 0; display: flex; gap: 14px; align-items: flex-start; }
+  .scenario-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 2px; }
+  .scenario-content { flex: 1; }
+  .scenario-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+  .scenario-desc { font-size: 0.88rem; color: var(--text-dim); font-weight: 300; margin: 0; }
+
+  /* Version tabs */
+  .version-tab { display: inline-block; font-size: 0.72rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; padding: 5px 12px; border-radius: 6px; margin-bottom: 10px; margin-right: 6px; }
+  .version-tab.v1 { background: rgba(244,114,182,0.15); color: var(--pink); }
+  .version-tab.v2 { background: rgba(167,139,250,0.15); color: var(--accent2); }
+  .version-tab.v3 { background: rgba(52,211,153,0.15); color: var(--accent3); }
+  .version-tab.rec { background: rgba(96,165,250,0.15); color: var(--accent); }
+
+  /* Memory diagram */
+  .mem-diagram { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin: 20px 0; }
+  .mem-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; flex-wrap: wrap; }
+  .mem-label { min-width: 120px; font-weight: 500; font-size: 0.88rem; }
+  .mem-pointer { font-size: 0.9rem; color: var(--text-dim); }
+  .mem-obj { padding: 8px 16px; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 600; }
+  .mem-obj.shared { background: rgba(52,211,153,0.15); border: 2px solid var(--accent3); color: var(--accent3); }
+  .mem-obj.separate { background: rgba(248,113,113,0.1); border: 1px dashed var(--danger); color: var(--danger); }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="pattern-num">Pattern #5</div>
+    <h1>Singleton Pattern</h1>
+    <p class="subtitle">Ensuring only ONE instance of a class exists in your entire application</p>
+  </div>
+
+  <!-- WHAT IS SINGLETON -->
+  <div class="section">
+    <span class="section-label">Understanding Singleton</span>
+    <h2>What is the Singleton Pattern?</h2>
+
+    <div class="analogy">
+      <div class="analogy-title">🏛️ President Analogy</div>
+      <p style="margin:0">A country has only <strong>ONE president</strong> at a time. You can't create a second president. Everyone in the country refers to the <strong>same person</strong> when they say "the president."</p>
+      <p style="margin:10px 0 0">The Singleton pattern is exactly this: <strong>A class that can have only ONE object (instance) in the entire application. No matter who asks for it, everyone gets the SAME object.</strong></p>
+    </div>
+
+    <p>Normally in C#, every time you write <code class="inline-code">new MyClass()</code>, you create a brand new, separate object. With Singleton, you prevent that — there can only ever be ONE.</p>
+
+    <!-- VISUAL: Normal vs Singleton -->
+    <h3>Normal Class vs Singleton — Visual</h3>
+
+    <div class="compare">
+      <div class="compare-bad">
+        <div class="compare-label">Normal Class — Multiple Instances</div>
+        <div class="obj-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+          <div class="obj-box multi">
+            <div class="obj-icon">📦</div>
+            <div class="obj-name">Object #1</div>
+            <div class="obj-label">new Logger()</div>
+          </div>
+          <div class="obj-box multi">
+            <div class="obj-icon">📦</div>
+            <div class="obj-name">Object #2</div>
+            <div class="obj-label">new Logger()</div>
+          </div>
+          <div class="obj-box multi">
+            <div class="obj-icon">📦</div>
+            <div class="obj-name">Object #3</div>
+            <div class="obj-label">new Logger()</div>
+          </div>
+        </div>
+        <p style="font-size:0.82rem;color:var(--text-dim);margin:8px 0 0">Every <code class="inline-code">new</code> creates a separate object. 3 loggers = 3 separate file handles, 3 separate states. Wasteful!</p>
+      </div>
+      <div class="compare-good">
+        <div class="compare-label">Singleton — Only ONE Instance</div>
+        <div style="display:flex;justify-content:center;margin:12px 0">
+          <div class="obj-box single" style="min-width:180px">
+            <div class="obj-icon">⭐</div>
+            <div class="obj-name">The ONE Logger</div>
+            <div class="obj-label">Shared by everyone</div>
+          </div>
+        </div>
+        <p style="font-size:0.82rem;color:var(--text-dim);margin:8px 0 0">No matter how many places ask for a Logger, they ALL get the same one. One file handle, one state. Efficient!</p>
+      </div>
+    </div>
+
+    <!-- Memory diagram -->
+    <h3>What It Looks Like in Memory</h3>
+
+    <div class="mem-diagram">
+      <p style="font-size:0.88rem;color:var(--text-dim);margin-bottom:14px"><strong>Singleton: Everyone points to the SAME object</strong></p>
+      <div class="mem-row">
+        <div class="mem-label">Controller A</div>
+        <div class="mem-pointer">→</div>
+        <div class="mem-obj shared">CacheService @0x7A3F</div>
+      </div>
+      <div class="mem-row">
+        <div class="mem-label">Service B</div>
+        <div class="mem-pointer">→</div>
+        <div class="mem-obj shared">CacheService @0x7A3F</div>
+        <span style="color:var(--accent3);font-size:0.8rem;font-weight:500">← Same memory address!</span>
+      </div>
+      <div class="mem-row">
+        <div class="mem-label">Background Job</div>
+        <div class="mem-pointer">→</div>
+        <div class="mem-obj shared">CacheService @0x7A3F</div>
+      </div>
+      <div style="border-top:1px solid var(--border);margin:18px 0;padding-top:14px">
+        <p style="font-size:0.88rem;color:var(--text-dim);margin-bottom:14px"><strong>Normal (Transient): Everyone gets a DIFFERENT object</strong></p>
+        <div class="mem-row">
+          <div class="mem-label">Controller A</div>
+          <div class="mem-pointer">→</div>
+          <div class="mem-obj separate">CacheService @0x7A3F</div>
+        </div>
+        <div class="mem-row">
+          <div class="mem-label">Service B</div>
+          <div class="mem-pointer">→</div>
+          <div class="mem-obj separate">CacheService @0x91B2</div>
+          <span style="color:var(--danger);font-size:0.8rem;font-weight:500">← Different address!</span>
+        </div>
+        <div class="mem-row">
+          <div class="mem-label">Background Job</div>
+          <div class="mem-pointer">→</div>
+          <div class="mem-obj separate">CacheService @0xC4D8</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Instance</div>
+      <div class="vocab-def">An actual object created from a class. A class is a blueprint (like a house plan), and an instance is an actual house built from that plan. <code style="color:var(--accent)">var logger = new Logger()</code> creates one instance. Each <code style="color:var(--accent)">new</code> creates a new instance. Singleton allows only ONE instance.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Memory Address (@0x7A3F)</div>
+      <div class="vocab-def">Every object lives somewhere in computer memory. The address (like 0x7A3F) is its unique location. When two variables point to the same address, they're looking at the EXACT same object. Changing it through one variable changes it for all. This is what Singleton does — one address, shared by everyone.</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- WHY USE SINGLETON -->
+    <span class="section-label">Why Singleton?</span>
+    <h2>When Would You Want Only ONE Instance?</h2>
+
+    <p>There are specific situations where having multiple instances of the same class would cause problems or waste resources:</p>
+
+    <div class="scenario">
+      <div class="scenario-icon">📝</div>
+      <div class="scenario-content">
+        <div class="scenario-title">Logging Service</div>
+        <p class="scenario-desc">All parts of your app should write to the SAME log. If each part had its own logger, logs could get fragmented, and multiple loggers might try to write to the same file simultaneously, causing conflicts.</p>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-icon">🗃️</div>
+      <div class="scenario-content">
+        <div class="scenario-title">In-Memory Cache</div>
+        <p class="scenario-desc">A cache stores frequently used data in memory to avoid repeated database calls. If every service had its OWN cache, they'd each store duplicate data (wasting memory) and wouldn't see each other's cached values.</p>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-icon">⚙️</div>
+      <div class="scenario-content">
+        <div class="scenario-title">Configuration / Settings</div>
+        <p class="scenario-desc">App settings (like API keys, feature flags, connection strings) are the same for everyone. Reading configuration files repeatedly is wasteful — load once, share everywhere.</p>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-icon">🌐</div>
+      <div class="scenario-content">
+        <div class="scenario-title">HTTP Client Factory</div>
+        <p class="scenario-desc">Creating a new HTTP connection for every request is expensive. A singleton can manage and reuse connections efficiently (this is why <code class="inline-code">HttpClient</code> should be a singleton or use IHttpClientFactory).</p>
+      </div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Cache</div>
+      <div class="vocab-def">A temporary storage area that keeps frequently used data in memory (RAM) so you don't have to fetch it from the database every time. Like keeping your favorite spices on the kitchen counter instead of going to the store each time. Much faster, but uses extra memory.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Feature Flags</div>
+      <div class="vocab-def">On/off switches for features in your app. Example: <code style="color:var(--accent)">IsNewDashboardEnabled = true</code>. This lets you release features gradually — turn them on for some users, off for others — without deploying new code. Stored in configuration, perfect for a singleton.</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- APPROACH 1: CLASSIC MANUAL SINGLETON -->
+    <span class="section-label">Approach #1</span>
+    <h2>The Classic (Manual) Singleton — For Understanding</h2>
+
+    <p>Before ASP.NET Core's DI existed, developers had to implement Singleton manually. You should understand this even though we don't use it often in ASP.NET Core anymore. It's asked in interviews constantly!</p>
+
+    <div class="version-tab v1">Classic Pattern</div>
+
+<pre><span class="cmt">// The Classic Singleton Pattern — manual implementation</span>
+<span class="cmt">// This is the "textbook" version you'll see in interviews</span>
+
+<span class="kw">public sealed class</span> <span class="tp">Logger</span>
+{
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// STEP 1: Private static field to hold the ONE instance</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">private static</span> <span class="tp">Logger</span>? _instance;
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// STEP 2: Lock object for thread safety</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">private static readonly</span> <span class="kw">object</span> _lock = <span class="kw">new</span>();
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// STEP 3: PRIVATE constructor — nobody outside can use "new Logger()"</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">private</span> <span class="fn">Logger</span>()
+    {
+        <span class="cmt">// Initialize the logger (open file, set up output, etc.)</span>
+        Console.<span class="fn">WriteLine</span>(<span class="str">"Logger instance created!"</span>);
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// STEP 4: Public static method — the ONLY way to get the instance</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public static</span> <span class="tp">Logger</span> <span class="fn">GetInstance</span>()
+    {
+        <span class="cmt">// Double-check locking pattern</span>
+        <span class="kw">if</span> (_instance == <span class="kw">null</span>)                <span class="cmt">// First check (no lock)</span>
+        {
+            <span class="kw">lock</span> (_lock)                        <span class="cmt">// Lock for thread safety</span>
+            {
+                <span class="kw">if</span> (_instance == <span class="kw">null</span>)            <span class="cmt">// Second check (with lock)</span>
+                {
+                    _instance = <span class="kw">new</span> <span class="tp">Logger</span>();
+                }
+            }
+        }
+        <span class="kw">return</span> _instance;
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// Instance methods — the actual logging functionality</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public void</span> <span class="fn">Log</span>(<span class="kw">string</span> message)
+    {
+        Console.<span class="fn">WriteLine</span>($<span class="str">"[{DateTime.Now:HH:mm:ss}] {message}"</span>);
+    }
+
+    <span class="kw">public void</span> <span class="fn">LogError</span>(<span class="kw">string</span> error)
+    {
+        Console.<span class="fn">WriteLine</span>($<span class="str">"[{DateTime.Now:HH:mm:ss}] ❌ ERROR: {error}"</span>);
+    }
+}</pre>
+
+    <p>How you'd use it:</p>
+
+<pre><span class="cmt">// Using the classic singleton — notice NO "new Logger()" anywhere</span>
+
+<span class="cmt">// In Controller A:</span>
+<span class="kw">var</span> logger = Logger.<span class="fn">GetInstance</span>();  <span class="cmt">// Gets the ONE instance</span>
+logger.<span class="fn">Log</span>(<span class="str">"User logged in"</span>);
+
+<span class="cmt">// In Service B:</span>
+<span class="kw">var</span> logger = Logger.<span class="fn">GetInstance</span>();  <span class="cmt">// Gets the SAME instance</span>
+logger.<span class="fn">Log</span>(<span class="str">"Order placed"</span>);
+
+<span class="cmt">// Both 'logger' variables point to the EXACT same object!</span>
+<span class="cmt">// Logger constructor runs only ONCE, ever.</span></pre>
+
+    <p>Let's break down each piece:</p>
+
+    <div class="vocab">
+      <div class="vocab-term">sealed</div>
+      <div class="vocab-def">A keyword that prevents other classes from inheriting from this class. <code style="color:var(--accent)">sealed class Logger</code> means nobody can create <code style="color:var(--accent)">class BetterLogger : Logger</code>. We seal Singletons because inheritance could accidentally create additional instances, breaking the "only ONE" rule.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">static</div>
+      <div class="vocab-def">A keyword meaning "belongs to the CLASS itself, not to any specific object." A <code style="color:var(--accent)">static</code> field exists once regardless of how many instances there are. <code style="color:var(--accent)">static Logger _instance</code> means there's ONE _instance variable shared across the entire application, not one per object.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Private Constructor</div>
+      <div class="vocab-def">A constructor marked <code style="color:var(--accent)">private</code> means no code OUTSIDE the class can call <code style="color:var(--accent)">new Logger()</code>. The only way to create the instance is through the class's own <code style="color:var(--accent)">GetInstance()</code> method. This is the core trick — you CONTROL who can create instances.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">lock</div>
+      <div class="vocab-def">A C# keyword that ensures only ONE thread can execute a block of code at a time. Without it, if two requests arrive simultaneously and both check <code style="color:var(--accent)">_instance == null</code> at the same time, both would create a new instance — breaking the singleton! The lock says "one at a time, please." Think: a bathroom door lock — only one person can enter.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Thread</div>
+      <div class="vocab-def">A single path of code execution. Your web server handles many requests at the same time using multiple threads — like a restaurant with many waiters serving different tables simultaneously. Two threads can try to run the same code at the same time, which can cause problems if they modify shared data.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Thread Safety</div>
+      <div class="vocab-def">Code is "thread-safe" when it works correctly even when multiple threads use it at the same time. Like a well-designed ATM that correctly handles 10 people withdrawing money simultaneously. Without thread safety, two threads might both see <code style="color:var(--accent)">_instance == null</code> and each create a separate instance.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Double-Check Locking</div>
+      <div class="vocab-def">An optimization technique: check once WITHOUT the lock (fast path for when instance already exists), then lock and check AGAIN (safe path for first creation). The first check avoids the expensive lock operation on every call after the instance exists. The second check prevents double-creation if two threads passed the first check simultaneously.</div>
+    </div>
+
+    <div class="card warn">
+      <div class="card-title">⚠️ Why We Don't Use This in ASP.NET Core</div>
+      <p>The classic manual singleton works, but it has problems in modern ASP.NET Core:</p>
+      <p><strong>1. Hard to test</strong> — The static <code class="inline-code">GetInstance()</code> can't be easily replaced with a fake during unit tests.</p>
+      <p><strong>2. Tightly coupled</strong> — Every class directly calls <code class="inline-code">Logger.GetInstance()</code>, creating a hard dependency on the concrete Logger class.</p>
+      <p style="margin:0"><strong>3. No interface support</strong> — You can't swap implementations (e.g., switch from file logging to cloud logging) without changing code everywhere.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- APPROACH 2: MODERN C# SINGLETON -->
+    <span class="section-label">Approach #2</span>
+    <h2>The Modern C# Singleton — Simpler Version</h2>
+
+    <p>C# provides a cleaner way using <code class="inline-code">Lazy&lt;T&gt;</code> — no manual locking needed:</p>
+
+    <div class="version-tab v2">Modern C# Version</div>
+
+<pre><span class="cmt">// Modern Singleton using Lazy&lt;T&gt; — clean and thread-safe automatically</span>
+
+<span class="kw">public sealed class</span> <span class="tp">Logger</span>
+{
+    <span class="cmt">// Lazy&lt;T&gt; guarantees thread-safe, one-time initialization</span>
+    <span class="kw">private static readonly</span> <span class="tp">Lazy</span>&lt;<span class="tp">Logger</span>&gt; _lazy =
+        <span class="kw">new</span> <span class="tp">Lazy</span>&lt;<span class="tp">Logger</span>&gt;(() => <span class="kw">new</span> <span class="tp">Logger</span>());
+
+    <span class="cmt">// Public property to access the single instance</span>
+    <span class="kw">public static</span> <span class="tp">Logger</span> Instance => _lazy.Value;
+
+    <span class="cmt">// Private constructor — still prevents outside creation</span>
+    <span class="kw">private</span> <span class="fn">Logger</span>()
+    {
+        Console.<span class="fn">WriteLine</span>(<span class="str">"Logger created!"</span>);
+    }
+
+    <span class="kw">public void</span> <span class="fn">Log</span>(<span class="kw">string</span> message)
+    {
+        Console.<span class="fn">WriteLine</span>($<span class="str">"[{DateTime.Now:HH:mm:ss}] {message}"</span>);
+    }
+}
+
+<span class="cmt">// Usage:</span>
+Logger.Instance.<span class="fn">Log</span>(<span class="str">"Hello!"</span>);  <span class="cmt">// Clean and simple</span></pre>
+
+    <div class="vocab">
+      <div class="vocab-term">Lazy&lt;T&gt;</div>
+      <div class="vocab-def">A C# built-in class that delays object creation until the FIRST time someone actually uses it. <code style="color:var(--accent)">Lazy&lt;Logger&gt;</code> means "don't create the Logger until someone accesses <code style="color:var(--accent)">.Value</code>." It's thread-safe by default — even if 10 threads access it at the same time, the object is only created once. No manual locking needed!</div>
+    </div>
+
+    <p>This version is cleaner but still has the same testability and coupling problems as Approach #1. That's why in ASP.NET Core, we use Approach #3...</p>
+
+    <div class="divider"></div>
+
+    <!-- APPROACH 3: DI SINGLETON (RECOMMENDED) -->
+    <span class="section-label">Approach #3 — Recommended</span>
+    <h2>Singleton via DI — The ASP.NET Core Way</h2>
+
+    <p>Remember Pattern #1 (DI) and the three lifetimes? <code class="inline-code">AddSingleton</code> is the one we care about here. It gives you the Singleton pattern's benefit (one instance) while keeping all the DI advantages (testable, loosely coupled, swappable).</p>
+
+    <div class="version-tab v3">Recommended</div>
+    <div class="version-tab rec">ASP.NET Core</div>
+
+    <div class="card success">
+      <div class="card-title">✅ Why This Is the Best Approach</div>
+      <p><strong>1. Interface-based</strong> — You depend on <code class="inline-code">ICacheService</code>, not the concrete <code class="inline-code">CacheService</code>. Easy to swap.</p>
+      <p><strong>2. Testable</strong> — In unit tests, you can inject a fake/mock cache service.</p>
+      <p><strong>3. DI manages the lifetime</strong> — You don't write any manual locking, lazy loading, or static fields. The DI container handles it all.</p>
+      <p style="margin:0"><strong>4. Consistent with the rest of your app</strong> — Same pattern as AddScoped and AddTransient. No special code needed.</p>
+    </div>
+
+    <h3>Full Implementation — In-Memory Cache Service</h3>
+
+    <p>Let's build a real-world example: an in-memory cache that stores frequently accessed data to avoid repeated database calls.</p>
+
+    <div class="file-tree">
+<span class="folder">📁 ProductStore.API/</span>
+├── <span class="highlight-file">Program.cs</span>
+├── <span class="folder">📁 Interfaces/</span>
+│   └── <span class="highlight-file">ICacheService.cs</span>                <span class="cmt">← Contract for caching</span>
+├── <span class="folder">📁 Services/</span>
+│   └── <span class="highlight-file">InMemoryCacheService.cs</span>         <span class="cmt">← Singleton implementation</span>
+│   └── <span class="file">ProductService.cs</span>                <span class="cmt">← Uses the cache</span>
+└── <span class="folder">📁 Controllers/</span>
+    └── <span class="file">ProductsController.cs</span>
+    </div>
+
+    <!-- Step 1: Interface -->
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>Define the Cache Interface</h4>
+        <p>The contract defines what any cache service must be able to do.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Interfaces/ICacheService.cs</span>
+
+<span class="kw">namespace</span> ProductStore.API.Interfaces;
+
+<span class="kw">public interface</span> <span class="tp">ICacheService</span>
+{
+    <span class="cmt">// Try to get a value from cache</span>
+    <span class="cmt">// Returns true if found, false if not</span>
+    <span class="kw">bool</span> <span class="fn">TryGet</span>&lt;<span class="tp">T</span>&gt;(<span class="kw">string</span> key, <span class="kw">out</span> <span class="tp">T</span>? value);
+
+    <span class="cmt">// Store a value in cache with an expiration time</span>
+    <span class="kw">void</span> <span class="fn">Set</span>&lt;<span class="tp">T</span>&gt;(<span class="kw">string</span> key, <span class="tp">T</span> value, <span class="tp">TimeSpan</span> expiration);
+
+    <span class="cmt">// Remove a specific item from cache</span>
+    <span class="kw">void</span> <span class="fn">Remove</span>(<span class="kw">string</span> key);
+
+    <span class="cmt">// Clear the entire cache</span>
+    <span class="kw">void</span> <span class="fn">Clear</span>();
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">out parameter</div>
+      <div class="vocab-def">A special parameter that lets a method return MULTIPLE values. <code style="color:var(--accent)">out T? value</code> means "this method will set the value variable for you." It's commonly used in TryGet/TryParse patterns: the method returns <code style="color:var(--accent)">bool</code> (found or not) AND gives you the actual value through the out parameter. Example: <code style="color:var(--accent)">if (cache.TryGet("key", out var result)) { // use result }</code></div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">TimeSpan</div>
+      <div class="vocab-def">A C# type that represents a duration of time. <code style="color:var(--accent)">TimeSpan.FromMinutes(30)</code> = 30 minutes, <code style="color:var(--accent)">TimeSpan.FromHours(1)</code> = 1 hour. We use it to set how long cached data should stay before it "expires" and gets removed.</div>
+    </div>
+
+    <!-- Step 2: Implementation -->
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>Create the Cache Implementation</h4>
+        <p>This class actually stores and retrieves cached data. Notice: NO static fields, NO private constructor, NO manual locking for instance creation. DI handles all of that.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Services/InMemoryCacheService.cs</span>
+<span class="cmt">// This class looks like a NORMAL class — DI makes it Singleton!</span>
+
+<span class="kw">using</span> System.Collections.Concurrent;
+<span class="kw">using</span> ProductStore.API.Interfaces;
+
+<span class="kw">namespace</span> ProductStore.API.Services;
+
+<span class="kw">public class</span> <span class="tp">InMemoryCacheService</span> : <span class="tp">ICacheService</span>
+{
+    <span class="cmt">// ConcurrentDictionary is a thread-safe dictionary</span>
+    <span class="cmt">// Multiple threads can read/write without corrupting data</span>
+    <span class="kw">private readonly</span> <span class="tp">ConcurrentDictionary</span>&lt;<span class="kw">string</span>, <span class="tp">CacheEntry</span>&gt; _cache = <span class="kw">new</span>();
+
+    <span class="cmt">// Internal class to store value + expiration time</span>
+    <span class="kw">private class</span> <span class="tp">CacheEntry</span>
+    {
+        <span class="kw">public object</span> Value { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">null</span>!;
+        <span class="kw">public</span> <span class="tp">DateTime</span> ExpiresAt { <span class="kw">get</span>; <span class="kw">set</span>; }
+        <span class="kw">public bool</span> IsExpired => <span class="tp">DateTime</span>.UtcNow >= ExpiresAt;
+    }
+
+    <span class="cmt">// Constructor — just a regular public constructor!</span>
+    <span class="cmt">// DI will call this ONCE and keep the instance forever</span>
+    <span class="kw">public</span> <span class="fn">InMemoryCacheService</span>()
+    {
+        Console.<span class="fn">WriteLine</span>(<span class="str">"✅ CacheService created (this should print only ONCE)"</span>);
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// TRY GET — retrieve from cache</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public bool</span> <span class="fn">TryGet</span>&lt;<span class="tp">T</span>&gt;(<span class="kw">string</span> key, <span class="kw">out</span> <span class="tp">T</span>? value)
+    {
+        <span class="kw">if</span> (_cache.<span class="fn">TryGetValue</span>(key, <span class="kw">out var</span> entry))
+        {
+            <span class="cmt">// Check if entry has expired</span>
+            <span class="kw">if</span> (!entry.IsExpired)
+            {
+                <span class="cmt">// Found and still valid!</span>
+                value = (<span class="tp">T</span>)entry.Value;
+                <span class="kw">return true</span>;
+            }
+
+            <span class="cmt">// Expired — remove it</span>
+            _cache.<span class="fn">TryRemove</span>(key, <span class="kw">out</span> _);
+        }
+
+        value = <span class="kw">default</span>;
+        <span class="kw">return false</span>;
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// SET — store in cache</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public void</span> <span class="fn">Set</span>&lt;<span class="tp">T</span>&gt;(<span class="kw">string</span> key, <span class="tp">T</span> value, <span class="tp">TimeSpan</span> expiration)
+    {
+        <span class="kw">var</span> entry = <span class="kw">new</span> <span class="tp">CacheEntry</span>
+        {
+            Value = value!,
+            ExpiresAt = <span class="tp">DateTime</span>.UtcNow.<span class="fn">Add</span>(expiration)
+        };
+
+        <span class="cmt">// AddOrUpdate: adds if key doesn't exist, updates if it does</span>
+        _cache.<span class="fn">AddOrUpdate</span>(key, entry, (_, _) => entry);
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// REMOVE — delete from cache</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public void</span> <span class="fn">Remove</span>(<span class="kw">string</span> key)
+    {
+        _cache.<span class="fn">TryRemove</span>(key, <span class="kw">out</span> _);
+    }
+
+    <span class="cmt">// ============================</span>
+    <span class="cmt">// CLEAR — empty the entire cache</span>
+    <span class="cmt">// ============================</span>
+    <span class="kw">public void</span> <span class="fn">Clear</span>()
+    {
+        _cache.<span class="fn">Clear</span>();
+    }
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">ConcurrentDictionary</div>
+      <div class="vocab-def">A thread-safe version of <code style="color:var(--accent)">Dictionary&lt;TKey, TValue&gt;</code>. A regular dictionary can corrupt data if two threads modify it simultaneously. ConcurrentDictionary handles this internally with locking, making it safe for singletons that are accessed by many requests at the same time.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Dictionary&lt;TKey, TValue&gt;</div>
+      <div class="vocab-def">A collection that stores data as key-value pairs. Like a real dictionary: the WORD is the key, the DEFINITION is the value. <code style="color:var(--accent)">dictionary["name"] = "John"</code> stores "John" under the key "name". You retrieve it with <code style="color:var(--accent)">dictionary["name"]</code> which gives you "John". Super fast lookups.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">default</div>
+      <div class="vocab-def">A C# keyword that gives you the "empty" value for any type. For <code style="color:var(--accent)">int</code>, default is <code style="color:var(--accent)">0</code>. For <code style="color:var(--accent)">string</code>, it's <code style="color:var(--accent)">null</code>. For <code style="color:var(--accent)">bool</code>, it's <code style="color:var(--accent)">false</code>. We use it when TryGet doesn't find the item — we need to return "nothing" without knowing what type T is.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">out _ (Discard)</div>
+      <div class="vocab-def">The underscore <code style="color:var(--accent)">_</code> is a "discard" — it means "I don't care about this value." <code style="color:var(--accent)">TryRemove(key, out _)</code> means "remove the key, but I don't need the removed value." It's like throwing away the receipt after returning an item.</div>
+    </div>
+
+    <!-- Step 3: Using cache in Service -->
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4>Use the Cache in a Service</h4>
+        <p>The ProductService uses the cache to avoid unnecessary database calls.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Services/ProductService.cs</span>
+<span class="cmt">// Uses BOTH the repository (for DB) and cache (for speed)</span>
+
+<span class="kw">using</span> ProductStore.API.Interfaces;
+<span class="kw">using</span> ProductStore.API.Models;
+
+<span class="kw">namespace</span> ProductStore.API.Services;
+
+<span class="kw">public class</span> <span class="tp">ProductService</span> : <span class="tp">IProductService</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">IUnitOfWork</span> _unitOfWork;
+    <span class="kw">private readonly</span> <span class="tp">ICacheService</span> _cache;  <span class="cmt">// 👈 Injected singleton!</span>
+
+    <span class="kw">public</span> <span class="fn">ProductService</span>(<span class="tp">IUnitOfWork</span> unitOfWork, <span class="tp">ICacheService</span> cache)
+    {
+        _unitOfWork = unitOfWork;
+        _cache = cache;
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">Product</span>?&gt; <span class="fn">GetProductByIdAsync</span>(<span class="kw">int</span> id)
+    {
+        <span class="cmt">// Create a unique cache key for this product</span>
+        <span class="kw">var</span> cacheKey = $<span class="str">"product_{id}"</span>;
+
+        <span class="cmt">// ============================</span>
+        <span class="cmt">// STEP 1: Check cache first (fast!)</span>
+        <span class="cmt">// ============================</span>
+        <span class="kw">if</span> (_cache.<span class="fn">TryGet</span>&lt;<span class="tp">Product</span>&gt;(cacheKey, <span class="kw">out var</span> cachedProduct))
+        {
+            Console.<span class="fn">WriteLine</span>($<span class="str">"⚡ Cache HIT for product {id}"</span>);
+            <span class="kw">return</span> cachedProduct;  <span class="cmt">// Return from cache — no DB call!</span>
+        }
+
+        <span class="cmt">// ============================</span>
+        <span class="cmt">// STEP 2: Not in cache — get from database (slow)</span>
+        <span class="cmt">// ============================</span>
+        Console.<span class="fn">WriteLine</span>($<span class="str">"🐢 Cache MISS for product {id} — hitting database"</span>);
+        <span class="kw">var</span> product = <span class="kw">await</span> _unitOfWork.Products.<span class="fn">GetByIdAsync</span>(id);
+
+        <span class="cmt">// ============================</span>
+        <span class="cmt">// STEP 3: Store in cache for next time (30 minutes)</span>
+        <span class="cmt">// ============================</span>
+        <span class="kw">if</span> (product != <span class="kw">null</span>)
+        {
+            _cache.<span class="fn">Set</span>(cacheKey, product, <span class="tp">TimeSpan</span>.<span class="fn">FromMinutes</span>(<span class="num">30</span>));
+        }
+
+        <span class="kw">return</span> product;
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">Product</span>&gt; <span class="fn">CreateProductAsync</span>(<span class="tp">Product</span> product)
+    {
+        <span class="kw">if</span> (product.Price <= <span class="num">0</span>)
+            <span class="kw">throw new</span> <span class="tp">ArgumentException</span>(<span class="str">"Price must be positive"</span>);
+
+        product.InStock = <span class="kw">true</span>;
+        <span class="kw">await</span> _unitOfWork.Products.<span class="fn">AddAsync</span>(product);
+        <span class="kw">await</span> _unitOfWork.<span class="fn">SaveChangesAsync</span>();
+
+        <span class="cmt">// Invalidate the "all products" cache since data changed</span>
+        _cache.<span class="fn">Remove</span>(<span class="str">"all_products"</span>);
+
+        <span class="kw">return</span> product;
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt; <span class="fn">GetAllProductsAsync</span>()
+    {
+        <span class="cmt">// Check cache for full product list</span>
+        <span class="kw">if</span> (_cache.<span class="fn">TryGet</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Product</span>&gt;&gt;(<span class="str">"all_products"</span>, <span class="kw">out var</span> cached))
+        {
+            <span class="kw">return</span> cached!;
+        }
+
+        <span class="cmt">// Not cached — fetch from DB</span>
+        <span class="kw">var</span> products = <span class="kw">await</span> _unitOfWork.Products.<span class="fn">GetAllAsync</span>();
+
+        <span class="cmt">// Cache for 10 minutes</span>
+        _cache.<span class="fn">Set</span>(<span class="str">"all_products"</span>, products, <span class="tp">TimeSpan</span>.<span class="fn">FromMinutes</span>(<span class="num">10</span>));
+
+        <span class="kw">return</span> products;
+    }
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">Cache HIT</div>
+      <div class="vocab-def">When the data you're looking for IS found in the cache. No database call needed — you get the result instantly. This is the fast path. Like finding your keys in the usual spot.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Cache MISS</div>
+      <div class="vocab-def">When the data is NOT in the cache (either never cached, or expired). You must go to the database to get it, then store it in cache for next time. This is the slow path. Like not finding your keys and having to search the whole house.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Cache Invalidation</div>
+      <div class="vocab-def">Removing or updating cached data when the actual data changes. If you add a new product to the database, the cached "all products" list is now outdated (stale). You must remove it (<code style="color:var(--accent)">_cache.Remove("all_products")</code>) so the next request gets fresh data. This is one of the hardest problems in computer science — knowing exactly WHEN to invalidate.</div>
+    </div>
+
+    <!-- Step 4: Program.cs -->
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h4>Register as Singleton in Program.cs</h4>
+        <p>ONE line of code makes it a singleton. That's it!</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Program.cs</span>
+
+<span class="kw">var</span> builder = WebApplication.<span class="fn">CreateBuilder</span>(args);
+
+<span class="cmt">// Database (Scoped — one per request)</span>
+builder.Services.<span class="fn">AddDbContext</span>&lt;<span class="tp">AppDbContext</span>&gt;(options =>
+    options.<span class="fn">UseSqlServer</span>(builder.Configuration.<span class="fn">GetConnectionString</span>(<span class="str">"Default"</span>))
+);
+
+<span class="cmt">// ========================================</span>
+<span class="cmt">// 👇 SINGLETON — ONE instance for entire app lifetime</span>
+<span class="cmt">// Every request, every user shares the SAME CacheService</span>
+<span class="cmt">// ========================================</span>
+builder.Services.<span class="fn">AddSingleton</span>&lt;<span class="tp">ICacheService</span>, <span class="tp">InMemoryCacheService</span>&gt;();
+
+<span class="cmt">// Scoped services (one per request)</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="tp">IUnitOfWork</span>, <span class="tp">UnitOfWork</span>&gt;();
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="tp">IProductService</span>, <span class="tp">ProductService</span>&gt;();
+
+builder.Services.<span class="fn">AddControllers</span>();
+
+<span class="kw">var</span> app = builder.<span class="fn">Build</span>();
+app.<span class="fn">MapControllers</span>();
+app.<span class="fn">Run</span>();</pre>
+
+    <div class="card pink">
+      <div class="card-title">🧠 What Happens Behind the Scenes</div>
+      <p><strong>First request:</strong> DI container creates one <code class="inline-code">InMemoryCacheService</code> and keeps it.</p>
+      <p><strong>Second request:</strong> DI gives the SAME instance. No new object created.</p>
+      <p><strong>100th request:</strong> Still the SAME instance. The ConcurrentDictionary inside it now has all the cached data from all previous requests.</p>
+      <p style="margin:0"><strong>App shuts down:</strong> The singleton is disposed. Cache data is lost (it was in memory only).</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- THE THREE LIFETIMES COMPLETE PICTURE -->
+    <span class="section-label">Complete Picture</span>
+    <h2>Singleton vs Scoped vs Transient — All Three Together</h2>
+
+    <p>Now that you understand Singleton deeply, let's see all three lifetimes in one place:</p>
+
+<pre><span class="cmt">// File: Program.cs — All three lifetimes in one project</span>
+
+<span class="cmt">// 🔴 SINGLETON — ONE for the entire app</span>
+<span class="cmt">// Created once. Lives until app shuts down.</span>
+<span class="cmt">// Use for: Cache, logging, configuration, HttpClient</span>
+builder.Services.<span class="fn">AddSingleton</span>&lt;<span class="tp">ICacheService</span>, <span class="tp">InMemoryCacheService</span>&gt;();
+
+<span class="cmt">// 🟡 SCOPED — ONE per HTTP request</span>
+<span class="cmt">// Created when request arrives. Destroyed when response is sent.</span>
+<span class="cmt">// Use for: DbContext, UnitOfWork, most services</span>
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="tp">IUnitOfWork</span>, <span class="tp">UnitOfWork</span>&gt;();
+builder.Services.<span class="fn">AddScoped</span>&lt;<span class="tp">IProductService</span>, <span class="tp">ProductService</span>&gt;();
+
+<span class="cmt">// 🟢 TRANSIENT — NEW every single time</span>
+<span class="cmt">// Created fresh every time it's requested.</span>
+<span class="cmt">// Use for: Lightweight, stateless helpers</span>
+builder.Services.<span class="fn">AddTransient</span>&lt;<span class="tp">IEmailService</span>, <span class="tp">EmailService</span>&gt;();</pre>
+
+    <div class="card danger">
+      <div class="card-title">🚨 The Captive Dependency Problem — IMPORTANT!</div>
+      <p>This is a common mistake that causes serious bugs:</p>
+      <p><strong>A Singleton service must NEVER depend on a Scoped or Transient service.</strong></p>
+      <p>Why? If a Singleton holds a reference to a Scoped service (like DbContext), that Scoped service gets created once and then NEVER disposed or recreated. It would keep the same database connection open forever, causing memory leaks and stale data.</p>
+<pre style="margin:8px 0"><span class="cmt">// ❌ BAD — Singleton depends on Scoped</span>
+<span class="kw">public class</span> <span class="tp">CacheService</span>  <span class="cmt">// Registered as Singleton</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">AppDbContext</span> _context;  <span class="cmt">// Scoped! 💀</span>
+
+    <span class="kw">public</span> <span class="fn">CacheService</span>(<span class="tp">AppDbContext</span> context)
+    {
+        _context = context;  <span class="cmt">// This DbContext will NEVER be refreshed!</span>
+    }
+}</pre>
+      <p style="margin:8px 0 0"><strong>Rule of thumb:</strong> A service can only depend on services with an EQUAL or LONGER lifetime.</p>
+      <p style="margin:4px 0 0">Singleton → can depend on → Singleton only</p>
+      <p style="margin:4px 0 0">Scoped → can depend on → Scoped or Singleton</p>
+      <p style="margin:4px 0 0">Transient → can depend on → Transient, Scoped, or Singleton</p>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Captive Dependency</div>
+      <div class="vocab-def">When a long-lived service (Singleton) "captures" and holds onto a short-lived service (Scoped/Transient). The short-lived service becomes trapped — it can't be disposed and recreated as intended. Like a butterfly trapped in amber — it was meant to fly free (be recreated each request) but is now stuck forever.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Memory Leak</div>
+      <div class="vocab-def">When your application keeps using more and more memory over time without releasing it. Like filling a bathtub with the drain plugged — eventually it overflows. In code, it happens when objects that should be cleaned up are kept alive accidentally (e.g., a Singleton holding Scoped services).</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ANOTHER REAL EXAMPLE: APP SETTINGS -->
+    <span class="section-label">Real-World Example #2</span>
+    <h2>Singleton for Application Settings</h2>
+
+    <p>Another common singleton use case: loading configuration settings once and sharing them everywhere.</p>
+
+<pre><span class="cmt">// File: Interfaces/IAppSettings.cs</span>
+
+<span class="kw">public interface</span> <span class="tp">IAppSettings</span>
+{
+    <span class="kw">string</span> AppName { <span class="kw">get</span>; }
+    <span class="kw">int</span> MaxOrderQuantity { <span class="kw">get</span>; }
+    <span class="kw">bool</span> IsMaintenanceMode { <span class="kw">get</span>; }
+    <span class="kw">string</span> SupportEmail { <span class="kw">get</span>; }
+}</pre>
+
+<pre><span class="cmt">// File: Services/AppSettings.cs</span>
+
+<span class="kw">using</span> ProductStore.API.Interfaces;
+
+<span class="kw">namespace</span> ProductStore.API.Services;
+
+<span class="kw">public class</span> <span class="tp">AppSettings</span> : <span class="tp">IAppSettings</span>
+{
+    <span class="cmt">// These values are loaded from configuration ONCE</span>
+    <span class="kw">public string</span> AppName { <span class="kw">get</span>; }
+    <span class="kw">public int</span> MaxOrderQuantity { <span class="kw">get</span>; }
+    <span class="kw">public bool</span> IsMaintenanceMode { <span class="kw">get</span>; }
+    <span class="kw">public string</span> SupportEmail { <span class="kw">get</span>; }
+
+    <span class="cmt">// IConfiguration is injected by DI — it reads appsettings.json</span>
+    <span class="kw">public</span> <span class="fn">AppSettings</span>(<span class="tp">IConfiguration</span> config)
+    {
+        AppName = config[<span class="str">"App:Name"</span>] ?? <span class="str">"ProductStore"</span>;
+        MaxOrderQuantity = <span class="kw">int</span>.<span class="fn">Parse</span>(config[<span class="str">"App:MaxOrderQty"</span>] ?? <span class="str">"10"</span>);
+        IsMaintenanceMode = <span class="kw">bool</span>.<span class="fn">Parse</span>(config[<span class="str">"App:Maintenance"</span>] ?? <span class="str">"false"</span>);
+        SupportEmail = config[<span class="str">"App:SupportEmail"</span>] ?? <span class="str">"support@store.com"</span>;
+
+        Console.<span class="fn">WriteLine</span>($<span class="str">"⚙️ Settings loaded: {AppName}, Max Qty: {MaxOrderQuantity}"</span>);
+    }
+}
+
+<span class="cmt">// Registration:</span>
+<span class="cmt">// builder.Services.AddSingleton&lt;IAppSettings, AppSettings&gt;();</span></pre>
+
+    <div class="vocab">
+      <div class="vocab-term">IConfiguration</div>
+      <div class="vocab-def">An ASP.NET Core built-in service that reads settings from <code style="color:var(--accent)">appsettings.json</code>, environment variables, command-line arguments, and other sources. You access values like <code style="color:var(--accent)">config["App:Name"]</code> using section:key syntax. It's already registered in DI by default — you just inject it.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">appsettings.json</div>
+      <div class="vocab-def">A JSON configuration file in your ASP.NET Core project where you store settings like database connection strings, API keys, feature flags, etc. Example: <code style="color:var(--accent)">{ "App": { "Name": "MyStore", "MaxOrderQty": 10 } }</code>. Never put sensitive secrets (passwords, API keys) directly in this file in production — use environment variables or a secret manager instead.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">?? (Null-Coalescing Operator)</div>
+      <div class="vocab-def">Means "if the left side is null, use the right side instead." <code style="color:var(--accent)">config["App:Name"] ?? "Default"</code> means: if the setting doesn't exist in config (returns null), use "Default" instead. It's a safe way to provide fallback values.</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- CLASSIC vs DI COMPARISON -->
+    <span class="section-label">Summary Comparison</span>
+    <h2>Three Approaches — Side by Side</h2>
+
+    <div class="card" style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:0.85rem">
+        <thead>
+          <tr style="border-bottom:2px solid var(--border)">
+            <th style="text-align:left;padding:10px;color:var(--text-dim)">Feature</th>
+            <th style="text-align:center;padding:10px;color:var(--pink)">Classic Manual</th>
+            <th style="text-align:center;padding:10px;color:var(--accent2)">Lazy&lt;T&gt;</th>
+            <th style="text-align:center;padding:10px;color:var(--accent3)">DI AddSingleton</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:10px;font-weight:500">Thread Safe</td>
+            <td style="text-align:center;padding:10px">Manual lock</td>
+            <td style="text-align:center;padding:10px">Automatic</td>
+            <td style="text-align:center;padding:10px">Automatic</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:10px;font-weight:500">Testable</td>
+            <td style="text-align:center;padding:10px;color:var(--danger)">❌ Hard</td>
+            <td style="text-align:center;padding:10px;color:var(--danger)">❌ Hard</td>
+            <td style="text-align:center;padding:10px;color:var(--accent3)">✅ Easy</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:10px;font-weight:500">Uses Interface</td>
+            <td style="text-align:center;padding:10px;color:var(--danger)">❌ No</td>
+            <td style="text-align:center;padding:10px;color:var(--danger)">❌ No</td>
+            <td style="text-align:center;padding:10px;color:var(--accent3)">✅ Yes</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:10px;font-weight:500">Swappable</td>
+            <td style="text-align:center;padding:10px;color:var(--danger)">❌ No</td>
+            <td style="text-align:center;padding:10px;color:var(--danger)">❌ No</td>
+            <td style="text-align:center;padding:10px;color:var(--accent3)">✅ Yes</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:10px;font-weight:500">Code Complexity</td>
+            <td style="text-align:center;padding:10px;color:var(--accent4)">High</td>
+            <td style="text-align:center;padding:10px;color:var(--accent)">Medium</td>
+            <td style="text-align:center;padding:10px;color:var(--accent3)">Low</td>
+          </tr>
+          <tr>
+            <td style="padding:10px;font-weight:500">Use in ASP.NET Core?</td>
+            <td style="text-align:center;padding:10px;color:var(--danger)">Rarely</td>
+            <td style="text-align:center;padding:10px;color:var(--accent4)">Sometimes</td>
+            <td style="text-align:center;padding:10px;color:var(--accent3)">✅ Always</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- BEST PRACTICES -->
+    <span class="section-label">Best Practices</span>
+    <h2>Singleton Rules to Remember</h2>
+
+    <div class="card warn">
+      <div class="card-title">📝 Singleton Best Practices</div>
+      <p><strong>1. Use AddSingleton in ASP.NET Core — not manual implementations.</strong><br>
+      The DI container handles thread safety, lifetime, and disposal for you.</p>
+
+      <p><strong>2. Singletons MUST be thread-safe.</strong><br>
+      Multiple requests access them simultaneously. Use <code class="inline-code">ConcurrentDictionary</code> instead of <code class="inline-code">Dictionary</code>, and avoid shared mutable state without proper synchronization.</p>
+
+      <p><strong>3. NEVER inject Scoped services into a Singleton.</strong><br>
+      This is the Captive Dependency problem. Singleton → Singleton only.</p>
+
+      <p><strong>4. Use Singleton for expensive-to-create, shared, stateless or thread-safe services.</strong><br>
+      Cache, logging, configuration, HTTP clients — things that are safe to share.</p>
+
+      <p><strong>5. DON'T use Singleton for database contexts.</strong><br>
+      DbContext is NOT thread-safe. Multiple simultaneous requests sharing one DbContext = data corruption. Always use Scoped for DbContext.</p>
+
+      <p style="margin:0"><strong>6. Know the classic pattern for interviews, use DI for real code.</strong><br>
+      Interviewers love asking "implement a Singleton." Know the manual version. But in your actual ASP.NET Core projects, always use AddSingleton.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- HOW EVERYTHING CONNECTS -->
+    <span class="section-label">Connecting the Dots</span>
+    <h2>How All 5 Patterns Work Together</h2>
+
+    <div class="flow">
+      <div class="flow-box" style="border-color:var(--accent4)"><span style="color:var(--accent4)">Controller</span><br><small style="color:var(--text-dim)">MVC #2</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box" style="border-color:var(--accent2)"><span style="color:var(--accent2)">Service</span><br><small style="color:var(--text-dim)">Business Logic</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box" style="border-color:var(--pink)"><span style="color:var(--pink)">Cache (Singleton)</span><br><small style="color:var(--text-dim)">Pattern #5</small></div>
+    </div>
+    <div class="flow" style="margin-top:-8px">
+      <small style="color:var(--text-dim)">If cache miss ↓</small>
+    </div>
+    <div class="flow" style="margin-top:-8px">
+      <div class="flow-box" style="border-color:var(--accent2)"><span style="color:var(--accent2)">Service</span></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box" style="border-color:var(--accent4)"><span style="color:var(--accent4)">UnitOfWork</span><br><small style="color:var(--text-dim)">#4</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box" style="border-color:var(--accent3)"><span style="color:var(--accent3)">Repository</span><br><small style="color:var(--text-dim)">#3</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box" style="border-color:var(--accent)"><span style="color:var(--accent)">Database</span></div>
+    </div>
+
+    <p>The Singleton cache sits between the service and the database. Fast path: cache hit, no DB needed. Slow path: cache miss, go to Repository → Database, then cache the result. <strong>Pattern #1 (DI)</strong> wires ALL of this together.</p>
+
+    <div class="card success">
+      <div class="card-title">✅ What You've Learned So Far</div>
+      <p style="margin:0"><strong>Pattern #1 (DI)</strong> — How to connect pieces loosely</p>
+      <p style="margin:4px 0 0"><strong>Pattern #2 (MVC)</strong> — How to structure your whole application</p>
+      <p style="margin:4px 0 0"><strong>Pattern #3 (Repository)</strong> — How to cleanly separate database access</p>
+      <p style="margin:4px 0 0"><strong>Pattern #4 (Unit of Work)</strong> — How to save multiple changes safely together</p>
+      <p style="margin:4px 0 0"><strong>Pattern #5 (Singleton)</strong> — How to ensure one shared instance for the entire app</p>
+      <p style="margin:12px 0 0">Next, we'll learn the <strong>Factory Pattern</strong> — creating objects dynamically without hardcoding which class to use.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="card" style="text-align:center;background:linear-gradient(135deg, rgba(244,114,182,0.08), rgba(167,139,250,0.08));">
+      <p style="font-size:1.1rem;margin:0"><strong>Pattern #5: Singleton Pattern ✅ Done!</strong></p>
+      <p style="color:var(--text-dim);margin:8px 0 0">Ask for the next pattern whenever you're ready.<br>Next up: <strong>Pattern #6 — Factory Pattern</strong></p>
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>

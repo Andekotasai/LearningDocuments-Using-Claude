@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Angular Guards — A Friendly Beginner's Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e1a;
+    --bg-2:#0f1424;
+    --panel:#121829;
+    --panel-2:#161d33;
+    --border:rgba(255,255,255,0.08);
+    --border-strong:rgba(255,255,255,0.16);
+    --text:#e8ecf5;
+    --text-dim:#9aa3b8;
+    --text-muted:#6b7388;
+    --accent:#7cf9c8;       /* mint */
+    --accent-2:#ffb86b;     /* warm amber */
+    --accent-3:#a78bfa;     /* lilac */
+    --accent-4:#f472b6;     /* pink */
+    --danger:#ff6b6b;
+    --good:#7cf9c8;
+    --code-bg:#0b1020;
+    --shadow: 0 30px 80px -30px rgba(124,249,200,0.15), 0 10px 30px -15px rgba(0,0,0,0.6);
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:'Outfit', system-ui, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(167,139,250,0.18), transparent 60%),
+      radial-gradient(1000px 500px at 110% 10%, rgba(124,249,200,0.12), transparent 55%),
+      radial-gradient(900px 600px at 50% 120%, rgba(255,184,107,0.10), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    line-height:1.65;
+    font-size:16px;
+    overflow-x:hidden;
+  }
+
+  /* subtle grain */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity:.5; pointer-events:none; z-index:1;
+  }
+
+  .container{
+    max-width:1080px;
+    margin:0 auto;
+    padding:60px 28px 120px;
+    position:relative; z-index:2;
+  }
+
+  /* HERO */
+  .hero{
+    position:relative;
+    padding:60px 40px;
+    border:1px solid var(--border);
+    border-radius:28px;
+    background:
+      linear-gradient(135deg, rgba(167,139,250,0.12), rgba(124,249,200,0.05) 40%, transparent 70%),
+      var(--panel);
+    overflow:hidden;
+    margin-bottom:60px;
+  }
+  .hero::after{
+    content:"";
+    position:absolute; right:-120px; top:-120px;
+    width:380px; height:380px; border-radius:50%;
+    background:radial-gradient(circle, rgba(124,249,200,0.25), transparent 65%);
+    filter:blur(20px);
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:10px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px; letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--accent);
+    padding:8px 14px; border-radius:999px;
+    border:1px solid rgba(124,249,200,0.35);
+    background:rgba(124,249,200,0.06);
+    margin-bottom:24px;
+  }
+  .eyebrow .dot{
+    width:6px; height:6px; border-radius:50%; background:var(--accent);
+    box-shadow:0 0 12px var(--accent);
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:clamp(38px, 6vw, 64px);
+    line-height:1.05;
+    margin:0 0 18px;
+    letter-spacing:-0.02em;
+  }
+  h1 em{
+    font-style:italic;
+    background:linear-gradient(120deg, var(--accent), var(--accent-3) 60%, var(--accent-2));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .lede{
+    font-size:18px; color:var(--text-dim); max-width:720px; margin:0;
+  }
+
+  /* SECTIONS */
+  section{ margin:80px 0; scroll-margin-top:30px; }
+  h2{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:clamp(28px, 4vw, 40px);
+    letter-spacing:-0.01em;
+    margin:0 0 8px;
+    display:flex; align-items:baseline; gap:14px;
+  }
+  h2 .num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:14px;
+    color:var(--accent);
+    font-weight:400;
+  }
+  h3{
+    font-family:'Outfit', sans-serif;
+    font-weight:600;
+    font-size:22px;
+    margin:30px 0 12px;
+    color:var(--text);
+  }
+  h4{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:0.12em;
+    color:var(--accent-2);
+    margin:24px 0 10px;
+  }
+
+  p{ color:var(--text); }
+  .muted{ color:var(--text-dim); }
+  .small{ font-size:14px; color:var(--text-dim); }
+
+  /* CARDS */
+  .card{
+    background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:32px;
+    margin:24px 0;
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+  }
+  .card.guard{
+    border-left:3px solid var(--accent);
+  }
+  .card.guard.amber{ border-left-color:var(--accent-2); }
+  .card.guard.lilac{ border-left-color:var(--accent-3); }
+  .card.guard.pink{ border-left-color:var(--accent-4); }
+  .card.guard.danger{ border-left-color:var(--danger); }
+
+  .guard-title{
+    display:flex; align-items:center; gap:14px;
+    margin-bottom:8px;
+  }
+  .guard-title .badge{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    padding:5px 10px; border-radius:6px;
+    background:rgba(124,249,200,0.1);
+    color:var(--accent);
+    border:1px solid rgba(124,249,200,0.25);
+    letter-spacing:0.05em;
+  }
+  .guard-title.amber .badge{ background:rgba(255,184,107,0.1); color:var(--accent-2); border-color:rgba(255,184,107,0.25); }
+  .guard-title.lilac .badge{ background:rgba(167,139,250,0.1); color:var(--accent-3); border-color:rgba(167,139,250,0.25); }
+  .guard-title.pink  .badge{ background:rgba(244,114,182,0.1); color:var(--accent-4); border-color:rgba(244,114,182,0.25); }
+  .guard-title.danger .badge{ background:rgba(255,107,107,0.1); color:var(--danger); border-color:rgba(255,107,107,0.25); }
+
+  /* CODE BLOCKS */
+  pre{
+    background:var(--code-bg);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:20px 22px;
+    overflow-x:auto;
+    margin:18px 0;
+    font-family:'JetBrains Mono', monospace;
+    font-size:13.5px;
+    line-height:1.7;
+    position:relative;
+  }
+  pre::before{
+    content:attr(data-lang);
+    position:absolute; top:10px; right:14px;
+    font-size:10px; letter-spacing:0.15em; text-transform:uppercase;
+    color:var(--text-muted);
+  }
+  code{
+    font-family:'JetBrains Mono', monospace;
+    color:#cfd6e6;
+  }
+  p code, li code{
+    background:rgba(255,255,255,0.06);
+    padding:2px 7px;
+    border-radius:5px;
+    font-size:0.88em;
+    color:var(--accent);
+    border:1px solid var(--border);
+  }
+  /* token colors */
+  .k{ color:#ff8fb3; }   /* keyword */
+  .s{ color:#ffd166; }   /* string */
+  .c{ color:#6b7388; font-style:italic; } /* comment */
+  .t{ color:#7cf9c8; }   /* type */
+  .f{ color:#a78bfa; }   /* function */
+  .n{ color:#9ad8ff; }   /* number */
+  .p{ color:#cfd6e6; }   /* plain */
+  .d{ color:#ffb86b; }   /* decorator */
+
+  /* JARGON BOX */
+  .jargon{
+    background:rgba(167,139,250,0.06);
+    border:1px dashed rgba(167,139,250,0.35);
+    border-radius:12px;
+    padding:14px 18px;
+    margin:14px 0;
+    font-size:14.5px;
+  }
+  .jargon strong{
+    color:var(--accent-3);
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    display:block;
+    margin-bottom:4px;
+  }
+
+  /* CALLOUTS */
+  .callout{
+    border-radius:14px;
+    padding:18px 22px;
+    margin:18px 0;
+    border:1px solid var(--border);
+    display:flex; gap:14px; align-items:flex-start;
+  }
+  .callout .ico{
+    font-family:'Fraunces', serif;
+    font-size:22px; line-height:1;
+    flex-shrink:0;
+  }
+  .callout.tip{ background:rgba(124,249,200,0.06); border-color:rgba(124,249,200,0.25); }
+  .callout.tip .ico{ color:var(--accent); }
+  .callout.warn{ background:rgba(255,107,107,0.06); border-color:rgba(255,107,107,0.25); }
+  .callout.warn .ico{ color:var(--danger); }
+  .callout.info{ background:rgba(167,139,250,0.06); border-color:rgba(167,139,250,0.25); }
+  .callout.info .ico{ color:var(--accent-3); }
+
+  /* TABLE */
+  .table-wrap{ overflow-x:auto; margin:20px 0; }
+  table{
+    width:100%; border-collapse:collapse;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+    overflow:hidden;
+  }
+  th, td{
+    text-align:left; padding:14px 18px;
+    border-bottom:1px solid var(--border);
+    font-size:14.5px;
+  }
+  th{
+    background:var(--panel-2);
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px; text-transform:uppercase;
+    letter-spacing:0.1em;
+    color:var(--accent-2);
+    font-weight:500;
+  }
+  tr:last-child td{ border-bottom:none; }
+  td code{
+    background:rgba(255,255,255,0.04);
+    padding:2px 6px; border-radius:4px;
+    font-size:13px; color:var(--accent);
+  }
+
+  /* TOC */
+  .toc{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:24px 28px;
+    margin-bottom:50px;
+  }
+  .toc h4{ margin-top:0; }
+  .toc ol{
+    margin:0; padding-left:20px;
+    columns:2; column-gap:30px;
+  }
+  .toc li{ margin:6px 0; break-inside:avoid; }
+  .toc a{
+    color:var(--text-dim); text-decoration:none;
+    border-bottom:1px dotted transparent;
+    transition:all .2s;
+  }
+  .toc a:hover{ color:var(--accent); border-bottom-color:var(--accent); }
+
+  /* BACKEND vs FRONTEND VISUAL */
+  .layers{
+    display:grid;
+    grid-template-columns:1fr 80px 1fr;
+    gap:0;
+    align-items:stretch;
+    margin:28px 0;
+  }
+  .layer{
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:24px;
+    background:var(--panel);
+  }
+  .layer.front{
+    background:linear-gradient(180deg, rgba(124,249,200,0.08), var(--panel));
+    border-color:rgba(124,249,200,0.25);
+  }
+  .layer.back{
+    background:linear-gradient(180deg, rgba(255,184,107,0.08), var(--panel));
+    border-color:rgba(255,184,107,0.25);
+  }
+  .layer h5{
+    margin:0 0 12px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px; text-transform:uppercase; letter-spacing:0.15em;
+  }
+  .layer.front h5{ color:var(--accent); }
+  .layer.back h5{ color:var(--accent-2); }
+  .layer ul{ margin:0; padding-left:20px; font-size:14.5px; color:var(--text-dim); }
+  .layer li{ margin:6px 0; }
+  .arrow{
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-muted);
+    font-family:'JetBrains Mono', monospace; font-size:11px;
+  }
+  @media(max-width:760px){
+    .layers{ grid-template-columns:1fr; }
+    .arrow{ padding:14px 0; }
+    .toc ol{ columns:1; }
+  }
+
+  /* HR fancy */
+  hr.fancy{
+    border:none;
+    height:1px;
+    background:linear-gradient(90deg, transparent, var(--border-strong), transparent);
+    margin:60px 0;
+  }
+
+  /* FOOTER */
+  footer{
+    margin-top:80px;
+    padding:30px;
+    text-align:center;
+    color:var(--text-muted);
+    font-size:13px;
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  /* small terminal block */
+  .terminal{
+    background:#06080f;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:16px 20px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:13.5px;
+    color:#cfd6e6;
+    margin:14px 0;
+    position:relative;
+  }
+  .terminal::before{
+    content:"●  ●  ●";
+    display:block;
+    color:#3a4258;
+    letter-spacing:6px;
+    font-size:10px;
+    margin-bottom:10px;
+  }
+  .terminal .prompt{ color:var(--accent); }
+
+  ul.clean{ padding-left:22px; }
+  ul.clean li{ margin:6px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <span class="eyebrow"><span class="dot"></span> Angular · A Friendly Beginner's Guide</span>
+    <h1>Angular <em>Guards</em>, demystified.</h1>
+    <p class="lede">A simple, end-to-end walkthrough of every Angular route guard — what each one does, when to use it, the arguments inside it, why we double-check things in the backend too, and the exact CLI commands to generate them.</p>
+  </header>
+
+  <!-- TOC -->
+  <nav class="toc">
+    <h4>What we'll cover</h4>
+    <ol>
+      <li><a href="#what">What is a Guard?</a></li>
+      <li><a href="#why-both">Why front-end AND back-end?</a></li>
+      <li><a href="#types">The 5 types of Guards</a></li>
+      <li><a href="#canactivate">CanActivate</a></li>
+      <li><a href="#canactivatechild">CanActivateChild</a></li>
+      <li><a href="#candeactivate">CanDeactivate</a></li>
+      <li><a href="#canmatch">CanMatch (replaces CanLoad)</a></li>
+      <li><a href="#resolve">Resolve</a></li>
+      <li><a href="#args">Arguments inside guards</a></li>
+      <li><a href="#auth">Auth + Roles example</a></li>
+      <li><a href="#cli">CLI commands to generate</a></li>
+      <li><a href="#summary">Quick summary table</a></li>
+    </ol>
+  </nav>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="what">
+    <h2><span class="num">01</span> What is a Guard, really?</h2>
+    <p>Think of a Guard as a <strong>bouncer at the door of a route</strong>. Before Angular lets a user enter a page (or leave one, or load a chunk of code), the guard runs a check and answers a yes/no question:</p>
+    <ul class="clean">
+      <li>"Is this user logged in?" → if no, kick them to the login page.</li>
+      <li>"Does this user have the Admin role?" → if no, send them to a 'Not Authorized' page.</li>
+      <li>"Did they fill the form but forget to save?" → ask "Are you sure you want to leave?".</li>
+      <li>"Should we even download this admin module to the browser?" → if not admin, skip it.</li>
+    </ul>
+
+    <div class="jargon">
+      <strong>Jargon: Route</strong>
+      A "route" is just a URL path inside your app, like <code>/dashboard</code> or <code>/admin/users</code>. Each route maps to a component (a screen). A guard sits between the URL and the screen.
+    </div>
+
+    <p>A guard is simply a function (or class in older Angular) that returns one of these:</p>
+    <ul class="clean">
+      <li><code>true</code> → allow navigation</li>
+      <li><code>false</code> → block it</li>
+      <li>a <code>UrlTree</code> → block AND redirect to another URL (e.g., login page)</li>
+      <li>a <code>Promise</code> or <code>Observable</code> of any of the above (for async checks like API calls)</li>
+    </ul>
+
+    <div class="jargon">
+      <strong>Jargon: Observable / Promise</strong>
+      Both are ways of handling values that arrive <em>later</em> (like a response from your ASP.NET Core API). A <code>Promise</code> resolves once. An <code>Observable</code> (from RxJS) is a stream that can emit many values. Guards accept either.
+    </div>
+  </section>
+
+  <hr class="fancy"/>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="why-both">
+    <h2><span class="num">02</span> Why check on the front-end if the back-end already checks?</h2>
+    <p>This is the <strong>most important question</strong> a beginner can ask. The honest answer is: <em>they do different jobs</em>. They look similar, but they protect against different things.</p>
+
+    <div class="layers">
+      <div class="layer front">
+        <h5>Front-End Guards (Angular)</h5>
+        <ul>
+          <li>Improve <strong>user experience</strong></li>
+          <li>Stop the user from seeing a blank/broken admin page</li>
+          <li>Hide menu items the user can't use</li>
+          <li>Avoid loading heavy modules unnecessarily (code splitting)</li>
+          <li>Fast — runs in the browser, no network round-trip</li>
+        </ul>
+      </div>
+      <div class="arrow">↔</div>
+      <div class="layer back">
+        <h5>Back-End Filters (ASP.NET Core)</h5>
+        <ul>
+          <li>Provide <strong>actual security</strong></li>
+          <li>Validate the JWT token signature</li>
+          <li>Check roles/permissions on every API call</li>
+          <li>Stop hackers using Postman / curl</li>
+          <li>The only place you can <em>trust</em></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <span class="ico">!</span>
+      <div>
+        <strong>Critical truth:</strong> Anyone can open browser DevTools and bypass a front-end guard. So front-end guards are <em>never</em> security — they're polish. The real lock is in your <code>[Authorize]</code> attributes and authorization filters in ASP.NET Core. Always have both.
+      </div>
+    </div>
+
+    <p>An analogy: the front-end guard is the <strong>"Staff Only" sign</strong> on a door — it tells regular customers not to walk in. The back-end filter is the <strong>actual locked door with a keycard reader</strong>. The sign is helpful, but the lock is what stops a determined intruder.</p>
+
+    <div class="jargon">
+      <strong>Jargon: JWT (JSON Web Token)</strong>
+      A signed string the server gives the client after login. The client sends it back on every request in the <code>Authorization: Bearer &lt;token&gt;</code> header. The server verifies the signature to trust who you are.
+    </div>
+    <div class="jargon">
+      <strong>Jargon: ASP.NET Core Filter</strong>
+      A piece of code that runs around your controller actions — like Angular guards but on the server. <code>[Authorize]</code> is the most common one. <code>[Authorize(Roles="Admin")]</code> restricts to a role.
+    </div>
+  </section>
+
+  <hr class="fancy"/>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="types">
+    <h2><span class="num">03</span> The 5 types of Guards in Angular</h2>
+    <p>Modern Angular (v14+) prefers <strong>functional guards</strong> — plain functions instead of classes. We'll show both styles. Here's the full family:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Guard</th>
+            <th>Runs when…</th>
+            <th>Typical use</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>CanActivate</code></td><td>Before entering a route</td><td>"Is the user logged in?"</td></tr>
+          <tr><td><code>CanActivateChild</code></td><td>Before entering a child route</td><td>Protect all children under <code>/admin</code></td></tr>
+          <tr><td><code>CanDeactivate</code></td><td>Before leaving a route</td><td>"You have unsaved changes — leave?"</td></tr>
+          <tr><td><code>CanMatch</code></td><td>Before Angular even <em>matches</em> the route</td><td>Don't load admin module for non-admins (replaces <code>CanLoad</code>)</td></tr>
+          <tr><td><code>Resolve</code></td><td>Before the component shows</td><td>Pre-fetch data so the page never appears empty</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout info">
+      <span class="ico">i</span>
+      <div><strong>Note:</strong> <code>CanLoad</code> was deprecated in Angular 15+ and replaced by <code>CanMatch</code>, which is more powerful. Use <code>CanMatch</code> for new projects.</div>
+    </div>
+  </section>
+
+  <hr class="fancy"/>
+
+  <!-- ============ CanActivate ============ -->
+  <section id="canactivate">
+    <div class="card guard">
+      <div class="guard-title"><span class="badge">GUARD 01</span><h3 style="margin:0">CanActivate — "Can the user enter this page?"</h3></div>
+      <p><strong>When it runs:</strong> the moment a user tries to navigate to a route. <strong>Most common guard</strong> by far.</p>
+      <p><strong>Typical use:</strong> check if the user is logged in. If not, redirect to the login page.</p>
+
+      <h4>Functional style (modern, recommended)</h4>
+<pre data-lang="auth.guard.ts"><code><span class="k">import</span> { inject } <span class="k">from</span> <span class="s">'@angular/core'</span>;
+<span class="k">import</span> { CanActivateFn, Router } <span class="k">from</span> <span class="s">'@angular/router'</span>;
+<span class="k">import</span> { AuthService } <span class="k">from</span> <span class="s">'./auth.service'</span>;
+
+<span class="k">export const</span> <span class="f">authGuard</span>: <span class="t">CanActivateFn</span> = (route, state) => {
+  <span class="k">const</span> auth   = <span class="f">inject</span>(AuthService);
+  <span class="k">const</span> router = <span class="f">inject</span>(Router);
+
+  <span class="k">if</span> (auth.<span class="f">isLoggedIn</span>()) {
+    <span class="k">return</span> <span class="k">true</span>;            <span class="c">// allow</span>
+  }
+  <span class="c">// block AND send to /login, remembering where they wanted to go</span>
+  <span class="k">return</span> router.<span class="f">createUrlTree</span>([<span class="s">'/login'</span>], {
+    queryParams: { returnUrl: state.url }
+  });
+};</code></pre>
+
+      <h4>Wiring it into routes</h4>
+<pre data-lang="app.routes.ts"><code><span class="k">export const</span> routes: Routes = [
+  { path: <span class="s">'login'</span>,     component: LoginComponent },
+  { path: <span class="s">'dashboard'</span>, component: DashboardComponent, canActivate: [authGuard] },
+  { path: <span class="s">'profile'</span>,   component: ProfileComponent,   canActivate: [authGuard] },
+];</code></pre>
+
+      <h4>Class style (older, still works)</h4>
+<pre data-lang="auth.guard.ts"><code><span class="d">@Injectable</span>({ providedIn: <span class="s">'root'</span> })
+<span class="k">export class</span> <span class="t">AuthGuard</span> <span class="k">implements</span> <span class="t">CanActivate</span> {
+  <span class="f">constructor</span>(<span class="k">private</span> auth: AuthService, <span class="k">private</span> router: Router) {}
+
+  <span class="f">canActivate</span>(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
+    <span class="k">return</span> <span class="k">this</span>.auth.<span class="f">isLoggedIn</span>()
+      ? <span class="k">true</span>
+      : <span class="k">this</span>.router.<span class="f">createUrlTree</span>([<span class="s">'/login'</span>]);
+  }
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- ============ CanActivateChild ============ -->
+  <section id="canactivatechild">
+    <div class="card guard amber">
+      <div class="guard-title amber"><span class="badge">GUARD 02</span><h3 style="margin:0">CanActivateChild — "Protect all children of this route"</h3></div>
+      <p><strong>When it runs:</strong> before navigating to any child route of a parent. Saves you from repeating <code>canActivate</code> on every child.</p>
+
+<pre data-lang="admin.routes.ts"><code>{
+  path: <span class="s">'admin'</span>,
+  component: AdminLayoutComponent,
+  canActivateChild: [authGuard, adminRoleGuard],
+  children: [
+    { path: <span class="s">'users'</span>,   component: UsersComponent   },
+    { path: <span class="s">'reports'</span>, component: ReportsComponent },
+    { path: <span class="s">'settings'</span>,component: SettingsComponent},
+  ]
+}</code></pre>
+
+      <p>Now <code>/admin/users</code>, <code>/admin/reports</code>, and <code>/admin/settings</code> are <strong>all</strong> protected by the same guards. Less code, fewer mistakes.</p>
+    </div>
+  </section>
+
+  <!-- ============ CanDeactivate ============ -->
+  <section id="candeactivate">
+    <div class="card guard lilac">
+      <div class="guard-title lilac"><span class="badge">GUARD 03</span><h3 style="margin:0">CanDeactivate — "Can the user leave this page?"</h3></div>
+      <p><strong>When it runs:</strong> when the user tries to navigate <em>away</em> from a route. Perfect for forms with unsaved changes.</p>
+
+      <h4>The component exposes a method</h4>
+<pre data-lang="edit-profile.component.ts"><code><span class="k">export class</span> <span class="t">EditProfileComponent</span> {
+  formDirty = <span class="k">false</span>;
+
+  <span class="f">canLeave</span>(): <span class="t">boolean</span> {
+    <span class="k">if</span> (!<span class="k">this</span>.formDirty) <span class="k">return</span> <span class="k">true</span>;
+    <span class="k">return</span> <span class="f">confirm</span>(<span class="s">'You have unsaved changes. Leave anyway?'</span>);
+  }
+}</code></pre>
+
+      <h4>The guard</h4>
+<pre data-lang="unsaved-changes.guard.ts"><code><span class="k">import</span> { CanDeactivateFn } <span class="k">from</span> <span class="s">'@angular/router'</span>;
+
+<span class="k">export interface</span> <span class="t">CanLeave</span> { canLeave: () => <span class="t">boolean</span>; }
+
+<span class="k">export const</span> <span class="f">unsavedChangesGuard</span>: <span class="t">CanDeactivateFn</span>&lt;<span class="t">CanLeave</span>&gt; =
+  (component) => component.<span class="f">canLeave</span>();</code></pre>
+
+      <h4>Wiring</h4>
+<pre data-lang="app.routes.ts"><code>{ path: <span class="s">'profile/edit'</span>, component: EditProfileComponent,
+  canDeactivate: [unsavedChangesGuard] }</code></pre>
+
+      <div class="callout tip">
+        <span class="ico">★</span>
+        <div>This is the only guard that gets the <strong>component instance</strong> as its first argument — so you can call methods on it.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CanMatch ============ -->
+  <section id="canmatch">
+    <div class="card guard pink">
+      <div class="guard-title pink"><span class="badge">GUARD 04</span><h3 style="margin:0">CanMatch — "Should we even consider this route?"</h3></div>
+      <p><strong>When it runs:</strong> <em>before</em> Angular even matches the URL to this route definition. If it returns <code>false</code>, Angular acts like the route doesn't exist and tries the next match.</p>
+      <p><strong>Killer feature:</strong> if the route is <strong>lazy-loaded</strong>, the JavaScript bundle is <em>never even downloaded</em> when the guard says no. Saves bandwidth and protects code from prying eyes.</p>
+
+      <div class="jargon">
+        <strong>Jargon: Lazy Loading</strong>
+        Splitting your app into smaller chunks (modules) that download only when needed. Instead of one giant 5MB file, the user downloads the admin code only if they go to <code>/admin</code>.
+      </div>
+
+<pre data-lang="role.guard.ts"><code><span class="k">import</span> { inject } <span class="k">from</span> <span class="s">'@angular/core'</span>;
+<span class="k">import</span> { CanMatchFn, Router } <span class="k">from</span> <span class="s">'@angular/router'</span>;
+<span class="k">import</span> { AuthService } <span class="k">from</span> <span class="s">'./auth.service'</span>;
+
+<span class="k">export const</span> <span class="f">adminMatchGuard</span>: <span class="t">CanMatchFn</span> = (route, segments) => {
+  <span class="k">const</span> auth = <span class="f">inject</span>(AuthService);
+  <span class="k">return</span> auth.<span class="f">hasRole</span>(<span class="s">'Admin'</span>);
+};</code></pre>
+
+<pre data-lang="app.routes.ts"><code>{
+  path: <span class="s">'admin'</span>,
+  loadChildren: () => <span class="f">import</span>(<span class="s">'./admin/admin.routes'</span>).<span class="f">then</span>(m => m.ADMIN_ROUTES),
+  canMatch: [adminMatchGuard]
+}</code></pre>
+
+      <p>If a regular user types <code>/admin</code> in the URL, Angular skips this route entirely — the admin bundle is never downloaded.</p>
+    </div>
+  </section>
+
+  <!-- ============ Resolve ============ -->
+  <section id="resolve">
+    <div class="card guard danger">
+      <div class="guard-title danger"><span class="badge">GUARD 05</span><h3 style="margin:0">Resolve — "Pre-fetch data before showing the page"</h3></div>
+      <p>Technically a <em>resolver</em>, not a guard, but it lives in the same family. It fetches data <strong>before</strong> the component is created, so the user never sees a flash of empty content.</p>
+
+<pre data-lang="user.resolver.ts"><code><span class="k">import</span> { inject } <span class="k">from</span> <span class="s">'@angular/core'</span>;
+<span class="k">import</span> { ResolveFn } <span class="k">from</span> <span class="s">'@angular/router'</span>;
+<span class="k">import</span> { UserService } <span class="k">from</span> <span class="s">'./user.service'</span>;
+
+<span class="k">export const</span> <span class="f">userResolver</span>: <span class="t">ResolveFn</span>&lt;<span class="t">User</span>&gt; = (route) => {
+  <span class="k">const</span> users = <span class="f">inject</span>(UserService);
+  <span class="k">const</span> id = route.paramMap.<span class="f">get</span>(<span class="s">'id'</span>)!;
+  <span class="k">return</span> users.<span class="f">getById</span>(id);  <span class="c">// returns Observable&lt;User&gt;</span>
+};</code></pre>
+
+<pre data-lang="app.routes.ts"><code>{ path: <span class="s">'user/:id'</span>, component: UserDetailComponent,
+  resolve: { user: userResolver } }</code></pre>
+
+<pre data-lang="user-detail.component.ts"><code><span class="k">export class</span> <span class="t">UserDetailComponent</span> {
+  <span class="k">private</span> route = <span class="f">inject</span>(ActivatedRoute);
+  user = <span class="k">this</span>.route.snapshot.data[<span class="s">'user'</span>];   <span class="c">// already loaded!</span>
+}</code></pre>
+    </div>
+  </section>
+
+  <hr class="fancy"/>
+
+  <!-- ============ ARGUMENTS ============ -->
+  <section id="args">
+    <h2><span class="num">04</span> What are those arguments inside guards, and what can I do with them?</h2>
+    <p>Each guard receives specific arguments. Here's the cheat sheet:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Guard</th><th>Arguments</th><th>What you can do</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>CanActivate</code></td>
+            <td><code>route</code>, <code>state</code></td>
+            <td>Read URL params, query params, the full URL, route data</td>
+          </tr>
+          <tr>
+            <td><code>CanActivateChild</code></td>
+            <td><code>route</code>, <code>state</code></td>
+            <td>Same as above</td>
+          </tr>
+          <tr>
+            <td><code>CanDeactivate&lt;T&gt;</code></td>
+            <td><code>component</code>, <code>currentRoute</code>, <code>currentState</code>, <code>nextState</code></td>
+            <td>Call methods on the component, see where the user is going</td>
+          </tr>
+          <tr>
+            <td><code>CanMatch</code></td>
+            <td><code>route</code>, <code>segments</code></td>
+            <td>Inspect route config and URL segments before matching</td>
+          </tr>
+          <tr>
+            <td><code>Resolve&lt;T&gt;</code></td>
+            <td><code>route</code>, <code>state</code></td>
+            <td>Read params and fetch data from the API</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Real example: using the arguments</h3>
+<pre data-lang="role.guard.ts"><code><span class="k">export const</span> <span class="f">roleGuard</span>: <span class="t">CanActivateFn</span> = (route, state) => {
+  <span class="k">const</span> auth   = <span class="f">inject</span>(AuthService);
+  <span class="k">const</span> router = <span class="f">inject</span>(Router);
+
+  <span class="c">// 1. Read the role required from route data</span>
+  <span class="k">const</span> requiredRole = route.data[<span class="s">'role'</span>] <span class="k">as</span> <span class="t">string</span>;
+
+  <span class="c">// 2. Read URL params, e.g. /user/:id</span>
+  <span class="k">const</span> userId = route.paramMap.<span class="f">get</span>(<span class="s">'id'</span>);
+
+  <span class="c">// 3. Read query params, e.g. ?source=email</span>
+  <span class="k">const</span> source = route.queryParamMap.<span class="f">get</span>(<span class="s">'source'</span>);
+
+  <span class="c">// 4. Read the full URL the user wanted</span>
+  <span class="k">const</span> targetUrl = state.url;
+
+  <span class="k">if</span> (auth.<span class="f">hasRole</span>(requiredRole)) <span class="k">return</span> <span class="k">true</span>;
+
+  <span class="k">return</span> router.<span class="f">createUrlTree</span>([<span class="s">'/forbidden'</span>], {
+    queryParams: { from: targetUrl }
+  });
+};</code></pre>
+
+<pre data-lang="app.routes.ts"><code>{
+  path: <span class="s">'admin/users/:id'</span>,
+  component: UserAdminComponent,
+  canActivate: [authGuard, roleGuard],
+  data: { role: <span class="s">'Admin'</span> }   <span class="c">// passed into route.data</span>
+}</code></pre>
+
+    <p><strong>Operations you can perform inside any guard:</strong></p>
+    <ul class="clean">
+      <li>Inject any service with <code>inject()</code> — auth, router, HTTP, toast notifications, logger.</li>
+      <li>Call your ASP.NET Core API to verify token / permissions (returns an <code>Observable</code>).</li>
+      <li>Show a toast: "Please log in first."</li>
+      <li>Redirect with <code>router.createUrlTree([...])</code>.</li>
+      <li>Read storage: <code>localStorage</code>, <code>sessionStorage</code>, cookies for the JWT.</li>
+      <li>Combine multiple checks (auth + role + feature flag).</li>
+    </ul>
+  </section>
+
+  <hr class="fancy"/>
+
+  <!-- ============ AUTH + ROLES EXAMPLE ============ -->
+  <section id="auth">
+    <h2><span class="num">05</span> Putting it together: Auth + Roles flow</h2>
+    <p>A realistic setup with an ASP.NET Core Web API backend issuing JWT tokens.</p>
+
+    <h3>1. The AuthService (front-end)</h3>
+<pre data-lang="auth.service.ts"><code><span class="d">@Injectable</span>({ providedIn: <span class="s">'root'</span> })
+<span class="k">export class</span> <span class="t">AuthService</span> {
+  <span class="k">private</span> http = <span class="f">inject</span>(HttpClient);
+
+  <span class="f">login</span>(email: <span class="t">string</span>, password: <span class="t">string</span>) {
+    <span class="k">return</span> <span class="k">this</span>.http.<span class="f">post</span>&lt;{ token: <span class="t">string</span> }&gt;(<span class="s">'/api/auth/login'</span>, { email, password })
+      .<span class="f">pipe</span>(<span class="f">tap</span>(res => <span class="f">localStorage</span>.<span class="f">setItem</span>(<span class="s">'token'</span>, res.token)));
+  }
+
+  <span class="f">isLoggedIn</span>(): <span class="t">boolean</span> {
+    <span class="k">return</span> !!<span class="f">localStorage</span>.<span class="f">getItem</span>(<span class="s">'token'</span>);
+  }
+
+  <span class="f">hasRole</span>(role: <span class="t">string</span>): <span class="t">boolean</span> {
+    <span class="k">const</span> token = <span class="f">localStorage</span>.<span class="f">getItem</span>(<span class="s">'token'</span>);
+    <span class="k">if</span> (!token) <span class="k">return</span> <span class="k">false</span>;
+    <span class="k">const</span> payload = <span class="t">JSON</span>.<span class="f">parse</span>(<span class="f">atob</span>(token.<span class="f">split</span>(<span class="s">'.'</span>)[1]));
+    <span class="k">return</span> payload.roles?.<span class="f">includes</span>(role) ?? <span class="k">false</span>;
+  }
+}</code></pre>
+
+    <h3>2. The matching ASP.NET Core controller (back-end)</h3>
+<pre data-lang="UsersController.cs"><code>[<span class="t">ApiController</span>]
+[<span class="f">Route</span>(<span class="s">"api/[controller]"</span>)]
+<span class="k">public class</span> <span class="t">UsersController</span> : <span class="t">ControllerBase</span>
+{
+    [<span class="f">HttpGet</span>]
+    [<span class="f">Authorize</span>(Roles = <span class="s">"Admin"</span>)]            <span class="c">// 🔒 the real lock</span>
+    <span class="k">public</span> <span class="t">IActionResult</span> <span class="f">GetAll</span>() => <span class="f">Ok</span>(_users);
+
+    [<span class="f">HttpGet</span>(<span class="s">"{id}"</span>)]
+    [<span class="f">Authorize</span>]                              <span class="c">// any logged-in user</span>
+    <span class="k">public</span> <span class="t">IActionResult</span> <span class="f">GetOne</span>(<span class="t">int</span> id) => <span class="f">Ok</span>(_users.<span class="f">Find</span>(id));
+}</code></pre>
+
+    <div class="callout tip">
+      <span class="ico">★</span>
+      <div>
+        Notice both layers cooperate: the Angular guard <em>improves UX</em> (no broken page for non-admins), and the ASP.NET Core <code>[Authorize(Roles="Admin")]</code> attribute <em>actually enforces</em> security on every API call — even from Postman.
+      </div>
+    </div>
+  </section>
+
+  <hr class="fancy"/>
+
+  <!-- ============ CLI COMMANDS ============ -->
+  <section id="cli">
+    <h2><span class="num">06</span> How to generate a guard with the Angular CLI</h2>
+    <p>The Angular CLI scaffolds the file for you. Open your terminal in the project folder.</p>
+
+    <h4>Modern syntax (Angular 17+)</h4>
+    <div class="terminal">
+      <span class="prompt">$</span> ng generate guard auth
+    </div>
+    <p>Or the shorter form:</p>
+    <div class="terminal">
+      <span class="prompt">$</span> ng g guard auth
+    </div>
+
+    <p>The CLI then asks <strong>which type of guard</strong> you want:</p>
+    <div class="terminal">
+? Which type of guard would you like to create? <br>
+&nbsp;&nbsp;❯ CanActivate <br>
+&nbsp;&nbsp;&nbsp;&nbsp;CanActivateChild <br>
+&nbsp;&nbsp;&nbsp;&nbsp;CanDeactivate <br>
+&nbsp;&nbsp;&nbsp;&nbsp;CanMatch
+    </div>
+    <p>Pick one with arrow keys + space + enter. The CLI generates a functional guard by default.</p>
+
+    <h4>Specify everything in one line</h4>
+    <div class="terminal">
+      <span class="prompt">$</span> ng g guard guards/auth --implements=CanActivate
+    </div>
+
+    <h4>Generate a class-based guard (older style)</h4>
+    <div class="terminal">
+      <span class="prompt">$</span> ng g guard auth --no-functional
+    </div>
+
+    <h4>Generate a resolver</h4>
+    <div class="terminal">
+      <span class="prompt">$</span> ng g resolver user
+    </div>
+
+    <h4>Skip the test file</h4>
+    <div class="terminal">
+      <span class="prompt">$</span> ng g guard auth --skip-tests
+    </div>
+
+    <h4>Put it in a folder</h4>
+    <div class="terminal">
+      <span class="prompt">$</span> ng g guard core/guards/auth
+    </div>
+
+    <div class="jargon">
+      <strong>Jargon: CLI</strong>
+      "Command Line Interface" — the Angular CLI (<code>ng</code>) is a tool that scaffolds files, runs the dev server (<code>ng serve</code>), builds the app (<code>ng build</code>), etc. You install it once with <code>npm install -g @angular/cli</code>.
+    </div>
+  </section>
+
+  <hr class="fancy"/>
+
+  <!-- ============ SUMMARY ============ -->
+  <section id="summary">
+    <h2><span class="num">07</span> Quick summary table</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Guard</th><th>Question it answers</th><th>Returns</th><th>Common use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>CanActivate</code></td><td>Can I enter?</td><td>bool / UrlTree / Obs / Promise</td><td>Login check</td></tr>
+          <tr><td><code>CanActivateChild</code></td><td>Can I enter any child?</td><td>same</td><td>Protect a section</td></tr>
+          <tr><td><code>CanDeactivate</code></td><td>Can I leave?</td><td>same</td><td>Unsaved form warning</td></tr>
+          <tr><td><code>CanMatch</code></td><td>Should this route match?</td><td>same</td><td>Skip lazy-loaded admin module</td></tr>
+          <tr><td><code>Resolve</code></td><td>What data do I need first?</td><td>data / Obs / Promise</td><td>Pre-load API data</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout tip">
+      <span class="ico">✓</span>
+      <div>
+        <strong>Mental model:</strong>
+        Front-end guards = polished UX & code splitting. <br/>
+        Back-end filters = real security. <br/>
+        Always do <em>both</em>. Never trust the browser.
+      </div>
+    </div>
+
+    <h3>What you should do next</h3>
+    <ul class="clean">
+      <li>Run <code>ng g guard auth</code> in your project and pick <code>CanActivate</code>.</li>
+      <li>Wire it onto one route (e.g. <code>/dashboard</code>).</li>
+      <li>Add <code>[Authorize]</code> to the matching ASP.NET Core controller.</li>
+      <li>Test with DevTools — try removing the token and watch the redirect.</li>
+      <li>Then test with Postman — hit the API directly without a token to see the 401. That's your real security at work.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>// end of guide · happy coding</p>
+  </footer>
+
+</div>
+
+</body>
+</html>

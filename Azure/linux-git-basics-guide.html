@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Linux &amp; Git Basics — A Friendly Beginner's Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbfaf6;
+    --bg-alt: #efebe0;
+    --ink: #14181f;
+    --ink-soft: #4a5364;
+    --accent: #2d5f3f;
+    --accent-soft: #d8ebdf;
+    --terminal: #1a1f2e;
+    --terminal-text: #e6e6e6;
+    --terminal-green: #6ee787;
+    --terminal-yellow: #f1d77a;
+    --terminal-blue: #79c0ff;
+    --terminal-pink: #ff7b72;
+    --git-orange: #f05033;
+    --git-orange-soft: #fde2dc;
+    --warm: #d97706;
+    --warm-soft: #fde8c6;
+    --rule: #d6d0c2;
+    --highlight: #fff3a8;
+    --display: 'Fraunces', Georgia, serif;
+    --body: 'Manrope', -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ================ HERO ================ */
+  .hero {
+    padding: 80px 7vw 100px;
+    border-bottom: 1px solid var(--rule);
+    background:
+      radial-gradient(ellipse at 90% 10%, var(--accent-soft) 0%, transparent 55%),
+      radial-gradient(ellipse at 10% 90%, var(--git-orange-soft) 0%, transparent 55%),
+      var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.2;
+    pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    display: inline-block;
+    padding: 8px 16px;
+    background: white;
+    border: 1px solid var(--accent);
+    border-radius: 100px;
+    font-weight: 600;
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(40px, 7vw, 84px);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+    max-width: 18ch;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--git-orange);
+    font-weight: 400;
+  }
+  .lede {
+    font-size: 20px;
+    max-width: 62ch;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  /* ================ TOC ================ */
+  .toc {
+    padding: 50px 7vw;
+    background: var(--bg-alt);
+    border-bottom: 1px solid var(--rule);
+  }
+  .toc h2 {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+  }
+  .toc-section {
+    margin-bottom: 28px;
+  }
+  .toc-section h3 {
+    font-family: var(--display);
+    font-size: 22px;
+    margin-bottom: 14px;
+    color: var(--ink);
+  }
+  .toc-section h3.linux { color: var(--accent); }
+  .toc-section h3.git { color: var(--git-orange); }
+  .toc ol {
+    list-style: none;
+    counter-reset: toc;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px 32px;
+  }
+  .toc-section.linux ol { counter-reset: toclinux; }
+  .toc-section.git ol { counter-reset: tocgit; }
+  .toc-section.linux li { counter-increment: toclinux; }
+  .toc-section.git li { counter-increment: tocgit; }
+  .toc li {
+    padding-left: 44px;
+    position: relative;
+    font-size: 15px;
+  }
+  .toc-section.linux li::before {
+    content: 'L' counter(toclinux, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .toc-section.git li::before {
+    content: 'G' counter(tocgit, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--git-orange);
+    font-weight: 600;
+  }
+  .toc a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .toc a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  .toc-section.git a:hover { color: var(--git-orange); border-bottom-color: var(--git-orange); }
+
+  /* ================ BIG IDEA BANNER ================ */
+  .big-idea {
+    padding: 70px 7vw;
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+    border-bottom: 1px solid var(--rule);
+  }
+  .big-idea .label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--terminal-yellow);
+    margin-bottom: 24px;
+  }
+  .big-idea h2 {
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(28px, 4.5vw, 46px);
+    line-height: 1.25;
+    max-width: 28ch;
+    margin: 0 auto;
+    color: var(--bg);
+  }
+  .big-idea h2 strong {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--terminal-green);
+  }
+
+  /* ================ MAIN ================ */
+  main {
+    padding: 0 7vw;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* Part dividers */
+  .part-divider {
+    padding: 90px 0 40px;
+    border-bottom: 1px solid var(--rule);
+    text-align: center;
+  }
+  .part-divider .part-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+  }
+  .part-divider h2 {
+    font-family: var(--display);
+    font-size: clamp(40px, 6vw, 64px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+  .part-divider.linux h2 { color: var(--accent); }
+  .part-divider.git h2 { color: var(--git-orange); }
+  .part-divider p {
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 22px;
+    color: var(--ink-soft);
+    margin: 0 auto;
+    max-width: 50ch;
+  }
+
+  section {
+    padding: 70px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  section:last-of-type { border-bottom: none; }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    margin-bottom: 14px;
+    display: block;
+    font-weight: 600;
+  }
+  .section-num.linux { color: var(--accent); }
+  .section-num.git { color: var(--git-orange); }
+
+  h2.section-title {
+    font-family: var(--display);
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 28px;
+    max-width: 24ch;
+  }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 600;
+    margin-top: 40px;
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+  }
+
+  h4 {
+    font-family: var(--body);
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 24px;
+    margin-bottom: 10px;
+  }
+
+  p {
+    margin-bottom: 18px;
+    max-width: 70ch;
+  }
+
+  strong { font-weight: 700; color: var(--ink); }
+  em { font-style: italic; }
+
+  .highlight {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 2px;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--bg-alt);
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    color: var(--accent);
+  }
+
+  ul.plain {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 18px;
+  }
+  ul.plain li {
+    padding-left: 28px;
+    position: relative;
+    margin-bottom: 12px;
+    max-width: 70ch;
+  }
+  ul.plain li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-weight: 700;
+  }
+  ul.plain.linux li::before { color: var(--accent); }
+  ul.plain.git li::before { color: var(--git-orange); }
+
+  /* ================ TERMINAL ================ */
+  .terminal {
+    background: var(--terminal);
+    color: var(--terminal-text);
+    border-radius: 12px;
+    margin: 24px 0;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+  }
+  .terminal-header {
+    background: #2c3142;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #3a4055;
+  }
+  .terminal-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .terminal-dot.red { background: #ff5f56; }
+  .terminal-dot.yellow { background: #ffbd2e; }
+  .terminal-dot.green { background: #27c93f; }
+  .terminal-title {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #8a90a0;
+    margin-left: 12px;
+  }
+  .terminal-body {
+    padding: 20px 24px;
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .terminal-body pre {
+    white-space: pre;
+    color: var(--terminal-text);
+  }
+  .prompt { color: var(--terminal-green); font-weight: 700; }
+  .cmd { color: var(--terminal-blue); }
+  .arg { color: var(--terminal-yellow); }
+  .out { color: #aab1c0; }
+  .comment { color: #6b7388; font-style: italic; }
+  .err { color: var(--terminal-pink); }
+
+  /* ================ CALLOUT BOXES ================ */
+  .analogy {
+    background: var(--warm-soft);
+    border-left: 4px solid var(--warm);
+    padding: 22px 26px;
+    margin: 24px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .analogy::before {
+    content: '🏠 Picture this';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--warm);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .analogy p:last-child { margin-bottom: 0; }
+
+  .key {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 22px 26px;
+    margin: 24px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .key::before {
+    content: '💡 Lock this in';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .key p:last-child { margin-bottom: 0; }
+
+  .clarify {
+    background: var(--git-orange-soft);
+    border-left: 4px solid var(--git-orange);
+    padding: 22px 26px;
+    margin: 24px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .clarify::before {
+    content: '⚠️ Common confusion';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--git-orange);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .clarify p:last-child { margin-bottom: 0; }
+
+  /* ================ COMMAND TABLE ================ */
+  .cmd-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    font-size: 15px;
+  }
+  .cmd-table th, .cmd-table td {
+    padding: 14px 18px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .cmd-table th {
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+  }
+  .cmd-table tr:last-child td { border-bottom: none; }
+  .cmd-table td:first-child {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+    width: 28%;
+  }
+  .cmd-table.git td:first-child { color: var(--git-orange); }
+
+  /* ================ STORY ================ */
+  .story {
+    background: white;
+    padding: 32px;
+    border-radius: 14px;
+    margin: 32px 0;
+    border: 1px solid var(--rule);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+  }
+  .story h4 {
+    margin-top: 0;
+    font-family: var(--display);
+    font-size: 22px;
+  }
+  .story ol {
+    counter-reset: story;
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
+  }
+  .story ol li {
+    counter-increment: story;
+    padding-left: 50px;
+    position: relative;
+    margin-bottom: 16px;
+    max-width: 70ch;
+  }
+  .story ol li::before {
+    content: counter(story);
+    position: absolute;
+    left: 0;
+    top: -2px;
+    width: 32px;
+    height: 32px;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .story.linux ol li::before { background: var(--accent); }
+  .story.git ol li::before { background: var(--git-orange); }
+
+  /* ================ DIAGRAM ================ */
+  .flow-diagram {
+    background: var(--terminal);
+    color: var(--terminal-text);
+    padding: 32px;
+    border-radius: 14px;
+    margin: 28px 0;
+    overflow-x: auto;
+  }
+  .flow-diagram pre {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre;
+  }
+  .flow-diagram .label-1 { color: var(--terminal-green); font-weight: 700; }
+  .flow-diagram .label-2 { color: var(--terminal-yellow); font-weight: 700; }
+  .flow-diagram .label-3 { color: var(--terminal-blue); font-weight: 700; }
+  .flow-diagram .label-4 { color: #ff9ec7; font-weight: 700; }
+  .flow-diagram .arrow { color: var(--terminal-yellow); }
+
+  /* ================ PULL QUOTE ================ */
+  .pullquote {
+    font-family: var(--display);
+    font-size: clamp(22px, 3vw, 32px);
+    line-height: 1.25;
+    font-weight: 400;
+    font-style: italic;
+    border-left: 4px solid var(--git-orange);
+    padding: 14px 0 14px 30px;
+    margin: 36px 0;
+    max-width: 32ch;
+  }
+  .pullquote.linux { border-left-color: var(--accent); }
+
+  /* ================ CHECK ================ */
+  .check {
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin: 32px 0;
+    border: 1px solid;
+  }
+  .check.linux {
+    background: linear-gradient(135deg, var(--accent-soft), white);
+    border-color: var(--accent);
+  }
+  .check.git {
+    background: linear-gradient(135deg, var(--git-orange-soft), white);
+    border-color: var(--git-orange);
+  }
+  .check h4 {
+    margin-top: 0;
+    font-family: var(--display);
+    font-size: 22px;
+  }
+  .check.linux h4 { color: var(--accent); }
+  .check.git h4 { color: var(--git-orange); }
+  .check ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 14px;
+  }
+  .check ul li {
+    padding-left: 32px;
+    position: relative;
+    margin-bottom: 10px;
+    font-size: 16px;
+  }
+  .check ul li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .check.linux ul li::before { color: var(--accent); }
+  .check.git ul li::before { color: var(--git-orange); }
+
+  /* ================ FILE TREE ================ */
+  .tree {
+    background: var(--bg-alt);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 22px 28px;
+    margin: 24px 0;
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+  .tree .folder { color: var(--accent); font-weight: 600; }
+  .tree .file { color: var(--ink-soft); }
+
+  /* ================ FOOTER ================ */
+  footer {
+    padding: 60px 7vw;
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+  }
+  footer p {
+    color: var(--bg);
+    margin: 0 auto 8px;
+    max-width: none;
+  }
+  footer .small {
+    font-family: var(--mono);
+    font-size: 12px;
+    opacity: 0.6;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 720px) {
+    body { font-size: 16px; }
+    .hero { padding: 50px 6vw 60px; }
+    section { padding: 50px 0; }
+    .terminal-body { padding: 16px; font-size: 13px; }
+    .cmd-table th, .cmd-table td { padding: 10px 12px; font-size: 14px; }
+    .cmd-table td:first-child { width: 35%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== HERO ========== -->
+<header class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">Linux &amp; Git · The two tools every cloud developer uses daily</span>
+    <h1>Talking to computers the <em>professional</em> way.</h1>
+    <p class="lede">Click-and-drag is fine for everyday life, but professional developers move faster by typing. The Linux command line lets you control any computer (especially cloud servers). Git lets you track every change to your code. Together, they're the two most-used tools in software, and they're far simpler than they look.</p>
+  </div>
+</header>
+
+<!-- ========== TOC ========== -->
+<nav class="toc">
+  <h2>What's inside</h2>
+
+  <div class="toc-section linux">
+    <h3 class="linux">Part 1 — Linux command line</h3>
+    <ol>
+      <li><a href="#l1">What "command line" actually is</a></li>
+      <li><a href="#l2">The file system — folders and files</a></li>
+      <li><a href="#l3">Moving around: cd, ls, pwd</a></li>
+      <li><a href="#l4">Creating &amp; deleting files and folders</a></li>
+      <li><a href="#l5">Reading file contents</a></li>
+      <li><a href="#l6">Copying, moving, renaming</a></li>
+      <li><a href="#l7">Editing files in the terminal</a></li>
+      <li><a href="#l8">Permissions — who can do what</a></li>
+      <li><a href="#l9">Useful tricks: pipes, history, tab</a></li>
+      <li><a href="#l10">SSH — logging into a remote server</a></li>
+    </ol>
+  </div>
+
+  <div class="toc-section git">
+    <h3 class="git">Part 2 — Git &amp; GitHub</h3>
+    <ol>
+      <li><a href="#g1">What Git actually is (and isn't)</a></li>
+      <li><a href="#g2">The mental model: snapshots, not files</a></li>
+      <li><a href="#g3">Setting up Git the first time</a></li>
+      <li><a href="#g4">The three states of every file</a></li>
+      <li><a href="#g5">Your first commit — start to finish</a></li>
+      <li><a href="#g6">GitHub — Git but online</a></li>
+      <li><a href="#g7">Pushing, pulling, cloning</a></li>
+      <li><a href="#g8">Branches — working without breaking things</a></li>
+      <li><a href="#g9">Merging &amp; merge conflicts</a></li>
+      <li><a href="#g10">The Git workflow you'll actually use</a></li>
+    </ol>
+  </div>
+</nav>
+
+<!-- ========== BIG IDEA ========== -->
+<section class="big-idea">
+  <div class="label">— The whole guide in one picture —</div>
+  <h2>Linux teaches you to <strong>command</strong> any computer. Git teaches you to <strong>save</strong> every version of your work.</h2>
+</section>
+
+<main>
+
+<!-- ========================================== -->
+<!-- ============= PART 1: LINUX ============== -->
+<!-- ========================================== -->
+
+<div class="part-divider linux">
+  <div class="part-num">— Part 1 of 2 —</div>
+  <h2>Linux command line</h2>
+  <p>Talking to a computer by typing instead of clicking.</p>
+</div>
+
+<!-- ========== L1 ========== -->
+<section id="l1">
+  <span class="section-num linux">— Linux 01 —</span>
+  <h2 class="section-title">What "command line" actually is</h2>
+
+  <p>You've used computers your whole life by clicking icons. There's another way — typing commands into a text window called a <strong>terminal</strong> (also called a <em>shell</em> or <em>command line</em>). Same computer, same files, same operations — just done by typing instead of clicking.</p>
+
+  <p>Why bother? Three reasons:</p>
+
+  <ul class="plain linux">
+    <li><strong>It's faster.</strong> Once you know the commands, you do things in seconds that would take many clicks.</li>
+    <li><strong>It works everywhere.</strong> Servers in data centers don't have a screen, mouse, or icons. The terminal is the <em>only</em> way to control them.</li>
+    <li><strong>It's automatable.</strong> You can save commands in a file (a "script") and run hundreds of them in one go.</li>
+  </ul>
+
+  <h4>What "Linux" means here</h4>
+  <p><strong>Linux</strong> is a free operating system (like Windows or macOS, but free and open). It's used by almost every cloud server in the world — including most servers on Azure. When tutorials say "Linux command line," they really mean: the standard set of commands that work on Linux servers.</p>
+
+  <div class="clarify">
+    <p>Good news for Windows users: you don't need to install Linux to learn this. Windows now ships with <strong>WSL (Windows Subsystem for Linux)</strong> — type "wsl" in the start menu and you get a Linux terminal inside Windows. macOS users already have a Linux-like terminal built in (just open the Terminal app). The commands are the same in both.</p>
+  </div>
+
+  <h4>What a terminal looks like</h4>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span>
+      <span class="terminal-dot yellow"></span>
+      <span class="terminal-dot green"></span>
+      <span class="terminal-title">user@laptop: ~</span>
+    </div>
+    <div class="terminal-body"><pre><span class="prompt">user@laptop:~$</span> <span class="cmd">echo</span> <span class="arg">"Hello world"</span>
+<span class="out">Hello world</span>
+<span class="prompt">user@laptop:~$</span> <span class="comment"># Cursor blinks here, waiting for your next command</span></pre></div>
+  </div>
+
+  <p>The <span style="color: var(--accent); font-family: var(--mono);">user@laptop:~$</span> part is the <strong>prompt</strong> — it's the terminal saying "I'm ready for your next command." Don't type the prompt itself. You type whatever comes <em>after</em> the <code>$</code> sign.</p>
+
+  <div class="key">
+    <p>The terminal is just a tool that says "type a command, I'll run it, then I'll show you the output and ask for the next one." It's an endless conversation: <strong>command → output → command → output</strong>.</p>
+  </div>
+</section>
+
+<!-- ========== L2 ========== -->
+<section id="l2">
+  <span class="section-num linux">— Linux 02 —</span>
+  <h2 class="section-title">The file system — folders inside folders</h2>
+
+  <p>Before commands, you need to picture how Linux organizes files. It's the same idea as Windows or macOS — folders inside folders — but with two differences:</p>
+
+  <ul class="plain linux">
+    <li>Folders are called <strong>directories</strong> in Linux-speak. Same thing.</li>
+    <li>The folder structure starts from a single root called <code>/</code> (just a forward slash). Everything lives somewhere inside it.</li>
+  </ul>
+
+  <h4>A typical Linux file tree</h4>
+
+  <div class="tree">
+<span class="folder">/</span>                    ← the root, the top of everything
+├── <span class="folder">bin/</span>             ← built-in commands live here
+├── <span class="folder">etc/</span>             ← system configuration files
+├── <span class="folder">home/</span>            ← users' personal folders
+│   └── <span class="folder">priya/</span>       ← your home folder (also called ~)
+│       ├── <span class="folder">Documents/</span>
+│       ├── <span class="folder">projects/</span>
+│       │   └── <span class="folder">my-app/</span>
+│       │       ├── <span class="file">index.html</span>
+│       │       └── <span class="file">style.css</span>
+│       └── <span class="file">notes.txt</span>
+├── <span class="folder">var/</span>             ← variable data (logs, etc.)
+└── <span class="folder">tmp/</span>             ← temporary files
+  </div>
+
+  <h4>Three special shortcuts to remember</h4>
+  <ul class="plain linux">
+    <li><code>/</code> — the root of the whole system</li>
+    <li><code>~</code> — your home directory (<code>/home/yourname</code>). Use this constantly.</li>
+    <li><code>.</code> — "right here, the current folder"</li>
+    <li><code>..</code> — "the folder above this one (the parent)"</li>
+  </ul>
+
+  <div class="analogy">
+    <p>Picture a giant filing cabinet. <code>/</code> is the cabinet itself. Inside are drawers (top-level folders). Inside each drawer are folders. Inside folders, more folders or files. Your home (<code>~</code>) is your personal drawer, where you keep your own stuff. To find any file, you give the full path from the root, like <code>/home/priya/notes.txt</code>.</p>
+  </div>
+</section>
+
+<!-- ========== L3 ========== -->
+<section id="l3">
+  <span class="section-num linux">— Linux 03 —</span>
+  <h2 class="section-title">Moving around: cd, ls, pwd</h2>
+
+  <p>The first three commands you'll learn answer three simple questions: <em>Where am I? What's here? How do I move?</em></p>
+
+  <table class="cmd-table">
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>What it does</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>pwd</td>
+        <td>"Print Working Directory" — shows the full path of where you currently are.</td>
+      </tr>
+      <tr>
+        <td>ls</td>
+        <td>"List" — shows everything inside the current folder.</td>
+      </tr>
+      <tr>
+        <td>ls -la</td>
+        <td>List in long format, including hidden files (those starting with a dot).</td>
+      </tr>
+      <tr>
+        <td>cd folder-name</td>
+        <td>"Change Directory" — go into that folder.</td>
+      </tr>
+      <tr>
+        <td>cd ..</td>
+        <td>Go up one level (to the parent folder).</td>
+      </tr>
+      <tr>
+        <td>cd ~</td>
+        <td>Go to your home folder.</td>
+      </tr>
+      <tr>
+        <td>cd /</td>
+        <td>Go to the root of the file system.</td>
+      </tr>
+      <tr>
+        <td>cd -</td>
+        <td>Go back to the previous folder you were in.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4>A real session</h4>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">moving around</span>
+    </div>
+    <div class="terminal-body"><pre><span class="prompt">priya@laptop:~$</span> <span class="cmd">pwd</span>
+<span class="out">/home/priya</span>
+
+<span class="prompt">priya@laptop:~$</span> <span class="cmd">ls</span>
+<span class="out">Documents  Downloads  projects  notes.txt</span>
+
+<span class="prompt">priya@laptop:~$</span> <span class="cmd">cd</span> <span class="arg">projects</span>
+
+<span class="prompt">priya@laptop:~/projects$</span> <span class="cmd">ls</span>
+<span class="out">my-app  old-stuff</span>
+
+<span class="prompt">priya@laptop:~/projects$</span> <span class="cmd">cd</span> <span class="arg">my-app</span>
+
+<span class="prompt">priya@laptop:~/projects/my-app$</span> <span class="cmd">cd</span> <span class="arg">..</span>
+
+<span class="prompt">priya@laptop:~/projects$</span> <span class="cmd">cd</span> <span class="arg">~</span>
+
+<span class="prompt">priya@laptop:~$</span> <span class="comment"># Back home!</span></pre></div>
+  </div>
+
+  <div class="key">
+    <p>Notice how the prompt shows your current location. <code>~</code> means home. <code>~/projects/my-app</code> means "inside my-app, which is inside projects, which is in my home folder." The prompt always tells you where you are — no need to guess.</p>
+  </div>
+</section>
+
+<!-- ========== L4 ========== -->
+<section id="l4">
+  <span class="section-num linux">— Linux 04 —</span>
+  <h2 class="section-title">Creating &amp; deleting files and folders</h2>
+
+  <table class="cmd-table">
+    <thead>
+      <tr><th>Command</th><th>What it does</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>mkdir new-folder</td><td>Make a new directory.</td></tr>
+      <tr><td>mkdir -p a/b/c</td><td>Make nested folders all at once.</td></tr>
+      <tr><td>touch file.txt</td><td>Create an empty file (or update its timestamp).</td></tr>
+      <tr><td>rm file.txt</td><td>Delete a file. <strong>No undo!</strong></td></tr>
+      <tr><td>rm -r folder</td><td>Delete a folder and everything inside it.</td></tr>
+      <tr><td>rmdir empty-folder</td><td>Delete an empty folder only (safer).</td></tr>
+    </tbody>
+  </table>
+
+  <div class="clarify">
+    <p>The terminal has <strong>no Recycle Bin</strong>. When you <code>rm</code> something, it's gone forever. Be especially careful with <code>rm -rf /</code> — that command would delete everything on the computer. Always read your <code>rm</code> commands before pressing Enter.</p>
+  </div>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">create and delete</span>
+    </div>
+    <div class="terminal-body"><pre><span class="prompt">priya@laptop:~$</span> <span class="cmd">mkdir</span> <span class="arg">azure-practice</span>
+<span class="prompt">priya@laptop:~$</span> <span class="cmd">cd</span> <span class="arg">azure-practice</span>
+<span class="prompt">priya@laptop:~/azure-practice$</span> <span class="cmd">touch</span> <span class="arg">readme.txt</span>
+<span class="prompt">priya@laptop:~/azure-practice$</span> <span class="cmd">mkdir</span> <span class="arg">src tests docs</span>
+<span class="prompt">priya@laptop:~/azure-practice$</span> <span class="cmd">ls</span>
+<span class="out">docs  readme.txt  src  tests</span>
+<span class="prompt">priya@laptop:~/azure-practice$</span> <span class="cmd">rm</span> <span class="arg">readme.txt</span>
+<span class="prompt">priya@laptop:~/azure-practice$</span> <span class="cmd">ls</span>
+<span class="out">docs  src  tests</span></pre></div>
+  </div>
+</section>
+
+<!-- ========== L5 ========== -->
+<section id="l5">
+  <span class="section-num linux">— Linux 05 —</span>
+  <h2 class="section-title">Reading file contents</h2>
+
+  <p>Several commands let you peek at what's inside a file without opening an editor:</p>
+
+  <table class="cmd-table">
+    <thead>
+      <tr><th>Command</th><th>What it does</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>cat file.txt</td><td>Print the entire file to the screen. Good for short files.</td></tr>
+      <tr><td>less file.txt</td><td>View the file page by page. Press <code>q</code> to quit, arrow keys to scroll.</td></tr>
+      <tr><td>head file.txt</td><td>Show the first 10 lines.</td></tr>
+      <tr><td>tail file.txt</td><td>Show the last 10 lines.</td></tr>
+      <tr><td>tail -f log.txt</td><td>Follow a file as it grows — perfect for watching live server logs.</td></tr>
+      <tr><td>wc -l file.txt</td><td>Count lines in a file.</td></tr>
+      <tr><td>grep "error" log.txt</td><td>Find every line containing "error" in the file.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="key">
+    <p><strong>tail -f</strong> is something you'll use constantly when debugging cloud apps. It watches a log file in real time — every new line that gets written shows up immediately. Press Ctrl+C to stop watching.</p>
+  </div>
+</section>
+
+<!-- ========== L6 ========== -->
+<section id="l6">
+  <span class="section-num linux">— Linux 06 —</span>
+  <h2 class="section-title">Copying, moving, renaming</h2>
+
+  <table class="cmd-table">
+    <thead>
+      <tr><th>Command</th><th>What it does</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>cp source dest</td><td>Copy a file to a new location or new name.</td></tr>
+      <tr><td>cp -r src-folder dest</td><td>Copy a whole folder (the <code>-r</code> means "recursive").</td></tr>
+      <tr><td>mv old new</td><td>Move OR rename a file. Linux treats them as the same operation.</td></tr>
+      <tr><td>mv file.txt ~/Documents/</td><td>Move file.txt into Documents.</td></tr>
+      <tr><td>mv old-name.txt new-name.txt</td><td>Rename a file.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">copy, move, rename</span>
+    </div>
+    <div class="terminal-body"><pre><span class="prompt">priya@laptop:~$</span> <span class="cmd">cp</span> <span class="arg">notes.txt notes-backup.txt</span>
+<span class="prompt">priya@laptop:~$</span> <span class="cmd">mv</span> <span class="arg">notes.txt Documents/</span>
+<span class="prompt">priya@laptop:~$</span> <span class="cmd">mv</span> <span class="arg">old-name.txt new-name.txt</span>
+<span class="prompt">priya@laptop:~$</span> <span class="cmd">cp</span> <span class="arg">-r projects projects-backup</span></pre></div>
+  </div>
+</section>
+
+<!-- ========== L7 ========== -->
+<section id="l7">
+  <span class="section-num linux">— Linux 07 —</span>
+  <h2 class="section-title">Editing files inside the terminal</h2>
+
+  <p>On a remote server, you don't have VS Code. You edit files in a terminal-based editor. The most beginner-friendly is <strong>nano</strong>:</p>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">editing with nano</span>
+    </div>
+    <div class="terminal-body"><pre><span class="prompt">priya@laptop:~$</span> <span class="cmd">nano</span> <span class="arg">config.txt</span>
+
+<span class="comment"># nano opens, you type your text normally
+# At the bottom, you'll see shortcuts like:
+#   ^O = Save (Ctrl+O)
+#   ^X = Exit (Ctrl+X)
+#   ^W = Search (Ctrl+W)
+# (the ^ symbol means "Ctrl key")</span></pre></div>
+  </div>
+
+  <p>You'll also hear about <strong>vim</strong> and <strong>vi</strong>. They're more powerful but very confusing for beginners (famously hard to even <em>exit</em>). Stick with nano until you're comfortable. If you ever get stuck inside vim by accident, type <code>:q!</code> and press Enter to escape.</p>
+</section>
+
+<!-- ========== L8 ========== -->
+<section id="l8">
+  <span class="section-num linux">— Linux 08 —</span>
+  <h2 class="section-title">Permissions — who can do what</h2>
+
+  <p>Every file on Linux has <strong>permissions</strong> — rules about who can read, write, or execute it. When you run <code>ls -la</code>, you see something like this:</p>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">file permissions</span>
+    </div>
+    <div class="terminal-body"><pre><span class="prompt">priya@laptop:~$</span> <span class="cmd">ls</span> <span class="arg">-la</span>
+<span class="out">-rw-r--r--  1 priya priya  248 May  6 10:00 notes.txt
+drwxr-xr-x  3 priya priya 4096 May  6 09:30 projects
+-rwxr-xr-x  1 priya priya 1234 May  6 09:45 deploy.sh</span></pre></div>
+  </div>
+
+  <p>Those weird strings like <code>-rw-r--r--</code> are permissions. Reading them is simpler than it looks:</p>
+
+  <ul class="plain linux">
+    <li><strong>First character:</strong> <code>-</code> = file, <code>d</code> = directory</li>
+    <li><strong>Next 3:</strong> what the <em>owner</em> can do (read, write, execute)</li>
+    <li><strong>Next 3:</strong> what others in the same <em>group</em> can do</li>
+    <li><strong>Last 3:</strong> what <em>everyone else</em> can do</li>
+  </ul>
+
+  <h4>Useful permission commands</h4>
+  <table class="cmd-table">
+    <thead>
+      <tr><th>Command</th><th>What it does</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>chmod +x script.sh</td><td>Make a file executable (so you can run it).</td></tr>
+      <tr><td>chmod 755 script.sh</td><td>Set specific permissions using numbers.</td></tr>
+      <tr><td>sudo command</td><td>Run a command as the administrator (root user).</td></tr>
+    </tbody>
+  </table>
+
+  <div class="clarify">
+    <p><code>sudo</code> stands for "superuser do." It's the Linux equivalent of "Run as administrator" on Windows. Use it when a command needs higher privileges (like installing software). It will ask for your password. <strong>Be careful</strong> — anything you do with <code>sudo</code> can affect the whole system.</p>
+  </div>
+</section>
+
+<!-- ========== L9 ========== -->
+<section id="l9">
+  <span class="section-num linux">— Linux 09 —</span>
+  <h2 class="section-title">Useful tricks: pipes, history, tab completion</h2>
+
+  <h4>Tab completion (the biggest time-saver)</h4>
+  <p>Start typing any command or filename and press the <strong>Tab key</strong>. The terminal will auto-complete it for you. If multiple options match, press Tab twice to see them all. Use this constantly. Nobody types full filenames in real life.</p>
+
+  <h4>Up arrow — command history</h4>
+  <p>Press the <strong>Up arrow</strong> to cycle through commands you ran previously. <code>history</code> shows the last 500 or so. Saves you from retyping anything.</p>
+
+  <h4>Pipes — connecting commands together</h4>
+  <p>The <code>|</code> symbol (pipe) sends the output of one command into another. This is genuinely powerful:</p>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">pipes</span>
+    </div>
+    <div class="terminal-body"><pre><span class="comment"># Find every line in the log that mentions "error"</span>
+<span class="prompt">$</span> <span class="cmd">cat</span> <span class="arg">app.log</span> | <span class="cmd">grep</span> <span class="arg">"error"</span>
+
+<span class="comment"># List files, then keep only ones containing "test"</span>
+<span class="prompt">$</span> <span class="cmd">ls</span> | <span class="cmd">grep</span> <span class="arg">test</span>
+
+<span class="comment"># Count how many .js files are in this folder</span>
+<span class="prompt">$</span> <span class="cmd">ls</span> <span class="arg">*.js</span> | <span class="cmd">wc</span> <span class="arg">-l</span></pre></div>
+  </div>
+
+  <h4>Redirecting output to a file</h4>
+  <ul class="plain linux">
+    <li><code>command &gt; file.txt</code> — save output into file (overwrites)</li>
+    <li><code>command &gt;&gt; file.txt</code> — append output to file</li>
+  </ul>
+
+  <h4>Clearing the screen</h4>
+  <p>Type <code>clear</code> or press <strong>Ctrl+L</strong> to wipe the terminal clean. Doesn't delete anything — just gives you a fresh view.</p>
+</section>
+
+<!-- ========== L10 ========== -->
+<section id="l10">
+  <span class="section-num linux">— Linux 10 —</span>
+  <h2 class="section-title">SSH — logging into a remote server</h2>
+
+  <p>This is where Linux really earns its keep for cloud work. <strong>SSH</strong> (Secure Shell) lets you open a terminal that's <em>actually running on a server somewhere else.</em> You type commands on your laptop, but they execute on a computer in a data center thousands of kilometers away.</p>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">ssh into a server</span>
+    </div>
+    <div class="terminal-body"><pre><span class="prompt">priya@laptop:~$</span> <span class="cmd">ssh</span> <span class="arg">azureuser@40.112.45.78</span>
+<span class="out">Welcome to Ubuntu 22.04 LTS</span>
+<span class="out">Last login: Mon May  6 09:42:11 2026</span>
+
+<span class="prompt">azureuser@my-server:~$</span> <span class="comment"># Now you're ON the remote server!</span>
+<span class="prompt">azureuser@my-server:~$</span> <span class="cmd">pwd</span>
+<span class="out">/home/azureuser</span>
+
+<span class="prompt">azureuser@my-server:~$</span> <span class="cmd">exit</span>
+<span class="out">logout</span>
+<span class="prompt">priya@laptop:~$</span> <span class="comment"># Back on your laptop</span></pre></div>
+  </div>
+
+  <p>Notice how the prompt changes once you're connected — you're now <em>inside</em> the server. Every command you type runs there until you type <code>exit</code>.</p>
+
+  <div class="key">
+    <p>When you create a Virtual Machine on Azure, this is exactly how you'll connect to manage it. Azure gives you the IP address, you SSH in with your username, and suddenly you're commanding a server in a Microsoft data center as if it were your laptop. <strong>This is "the cloud" in its purest form.</strong></p>
+  </div>
+</section>
+
+<!-- ========== LINUX CHECK ========== -->
+<section>
+  <span class="section-num linux">— Linux self-check —</span>
+  <h2 class="section-title">Try answering these</h2>
+
+  <div class="check linux">
+    <h4>Linux quick test</h4>
+    <ul>
+      <li>What command shows where you currently are? <em>(pwd)</em></li>
+      <li>What command lists files in the current folder? <em>(ls)</em></li>
+      <li>What does <code>cd ..</code> do? <em>(Goes up one folder)</em></li>
+      <li>What does <code>~</code> mean? <em>(Your home folder)</em></li>
+      <li>What's the difference between <code>cp</code> and <code>mv</code>? <em>(cp copies, mv moves or renames)</em></li>
+      <li>How do you delete a folder and everything inside it? <em>(rm -r folder)</em></li>
+      <li>What does <code>tail -f log.txt</code> do? <em>(Watches the file as it grows in real time)</em></li>
+      <li>What does <code>sudo</code> do? <em>(Runs a command as administrator)</em></li>
+      <li>How do you connect to a server using SSH? <em>(ssh user@ip-address)</em></li>
+      <li>What does the Tab key do in a terminal? <em>(Auto-completes commands and filenames)</em></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========================================== -->
+<!-- ============== PART 2: GIT =============== -->
+<!-- ========================================== -->
+
+<div class="part-divider git">
+  <div class="part-num">— Part 2 of 2 —</div>
+  <h2>Git &amp; GitHub</h2>
+  <p>Tracking every change to your code, never losing work again.</p>
+</div>
+
+<!-- ========== G1 ========== -->
+<section id="g1">
+  <span class="section-num git">— Git 01 —</span>
+  <h2 class="section-title">What Git actually is (and isn't)</h2>
+
+  <p>Git is a <strong>version control system</strong>. That's a fancy phrase for a simple idea:</p>
+
+  <p class="pullquote">Git is a tool that remembers every version of every file in your project, forever.</p>
+
+  <p>Imagine you're writing an essay. You finish a draft, save it. Add a paragraph, save it. Realize the paragraph was bad — but you already saved! With Git, you'd have <em>both</em> versions saved automatically, and you could jump back to the older one in seconds. That's it. That's the whole idea.</p>
+
+  <h4>Why developers love it</h4>
+  <ul class="plain git">
+    <li><strong>Never lose work.</strong> Every saved snapshot lives forever in Git's history.</li>
+    <li><strong>Experiment fearlessly.</strong> Try a wild change, and if it doesn't work, jump back to the last good version.</li>
+    <li><strong>Work with others.</strong> Multiple people can edit the same project, and Git figures out how to combine their changes.</li>
+    <li><strong>See who changed what, when, and why.</strong> Every change has an author and a message attached.</li>
+  </ul>
+
+  <h4>Git vs GitHub — they're not the same!</h4>
+  <ul class="plain git">
+    <li><strong>Git</strong> is the tool that runs on your computer. It does the version-tracking magic locally.</li>
+    <li><strong>GitHub</strong> is a website (owned by Microsoft) that hosts Git repositories online. It's like Google Drive but for code, with collaboration features.</li>
+    <li>You can use Git without GitHub, but most people use them together.</li>
+    <li>Other "GitHubs" exist: GitLab, Bitbucket, Azure Repos. They all do basically the same thing.</li>
+  </ul>
+
+  <div class="analogy">
+    <p>Think of Git as the "track changes" feature in Microsoft Word, but a thousand times more powerful. It records every save, every edit, every line you added or removed — and lets you jump back to any moment in your project's history.</p>
+  </div>
+</section>
+
+<!-- ========== G2 ========== -->
+<section id="g2">
+  <span class="section-num git">— Git 02 —</span>
+  <h2 class="section-title">The mental model: snapshots, not files</h2>
+
+  <p>Most beginners get confused because they think Git tracks <em>file changes</em>. It doesn't, exactly. Git tracks <strong>snapshots of your entire project at moments in time.</strong></p>
+
+  <p>Each snapshot is called a <strong>commit</strong>. A commit is like saying: "At this exact moment, my project looked like THIS — record it forever." You give each commit a short message describing what changed.</p>
+
+  <div class="flow-diagram">
+<pre>
+  <span class="label-1">Commit 1</span>          <span class="label-2">Commit 2</span>          <span class="label-3">Commit 3</span>          <span class="label-4">Commit 4</span>
+  ─────────         ─────────         ─────────         ─────────
+  index.html        index.html        index.html        index.html
+  style.css         style.css         style.css         style.css
+                    script.js         script.js         script.js
+                                      logo.png          logo.png
+                                                        about.html
+
+  "first version"   "added JS"        "added logo"      "added About page"
+       <span class="arrow">▲</span>                 <span class="arrow">▲</span>                 <span class="arrow">▲</span>                 <span class="arrow">▲</span>
+       you can jump back to any of these snapshots, anytime.
+</pre>
+  </div>
+
+  <p>Each commit knows what came before it (its <em>parent</em>). The chain of commits forms your project's <strong>history</strong>. You can browse it, revert to any point, or compare any two commits to see what changed.</p>
+
+  <div class="key">
+    <p>A commit is just a saved snapshot with a label and an author. <strong>Saving a commit is like setting a checkpoint in a video game.</strong> No matter what happens later, you can always come back to this exact moment.</p>
+  </div>
+</section>
+
+<!-- ========== G3 ========== -->
+<section id="g3">
+  <span class="section-num git">— Git 03 —</span>
+  <h2 class="section-title">Setting up Git the first time</h2>
+
+  <p>After installing Git on your computer (download from git-scm.com), tell it who you are. You only do this once:</p>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">git first-time setup</span>
+    </div>
+    <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">git</span> <span class="arg">config --global user.name</span> <span class="arg">"Priya Reddy"</span>
+<span class="prompt">$</span> <span class="cmd">git</span> <span class="arg">config --global user.email</span> <span class="arg">"priya@example.com"</span>
+<span class="prompt">$</span> <span class="cmd">git</span> <span class="arg">config --global init.defaultBranch main</span>
+
+<span class="comment"># Verify your settings</span>
+<span class="prompt">$</span> <span class="cmd">git</span> <span class="arg">config --list</span></pre></div>
+  </div>
+
+  <p>This information gets attached to every commit you make, so others can see who did what. Use the same email you'll use on GitHub.</p>
+</section>
+
+<!-- ========== G4 ========== -->
+<section id="g4">
+  <span class="section-num git">— Git 04 —</span>
+  <h2 class="section-title">The three states of every file in Git</h2>
+
+  <p>This is the single most-confusing concept for Git beginners. Once you get it, everything else clicks. Every file in a Git project lives in one of three areas:</p>
+
+  <div class="flow-diagram">
+<pre>
+  <span class="label-1">Working Directory</span>      <span class="label-2">Staging Area</span>          <span class="label-3">Repository</span>
+  (your actual files)     (the "ready to save" zone) (saved history)
+
+  You edit files here     You stage changes here    You commit changes here
+       │                          ▲                         ▲
+       │     git add <file>       │     git commit -m "msg" │
+       └─────────────────────────▶│────────────────────────▶│
+                                  │                         │
+                                  └─ "I want to include    └─ "Save this snapshot
+                                     these changes in my      to history forever."
+                                     next commit."
+</pre>
+  </div>
+
+  <h4>Translated to English</h4>
+  <ul class="plain git">
+    <li><strong>Working directory</strong> — the actual files you see in your folder. You edit these freely.</li>
+    <li><strong>Staging area</strong> — a "shopping cart" where you choose which changes to include in the next commit. Run <code>git add</code> to put a file here.</li>
+    <li><strong>Repository</strong> — the permanent history of saved commits. <code>git commit</code> moves the staged changes here.</li>
+  </ul>
+
+  <div class="analogy">
+    <p>Picture yourself shopping. <strong>Working directory</strong> = the whole store, you can pick up and put down anything. <strong>Staging area</strong> = your shopping cart, only the things you've decided to buy. <strong>Repository</strong> = the receipts after you've checked out — permanent record of what you bought, when, and why.</p>
+  </div>
+
+  <div class="key">
+    <p><code>git add</code> = "I want this in my next commit." <code>git commit</code> = "Save my staged changes as a new snapshot, with a message." Two-step process so you can be selective about what each commit contains.</p>
+  </div>
+</section>
+
+<!-- ========== G5 ========== -->
+<section id="g5">
+  <span class="section-num git">— Git 05 —</span>
+  <h2 class="section-title">Your first commit — start to finish</h2>
+
+  <p>Let's walk through creating a project, making changes, and saving your first commit. Read this carefully — these are the most-used Git commands you'll ever learn.</p>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">your first git project</span>
+    </div>
+    <div class="terminal-body"><pre><span class="comment"># Step 1: create a project folder and go into it</span>
+<span class="prompt">$</span> <span class="cmd">mkdir</span> <span class="arg">my-website</span>
+<span class="prompt">$</span> <span class="cmd">cd</span> <span class="arg">my-website</span>
+
+<span class="comment"># Step 2: initialize Git (creates a hidden .git folder for tracking)</span>
+<span class="prompt">$</span> <span class="cmd">git</span> <span class="arg">init</span>
+<span class="out">Initialized empty Git repository in /home/priya/my-website/.git/</span>
+
+<span class="comment"># Step 3: create some files</span>
+<span class="prompt">$</span> <span class="cmd">echo</span> <span class="arg">"Hello world"</span> &gt; index.html
+<span class="prompt">$</span> <span class="cmd">echo</span> <span class="arg">"body { color: blue; }"</span> &gt; style.css
+
+<span class="comment"># Step 4: see what Git thinks of your files</span>
+<span class="prompt">$</span> <span class="cmd">git</span> <span class="arg">status</span>
+<span class="out">Untracked files:
+  index.html
+  style.css</span>
+
+<span class="comment"># Step 5: stage all the new files</span>
+<span class="prompt">$</span> <span class="cmd">git</span> <span class="arg">add .</span>
+<span class="comment"># the "." means "everything in the current folder"</span>
+
+<span class="comment"># Step 6: commit the staged files with a message</span>
+<span class="prompt">$</span> <span class="cmd">git</span> <span class="arg">commit -m</span> <span class="arg">"First version of the website"</span>
+<span class="out">[main abc1234] First version of the website
+ 2 files changed, 2 insertions(+)</span>
+
+<span class="comment"># Step 7: check the history</span>
+<span class="prompt">$</span> <span class="cmd">git</span> <span class="arg">log</span>
+<span class="out">commit abc1234... (HEAD -> main)
+Author: Priya Reddy &lt;priya@example.com&gt;
+Date:   Mon May  6 11:23:00 2026
+    First version of the website</span></pre></div>
+  </div>
+
+  <h4>The essential Git commands you just used</h4>
+  <table class="cmd-table git">
+    <thead>
+      <tr><th>Command</th><th>What it does</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>git init</td><td>Start tracking a folder with Git (creates the hidden <code>.git</code> folder).</td></tr>
+      <tr><td>git status</td><td>Show what's changed and what's staged. Use this CONSTANTLY.</td></tr>
+      <tr><td>git add file.txt</td><td>Stage one file for the next commit.</td></tr>
+      <tr><td>git add .</td><td>Stage everything in the current folder.</td></tr>
+      <tr><td>git commit -m "message"</td><td>Save the staged changes as a new snapshot.</td></tr>
+      <tr><td>git log</td><td>Show the history of commits.</td></tr>
+      <tr><td>git diff</td><td>Show what changed in your files (since last commit).</td></tr>
+    </tbody>
+  </table>
+
+  <div class="key">
+    <p><code>git status</code> is your best friend. Run it after every change. It tells you exactly what state your files are in and what to do next.</p>
+  </div>
+</section>
+
+<!-- ========== G6 ========== -->
+<section id="g6">
+  <span class="section-num git">— Git 06 —</span>
+  <h2 class="section-title">GitHub — Git but online</h2>
+
+  <p>So far, all your commits live only on your laptop. If your laptop dies, the history dies with it. Also, your teammates can't see your work.</p>
+
+  <p><strong>GitHub</strong> solves both problems. It's a website (github.com) where you upload your Git repository. Now there's a copy in the cloud that's backed up, sharable, and visible to anyone you allow.</p>
+
+  <h4>Key concepts</h4>
+  <ul class="plain git">
+    <li><strong>Repository (repo)</strong> — a project on GitHub. Each repo holds the code and the entire Git history.</li>
+    <li><strong>Public vs private repo</strong> — public means anyone can see it; private means only you and people you invite.</li>
+    <li><strong>Remote</strong> — Git's word for "a copy of this repo that lives somewhere else." GitHub repos are remotes.</li>
+    <li><strong>origin</strong> — the conventional nickname Git gives to your main remote (usually GitHub).</li>
+  </ul>
+
+  <div class="analogy">
+    <p>Think of Git as your local notebook where you save every draft. GitHub is the photocopier in the office that keeps a backup copy and lets your teammates read it. Most people work the same way: take notes locally with Git, push copies to GitHub for safety and sharing.</p>
+  </div>
+</section>
+
+<!-- ========== G7 ========== -->
+<section id="g7">
+  <span class="section-num git">— Git 07 —</span>
+  <h2 class="section-title">Pushing, pulling, cloning — Git's network commands</h2>
+
+  <p>Three commands let your local Git talk to GitHub:</p>
+
+  <table class="cmd-table git">
+    <thead>
+      <tr><th>Command</th><th>What it does</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>git clone &lt;url&gt;</td><td>Download a complete copy of a GitHub repo to your laptop.</td></tr>
+      <tr><td>git push</td><td>Upload your local commits to GitHub.</td></tr>
+      <tr><td>git pull</td><td>Download new commits from GitHub into your local copy.</td></tr>
+      <tr><td>git remote -v</td><td>Show which remotes (like GitHub) your repo is connected to.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>The full flow with GitHub</h4>
+
+  <div class="story git">
+    <h4>Pushing your local repo to GitHub for the first time</h4>
+    <ol>
+      <li>Go to github.com and click "New repository." Give it a name. Don't add a README yet.</li>
+      <li>GitHub gives you a URL like <code>https://github.com/priya/my-website.git</code>.</li>
+      <li>In your terminal, link your local repo to that URL: <code>git remote add origin https://github.com/priya/my-website.git</code></li>
+      <li>Push your commits up: <code>git push -u origin main</code> (the <code>-u</code> tells Git to remember this for next time)</li>
+      <li>Refresh GitHub — your code is now there!</li>
+    </ol>
+  </div>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">push to github</span>
+    </div>
+    <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">git</span> <span class="arg">remote add origin https://github.com/priya/my-website.git</span>
+<span class="prompt">$</span> <span class="cmd">git</span> <span class="arg">push -u origin main</span>
+<span class="out">Enumerating objects: 4, done.
+Writing objects: 100% (4/4), 312 bytes | 312.00 KiB/s, done.
+To https://github.com/priya/my-website.git
+ * [new branch]      main -&gt; main</span>
+
+<span class="comment"># From now on, just "git push" is enough.</span>
+<span class="prompt">$</span> <span class="cmd">git</span> <span class="arg">push</span></pre></div>
+  </div>
+
+  <h4>Cloning someone else's repo</h4>
+  <p>To get a copy of an existing project (yours or someone else's), use <code>git clone</code>:</p>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">clone a repo</span>
+    </div>
+    <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">git</span> <span class="arg">clone https://github.com/microsoft/vscode.git</span>
+<span class="out">Cloning into 'vscode'...
+Receiving objects: 100% (354210/354210), done.</span>
+<span class="prompt">$</span> <span class="cmd">cd</span> <span class="arg">vscode</span>
+<span class="comment"># You now have the entire VS Code source code locally,
+# including the full history.</span></pre></div>
+  </div>
+
+  <div class="key">
+    <p>Whenever you want to deploy your code to Azure, the typical flow is: <strong>code locally → commit with Git → push to GitHub → Azure pulls from GitHub and deploys.</strong> Git and GitHub are the bridge between writing code and putting it in the cloud.</p>
+  </div>
+</section>
+
+<!-- ========== G8 ========== -->
+<section id="g8">
+  <span class="section-num git">— Git 08 —</span>
+  <h2 class="section-title">Branches — working on changes without breaking things</h2>
+
+  <p>Imagine you've got a working website on your <code>main</code> branch. You want to try adding a big new feature, but you're not sure it'll work. If you make changes directly on main and break something, your live site breaks.</p>
+
+  <p><strong>Branches</strong> solve this. A branch is like making a copy of your project that you can experiment with safely. If the experiment works, you merge it back into main. If it doesn't, you throw the branch away — main is untouched.</p>
+
+  <div class="flow-diagram">
+<pre>
+                          <span class="label-2">feature-login</span>  ●───●───●───┐
+                                                                │
+                                                                ▼   merged back in
+  <span class="label-1">main</span>  ●───●───●───●───────────────────────────●───●
+         (a)  (b)  (c)  (d)                              (e)
+                       │
+                       └── branch created here
+
+  You can have many branches at once, each for a different experiment.
+</pre>
+  </div>
+
+  <h4>Branch commands</h4>
+  <table class="cmd-table git">
+    <thead>
+      <tr><th>Command</th><th>What it does</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>git branch</td><td>List all your branches. The current one has a star.</td></tr>
+      <tr><td>git branch new-feature</td><td>Create a new branch (but don't switch to it yet).</td></tr>
+      <tr><td>git checkout new-feature</td><td>Switch to that branch.</td></tr>
+      <tr><td>git checkout -b new-feature</td><td>Create AND switch in one command (most common).</td></tr>
+      <tr><td>git switch main</td><td>Newer alternative to <code>checkout</code> for switching.</td></tr>
+      <tr><td>git branch -d old-branch</td><td>Delete a branch you no longer need.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">branching</span>
+    </div>
+    <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">git</span> <span class="arg">checkout -b add-contact-form</span>
+<span class="out">Switched to a new branch 'add-contact-form'</span>
+
+<span class="comment"># Now do your work, make commits — they all go on this branch
+# main stays untouched</span>
+
+<span class="prompt">$</span> <span class="cmd">git</span> <span class="arg">add .</span>
+<span class="prompt">$</span> <span class="cmd">git</span> <span class="arg">commit -m</span> <span class="arg">"Add contact form HTML"</span>
+
+<span class="comment"># When ready, switch back to main and merge in the changes</span>
+<span class="prompt">$</span> <span class="cmd">git</span> <span class="arg">checkout main</span>
+<span class="prompt">$</span> <span class="cmd">git</span> <span class="arg">merge add-contact-form</span></pre></div>
+  </div>
+
+  <div class="analogy">
+    <p>Branches are like writing in a separate notebook for an experiment. The main notebook stays clean. When you're sure your experiment worked, you copy the good parts into the main notebook. If it failed, you just throw the experiment notebook away.</p>
+  </div>
+</section>
+
+<!-- ========== G9 ========== -->
+<section id="g9">
+  <span class="section-num git">— Git 09 —</span>
+  <h2 class="section-title">Merging &amp; merge conflicts</h2>
+
+  <p>Most of the time when you merge, Git figures everything out by itself. But sometimes two branches have edited the same line of the same file in different ways. Git can't guess what you wanted — it asks you to fix it manually. This is a <strong>merge conflict</strong>.</p>
+
+  <p>When a conflict happens, Git marks the conflicting parts in the file like this:</p>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">merge conflict in index.html</span>
+    </div>
+    <div class="terminal-body"><pre><span class="comment">&lt;h1&gt;</span><span class="err">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>
+<span class="comment">Welcome to my website</span>
+<span class="err">=======</span>
+<span class="comment">Hello and welcome!</span>
+<span class="err">&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature-branch</span>
+<span class="comment">&lt;/h1&gt;</span></pre></div>
+  </div>
+
+  <p>The text between <code>&lt;&lt;&lt;&lt;</code> and <code>====</code> is what's on your current branch. Between <code>====</code> and <code>&gt;&gt;&gt;&gt;</code> is what came from the branch you're merging in. <span class="highlight">You manually pick which version to keep, delete the conflict markers, save the file, then commit.</span></p>
+
+  <div class="story git">
+    <h4>Resolving a conflict — the typical flow</h4>
+    <ol>
+      <li>Run <code>git status</code> to see which files have conflicts.</li>
+      <li>Open each conflicted file in your editor.</li>
+      <li>Find the <code>&lt;&lt;&lt;&lt;</code> markers. Decide what the final content should be.</li>
+      <li>Delete the markers and clean up the file.</li>
+      <li>Run <code>git add &lt;file&gt;</code> to mark it as resolved.</li>
+      <li>Run <code>git commit</code> to finish the merge.</li>
+    </ol>
+  </div>
+
+  <div class="clarify">
+    <p>Conflicts feel scary the first time but they're routine. Every team developer hits them weekly. The trick is just to read carefully, decide what you want, and clean up the file. There's no magic — Git is asking you to make a human decision.</p>
+  </div>
+</section>
+
+<!-- ========== G10 ========== -->
+<section id="g10">
+  <span class="section-num git">— Git 10 —</span>
+  <h2 class="section-title">The Git workflow you'll actually use</h2>
+
+  <p>Here's the day-to-day rhythm of working with Git. Once this becomes second nature, you'll do it without thinking:</p>
+
+  <div class="story git">
+    <h4>Daily Git workflow</h4>
+    <ol>
+      <li><strong>Pull the latest changes</strong> before starting work, so you have what your teammates pushed:<br/><code>git pull</code></li>
+      <li><strong>Create a branch</strong> for whatever you're about to work on:<br/><code>git checkout -b add-search-feature</code></li>
+      <li><strong>Make your changes</strong> — write code, edit files, do your thing.</li>
+      <li><strong>Check what changed</strong> with <code>git status</code> and <code>git diff</code>.</li>
+      <li><strong>Stage and commit</strong> your changes with a clear message:<br/><code>git add .</code><br/><code>git commit -m "Add search bar to homepage"</code></li>
+      <li><strong>Push your branch</strong> to GitHub:<br/><code>git push -u origin add-search-feature</code></li>
+      <li><strong>On GitHub, open a Pull Request</strong> — that's a button on the website asking your team to review and merge your branch into main.</li>
+      <li><strong>After review and merge</strong>, switch back to main, pull the new changes, and start the cycle again:<br/><code>git checkout main &amp;&amp; git pull</code></li>
+    </ol>
+  </div>
+
+  <h4>The .gitignore file — what NOT to track</h4>
+  <p>Some files shouldn't be in Git: passwords, API keys, huge files, temporary build folders. Create a file called <code>.gitignore</code> in your project, list those files, and Git will ignore them:</p>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">.gitignore example</span>
+    </div>
+    <div class="terminal-body"><pre><span class="comment"># Don't commit secrets</span>
+.env
+secrets.json
+
+<span class="comment"># Don't commit dependencies (they can be reinstalled)</span>
+node_modules/
+__pycache__/
+
+<span class="comment"># Don't commit OS junk</span>
+.DS_Store
+Thumbs.db
+
+<span class="comment"># Don't commit build outputs</span>
+dist/
+build/</pre></div>
+  </div>
+
+  <div class="key">
+    <p>NEVER commit passwords, API keys, or other secrets. Even in a private repo. Use environment variables and <code>.gitignore</code>. If you accidentally do commit a secret, treat it as compromised and rotate it (change it to a new value).</p>
+  </div>
+
+  <p class="pullquote">Pull, branch, code, commit, push. Five steps. That's the loop.</p>
+</section>
+
+<!-- ========== G CHECK ========== -->
+<section>
+  <span class="section-num git">— Git self-check —</span>
+  <h2 class="section-title">Try answering these</h2>
+
+  <div class="check git">
+    <h4>Git quick test</h4>
+    <ul>
+      <li>What's the difference between Git and GitHub? <em>(Git is local; GitHub is an online site that hosts Git repos)</em></li>
+      <li>What does <code>git init</code> do? <em>(Starts tracking a folder with Git)</em></li>
+      <li>What's a commit? <em>(A saved snapshot of your project at a point in time)</em></li>
+      <li>What are the three states a file can be in? <em>(Working directory, staging area, repository)</em></li>
+      <li>What does <code>git add</code> do? <em>(Stages files for the next commit)</em></li>
+      <li>What does <code>git push</code> do? <em>(Uploads your commits to a remote like GitHub)</em></li>
+      <li>What does <code>git pull</code> do? <em>(Downloads new commits from a remote into your local copy)</em></li>
+      <li>What's a branch? <em>(A separate line of work, so you can experiment without breaking the main code)</em></li>
+      <li>What's a merge conflict? <em>(When Git can't figure out how to combine two versions of the same file and asks you to choose)</em></li>
+      <li>What goes in <code>.gitignore</code>? <em>(Files you don't want Git to track — secrets, big files, build outputs)</em></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========== WHY THIS MATTERS FOR AZURE ========== -->
+<section>
+  <span class="section-num">— Bridge to Azure —</span>
+  <h2 class="section-title">How both tools fit into your Azure journey</h2>
+
+  <p>You now have the two tools used by every cloud developer, every day. Here's exactly how each one shows up in your Azure work:</p>
+
+  <h4>Linux command line</h4>
+  <ul class="plain linux">
+    <li><strong>Connecting to a Virtual Machine</strong> — you'll SSH into Azure VMs to install software, check logs, configure services.</li>
+    <li><strong>Reading server logs</strong> — <code>tail -f</code> on log files when your deployed app misbehaves.</li>
+    <li><strong>Azure Cloud Shell</strong> — Azure has a built-in Linux terminal in the browser. Same commands you just learned work there.</li>
+    <li><strong>Azure CLI</strong> — Azure's own command-line tool runs in a terminal. You'll create resources by typing commands instead of clicking.</li>
+    <li><strong>Running scripts</strong> — automation tasks (deploy, backup, restart) are often Linux shell scripts.</li>
+  </ul>
+
+  <h4>Git &amp; GitHub</h4>
+  <ul class="plain git">
+    <li><strong>Continuous deployment</strong> — Azure App Service can connect directly to a GitHub repo and auto-deploy whenever you push new commits.</li>
+    <li><strong>Azure Repos</strong> — Microsoft's Git hosting service inside Azure DevOps, alternative to GitHub.</li>
+    <li><strong>GitHub Actions</strong> — automated workflows that run on every push (build, test, deploy to Azure). The standard pipeline.</li>
+    <li><strong>Infrastructure as Code</strong> — even your Azure setup itself (which resources to create) is stored as files in Git, versioned and reviewed like code.</li>
+    <li><strong>Team collaboration</strong> — multiple developers working on the same Azure-hosted app coordinate through Git branches and pull requests.</li>
+  </ul>
+
+  <div class="key">
+    <p>You now have all four foundation pieces: <strong>computer basics</strong> (CPU, RAM, OS), <strong>web fundamentals</strong> (HTTP, DNS, APIs), <strong>Linux</strong> (commanding any computer), and <strong>Git</strong> (versioning your code). When you start your Azure course, almost no term will be unfamiliar. You're ready.</p>
+  </div>
+
+  <p class="pullquote">Linux to control. Git to remember. Azure to host. Three tools, one career.</p>
+</section>
+
+</main>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <p style="font-family: var(--display); font-size: 24px; font-style: italic; margin-bottom: 16px;">Type your commands. Save your snapshots. Trust your tools.</p>
+  <p class="small">Linux &amp; Git fundamentals · Built for absolute beginners</p>
+</footer>
+
+</body>
+</html>

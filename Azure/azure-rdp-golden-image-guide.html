@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RDP Files &amp; Golden Images — Real-World Azure VM Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafaf6;
+    --bg-alt: #ebe9dd;
+    --ink: #15191f;
+    --ink-soft: #4b5564;
+    --accent: #0b6e6f;
+    --accent-soft: #c8e6e7;
+    --gold: #b45309;
+    --gold-soft: #fde68a;
+    --gold-bright: #fbbf24;
+    --rdp: #2563eb;
+    --rdp-soft: #dbeafe;
+    --east: #db2777;
+    --east-soft: #fce7f3;
+    --west: #16a34a;
+    --west-soft: #d1fae5;
+    --hardware: #475569;
+    --warm: #ea580c;
+    --warm-soft: #fed7aa;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --rule: #d4cfc0;
+    --highlight: #fff3a8;
+    --display: 'Fraunces', Georgia, serif;
+    --body: 'Manrope', -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ================ HERO ================ */
+  .hero {
+    padding: 80px 7vw 90px;
+    border-bottom: 1px solid var(--rule);
+    background:
+      radial-gradient(ellipse at 90% 10%, var(--gold-soft) 0%, transparent 55%),
+      radial-gradient(ellipse at 10% 90%, var(--rdp-soft) 0%, transparent 55%),
+      var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, var(--rule) 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    display: inline-block;
+    padding: 8px 16px;
+    background: white;
+    border: 1px solid var(--accent);
+    border-radius: 100px;
+    font-weight: 600;
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(40px, 7vw, 80px);
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+    max-width: 18ch;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--gold);
+    font-weight: 400;
+  }
+  .lede {
+    font-size: 20px;
+    max-width: 64ch;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  /* ================ TOC ================ */
+  .toc {
+    padding: 50px 7vw;
+    background: var(--bg-alt);
+    border-bottom: 1px solid var(--rule);
+  }
+  .toc h2 {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+  }
+  .toc-section {
+    margin-bottom: 24px;
+  }
+  .toc-section h3 {
+    font-family: var(--display);
+    font-size: 22px;
+    margin-bottom: 14px;
+  }
+  .toc-section h3.part1 { color: var(--rdp); }
+  .toc-section h3.part2 { color: var(--gold); }
+  .toc ol {
+    list-style: none;
+    counter-reset: tocsec;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px 32px;
+  }
+  .toc li {
+    counter-increment: tocsec;
+    padding-left: 44px;
+    position: relative;
+    font-size: 15px;
+  }
+  .toc li::before {
+    content: counter(tocsec, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .toc-section.part1 li::before { color: var(--rdp); }
+  .toc-section.part2 li::before { color: var(--gold); }
+  .toc a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .toc-section.part1 a:hover { color: var(--rdp); border-bottom-color: var(--rdp); }
+  .toc-section.part2 a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* ================ BIG IDEA ================ */
+  .big-idea {
+    padding: 70px 7vw;
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+    border-bottom: 1px solid var(--rule);
+  }
+  .big-idea .label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    margin-bottom: 24px;
+  }
+  .big-idea h2 {
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(26px, 4vw, 42px);
+    line-height: 1.3;
+    max-width: 32ch;
+    margin: 0 auto;
+    color: var(--bg);
+  }
+  .big-idea h2 strong {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--gold-bright);
+  }
+
+  /* ================ MAIN ================ */
+  main {
+    padding: 0 7vw;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* Part dividers */
+  .part-divider {
+    padding: 90px 0 40px;
+    border-bottom: 1px solid var(--rule);
+    text-align: center;
+  }
+  .part-divider .part-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+  }
+  .part-divider h2 {
+    font-family: var(--display);
+    font-size: clamp(40px, 6vw, 64px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+  .part-divider.part1 h2 { color: var(--rdp); }
+  .part-divider.part2 h2 { color: var(--gold); }
+  .part-divider p {
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 22px;
+    color: var(--ink-soft);
+    margin: 0 auto;
+    max-width: 50ch;
+  }
+
+  section {
+    padding: 70px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  section:last-of-type { border-bottom: none; }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    margin-bottom: 14px;
+    display: block;
+    font-weight: 600;
+  }
+  .section-num.part1 { color: var(--rdp); }
+  .section-num.part2 { color: var(--gold); }
+
+  h2.section-title {
+    font-family: var(--display);
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 28px;
+    max-width: 26ch;
+  }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 600;
+    margin-top: 40px;
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+  }
+
+  h4 {
+    font-family: var(--body);
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 24px;
+    margin-bottom: 10px;
+  }
+
+  p {
+    margin-bottom: 18px;
+    max-width: 70ch;
+  }
+
+  strong { font-weight: 700; color: var(--ink); }
+  em { font-style: italic; }
+
+  .highlight {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 2px;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--bg-alt);
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    color: var(--accent);
+  }
+
+  ul.plain {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 18px;
+  }
+  ul.plain li {
+    padding-left: 28px;
+    position: relative;
+    margin-bottom: 12px;
+    max-width: 70ch;
+  }
+  ul.plain li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ================ CALLOUTS ================ */
+  .analogy {
+    background: var(--warm-soft);
+    border-left: 4px solid var(--warm);
+    padding: 22px 26px;
+    margin: 24px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .analogy::before {
+    content: '🏠 Picture this';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--warm);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .analogy p:last-child { margin-bottom: 0; }
+
+  .key {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 22px 26px;
+    margin: 24px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .key::before {
+    content: '💡 Lock this in';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .key p:last-child { margin-bottom: 0; }
+
+  .clarify {
+    background: var(--red-soft);
+    border-left: 4px solid var(--red);
+    padding: 22px 26px;
+    margin: 24px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .clarify::before {
+    content: '⚠️ Heads up';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--red);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .clarify p:last-child { margin-bottom: 0; }
+
+  .jargon {
+    background: var(--bg-alt);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 24px 0;
+    border: 1px dashed var(--ink-soft);
+  }
+  .jargon::before {
+    content: '📖 Term explained';
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .jargon .word {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .jargon p { margin-bottom: 0; font-size: 15px; }
+
+  /* ================ DIAGRAM ================ */
+  .diagram {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 28px;
+    margin: 32px 0;
+    overflow-x: auto;
+  }
+  .diagram pre {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.65;
+    white-space: pre;
+    color: var(--ink);
+  }
+  .diagram .gold-c { color: var(--gold); font-weight: 700; }
+  .diagram .rdp-c { color: var(--rdp); font-weight: 700; }
+  .diagram .east-c { color: var(--east); font-weight: 700; }
+  .diagram .west-c { color: var(--west); font-weight: 700; }
+  .diagram .warm-c { color: var(--warm); font-weight: 700; }
+  .diagram .lbl { color: var(--ink-soft); font-style: italic; }
+
+  /* ================ RDP FILE PREVIEW ================ */
+  .rdp-file-preview {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin: 24px 0;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+  }
+  .rdp-file-preview .filename {
+    font-weight: 700;
+    color: var(--rdp);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--rule);
+    font-size: 14px;
+  }
+  .rdp-file-preview .filename::before {
+    content: '📄 ';
+  }
+  .rdp-file-preview .line {
+    margin: 4px 0;
+  }
+  .rdp-file-preview .key-w { color: var(--accent); font-weight: 600; }
+  .rdp-file-preview .val { color: var(--gold); }
+  .rdp-file-preview .comment { color: var(--ink-soft); font-style: italic; }
+
+  /* ================ STORY ================ */
+  .story {
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+    margin: 32px 0;
+    border: 1px solid var(--rule);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+  }
+  .story h4 {
+    margin-top: 0;
+    font-family: var(--display);
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+  .story ol {
+    counter-reset: story;
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
+  }
+  .story ol li {
+    counter-increment: story;
+    padding-left: 50px;
+    position: relative;
+    margin-bottom: 16px;
+    max-width: 70ch;
+  }
+  .story ol li::before {
+    content: counter(story);
+    position: absolute;
+    left: 0;
+    top: -2px;
+    width: 32px;
+    height: 32px;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .story.part1 ol li::before { background: var(--rdp); }
+  .story.part2 ol li::before { background: var(--gold); }
+
+  /* ================ COMPARE TABLE ================ */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    font-size: 15px;
+  }
+  .compare-table th, .compare-table td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .compare-table th {
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table td:first-child {
+    font-weight: 700;
+    width: 22%;
+  }
+
+  /* ================ PULL QUOTE ================ */
+  .pullquote {
+    font-family: var(--display);
+    font-size: clamp(22px, 3vw, 32px);
+    line-height: 1.25;
+    font-weight: 400;
+    font-style: italic;
+    border-left: 4px solid var(--gold);
+    padding: 14px 0 14px 30px;
+    margin: 36px 0;
+    max-width: 32ch;
+  }
+  .pullquote.part1 { border-left-color: var(--rdp); }
+
+  /* ================ CHECK ================ */
+  .check {
+    background: linear-gradient(135deg, var(--accent-soft), white);
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin: 32px 0;
+    border: 1px solid var(--accent);
+  }
+  .check h4 {
+    margin-top: 0;
+    color: var(--accent);
+    font-family: var(--display);
+    font-size: 22px;
+  }
+  .check ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 14px;
+  }
+  .check ul li {
+    padding-left: 32px;
+    position: relative;
+    margin-bottom: 10px;
+    font-size: 16px;
+  }
+  .check ul li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  /* ================ FLOW DIAGRAM ================ */
+  .flow-visual {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    padding: 32px;
+    margin: 36px 0;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  }
+  .flow-visual h4 {
+    margin-top: 0;
+    text-align: center;
+    font-family: var(--display);
+    font-size: 22px;
+    margin-bottom: 20px;
+  }
+  .flow-visual pre {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre;
+    overflow-x: auto;
+    color: var(--ink);
+  }
+
+  /* ================ GOLDEN BADGE ================ */
+  .golden-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+    color: white;
+    border-radius: 100px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .golden-badge::before { content: '★'; }
+
+  /* ================ FOOTER ================ */
+  footer {
+    padding: 60px 7vw;
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+  }
+  footer p {
+    color: var(--bg);
+    margin: 0 auto 8px;
+    max-width: none;
+  }
+  footer .small {
+    font-family: var(--mono);
+    font-size: 12px;
+    opacity: 0.6;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 720px) {
+    body { font-size: 16px; }
+    .hero { padding: 50px 6vw 60px; }
+    section { padding: 50px 0; }
+    .diagram, .flow-visual { padding: 16px; }
+    .diagram pre, .flow-visual pre { font-size: 11px; }
+    .compare-table th, .compare-table td { padding: 10px 12px; font-size: 13px; }
+    .rdp-file-preview { padding: 18px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== HERO ========== -->
+<header class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">Two real-world questions, both answered</span>
+    <h1>RDP files &amp; the <em>Golden Image</em> workflow.</h1>
+    <p class="lede">Two things you've encountered: a downloaded <code>.rdp</code> file from Azure when creating a Windows VM, and a "golden machine" your company uses to update all the other machines. Both make complete sense once you see what's actually happening behind them. Let's walk through each.</p>
+  </div>
+</header>
+
+<!-- ========== TOC ========== -->
+<nav class="toc">
+  <h2>What's inside · Two parts</h2>
+
+  <div class="toc-section part1">
+    <h3 class="part1">Part 1 — The RDP file</h3>
+    <ol>
+      <li><a href="#r1">What "RDP" means</a></li>
+      <li><a href="#r2">What's inside the file</a></li>
+      <li><a href="#r3">The connection flow</a></li>
+      <li><a href="#r4">RDP vs SSH</a></li>
+      <li><a href="#r5">Using it safely</a></li>
+    </ol>
+  </div>
+
+  <div class="toc-section part2">
+    <h3 class="part2">Part 2 — Golden image workflow</h3>
+    <ol>
+      <li><a href="#g1">The problem golden images solve</a></li>
+      <li><a href="#g2">What a "golden image" really is</a></li>
+      <li><a href="#g3">Why "west" and "east" machines</a></li>
+      <li><a href="#g4">The complete workflow</a></li>
+      <li><a href="#g5">Tools that make this work (Compute Gallery)</a></li>
+      <li><a href="#g6">Generalize, sysprep, capture</a></li>
+      <li><a href="#g7">A complete real example</a></li>
+      <li><a href="#g8">Versioning &amp; rollback</a></li>
+      <li><a href="#g9">Self-check</a></li>
+    </ol>
+  </div>
+</nav>
+
+<!-- ========== BIG IDEA ========== -->
+<section class="big-idea">
+  <div class="label">— The whole guide in one picture —</div>
+  <h2>An RDP file is a <strong>shortcut to log into one VM</strong>. A golden image is a <strong>template to create many identical VMs</strong> — two completely different ideas.</h2>
+</section>
+
+<main>
+
+<!-- ============================================ -->
+<!-- ============= PART 1: RDP ================== -->
+<!-- ============================================ -->
+
+<div class="part-divider part1" id="part1">
+  <div class="part-num">— Part 1 of 2 —</div>
+  <h2>The RDP file</h2>
+  <p>The file Azure gives you when you click "Connect" on a Windows VM.</p>
+</div>
+
+<!-- ========== R1: WHAT RDP MEANS ========== -->
+<section id="r1">
+  <span class="section-num part1">— Part 1 · 01 —</span>
+  <h2 class="section-title">What does "RDP" stand for?</h2>
+
+  <p><strong>RDP</strong> stands for <strong>Remote Desktop Protocol</strong>. It's a Microsoft-invented language that lets one computer take over the screen, keyboard, and mouse of another computer over the network. When you connect via RDP to a Windows VM in Azure, you literally see its desktop on your screen as if you were sitting in front of it.</p>
+
+  <div class="jargon">
+    <div class="word">Protocol</div>
+    <p>A set of rules computers agree on for talking to each other. HTTP is a protocol for web pages. SMTP is for email. RDP is for remote desktop sessions. Same idea — a "language" two computers speak.</p>
+  </div>
+
+  <h4>What RDP actually does</h4>
+  <p>When you RDP into a Windows VM, here's what's happening behind the scenes:</p>
+
+  <ul class="plain">
+    <li>Your local computer sends your keyboard presses and mouse movements to the remote VM</li>
+    <li>The remote VM sends back its screen images (compressed) to your local computer</li>
+    <li>You see the VM's desktop on your screen, and your keyboard/mouse controls it</li>
+    <li>It feels exactly like you're using that remote computer</li>
+  </ul>
+
+  <p>RDP uses <strong>port 3389</strong> by default (remember ports from the web fundamentals guide?). When you RDP to a VM, you're knocking on port 3389 of that VM's IP address.</p>
+
+  <div class="analogy">
+    <p>RDP is like a really long remote control for a TV — but the "TV" is a computer in a data center thousands of kilometers away. The remote control sends your button presses to the TV; the TV sends back what's on its screen. The technology makes the distance invisible.</p>
+  </div>
+</section>
+
+<!-- ========== R2: WHAT'S IN THE FILE ========== -->
+<section id="r2">
+  <span class="section-num part1">— Part 1 · 02 —</span>
+  <h2 class="section-title">What's actually inside the .rdp file?</h2>
+
+  <p>The <code>.rdp</code> file Azure gives you is just a tiny <strong>text file</strong> containing the connection details — the VM's IP, the port, and some display preferences. It's NOT some encrypted security key. It's NOT a password. It's literally just settings.</p>
+
+  <p>If you open one in Notepad, it looks something like this:</p>
+
+  <div class="rdp-file-preview">
+    <div class="filename">myWindowsVM.rdp</div>
+    <div class="line"><span class="key-w">full address:s:</span><span class="val">40.112.45.78:3389</span></div>
+    <div class="line"><span class="key-w">prompt for credentials:i:</span><span class="val">1</span></div>
+    <div class="line"><span class="key-w">administrative session:i:</span><span class="val">0</span></div>
+    <div class="line"><span class="key-w">screen mode id:i:</span><span class="val">2</span></div>
+    <div class="line"><span class="key-w">desktopwidth:i:</span><span class="val">1920</span></div>
+    <div class="line"><span class="key-w">desktopheight:i:</span><span class="val">1080</span></div>
+    <div class="line"><span class="key-w">audiomode:i:</span><span class="val">0</span></div>
+    <div class="line"><span class="key-w">redirectclipboard:i:</span><span class="val">1</span></div>
+    <div class="line"><span class="comment">// ... and a few more display/sound settings</span></div>
+  </div>
+
+  <h4>Decoding what each line means</h4>
+
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>Line</th>
+        <th>What it does</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>full address</code></td>
+        <td>The IP address and port to connect to — the most important line</td>
+      </tr>
+      <tr>
+        <td><code>prompt for credentials</code></td>
+        <td>1 = ask for username/password before connecting</td>
+      </tr>
+      <tr>
+        <td><code>screen mode id</code></td>
+        <td>1 = window, 2 = full screen</td>
+      </tr>
+      <tr>
+        <td><code>desktopwidth / desktopheight</code></td>
+        <td>Screen resolution to use</td>
+      </tr>
+      <tr>
+        <td><code>redirectclipboard</code></td>
+        <td>1 = allow copy/paste between your computer and the VM</td>
+      </tr>
+      <tr>
+        <td><code>audiomode</code></td>
+        <td>0 = play VM sounds on your local speakers</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="key">
+    <p>The <code>.rdp</code> file is just a <strong>preconfigured shortcut</strong>. Azure could have told you "connect to 40.112.45.78 on port 3389" and you'd type that into Remote Desktop manually. The .rdp file just saves you the typing. Double-click → opens with the IP and settings already filled in.</p>
+  </div>
+</section>
+
+<!-- ========== R3: CONNECTION FLOW ========== -->
+<section id="r3">
+  <span class="section-num part1">— Part 1 · 03 —</span>
+  <h2 class="section-title">The end-to-end connection flow</h2>
+
+  <p>Let's trace exactly what happens from clicking "Download RDP File" to seeing the Windows desktop:</p>
+
+  <div class="story part1">
+    <h4>From button click to desktop</h4>
+    <ol>
+      <li>You go to the Azure portal, open your Windows VM, and click <strong>Connect → Native RDP → Download RDP File</strong>.</li>
+      <li>Azure generates a small .rdp text file containing your VM's public IP and port 3389. Your browser downloads it.</li>
+      <li>You double-click the file. Your computer's built-in <strong>Remote Desktop Connection</strong> app (Windows) or <strong>Microsoft Remote Desktop</strong> app (Mac) opens, reads the file, and starts connecting.</li>
+      <li>The app sends a network request to the VM's IP on port 3389. <em>(This is where NSG rules matter — port 3389 must be allowed inbound, or the connection fails.)</em></li>
+      <li>The VM's RDP service answers. It asks for your username and password.</li>
+      <li>You enter the admin credentials you set when creating the VM.</li>
+      <li>Once authenticated, the VM starts streaming its desktop to you in real-time. You see Windows!</li>
+      <li>You can now install software, configure Windows, copy files in/out, run programs — exactly like using a local Windows machine.</li>
+      <li>When done, you close the window. The VM keeps running; only your "view" disconnects.</li>
+    </ol>
+  </div>
+
+  <div class="flow-visual">
+    <h4>The connection visualized</h4>
+<pre>
+  <span style="color: var(--rdp); font-weight: 700;">YOUR LAPTOP</span>                                  <span style="color: var(--gold); font-weight: 700;">AZURE WINDOWS VM</span>
+  (Hyderabad)                                  (East US data center)
+
+  [Remote Desktop                              [Windows Server 2022]
+   Connection app]                             [Port 3389 listening]
+       │                                              ▲
+       │  reads myWindowsVM.rdp                      │
+       │  ↓                                          │
+       │  "Connect to 40.112.45.78:3389"             │
+       │                                              │
+       │ ════════════ public internet ═══════════════│
+       │                                              │
+       ├────── 1. Send keyboard, mouse ──────────────►│
+       │                                              │
+       │◄────── 2. Receive screen images ─────────────┤
+       │                                              │
+       ▼                                              ▼
+  You see and control                          VM processes your input
+  the VM's desktop                             and updates its screen
+</pre>
+  </div>
+</section>
+
+<!-- ========== R4: RDP vs SSH ========== -->
+<section id="r4">
+  <span class="section-num part1">— Part 1 · 04 —</span>
+  <h2 class="section-title">RDP vs SSH — what's the difference?</h2>
+
+  <p>You learned about SSH earlier (for connecting to Linux servers). RDP and SSH solve a similar problem — both let you remotely control another computer — but they're different in important ways:</p>
+
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>RDP</th>
+        <th>SSH</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>OS</td>
+        <td>Mainly Windows</td>
+        <td>Mainly Linux/Mac</td>
+      </tr>
+      <tr>
+        <td>Interface</td>
+        <td>Full graphical desktop</td>
+        <td>Text-only terminal</td>
+      </tr>
+      <tr>
+        <td>Default port</td>
+        <td>3389</td>
+        <td>22</td>
+      </tr>
+      <tr>
+        <td>What you see</td>
+        <td>Windows desktop, mouse, icons</td>
+        <td>A command prompt</td>
+      </tr>
+      <tr>
+        <td>Network usage</td>
+        <td>Higher (streaming images)</td>
+        <td>Very low (just text)</td>
+      </tr>
+      <tr>
+        <td>Connection file</td>
+        <td>.rdp file</td>
+        <td>SSH command in terminal</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="pullquote part1">RDP gives you the whole desktop. SSH gives you just the keyboard. Both let you control a remote computer.</p>
+
+  <div class="clarify">
+    <p>You can technically RDP into Linux too (using XRDP) and SSH into Windows (using OpenSSH), but the defaults work the other way. By convention: <strong>Windows = RDP, Linux = SSH</strong>.</p>
+  </div>
+</section>
+
+<!-- ========== R5: SAFE USAGE ========== -->
+<section id="r5">
+  <span class="section-num part1">— Part 1 · 05 —</span>
+  <h2 class="section-title">Using RDP safely in real production</h2>
+
+  <p>RDP works, but exposing port 3389 directly to the public internet is a <strong>major security risk</strong>. Attackers constantly scan the internet for open 3389 ports and try to brute-force passwords. Companies use these safer patterns:</p>
+
+  <h4>Pattern 1: Restrict the NSG to specific IPs</h4>
+  <p>Only allow RDP (port 3389) from your office's IP address — not from the entire internet. Configured in the VM's Network Security Group.</p>
+
+  <h4>Pattern 2: Just-in-Time (JIT) access</h4>
+  <p>Azure Defender feature. The RDP port is closed by default. When you need to connect, you request access through the Azure portal, Azure opens port 3389 for your IP for, say, 1 hour, then closes it again.</p>
+
+  <h4>Pattern 3: Azure Bastion</h4>
+  <p>A managed service that lets you RDP through the Azure portal in your browser — no public IP on the VM, no port 3389 exposed. The most secure option.</p>
+
+  <div class="jargon">
+    <div class="word">Bastion host</div>
+    <p>Traditionally, a "bastion" was a fortified projection from a castle wall. In networking, a bastion host is a single hardened server that handles all external connections, while everything else stays private. Azure Bastion does this for cloud VMs.</p>
+  </div>
+
+  <h4>Pattern 4: VPN to your VNet</h4>
+  <p>You set up a VPN connection from your office to your Azure VNet. Now your VMs only need private IPs, and you reach them via the VPN — RDP traffic never crosses the public internet.</p>
+
+  <div class="key">
+    <p>For learning and experimenting, downloading the .rdp file and connecting directly is fine. For a real production VM that holds anything important, <strong>always use one of the safer patterns above</strong>. Open public RDP is the #1 way Windows VMs get hacked.</p>
+  </div>
+</section>
+
+<!-- ============================================ -->
+<!-- ====== PART 2: GOLDEN IMAGE WORKFLOW ======= -->
+<!-- ============================================ -->
+
+<div class="part-divider part2" id="part2">
+  <div class="part-num">— Part 2 of 2 —</div>
+  <h2>The Golden Image workflow</h2>
+  <p>How big companies manage hundreds of identical VMs without going insane.</p>
+</div>
+
+<!-- ========== G1: THE PROBLEM ========== -->
+<section id="g1">
+  <span class="section-num part2">— Part 2 · 01 —</span>
+  <h2 class="section-title">The problem golden images solve</h2>
+
+  <p>Imagine your company runs <strong>50 Windows VMs</strong> — all running the same application, all needing the same Windows version, the same security patches, the same monitoring agent, the same antivirus software, the same custom company tools. They need to be identical.</p>
+
+  <p>Now imagine you need to update Windows on all of them. Or install a new version of an internal tool on all of them. Or change a configuration setting. How do you do this?</p>
+
+  <h4>The naive approach</h4>
+  <p>Log into each VM one by one, make the change, save it, log out. Then repeat 49 more times. This is awful because:</p>
+
+  <ul class="plain">
+    <li>It takes hours (or days)</li>
+    <li>Easy to make mistakes on some machines and not others</li>
+    <li>Machines slowly become inconsistent — different patches, different config</li>
+    <li>If a new VM is created, you'd have to manually configure it from scratch</li>
+  </ul>
+
+  <h4>The golden image approach</h4>
+  <p>Instead, you maintain ONE master VM — the <strong>golden image</strong>. You make all changes there, test them, then create or replace all 50 VMs from that master image. Result:</p>
+
+  <ul class="plain">
+    <li>Every VM is identical (no inconsistency)</li>
+    <li>Adding a 51st VM is instant (just deploy from the image)</li>
+    <li>Updating means updating one machine then redeploying — much faster</li>
+    <li>You can test changes safely on the golden image before they affect production</li>
+  </ul>
+
+  <p class="pullquote">Don't change 50 machines — change one master, then rebuild 50 identical copies.</p>
+</section>
+
+<!-- ========== G2: WHAT IS A GOLDEN IMAGE ========== -->
+<section id="g2">
+  <span class="section-num part2">— Part 2 · 02 —</span>
+  <h2 class="section-title">What a "golden image" actually is</h2>
+
+  <p>A <strong>golden image</strong> (also called a "master image" or "base image") is a <strong>frozen snapshot of a fully-configured VM, saved as a template</strong>. From that template, you can create any number of new VMs — each one starts exactly like the template did.</p>
+
+  <p>It's not a running VM. It's a saved copy of a VM's disk, stored so it can be cloned later.</p>
+
+  <div class="analogy">
+    <p>Think of a sheet cake bakery. They don't bake each cake from scratch every order. They make ONE perfect master cake recipe — the "golden recipe." Then for every customer order, they follow that exact recipe to produce an identical cake. The recipe is the golden image. Each baked cake is a VM created from it.</p>
+  </div>
+
+  <h4>What's typically baked into a golden image</h4>
+  <ul class="plain">
+    <li>The <strong>operating system</strong> (Windows Server 2022, Ubuntu 22.04, etc.)</li>
+    <li>All <strong>security patches</strong> up to a certain date</li>
+    <li>The <strong>runtime environments</strong> your app needs (.NET, Node.js, Java)</li>
+    <li>The <strong>web server</strong> (IIS, Nginx)</li>
+    <li><strong>Monitoring agents</strong> (logs, performance metrics)</li>
+    <li><strong>Antivirus / security software</strong></li>
+    <li><strong>Internal company tools</strong> (custom scripts, configurations)</li>
+    <li><strong>Default Windows settings</strong> (timezone, registry tweaks, group policies)</li>
+  </ul>
+
+  <h4>What is NOT in a golden image</h4>
+  <ul class="plain">
+    <li>The actual <strong>application code</strong> (that comes separately during deployment)</li>
+    <li>The <strong>application data</strong> (lives in databases, storage, etc.)</li>
+    <li>The <strong>VM's unique identity</strong> (computer name, network settings — those are added per-VM)</li>
+    <li>Anything <strong>machine-specific</strong> (SIDs, certificates) — these are stripped out before saving</li>
+  </ul>
+
+  <div class="key">
+    <p>The name "golden" comes from "gold standard" — meaning it's the agreed-upon, blessed, tested-to-perfection baseline. Every team has a golden image they trust.</p>
+  </div>
+</section>
+
+<!-- ========== G3: WEST EAST MACHINES ========== -->
+<section id="g3">
+  <span class="section-num part2">— Part 2 · 03 —</span>
+  <h2 class="section-title">Why your company has "west" and "east" machines</h2>
+
+  <p>This part of your question is about <strong>Azure regions</strong>. Let me explain.</p>
+
+  <p>Azure has data centers all over the world, grouped into <strong>regions</strong>:</p>
+
+  <ul class="plain">
+    <li><strong>West US</strong> = Microsoft's California data centers</li>
+    <li><strong>East US</strong> = Microsoft's Virginia data centers</li>
+    <li><strong>Central India</strong> = Pune data centers</li>
+    <li><strong>South India</strong> = Chennai data centers</li>
+    <li>...and many others</li>
+  </ul>
+
+  <p>Companies deploy their VMs in multiple regions for two reasons:</p>
+
+  <h4>1. Lower latency for users worldwide</h4>
+  <p>A user in California gets faster responses from a server in West US than from one in India. So companies put <strong>VMs in West US to serve American users</strong> and <strong>VMs in East US to serve users on the east coast</strong>. Users automatically connect to the nearest one.</p>
+
+  <h4>2. Disaster recovery</h4>
+  <p>If West US has a major outage (earthquake, fire, power loss), the East US machines keep serving traffic. The company stays online.</p>
+
+  <h4>So why a "west golden machine"?</h4>
+  <p>Each region needs its own golden image because:</p>
+
+  <ul class="plain">
+    <li>Images are stored in a specific region</li>
+    <li>To create a VM quickly in West US, the image needs to already be in West US</li>
+    <li>Copying images between regions costs time and money</li>
+  </ul>
+
+  <p>So your company maintains a <strong>"West Golden Machine"</strong> in the West US region that's used as the template for all West US VMs. They probably also have an "East Golden Machine" in the East US region — or, more typically, ONE golden image gets <strong>replicated</strong> to multiple regions automatically using a service called <strong>Azure Compute Gallery</strong> (we'll cover that next).</p>
+
+  <div class="flow-visual">
+    <h4>West and East machines, with their golden images</h4>
+<pre>
+        <span class="west-c">═══════ WEST US REGION ═══════</span>          <span class="east-c">═══════ EAST US REGION ═══════</span>
+
+        <span class="gold-c">★ WEST GOLDEN MACHINE ★</span>                  <span class="gold-c">★ EAST GOLDEN MACHINE ★</span>
+        (the master template)                       (the master template)
+                │                                            │
+                │  used to deploy                            │  used to deploy
+                ▼                                            ▼
+        <span class="west-c">┌─────────────────────┐</span>                   <span class="east-c">┌─────────────────────┐</span>
+        <span class="west-c">│ West VM #1          │</span>                   <span class="east-c">│ East VM #1          │</span>
+        <span class="west-c">│ West VM #2          │</span>                   <span class="east-c">│ East VM #2          │</span>
+        <span class="west-c">│ West VM #3          │</span>                   <span class="east-c">│ East VM #3          │</span>
+        <span class="west-c">│ ...                 │</span>                   <span class="east-c">│ ...                 │</span>
+        <span class="west-c">│ West VM #25         │</span>                   <span class="east-c">│ East VM #25         │</span>
+        <span class="west-c">└─────────────────────┘</span>                   <span class="east-c">└─────────────────────┘</span>
+        Serves users on                             Serves users on
+        west side of the country                    east side of the country
+</pre>
+  </div>
+</section>
+
+<!-- ========== G4: COMPLETE WORKFLOW ========== -->
+<section id="g4">
+  <span class="section-num part2">— Part 2 · 04 —</span>
+  <h2 class="section-title">The complete workflow — exactly what your company does</h2>
+
+  <p>Here's the end-to-end process your company follows. This is genuinely how big companies manage VMs at scale.</p>
+
+  <div class="story part2">
+    <h4>How an update flows from golden machine to all production VMs</h4>
+    <ol>
+      <li><strong>Someone identifies a needed change.</strong> Maybe Windows released a security patch, or your DevOps team wants to update the monitoring agent.</li>
+      <li><strong>An engineer connects to the West Golden Machine via RDP</strong> (now you see how Part 1 connects to Part 2!).</li>
+      <li><strong>The engineer makes the change on the golden machine only.</strong> Installs the patch, updates the config, etc.</li>
+      <li><strong>Tests run against the golden machine.</strong> Smoke tests, security scans, automated tests confirm nothing broke.</li>
+      <li><strong>If tests pass, the engineer "captures" the golden machine.</strong> This means taking a snapshot of its disk and saving it as a new image version.</li>
+      <li><strong>The new image is stored in Azure Compute Gallery</strong> with a version number (e.g., v2.5.1).</li>
+      <li><strong>Azure replicates the image to other regions</strong> automatically (West US, East US, etc.).</li>
+      <li><strong>Deployment process kicks off.</strong> One by one, the production VMs are replaced with new VMs created from the new image.</li>
+      <li><strong>Old VMs are destroyed</strong> once the new ones are confirmed working. Production keeps running with zero downtime.</li>
+      <li><strong>Done.</strong> All 25 west machines + 25 east machines now run the updated software, all identical, all tested.</li>
+    </ol>
+  </div>
+
+  <div class="key">
+    <p>Notice how the engineer touched <strong>only one VM</strong> (the golden machine), yet 50 production VMs got updated. That's the power of the pattern. One change, many deployments, all identical.</p>
+  </div>
+
+  <h4>Why don't they just update the production VMs in place?</h4>
+  <p>Three reasons:</p>
+  <ul class="plain">
+    <li><strong>Drift</strong> — over time, manual updates to individual VMs make them subtly different. Some have patch X, some don't. Hard to debug.</li>
+    <li><strong>Risk</strong> — updating live production VMs can break them mid-update. Better to spin up new ones from a tested image.</li>
+    <li><strong>Speed</strong> — creating new VMs from an image is FAST. Updating 50 VMs manually is slow.</li>
+  </ul>
+
+  <div class="jargon">
+    <div class="word">Configuration drift</div>
+    <p>When VMs that started identical slowly become different over time, because people log in and tweak things one at a time. Golden images eliminate drift — every VM starts from the exact same image, every time.</p>
+  </div>
+</section>
+
+<!-- ========== G5: COMPUTE GALLERY ========== -->
+<section id="g5">
+  <span class="section-num part2">— Part 2 · 05 —</span>
+  <h2 class="section-title">Azure Compute Gallery — the tool that makes this work</h2>
+
+  <p>Azure has a service specifically designed for golden image management called <strong>Azure Compute Gallery</strong> (formerly "Shared Image Gallery"). Think of it as a library that stores and shares VM images across your organization.</p>
+
+  <h4>What it gives you</h4>
+  <ul class="plain">
+    <li><strong>Image storage</strong> — keeps multiple versions of your golden images organized</li>
+    <li><strong>Versioning</strong> — v1.0, v1.1, v2.0, etc. Roll back to old versions if needed.</li>
+    <li><strong>Multi-region replication</strong> — automatically copies images to West US, East US, India, etc.</li>
+    <li><strong>Sharing</strong> — different teams in your company can access the same gallery</li>
+    <li><strong>Scaling</strong> — you can deploy hundreds of VMs from one image quickly</li>
+  </ul>
+
+  <h4>The structure inside a Compute Gallery</h4>
+  <div class="diagram">
+<pre>
+  <span class="gold-c">Azure Compute Gallery: "MyCompanyGallery"</span>
+       │
+       ├── <span class="warm-c">Image Definition: "WindowsServer-Webapp"</span>
+       │     │       (description of WHAT this image is)
+       │     │
+       │     ├── <span class="lbl">Image Version 1.0.0</span>     ← <span class="lbl">snapshot from Jan 2026</span>
+       │     ├── <span class="lbl">Image Version 1.0.1</span>     ← <span class="lbl">added security patch</span>
+       │     ├── <span class="lbl">Image Version 1.1.0</span>     ← <span class="lbl">added new monitoring tool</span>
+       │     └── <span class="lbl">Image Version 2.0.0</span>     ← <span class="lbl">major Windows update</span>
+       │           │
+       │           └── replicated to: <span class="west-c">West US</span> · <span class="east-c">East US</span> · Central India
+       │
+       └── <span class="warm-c">Image Definition: "WindowsServer-Database"</span>
+             │
+             ├── Image Version 1.0.0
+             └── Image Version 1.1.0
+</pre>
+  </div>
+
+  <h4>How it relates to "west" and "east" machines</h4>
+  <p>When you publish version 1.0.0 of your Windows golden image, you tell Compute Gallery: "replicate this to West US and East US." Azure copies the image to both regions automatically. Now:</p>
+
+  <ul class="plain">
+    <li>West US VMs can be created from the local West US copy (fast)</li>
+    <li>East US VMs can be created from the local East US copy (fast)</li>
+    <li>You only maintain ONE image definition; the replication happens behind the scenes</li>
+  </ul>
+
+  <p>This means your company probably doesn't manually maintain a "West Golden Machine" AND an "East Golden Machine." They likely have ONE golden image that's replicated to both regions through Compute Gallery. The "west golden machine" might just be a name for "the master VM running in the west, used to produce the image."</p>
+</section>
+
+<!-- ========== G6: SYSPREP / GENERALIZE ========== -->
+<section id="g6">
+  <span class="section-num part2">— Part 2 · 06 —</span>
+  <h2 class="section-title">Generalize, sysprep, capture — the technical bits</h2>
+
+  <p>Before a VM can become a golden image, you have to remove machine-specific stuff from it. Otherwise, every VM created from that image would have the same computer name, same internal IDs, same admin password — chaos. The process of stripping out machine-specific info is called <strong>generalization</strong>.</p>
+
+  <h4>Sysprep (for Windows)</h4>
+  <p><strong>Sysprep</strong> is a Windows tool that does generalization. It removes:</p>
+  <ul class="plain">
+    <li>The computer's unique SID (Security Identifier)</li>
+    <li>Computer name</li>
+    <li>Activation info</li>
+    <li>Event logs and temporary files</li>
+    <li>User account profiles (other than the built-in admin)</li>
+  </ul>
+
+  <p>After sysprep runs, the VM shuts down. It's now a "blank canvas" ready to be turned into an image. The next time it's booted (or any VM created from this image is booted), Windows runs through its setup wizard to assign a NEW unique identity.</p>
+
+  <div class="jargon">
+    <div class="word">SID (Security Identifier)</div>
+    <p>A unique ID Windows assigns to every computer and every user account. Two computers cannot have the same SID in the same network — they'd clash. Sysprep removes the existing SID so a new one gets generated when the VM is first booted.</p>
+  </div>
+
+  <h4>Equivalent for Linux</h4>
+  <p>Linux uses <code>waagent -deprovision+user</code> for the same purpose — strips out SSH host keys, hostnames, user data, etc.</p>
+
+  <h4>Then: capture</h4>
+  <p>After sysprep, you "capture" the VM — meaning you tell Azure to take a snapshot of the disk and save it as a new image. The captured image gets a version number and goes into the Compute Gallery.</p>
+
+  <div class="clarify">
+    <p>Important warning: once you sysprep a VM, you usually can't re-use it. The VM is "frozen" for capture. After capture, you typically delete it. To make further changes, you create a NEW VM from your latest image, modify it, sysprep again, capture again. This is the normal cycle.</p>
+  </div>
+</section>
+
+<!-- ========== G7: COMPLETE REAL EXAMPLE ========== -->
+<section id="g7">
+  <span class="section-num part2">— Part 2 · 07 —</span>
+  <h2 class="section-title">A complete real example — start to finish</h2>
+
+  <p>Let's walk through one full cycle of "update needed → goes live on 50 machines":</p>
+
+  <div class="story part2">
+    <h4>Scenario: Add a new logging agent to all your Windows VMs</h4>
+    <ol>
+      <li><strong>Engineer opens Azure portal.</strong> Finds the master VM that was created from the current image (v1.5.0). This is the "West Golden Machine."</li>
+      <li><strong>Engineer downloads the .rdp file</strong> and connects to the golden machine via RDP.</li>
+      <li><strong>On the golden machine, engineer installs the new logging agent.</strong> Configures it, tests it works. Maybe takes 30 minutes.</li>
+      <li><strong>Engineer runs internal validation scripts</strong> — checks that all other software still works, that the new agent is connected properly.</li>
+      <li><strong>Engineer logs out and shuts down the VM.</strong></li>
+      <li><strong>Engineer runs sysprep</strong> (or uses Azure Portal's "Capture" button which does this for them). The VM is generalized.</li>
+      <li><strong>Engineer captures the image as v1.5.1</strong> into Azure Compute Gallery. Tells Azure to replicate to West US and East US.</li>
+      <li><strong>Azure takes ~30 minutes</strong> to copy the image to both regions. Now both regions have v1.5.1 available.</li>
+      <li><strong>Deployment pipeline kicks off.</strong> It uses VM Scale Sets or a manual process to gradually replace old VMs with new ones based on v1.5.1.</li>
+      <li><strong>The pipeline picks West VM #1, creates a new VM from v1.5.1, swaps it in</strong>, waits 5 minutes for it to warm up, then destroys the old VM.</li>
+      <li><strong>Repeats for West VM #2, #3, ... #25</strong>, then East VM #1 through #25. Takes a few hours total but with zero user-facing downtime.</li>
+      <li><strong>Done.</strong> All 50 VMs now run the new logging agent, started from an identical, tested image.</li>
+    </ol>
+  </div>
+
+  <h4>What if there's a problem?</h4>
+  <p>If something goes wrong — say the new logging agent crashes randomly — the engineer can:</p>
+
+  <ul class="plain">
+    <li>Stop the deployment process</li>
+    <li>Tell Azure to deploy the OLDER version (v1.5.0) instead</li>
+    <li>Recreated VMs from the old, known-good image</li>
+    <li>Production is back to a working state in minutes</li>
+  </ul>
+
+  <p>This is called a <strong>rollback</strong>, and it's only possible because old image versions are kept in the gallery.</p>
+</section>
+
+<!-- ========== G8: VERSIONING ========== -->
+<section id="g8">
+  <span class="section-num part2">— Part 2 · 08 —</span>
+  <h2 class="section-title">Versioning &amp; rollback — the safety net</h2>
+
+  <p>One of the best things about golden images is <strong>every version is kept</strong>. This means you can always go back. Here's how teams typically version their images:</p>
+
+  <h4>Common versioning scheme: major.minor.patch</h4>
+
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>Version</th>
+        <th>What changed</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>1.0.0</code></td>
+        <td>Initial release — Windows Server 2022 + base config</td>
+      </tr>
+      <tr>
+        <td><code>1.0.1</code></td>
+        <td>Patch — security update applied</td>
+      </tr>
+      <tr>
+        <td><code>1.1.0</code></td>
+        <td>Minor — added new monitoring tool</td>
+      </tr>
+      <tr>
+        <td><code>2.0.0</code></td>
+        <td>Major — upgraded to Windows Server 2025</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4>Common policy: keep N versions</h4>
+  <p>Companies usually keep the last 3-5 versions and delete older ones to save storage costs. The current production version is always retrievable, and you can roll back at least 1-2 versions if something goes wrong.</p>
+
+  <div class="key">
+    <p>This is the same pattern as software versioning (Chrome 119, 120, 121...) — and exists for the same reasons: roll back if something breaks, keep history of what changed, allow gradual rollout.</p>
+  </div>
+</section>
+
+<!-- ========== G9: SELF CHECK ========== -->
+<section id="g9">
+  <span class="section-num part2">— Part 2 · 09 —</span>
+  <h2 class="section-title">Self-check — can you answer these now?</h2>
+
+  <div class="check">
+    <h4>Try in your own words</h4>
+    <ul>
+      <li>What does RDP stand for? <em>(Remote Desktop Protocol)</em></li>
+      <li>What's inside an .rdp file? <em>(A small text file with the VM's IP, port, and display settings — just a preconfigured shortcut)</em></li>
+      <li>What port does RDP use? <em>(3389)</em></li>
+      <li>What's the safest way to RDP into a production VM? <em>(Azure Bastion, JIT access, or VPN — not direct exposure of port 3389)</em></li>
+      <li>What's a golden image? <em>(A saved snapshot of a fully-configured master VM, used as a template to create many identical VMs)</em></li>
+      <li>Why have "west" and "east" machines? <em>(To serve users in different regions with low latency, and for disaster recovery)</em></li>
+      <li>What's sysprep? <em>(A Windows tool that removes machine-specific info from a VM before capturing it as an image)</em></li>
+      <li>What's Azure Compute Gallery? <em>(A service for storing, versioning, and replicating golden images across regions)</em></li>
+      <li>Why update the golden machine instead of all 50 VMs directly? <em>(Faster, more consistent, no configuration drift, easier rollback)</em></li>
+      <li>What happens to the old image version when v2.0 is released? <em>(Kept in the gallery for rollback purposes, until the retention policy deletes it)</em></li>
+      <li>How does the engineer typically connect to the golden machine? <em>(Via RDP using the downloaded .rdp file — now you see Part 1 and Part 2 connect!)</em></li>
+      <li>Can you re-use a VM after sysprep? <em>(Usually no — sysprep prepares it for capture, and after that you typically delete the VM)</em></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========== WRAP UP ========== -->
+<section>
+  <span class="section-num">— Wrap up —</span>
+  <h2 class="section-title">The whole guide in three sentences</h2>
+
+  <p>An <strong>RDP file</strong> is a small shortcut Azure gives you for connecting to a Windows VM with Remote Desktop — it contains the VM's IP and port, nothing fancy. A <strong>golden image</strong> is a saved template of a perfectly-configured VM that's used to create many identical copies — the way your company avoids manually updating 50 machines individually. The two work together: an engineer RDPs into the master "golden machine," makes changes, captures it as a new image version, and then production VMs are rebuilt from that image — all 50 of them, identical, tested, automatic.</p>
+
+  <p class="pullquote">RDP gets you into one machine. Golden images let you replicate that one machine into many.</p>
+
+  <div class="key">
+    <p>What you observed at your company is exactly how mature DevOps teams work. Don't change production directly — change the master, capture an image, deploy from the image. The pattern scales from 5 VMs to 5,000.</p>
+  </div>
+</section>
+
+</main>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <p style="font-family: var(--display); font-size: 24px; font-style: italic; margin-bottom: 16px;">One golden machine. Many identical copies. Zero drift.</p>
+  <p class="small">RDP files &amp; golden image workflow · Real-world Azure patterns</p>
+</footer>
+
+</body>
+</html>

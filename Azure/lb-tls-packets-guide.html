@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Load Balancer vs Application Gateway, SSL/TLS Certificates, and Packets — Explained from Scratch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbf9f4;
+    --bg-alt: #ece8db;
+    --ink: #14181f;
+    --ink-soft: #4a5364;
+    --accent: #0d4a8d;
+    --accent-soft: #d6e3f5;
+    --lb: #16a34a;
+    --lb-soft: #d1fae5;
+    --agw: #db2777;
+    --agw-soft: #fce7f3;
+    --ssl: #c026d3;
+    --ssl-soft: #fae8ff;
+    --packet: #ea580c;
+    --packet-soft: #fed7aa;
+    --cert: #2563eb;
+    --cert-soft: #dbeafe;
+    --warm: #d97706;
+    --warm-soft: #fde68a;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --green: #16a34a;
+    --green-soft: #d1fae5;
+    --rule: #d6d0c2;
+    --highlight: #fff3a8;
+    --display: 'Fraunces', Georgia, serif;
+    --body: 'Manrope', -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 70px 7vw 80px;
+    border-bottom: 1px solid var(--rule);
+    background:
+      radial-gradient(ellipse at 90% 10%, var(--lb-soft) 0%, transparent 55%),
+      radial-gradient(ellipse at 10% 90%, var(--agw-soft) 0%, transparent 55%),
+      var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.2;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    display: inline-block;
+    padding: 8px 16px;
+    background: white;
+    border: 1px solid var(--accent);
+    border-radius: 100px;
+    font-weight: 600;
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(38px, 6.5vw, 76px);
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+    max-width: 18ch;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--lb);
+    font-weight: 400;
+  }
+  .lede {
+    font-size: 20px;
+    max-width: 64ch;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  .three-topics {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .three-topics .topic-card {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 18px 22px;
+    border-top: 4px solid;
+  }
+  .three-topics .topic-card.t1 { border-top-color: var(--lb); }
+  .three-topics .topic-card.t2 { border-top-color: var(--ssl); }
+  .three-topics .topic-card.t3 { border-top-color: var(--packet); }
+  .three-topics .topic-card .num {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .three-topics .topic-card.t1 .num { color: var(--lb); }
+  .three-topics .topic-card.t2 .num { color: var(--ssl); }
+  .three-topics .topic-card.t3 .num { color: var(--packet); }
+  .three-topics .topic-card h3 {
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  /* TOC */
+  .toc {
+    padding: 50px 7vw;
+    background: var(--bg-alt);
+    border-bottom: 1px solid var(--rule);
+  }
+  .toc h2 {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+  }
+  .toc-section {
+    margin-bottom: 22px;
+  }
+  .toc-section h3 {
+    font-family: var(--display);
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+  .toc-section.s1 h3 { color: var(--lb); }
+  .toc-section.s2 h3 { color: var(--ssl); }
+  .toc-section.s3 h3 { color: var(--packet); }
+  .toc ol {
+    list-style: none;
+    counter-reset: tocsec;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 10px 28px;
+  }
+  .toc li {
+    counter-increment: tocsec;
+    padding-left: 36px;
+    position: relative;
+    font-size: 15px;
+  }
+  .toc li::before {
+    content: counter(tocsec, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .toc-section.s1 li::before { color: var(--lb); }
+  .toc-section.s2 li::before { color: var(--ssl); }
+  .toc-section.s3 li::before { color: var(--packet); }
+  .toc a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+  .toc-section.s1 a:hover { color: var(--lb); border-bottom-color: var(--lb); }
+  .toc-section.s2 a:hover { color: var(--ssl); border-bottom-color: var(--ssl); }
+  .toc-section.s3 a:hover { color: var(--packet); border-bottom-color: var(--packet); }
+
+  /* Part dividers */
+  .part-divider {
+    padding: 70px 0 30px;
+    text-align: center;
+    border-bottom: 1px solid var(--rule);
+  }
+  .part-divider .part-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+  }
+  .part-divider h2 {
+    font-family: var(--display);
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+  .part-divider.p1 h2 { color: var(--lb); }
+  .part-divider.p2 h2 { color: var(--ssl); }
+  .part-divider.p3 h2 { color: var(--packet); }
+  .part-divider p {
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 20px;
+    color: var(--ink-soft);
+    max-width: 56ch;
+    margin: 0 auto;
+  }
+
+  main {
+    padding: 0 7vw;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  section {
+    padding: 50px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  section.part-divider { padding-bottom: 30px; }
+  section:last-of-type { border-bottom: none; }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    margin-bottom: 14px;
+    display: block;
+    font-weight: 600;
+  }
+  section.p1 .section-num { color: var(--lb); }
+  section.p2 .section-num { color: var(--ssl); }
+  section.p3 .section-num { color: var(--packet); }
+
+  h2.section-title {
+    font-family: var(--display);
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+    max-width: 28ch;
+  }
+
+  .section-intro {
+    font-size: 17px;
+    color: var(--ink-soft);
+    margin-bottom: 26px;
+    max-width: 68ch;
+  }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 24px;
+    font-weight: 600;
+    margin-top: 32px;
+    margin-bottom: 12px;
+  }
+  h4 {
+    font-family: var(--body);
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: 22px;
+    margin-bottom: 10px;
+  }
+
+  p { margin-bottom: 16px; max-width: 70ch; }
+  strong { font-weight: 700; color: var(--ink); }
+  em { font-style: italic; }
+
+  .highlight {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 2px;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--bg-alt);
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    color: var(--accent);
+  }
+
+  ul.plain {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 16px;
+  }
+  ul.plain li {
+    padding-left: 26px;
+    position: relative;
+    margin-bottom: 10px;
+    max-width: 70ch;
+  }
+  ul.plain li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* SERVICE CARDS */
+  .svc-card {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin-bottom: 22px;
+    border-left: 6px solid;
+  }
+  .svc-card.lb { border-left-color: var(--lb); }
+  .svc-card.agw { border-left-color: var(--agw); }
+  .svc-card.ssl { border-left-color: var(--ssl); }
+  .svc-card.cert { border-left-color: var(--cert); }
+  .svc-card.packet { border-left-color: var(--packet); }
+
+  .svc-card h3 {
+    margin-top: 0;
+    font-family: var(--display);
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .svc-card.lb h3 { color: var(--lb); }
+  .svc-card.agw h3 { color: var(--agw); }
+  .svc-card.ssl h3 { color: var(--ssl); }
+  .svc-card.cert h3 { color: var(--cert); }
+  .svc-card.packet h3 { color: var(--packet); }
+  .svc-card .tagline {
+    font-family: var(--display);
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 16px;
+    margin-bottom: 14px;
+  }
+
+  /* CALLOUTS */
+  .analogy {
+    background: var(--warm-soft);
+    border-left: 4px solid var(--warm);
+    padding: 18px 22px;
+    margin: 18px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .analogy::before {
+    content: '🏠 Picture this';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--warm);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .analogy p:last-child { margin-bottom: 0; }
+
+  .key {
+    background: var(--green-soft);
+    border-left: 4px solid var(--green);
+    padding: 18px 22px;
+    margin: 18px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .key::before {
+    content: '💡 Lock this in';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--green);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .key p:last-child { margin-bottom: 0; }
+
+  .clarify {
+    background: var(--red-soft);
+    border-left: 4px solid var(--red);
+    padding: 18px 22px;
+    margin: 18px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .clarify::before {
+    content: '⚠️ Important';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--red);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .jargon {
+    background: var(--bg-alt);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 18px 0;
+    border: 1px dashed var(--ink-soft);
+  }
+  .jargon::before {
+    content: '📖 Term explained';
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .jargon .word {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .jargon p { margin-bottom: 0; font-size: 15px; }
+
+  /* TEXT DIAGRAM */
+  .text-diagram {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 22px;
+    margin: 22px 0;
+    overflow-x: auto;
+  }
+  .text-diagram pre {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.65;
+    white-space: pre;
+    color: var(--ink);
+  }
+  .text-diagram .lb-c { color: var(--lb); font-weight: 700; }
+  .text-diagram .agw-c { color: var(--agw); font-weight: 700; }
+  .text-diagram .ssl-c { color: var(--ssl); font-weight: 700; }
+  .text-diagram .packet-c { color: var(--packet); font-weight: 700; }
+  .text-diagram .cert-c { color: var(--cert); font-weight: 700; }
+  .text-diagram .warm-c { color: var(--warm); font-weight: 700; }
+  .text-diagram .red-c { color: var(--red); font-weight: 700; }
+  .text-diagram .green-c { color: var(--green); font-weight: 700; }
+  .text-diagram .lbl { color: var(--ink-soft); font-style: italic; }
+
+  /* STORY */
+  .story {
+    background: white;
+    padding: 26px 30px;
+    border-radius: 14px;
+    margin: 24px 0;
+    border: 1px solid var(--rule);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+  }
+  .story h4 {
+    margin-top: 0;
+    font-family: var(--display);
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+  .story ol {
+    counter-reset: story;
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  .story ol li {
+    counter-increment: story;
+    padding-left: 46px;
+    position: relative;
+    margin-bottom: 14px;
+    max-width: 72ch;
+  }
+  .story ol li::before {
+    content: counter(story);
+    position: absolute;
+    left: 0;
+    top: -2px;
+    width: 30px;
+    height: 30px;
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  /* TABLE */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    font-size: 14px;
+  }
+  .compare-table th, .compare-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .compare-table th {
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table td:first-child {
+    font-weight: 700;
+    color: var(--accent);
+    width: 26%;
+  }
+
+  /* DECISION FLOW */
+  .decision {
+    background: linear-gradient(135deg, var(--accent-soft), white);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 26px 30px;
+    margin: 22px 0;
+  }
+  .decision h4 {
+    margin-top: 0;
+    color: var(--accent);
+    font-family: var(--display);
+    font-size: 22px;
+  }
+  .decision .q {
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 17px;
+    margin: 16px 0 8px;
+    color: var(--ink);
+  }
+  .decision .a {
+    background: white;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border-left: 4px solid var(--accent);
+    font-size: 15px;
+    margin-bottom: 8px;
+  }
+
+  /* CERTIFICATE PREVIEW */
+  .cert-preview {
+    background: white;
+    border: 2px solid var(--cert);
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin: 22px 0;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.6;
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.1);
+  }
+  .cert-preview .cert-header {
+    border-bottom: 2px solid var(--cert);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    font-weight: 700;
+    color: var(--cert);
+    font-size: 14px;
+    text-align: center;
+  }
+  .cert-preview .cert-field {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 12px;
+    padding: 5px 0;
+    border-bottom: 1px dashed var(--rule);
+  }
+  .cert-preview .cert-field:last-child { border-bottom: none; }
+  .cert-preview .field-name {
+    font-weight: 700;
+    color: var(--ssl);
+  }
+  .cert-preview .field-value {
+    color: var(--ink);
+    word-break: break-all;
+  }
+
+  /* PACKET VISUALIZATION */
+  .packet-vis {
+    background: white;
+    border: 2px solid var(--packet);
+    border-radius: 14px;
+    padding: 0;
+    margin: 22px 0;
+    overflow: hidden;
+  }
+  .packet-vis .packet-section {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .packet-vis .packet-section:last-child { border-bottom: none; }
+  .packet-vis .packet-section.header {
+    background: var(--packet-soft);
+    font-weight: 700;
+    color: var(--packet);
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.05em;
+  }
+  .packet-vis .packet-section .label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  .packet-vis .packet-section .value {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink);
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 50px 7vw;
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+  }
+  footer p {
+    color: var(--bg);
+    margin: 0 auto 8px;
+    max-width: none;
+  }
+  footer .small {
+    font-family: var(--mono);
+    font-size: 12px;
+    opacity: 0.6;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 720px) {
+    body { font-size: 16px; }
+    .hero { padding: 50px 6vw 60px; }
+    section { padding: 40px 0; }
+    .svc-card { padding: 22px; }
+    .text-diagram { padding: 14px; }
+    .text-diagram pre { font-size: 10px; }
+    .three-topics { grid-template-columns: 1fr; }
+    .cert-preview .cert-field { grid-template-columns: 100px 1fr; }
+    .compare-table th, .compare-table td { padding: 8px 10px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">Three topics, fully explained · For absolute beginners</span>
+    <h1>Load Balancers, <em>TLS certificates</em>, and packets.</h1>
+    <p class="lede">Three things that confuse every beginner — and yet show up in every real .NET + Azure project. Let's build understanding from absolute zero. By the end of this guide, you'll know when to pick a Load Balancer vs Application Gateway, what an SSL/TLS certificate actually IS and why you need one, and what people really mean when they say "packet."</p>
+
+    <div class="three-topics">
+      <div class="topic-card t1">
+        <div class="num">Topic 1</div>
+        <h3>Load Balancer vs Application Gateway</h3>
+      </div>
+      <div class="topic-card t2">
+        <div class="num">Topic 2</div>
+        <h3>SSL/TLS Certificates</h3>
+      </div>
+      <div class="topic-card t3">
+        <div class="num">Topic 3</div>
+        <h3>What is a "Packet"?</h3>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>What's inside · 3 parts, 12 sections</h2>
+
+  <div class="toc-section s1">
+    <h3>Part 1 — Load Balancer vs Application Gateway</h3>
+    <ol>
+      <li><a href="#s1-1">Why we need load balancers at all</a></li>
+      <li><a href="#s1-2">What Load Balancer does</a></li>
+      <li><a href="#s1-3">What Application Gateway does</a></li>
+      <li><a href="#s1-4">The relationship — are they the same?</a></li>
+      <li><a href="#s1-5">When to use which — decision guide</a></li>
+    </ol>
+  </div>
+
+  <div class="toc-section s2">
+    <h3>Part 2 — SSL/TLS Certificates</h3>
+    <ol>
+      <li><a href="#s2-1">Why HTTPS exists</a></li>
+      <li><a href="#s2-2">What an SSL/TLS certificate IS</a></li>
+      <li><a href="#s2-3">What's inside a certificate</a></li>
+      <li><a href="#s2-4">How to get one (free and paid options)</a></li>
+      <li><a href="#s2-5">Azure default cert vs custom domain</a></li>
+    </ol>
+  </div>
+
+  <div class="toc-section s3">
+    <h3>Part 3 — Packets</h3>
+    <ol>
+      <li><a href="#s3-1">What a packet really is</a></li>
+      <li><a href="#s3-2">What's inside a packet — layered structure</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+
+<!-- =========================================== -->
+<!-- ============= PART 1 ====================== -->
+<!-- =========================================== -->
+
+<section class="part-divider p1">
+  <div class="part-num">— Part 1 of 3 —</div>
+  <h2>Load Balancer vs Application Gateway</h2>
+  <p>Both balance traffic. Both pick a backend VM. But they read DIFFERENT parts of the request — and that's why they exist as separate services.</p>
+</section>
+
+<!-- ===== 1.1 WHY ===== -->
+<section id="s1-1" class="p1">
+  <span class="section-num">— 1.1 —</span>
+  <h2 class="section-title">First, why we even need load balancers</h2>
+  <p class="section-intro">Your intuition is exactly right. Yes — load balancers exist to handle multiple requests from multiple users. Let me show you why this matters.</p>
+
+  <h4>The problem without a load balancer</h4>
+  <p>Imagine your .NET app is on ONE VM. Things work fine when you have 10 users. Then 1000 users arrive. Two problems happen:</p>
+
+  <ul class="plain">
+    <li><strong>The VM gets overloaded</strong> — too much CPU, too much memory, requests start timing out</li>
+    <li><strong>The VM might crash</strong> — when it crashes, ALL users see errors. Total outage.</li>
+  </ul>
+
+  <h4>The fix: multiple VMs working together</h4>
+  <p>You run your app on MULTIPLE identical VMs (say 3). Now 1000 users can be split across 3 VMs (around 333 each) — much more manageable. If one VM crashes, the other 2 keep serving users.</p>
+
+  <p>But this creates a NEW problem: <strong>users only know one address (one domain name). How does each user reach a different VM?</strong></p>
+
+  <div class="analogy">
+    <p>Imagine a busy hospital. Patients arrive at the entrance. There are 5 doctors available, each in a different room. You can't have all 1000 patients line up at Room #1. You need a receptionist at the entrance who watches all 5 doctors and sends each new patient to whichever doctor is least busy. <strong>The load balancer is that receptionist.</strong></p>
+  </div>
+
+  <h4>So yes — multiple requests is exactly why we need it</h4>
+
+  <p>You said it correctly: "For managing multiple requests only we are implementing load balancer right?" Yes. Specifically:</p>
+
+  <ul class="plain">
+    <li><strong>Distribute load</strong> across multiple VMs (so no single VM gets overwhelmed)</li>
+    <li><strong>Hide complexity</strong> — users see ONE address, behind which can be 1 VM or 100 VMs</li>
+    <li><strong>Provide redundancy</strong> — if one VM dies, traffic goes to others (no outage)</li>
+    <li><strong>Enable scaling</strong> — add more VMs when traffic grows, remove when it shrinks</li>
+  </ul>
+
+  <div class="key">
+    <p>Without a load balancer, you cannot reliably serve more than ONE machine's worth of traffic. Load balancing is the foundation of every web app that needs to scale.</p>
+  </div>
+</section>
+
+<!-- ===== 1.2 LB ===== -->
+<section id="s1-2" class="p1">
+  <span class="section-num">— 1.2 —</span>
+  <h2 class="section-title">What Azure Load Balancer does</h2>
+
+  <div class="svc-card lb">
+    <h3>Azure Load Balancer</h3>
+    <p class="tagline">A high-speed traffic distributor that works on IP + port level</p>
+
+    <h4>What it actually does</h4>
+    <p>Azure Load Balancer looks at incoming traffic and asks ONE question: <em>"What's the destination IP and port?"</em> Based on that, it picks one VM from the backend pool and forwards the entire raw network traffic to it. It doesn't open the packet. It doesn't read the URL. It doesn't care if it's HTTP, HTTPS, SQL, SSH, or game traffic.</p>
+
+    <h4>What it's really good at</h4>
+
+    <ul class="plain">
+      <li><strong>Speed</strong> — incredibly fast because it doesn't inspect contents</li>
+      <li><strong>Universal</strong> — works with ANY TCP/UDP protocol, not just web</li>
+      <li><strong>Cheap</strong> — less compute needed, so lower cost</li>
+      <li><strong>Massive scale</strong> — can handle millions of requests per second</li>
+    </ul>
+
+    <h4>What it CANNOT do</h4>
+
+    <ul class="plain">
+      <li>❌ Route based on URL path (it doesn't read URLs)</li>
+      <li>❌ Decrypt HTTPS (it doesn't open packets)</li>
+      <li>❌ Block malicious requests based on content</li>
+      <li>❌ Multi-site hosting (one IP serving many websites)</li>
+    </ul>
+
+    <h4>When you'd use it</h4>
+    <ul class="plain">
+      <li>Non-HTTP traffic (database connections, game servers, custom protocols)</li>
+      <li>Internal load balancing inside a VNet</li>
+      <li>Maximum performance scenarios</li>
+      <li>When you don't need URL-based routing</li>
+    </ul>
+
+    <div class="analogy">
+      <p>Imagine a postal worker who only reads the city/zip code on the envelope and forwards it. They don't open the envelope. They don't read the recipient's name. They don't care what's inside. Just: "this is going to Bangalore? Put it on the Bangalore truck." Fast, but limited intelligence.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 1.3 AGW ===== -->
+<section id="s1-3" class="p1">
+  <span class="section-num">— 1.3 —</span>
+  <h2 class="section-title">What Application Gateway does</h2>
+
+  <div class="svc-card agw">
+    <h3>Azure Application Gateway</h3>
+    <p class="tagline">A smart web traffic manager — reads the URL and HTTP headers to make routing decisions</p>
+
+    <h4>What it actually does</h4>
+    <p>Application Gateway is much smarter — it actually OPENS the HTTP request, reads the URL, the headers, the cookies, then makes intelligent routing decisions. It's like the load balancer hired a human assistant who can read the letter, not just the envelope.</p>
+
+    <h4>What it can do that Load Balancer cannot</h4>
+
+    <ul class="plain">
+      <li>✅ <strong>URL path routing</strong> — send <code>/api/*</code> to one pool, <code>/images/*</code> to another</li>
+      <li>✅ <strong>Multi-site hosting</strong> — one Gateway can serve <code>www.shop.com</code> AND <code>admin.shop.com</code> from different backend pools</li>
+      <li>✅ <strong>SSL/TLS termination</strong> — decrypt HTTPS at the gateway so backend VMs don't have to</li>
+      <li>✅ <strong>Web Application Firewall (WAF)</strong> — block SQL injection, cross-site scripting attacks</li>
+      <li>✅ <strong>Cookie-based session affinity</strong> — keep the same user on the same VM</li>
+      <li>✅ <strong>Custom response headers</strong> and <strong>URL rewriting</strong></li>
+      <li>✅ <strong>Redirect rules</strong> (e.g., HTTP → HTTPS auto-redirect)</li>
+    </ul>
+
+    <h4>What it can't do (or doesn't do well)</h4>
+
+    <ul class="plain">
+      <li>❌ Works ONLY with web traffic (HTTP, HTTPS, WebSocket) — not other TCP/UDP</li>
+      <li>❌ Slower than Load Balancer (because it inspects every request)</li>
+      <li>❌ More expensive (because it does more work)</li>
+    </ul>
+
+    <h4>When you'd use it</h4>
+
+    <ul class="plain">
+      <li>Public-facing web applications</li>
+      <li>When you need URL-based routing to different backend pools</li>
+      <li>When you want a Web Application Firewall (security)</li>
+      <li>When you want SSL termination (offload HTTPS work from backend VMs)</li>
+      <li>Multi-tenant web apps (different domains, same Gateway)</li>
+    </ul>
+
+    <div class="analogy">
+      <p>This is like a knowledgeable receptionist at a large hospital. They read the patient's symptoms, check insurance, look at the specific doctor's expertise, then route the patient to the right specialist. Not just "go to any doctor" — but "your symptoms match cardiology, Dr. Sharma is the cardiologist available, here's directions to Room 305."</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 1.4 RELATIONSHIP ===== -->
+<section id="s1-4" class="p1">
+  <span class="section-num">— 1.4 —</span>
+  <h2 class="section-title">Are they the same thing? Your question answered</h2>
+
+  <p>You asked: "I think Application Gateway is also part of Load Balancer only right? Mostly Application Gateway will work like a load balancer right?"</p>
+
+  <p><strong>Almost right — let me sharpen it.</strong> Application Gateway IS a load balancer. But "Load Balancer" with capital L is also Azure's name for a specific simpler product. So both balance load — they're different PRODUCTS doing similar JOBS at different levels.</p>
+
+  <h4>The full Azure load-balancing family</h4>
+
+  <p>Azure actually offers FOUR different load-balancing services. Each serves a different scenario:</p>
+
+  <table class="compare-table">
+    <thead>
+      <tr><th>Service</th><th>OSI Layer</th><th>Used for</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Azure Load Balancer</td>
+        <td>Layer 4</td>
+        <td>Regional, any TCP/UDP traffic. Inside a region.</td>
+      </tr>
+      <tr>
+        <td>Application Gateway</td>
+        <td>Layer 7</td>
+        <td>Regional web traffic with URL routing, WAF</td>
+      </tr>
+      <tr>
+        <td>Front Door</td>
+        <td>Layer 7 (Global)</td>
+        <td>Global web traffic across multiple regions</td>
+      </tr>
+      <tr>
+        <td>Traffic Manager</td>
+        <td>DNS-based</td>
+        <td>Routing at the DNS level — pick a region before the request even starts</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4>So the answer to "is Application Gateway a load balancer?"</h4>
+
+  <p><strong>Conceptually:</strong> Yes, both are load balancers (they distribute traffic).</p>
+
+  <p><strong>In Azure naming:</strong> They're separate services. "Load Balancer" usually means the Layer 4 product. "Application Gateway" means the Layer 7 product.</p>
+
+  <div class="jargon">
+    <div class="word">OSI Layer 4 vs Layer 7</div>
+    <p>The OSI Model is a way to describe networking in 7 layers. Layer 4 is the "Transport" layer — it just knows about ports (80, 443, etc.). Layer 7 is the "Application" layer — it understands HTTP, URLs, cookies, headers. A Layer 4 load balancer is fast but blind to content. A Layer 7 load balancer is smarter but does more work per request.</p>
+  </div>
+
+  <h4>They can work TOGETHER</h4>
+
+  <p>In big production architectures, you often see BOTH used:</p>
+
+  <div class="text-diagram">
+<pre>  [Internet] ─────► <span class="agw-c">Application Gateway</span> ─────► <span class="lb-c">Internal Load Balancer</span> ─────► VMs
+                  (Layer 7,                  (Layer 4,
+                   URL-based routing,         fast distribution
+                   WAF, HTTPS termination)    within the pool)</pre>
+  </div>
+
+  <p>This combination gives you intelligent routing AT THE EDGE (Application Gateway) plus high-speed distribution INSIDE (Load Balancer).</p>
+</section>
+
+<!-- ===== 1.5 DECISION ===== -->
+<section id="s1-5" class="p1">
+  <span class="section-num">— 1.5 —</span>
+  <h2 class="section-title">When to use which — decision guide</h2>
+
+  <div class="decision">
+    <h4>Quick decision questions</h4>
+
+    <p class="q">Is your traffic web-based (HTTP/HTTPS)?</p>
+    <div class="a"><strong>No</strong> → Use <strong>Load Balancer</strong> (only one that works with non-web protocols)</div>
+
+    <p class="q">Do you need URL-based routing (e.g., /api/* to one pool, /images/* to another)?</p>
+    <div class="a"><strong>Yes</strong> → Use <strong>Application Gateway</strong> (Load Balancer can't read URLs)</div>
+
+    <p class="q">Do you need a Web Application Firewall (WAF)?</p>
+    <div class="a"><strong>Yes</strong> → Use <strong>Application Gateway</strong> (Load Balancer has no WAF)</div>
+
+    <p class="q">Multiple websites/domains served from one IP?</p>
+    <div class="a"><strong>Yes</strong> → Use <strong>Application Gateway</strong> (multi-site hosting)</div>
+
+    <p class="q">Need to load balance traffic across multiple Azure regions globally?</p>
+    <div class="a"><strong>Yes</strong> → Use <strong>Front Door</strong> (global Layer 7) or Traffic Manager (DNS-based)</div>
+
+    <p class="q">Just need simple, fast distribution within a VNet with no fancy features?</p>
+    <div class="a"><strong>Yes</strong> → Use <strong>Load Balancer</strong> (simplest, cheapest, fastest)</div>
+  </div>
+
+  <div class="key">
+    <p><strong>The 80/20 rule for .NET developers:</strong> For most public-facing web apps, use <strong>Application Gateway</strong>. It does everything Load Balancer does, plus all the web-specific features you'll likely want (URL routing, WAF, SSL termination, HTTP→HTTPS redirect). Use plain Load Balancer only when you specifically need non-HTTP traffic or extreme scale.</p>
+  </div>
+
+  <h4>Real-world example — your ASP.NET Core app</h4>
+
+  <p>For an ASP.NET Core API + Angular frontend, a typical setup looks like:</p>
+
+  <div class="text-diagram">
+<pre>  [Internet users]
+        │
+        ▼ HTTPS to public IP
+  <span class="agw-c">Application Gateway</span>
+   ├── WAF blocks bad requests
+   ├── HTTPS cert installed here (SSL termination)
+   ├── Rule: /api/* → API Backend Pool
+   ├── Rule: /*    → Frontend Backend Pool
+        │
+        ▼
+  <span class="lb-c">Backend Pools (App Service or VMs)</span>
+   ├── API Pool (ASP.NET Core)
+   └── Frontend Pool (Angular static files)</pre>
+  </div>
+
+  <p>No raw Load Balancer needed — Application Gateway handles everything.</p>
+</section>
+
+<!-- =========================================== -->
+<!-- ============= PART 2 ====================== -->
+<!-- =========================================== -->
+
+<section class="part-divider p2">
+  <div class="part-num">— Part 2 of 3 —</div>
+  <h2>SSL/TLS Certificates</h2>
+  <p>What they ARE, what they CONTAIN, how to GET one, and why your custom domain needs one.</p>
+</section>
+
+<!-- ===== 2.1 WHY HTTPS ===== -->
+<section id="s2-1" class="p2">
+  <span class="section-num">— 2.1 —</span>
+  <h2 class="section-title">Why HTTPS exists — the problem TLS solves</h2>
+  <p class="section-intro">To understand certificates, first understand why we need them at all.</p>
+
+  <h4>The problem with plain HTTP</h4>
+  <p>When you use plain HTTP (not HTTPS), everything you send is in PLAIN TEXT across the internet. Anyone on the network path (your ISP, the cafe Wi-Fi owner, a hacker on your network) can see:</p>
+
+  <ul class="plain">
+    <li>The URLs you visit</li>
+    <li>The data you submit (passwords, credit cards, personal info)</li>
+    <li>The responses you receive</li>
+  </ul>
+
+  <p>Even worse — they could TAMPER with the data. They could change "transfer $100" to "transfer $10000" and you wouldn't know.</p>
+
+  <div class="analogy">
+    <p>Plain HTTP is like writing a postcard. Anyone who handles it during delivery can read everything on the back. They can even erase what you wrote and write something else. By the time it arrives, you have no idea who saw it or if it was changed.</p>
+  </div>
+
+  <h4>The fix: HTTPS with TLS</h4>
+  <p>HTTPS uses a technology called <strong>TLS</strong> (Transport Layer Security) to:</p>
+
+  <ul class="plain">
+    <li><strong>Encrypt</strong> everything between your browser and the server — anyone watching sees only gibberish</li>
+    <li><strong>Verify identity</strong> — your browser confirms it's REALLY talking to the right server (not a hacker pretending to be your bank)</li>
+    <li><strong>Detect tampering</strong> — if anyone modifies the data in transit, both sides notice and the connection breaks</li>
+  </ul>
+
+  <p>The TLS certificate is what makes all of this possible.</p>
+
+  <div class="jargon">
+    <div class="word">SSL vs TLS — same thing, different name</div>
+    <p>SSL (Secure Sockets Layer) is the OLD name. TLS (Transport Layer Security) is the new name — they're the same family of protocols, but TLS is the modern version. People often still say "SSL certificate" even though it's technically a "TLS certificate" now. They're used interchangeably.</p>
+  </div>
+</section>
+
+<!-- ===== 2.2 WHAT IS CERT ===== -->
+<section id="s2-2" class="p2">
+  <span class="section-num">— 2.2 —</span>
+  <h2 class="section-title">What an SSL/TLS certificate actually IS</h2>
+
+  <div class="svc-card ssl">
+    <h3>A TLS Certificate</h3>
+    <p class="tagline">A digital ID card that proves your website is who it claims to be</p>
+
+    <h4>The simplest possible definition</h4>
+    <p>A TLS certificate is a <strong>small text file</strong> that contains:</p>
+
+    <ul class="plain">
+      <li>The name of your website (e.g., <code>www.mycompany.com</code>)</li>
+      <li>Your public encryption key</li>
+      <li>A digital signature from a trusted third party (called a Certificate Authority) saying "yes, this website is really who it says it is"</li>
+      <li>An expiration date</li>
+    </ul>
+
+    <p>When your browser connects to <code>https://mycompany.com</code>, the server sends this certificate. The browser checks: <em>"Is this certificate valid? Is it signed by someone I trust? Is the name on the certificate the same as the URL?"</em> If yes, the encrypted connection is established.</p>
+
+    <div class="analogy">
+      <p>Think of a TLS certificate like a passport. Anyone could write "I am John Smith" on a piece of paper. But a passport is signed by your country's government — a trusted authority. When you show your passport at the airport, the officer trusts it because they trust the government that issued it. A TLS certificate is the website's passport, and the Certificate Authority (CA) is the trusted government that signed it.</p>
+    </div>
+
+    <h4>What CA (Certificate Authority) means</h4>
+
+    <div class="jargon">
+      <div class="word">Certificate Authority (CA)</div>
+      <p>A trusted organization that verifies website identities and issues certificates. Major CAs include Let's Encrypt (free), DigiCert, Sectigo, GlobalSign. Every browser comes with a built-in list of trusted CAs. When a CA signs a certificate, every browser worldwide automatically trusts it.</p>
+    </div>
+
+    <h4>Why this matters</h4>
+    <p>Without certificates, anyone could pretend to be your bank. They could set up a fake server at <code>www.yourbank.com</code>, you'd connect, type your password, they'd steal it. Certificates prevent this because:</p>
+
+    <ul class="plain">
+      <li>The fake server can't get a valid certificate from a real CA (the CA would refuse, because they don't own that domain)</li>
+      <li>If they try to use a self-signed certificate, your browser shows a BIG warning page ("This connection is not secure!")</li>
+      <li>Real banks have certificates from trusted CAs, so the browser shows the lock icon — you know it's safe</li>
+    </ul>
+
+    <div class="key">
+      <p>The lock icon in your browser's address bar = the website has a valid TLS certificate from a trusted CA. Without that lock, you're either on HTTP (no encryption) OR on HTTPS with an invalid certificate (don't trust it).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 2.3 WHAT'S INSIDE ===== -->
+<section id="s2-3" class="p2">
+  <span class="section-num">— 2.3 —</span>
+  <h2 class="section-title">What's inside a TLS certificate — field by field</h2>
+
+  <p>A certificate is a text file with structured data. Here's what you'd see if you opened one:</p>
+
+  <div class="cert-preview">
+    <div class="cert-header">🔒 TLS Certificate (decoded)</div>
+    <div class="cert-field">
+      <span class="field-name">Subject:</span>
+      <span class="field-value">CN=www.mycompany.com</span>
+    </div>
+    <div class="cert-field">
+      <span class="field-name">Subject Alt Names:</span>
+      <span class="field-value">mycompany.com, *.mycompany.com</span>
+    </div>
+    <div class="cert-field">
+      <span class="field-name">Issuer (CA):</span>
+      <span class="field-value">Let's Encrypt Authority X3</span>
+    </div>
+    <div class="cert-field">
+      <span class="field-name">Valid From:</span>
+      <span class="field-value">May 22, 2026</span>
+    </div>
+    <div class="cert-field">
+      <span class="field-name">Valid Until:</span>
+      <span class="field-value">August 20, 2026</span>
+    </div>
+    <div class="cert-field">
+      <span class="field-name">Public Key:</span>
+      <span class="field-value">RSA 2048-bit, MIIBIjANBgkqhkiG9w0BAQEFAAOC...</span>
+    </div>
+    <div class="cert-field">
+      <span class="field-name">Signature:</span>
+      <span class="field-value">SHA256withRSA: 3a:7b:f1:c2:8e:a4:b3:6c:9d...</span>
+    </div>
+    <div class="cert-field">
+      <span class="field-name">Serial Number:</span>
+      <span class="field-value">04:1A:8E:9F:23:5B</span>
+    </div>
+  </div>
+
+  <h4>What each field means</h4>
+
+  <table class="compare-table">
+    <thead>
+      <tr><th>Field</th><th>What it means</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Subject (CN)</td>
+        <td><strong>Common Name</strong> — the website domain this certificate is for</td>
+      </tr>
+      <tr>
+        <td>Subject Alt Names (SAN)</td>
+        <td>Other domains this certificate also covers (often includes <code>*.domain.com</code> for any subdomain)</td>
+      </tr>
+      <tr>
+        <td>Issuer</td>
+        <td>The Certificate Authority that signed it — the "trusted government" of TLS</td>
+      </tr>
+      <tr>
+        <td>Valid From / Until</td>
+        <td>When the certificate is valid. Browsers reject expired certs.</td>
+      </tr>
+      <tr>
+        <td>Public Key</td>
+        <td>The mathematical key used to encrypt traffic. Anyone can have this — it's "public."</td>
+      </tr>
+      <tr>
+        <td>Signature</td>
+        <td>The CA's digital signature confirming "yes, this is a real certificate I issued"</td>
+      </tr>
+      <tr>
+        <td>Serial Number</td>
+        <td>Unique ID for this specific certificate</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="clarify">
+    <p>Note that there's a related thing called the <strong>private key</strong> that's NOT in the certificate. The private key stays on YOUR server only — never shared. It's used to decrypt traffic. If anyone gets your private key, they can impersonate your website. Keep it safe in Azure Key Vault.</p>
+  </div>
+</section>
+
+<!-- ===== 2.4 HOW TO GET ===== -->
+<section id="s2-4" class="p2">
+  <span class="section-num">— 2.4 —</span>
+  <h2 class="section-title">How to get a TLS certificate</h2>
+
+  <h4>Three main options</h4>
+
+  <div class="svc-card cert">
+    <h3>Option 1: Let's Encrypt (FREE)</h3>
+    <p class="tagline">Free, automatic, renewed every 90 days</p>
+
+    <p>Let's Encrypt is a free Certificate Authority that issues 90-day certificates. Most modern web hosts and platforms integrate with it automatically.</p>
+
+    <ul class="plain">
+      <li><strong>Cost:</strong> Free</li>
+      <li><strong>Validity:</strong> 90 days, auto-renewed</li>
+      <li><strong>Verification:</strong> Domain validation (proves you control the domain)</li>
+      <li><strong>Use for:</strong> Most personal projects, startups, dev/test, even production sites</li>
+    </ul>
+
+    <p>You can use Let's Encrypt with Azure via Azure App Service Managed Certificates (free), or via tools like Certbot for VMs.</p>
+  </div>
+
+  <div class="svc-card cert">
+    <h3>Option 2: Paid CA (DigiCert, Sectigo, etc.)</h3>
+    <p class="tagline">Annual fees, more validation levels available</p>
+
+    <p>You pay an annual fee ($30 to $1000+) for certificates from commercial CAs. They offer different levels of validation:</p>
+
+    <ul class="plain">
+      <li><strong>DV (Domain Validation)</strong> — proves you own the domain. Same as Let's Encrypt. Cheapest paid option.</li>
+      <li><strong>OV (Organization Validation)</strong> — also verifies your company exists. Browser shows your company name.</li>
+      <li><strong>EV (Extended Validation)</strong> — strictest. Used by banks. Used to show green bar in browsers (now mostly the same lock icon).</li>
+    </ul>
+
+    <p><strong>When to use paid:</strong> Enterprise apps, banking, when your customers need extra trust signals.</p>
+  </div>
+
+  <div class="svc-card cert">
+    <h3>Option 3: Azure App Service Managed Certificate (FREE)</h3>
+    <p class="tagline">Built right into Azure — free certificate for your custom domain</p>
+
+    <p>If you use Azure App Service to host your app, Azure offers a FREE managed certificate option. You add your custom domain (e.g., <code>www.mycompany.com</code>), prove you own it, and Azure auto-creates and renews a TLS certificate for you. Zero cost. Auto-renewed before expiry.</p>
+
+    <p><strong>This is the easiest option for most .NET developers using App Service.</strong></p>
+  </div>
+
+  <h4>How to obtain a certificate — the general process</h4>
+
+  <div class="story">
+    <h4>The certificate request flow</h4>
+    <ol>
+      <li><strong>Generate a Certificate Signing Request (CSR)</strong> on your server. This creates a private key (stays on your server) and a public key + your domain info (the CSR).</li>
+      <li><strong>Submit the CSR to a Certificate Authority</strong> (e.g., Let's Encrypt or DigiCert).</li>
+      <li><strong>Prove you own the domain</strong>. Common methods:
+        <ul style="margin-top: 8px; padding-left: 20px;">
+          <li>HTTP file challenge — CA gives you a file, you upload to your website, they verify</li>
+          <li>DNS TXT record — CA gives you a code, you add it to your DNS, they check</li>
+          <li>Email verification — CA emails the domain owner (whois email)</li>
+        </ul>
+      </li>
+      <li><strong>CA issues the certificate</strong>. You download it.</li>
+      <li><strong>Install on your server / gateway</strong>. Configure your web server or Application Gateway to use it.</li>
+      <li><strong>Renew before expiry</strong>. Manual or automated (Let's Encrypt and Azure managed certs auto-renew).</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===== 2.5 AZURE CUSTOM DOMAIN ===== -->
+<section id="s2-5" class="p2">
+  <span class="section-num">— 2.5 —</span>
+  <h2 class="section-title">Azure default vs custom domain — your specific question</h2>
+
+  <p>You asked: <em>"With existing Azure naming extension by default Azure will provide TLS certificate, if domain name is custom domain name then Azure will not provide TLS certificate, then how can we provide TLS certificate?"</em></p>
+
+  <p>Great question — let me clarify.</p>
+
+  <h4>Azure default domains — FREE wildcard certificate</h4>
+
+  <p>When you create an Azure App Service, you get a default URL like:</p>
+  <ul class="plain">
+    <li><code>myapp.azurewebsites.net</code></li>
+    <li><code>mywebapi.azurewebsites.net</code></li>
+  </ul>
+
+  <p>Azure automatically provides a TLS certificate for <code>*.azurewebsites.net</code>. This is a wildcard certificate that covers ALL azurewebsites.net subdomains — your app inherits it for free, no configuration needed. HTTPS just works.</p>
+
+  <h4>Custom domains — three options</h4>
+
+  <p>When you want users to visit your app at YOUR domain (like <code>www.mycompany.com</code> instead of <code>myapp.azurewebsites.net</code>), you need to provide your own TLS certificate. Three ways:</p>
+
+  <table class="compare-table">
+    <thead>
+      <tr><th>Option</th><th>Cost</th><th>Setup</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>App Service Managed Certificate</td>
+        <td>Free</td>
+        <td>Easiest — Azure auto-creates and renews. Few clicks in portal.</td>
+      </tr>
+      <tr>
+        <td>Bring your own certificate from a CA</td>
+        <td>Varies — $0 (Let's Encrypt) to $$$</td>
+        <td>You buy/get a cert from a CA, upload to Azure</td>
+      </tr>
+      <tr>
+        <td>App Service Certificate</td>
+        <td>Paid annual fee via Azure</td>
+        <td>Purchased through Azure (Azure handles the CA process)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4>The step-by-step process for adding a custom domain with HTTPS</h4>
+
+  <div class="story">
+    <h4>From "myapp.azurewebsites.net" to "https://www.mycompany.com"</h4>
+    <ol>
+      <li>In Azure App Service, go to "Custom domains" → "Add custom domain"</li>
+      <li>Enter <code>www.mycompany.com</code></li>
+      <li>Azure asks you to prove you own the domain by adding a TXT or CNAME record to your DNS</li>
+      <li>Add the DNS record via your domain registrar (GoDaddy, Namecheap, etc.) — wait a few minutes for propagation</li>
+      <li>Click "Validate" in Azure — once it sees the DNS record, the domain is verified</li>
+      <li>Domain is now added — but it's HTTP only (no certificate yet)</li>
+      <li>Now click "TLS/SSL Settings" → "Private Key Certificates" → "Create App Service Managed Certificate"</li>
+      <li>Azure generates a free certificate for your domain</li>
+      <li>Bind the certificate to your custom domain</li>
+      <li>HTTPS now works at <code>https://www.mycompany.com</code></li>
+      <li>Optional: enable "HTTPS Only" to redirect all HTTP requests to HTTPS automatically</li>
+    </ol>
+  </div>
+
+  <div class="key">
+    <p>The Azure App Service Managed Certificate is FREE for custom domains AND auto-renews. For most .NET developers, this is all you need. Only consider paid options if you need OV/EV certificates (enterprise scenarios) or wildcard certificates for many subdomains.</p>
+  </div>
+
+  <h4>For Application Gateway / Load Balancer scenarios</h4>
+
+  <p>If you're using Application Gateway (not just App Service), the certificate is uploaded to the GATEWAY, not the backend VMs. The Gateway handles HTTPS, then forwards plain HTTP to your backend (this is called "SSL termination" or "SSL offload"). Your backend VMs don't need their own certificates.</p>
+
+  <div class="text-diagram">
+<pre>  [User browser]
+      │ HTTPS (encrypted)
+      ▼
+  <span class="agw-c">Application Gateway</span>      ← <span class="ssl-c">Certificate installed HERE</span>
+      │ Decrypts HTTPS
+      │ Forwards as HTTP (or HTTPS again to backend)
+      ▼
+  Backend VMs                ← No certificate needed if HTTP</pre>
+  </div>
+</section>
+
+<!-- =========================================== -->
+<!-- ============= PART 3 ====================== -->
+<!-- =========================================== -->
+
+<section class="part-divider p3">
+  <div class="part-num">— Part 3 of 3 —</div>
+  <h2>What is a "Packet"?</h2>
+  <p>A word you'll hear constantly in networking. Let's understand it properly so it's no longer a mystery.</p>
+</section>
+
+<!-- ===== 3.1 WHAT IS PACKET ===== -->
+<section id="s3-1" class="p3">
+  <span class="section-num">— 3.1 —</span>
+  <h2 class="section-title">What a "packet" really is</h2>
+
+  <div class="svc-card packet">
+    <h3>Network Packet</h3>
+    <p class="tagline">A small chunk of data that travels across the internet</p>
+
+    <h4>The simplest definition</h4>
+    <p>A packet is a <strong>small piece of digital data</strong> wrapped with addressing information, sent across a network. Just like a letter is sent in an envelope with an address, data is sent across the internet in packets with source/destination IPs.</p>
+
+    <h4>Why packets exist (instead of sending whole files)</h4>
+
+    <p>Imagine you want to download a 10 MB image. You DON'T send it as one giant 10 MB blob. Instead, the system breaks it into thousands of small packets (typically 1-1.5 KB each), each one a piece of the image with addressing info. They travel across the internet independently, possibly taking different paths, and the receiving computer reassembles them into the original image.</p>
+
+    <p><strong>Why?</strong> Several reasons:</p>
+
+    <ul class="plain">
+      <li><strong>Reliability</strong> — if one packet is lost in transit, only that small piece needs to be resent (not the whole file)</li>
+      <li><strong>Sharing</strong> — many users' data can share the same network paths because each packet is small</li>
+      <li><strong>Routing flexibility</strong> — different packets can take different routes if needed (e.g., if one router is down)</li>
+      <li><strong>Speed</strong> — small chunks can be processed in parallel</li>
+    </ul>
+
+    <div class="analogy">
+      <p>Imagine you want to mail a 200-page book to a friend. You can't fit it in one envelope. So you split it into 50 envelopes of 4 pages each, number each envelope ("3 of 50", "4 of 50", etc.), put both addresses on each, and mail them. They may arrive in random order over days. Your friend reads the numbers and reassembles the book in order. That's exactly how internet packets work.</p>
+    </div>
+
+    <h4>What's in a packet?</h4>
+
+    <p>Every packet has TWO parts:</p>
+
+    <ul class="plain">
+      <li><strong>Header</strong> — the "envelope" with addressing info (where it's from, where it's going, what kind of data, etc.)</li>
+      <li><strong>Payload (Body)</strong> — the actual data ("the letter inside the envelope")</li>
+    </ul>
+
+    <div class="key">
+      <p>When you hear "packet," just think: <strong>a small chunk of data with an address attached</strong>. That's it. Whether it's part of a webpage, an image, a file download, or a chat message, it's all packets traveling between computers.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 3.2 WHAT'S INSIDE ===== -->
+<section id="s3-2" class="p3">
+  <span class="section-num">— 3.2 —</span>
+  <h2 class="section-title">What's inside a packet — the layered structure</h2>
+
+  <p>A packet doesn't have JUST one address. It has multiple "envelopes" wrapped around each other, each with its own addressing info for a different network layer.</p>
+
+  <h4>The structure of a typical HTTPS packet</h4>
+
+  <div class="packet-vis">
+    <div class="packet-section header">📨 One HTTPS Packet — Layered Structure</div>
+
+    <div class="packet-section">
+      <div class="label">Layer 1: Ethernet Header (physical/local network)</div>
+      <div class="value">Source MAC: AA:BB:CC:11:22:33<br/>Destination MAC: 11:22:33:AA:BB:CC</div>
+    </div>
+
+    <div class="packet-section">
+      <div class="label">Layer 2: IP Header (network — across the internet)</div>
+      <div class="value">Source IP: 192.168.1.50 (your computer)<br/>Destination IP: 100.64.1.25 (Azure server)</div>
+    </div>
+
+    <div class="packet-section">
+      <div class="label">Layer 3: TCP Header (transport)</div>
+      <div class="value">Source Port: 54812 (random port on your computer)<br/>Destination Port: 443 (HTTPS)<br/>Sequence Number: 1247 (for ordering packets)</div>
+    </div>
+
+    <div class="packet-section">
+      <div class="label">Layer 4: TLS Header (security)</div>
+      <div class="value">TLS version: 1.3<br/>Encrypted indicator</div>
+    </div>
+
+    <div class="packet-section">
+      <div class="label">Layer 5: PAYLOAD (the actual encrypted HTTP request)</div>
+      <div class="value" style="color: var(--ssl);">[ENCRYPTED]<br/>GET /api/products HTTP/1.1<br/>Host: www.mycompany.com<br/>Cookie: session=abc123<br/>...</div>
+    </div>
+  </div>
+
+  <h4>How each layer is used by network components</h4>
+
+  <table class="compare-table">
+    <thead>
+      <tr><th>Component</th><th>Reads which layer</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Local network switch</td><td>Layer 1 (Ethernet MAC addresses)</td></tr>
+      <tr><td>Internet routers</td><td>Layer 2 (IP addresses)</td></tr>
+      <tr><td>Azure Load Balancer</td><td>Layer 3 (IP + port)</td></tr>
+      <tr><td>VM's operating system</td><td>Layer 3 (port to pick app)</td></tr>
+      <tr><td>Application Gateway</td><td>Layer 5 (after TLS decryption — reads the URL, headers)</td></tr>
+      <tr><td>Your ASP.NET Core app</td><td>Layer 5 (HTTP request, URL, body)</td></tr>
+    </tbody>
+  </table>
+
+  <h4>The "Russian nesting doll" analogy</h4>
+
+  <p>Each layer wraps around the next, like Russian nesting dolls (matryoshka). When a packet travels, each layer is "unwrapped" by the appropriate component:</p>
+
+  <div class="text-diagram">
+<pre>  Outer wrapper:  <span class="warm-c">Ethernet</span>    ← Local network reads this
+       │
+       ▼
+  Next wrapper:   <span class="warm-c">IP</span>          ← Internet routers read this
+       │
+       ▼
+  Next wrapper:   <span class="warm-c">TCP/UDP</span>     ← Operating systems &amp; Load Balancers read this
+       │
+       ▼
+  Next wrapper:   <span class="warm-c">TLS</span>         ← Decryption happens here
+       │
+       ▼
+  Innermost:      <span class="green-c">HTTP request</span> ← Application Gateway &amp; your .NET app read this</pre>
+  </div>
+
+  <h4>What to remember about packets</h4>
+
+  <ul class="plain">
+    <li>Data is broken into many small packets for transmission</li>
+    <li>Each packet has headers (addressing) and a payload (data)</li>
+    <li>Different network components read different "layers" of the packet</li>
+    <li>Packets can take different routes and arrive out of order — TCP reassembles them</li>
+    <li>When people say "the load balancer doesn't open the packet," they mean it only reads the outer Layer 3 info (IP + port), not the inner HTTP content</li>
+    <li>When people say "Application Gateway inspects packets," they mean it unwraps all the way to Layer 5 to read URLs and headers</li>
+  </ul>
+
+  <div class="key">
+    <p>"Packet" is networking jargon for "a small chunk of network data with addressing info." When you hear it, think envelope-with-data. The deeper layers (URL, HTTP headers) are inside the packet's payload. Different components see different layers.</p>
+  </div>
+</section>
+
+<!-- ============ WRAP UP ============= -->
+<section>
+  <span class="section-num" style="color: var(--accent);">— Wrap up —</span>
+  <h2 class="section-title">Everything in one summary</h2>
+
+  <h3>Topic 1: Load Balancer vs Application Gateway</h3>
+  <p>Both balance traffic across multiple VMs. <strong>Load Balancer</strong> is fast and works at Layer 4 (IP/port) — used for ANY traffic. <strong>Application Gateway</strong> is smarter, works at Layer 7 (HTTP/HTTPS), and can route based on URL path. For .NET web apps, Application Gateway is usually the better choice because it offers URL routing, SSL termination, and WAF protection.</p>
+
+  <h3>Topic 2: SSL/TLS Certificates</h3>
+  <p>A TLS certificate is a digital ID for your website — a text file containing your domain name, public encryption key, and a signature from a trusted Certificate Authority. It enables HTTPS (encryption + identity verification + tamper detection). For Azure's default domains (<code>*.azurewebsites.net</code>), Azure provides a free wildcard cert automatically. For custom domains (<code>www.mycompany.com</code>), use Azure's free App Service Managed Certificate — it auto-renews and costs nothing.</p>
+
+  <h3>Topic 3: Packets</h3>
+  <p>A packet is a small chunk of network data with addressing information. Large transfers are broken into many packets, sent across the internet, and reassembled. Each packet has layered headers — Ethernet, IP, TCP, TLS, HTTP — like nested envelopes. Different network components read different layers. When you hear "packet," think "envelope of data with multiple address labels."</p>
+
+  <p style="font-family: var(--display); font-style: italic; font-size: 22px; border-left: 4px solid var(--accent); padding: 12px 0 12px 24px; margin: 28px 0; max-width: 60ch;">Three foundational concepts. Once you understand them, the rest of cloud networking starts making sense.</p>
+</section>
+
+</main>
+
+<footer>
+  <p style="font-family: var(--display); font-size: 22px; font-style: italic; margin-bottom: 14px;">Load balance. Encrypt. Send in packets. Repeat. That's the internet.</p>
+  <p class="small">Load Balancer · Application Gateway · TLS · Packets · Explained simply</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Reading Cookies in Angular — A Practical Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,500&family=JetBrains+Mono:wght@400;500;700&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fef6ed;
+    --bg-soft: #f5e8d4;
+    --ink: #1a1a1a;
+    --ink-soft: #4a4a4a;
+    --paper: #ffffff;
+    --accent: #dd0031;
+    --accent-deep: #a30022;
+    --accent-soft: #fde0e6;
+    --highlight: #f9a826;
+    --green: #4a7c59;
+    --green-soft: #d4e4d8;
+    --red: #c44536;
+    --code-bg: #1e1e2e;
+    --code-text: #cdd6f4;
+    --rule: #e3d4b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter Tight', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 17px;
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(221, 0, 49, 0.05) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(249, 168, 38, 0.08) 0%, transparent 40%);
+    min-height: 100vh;
+  }
+  .container { max-width: 920px; margin: 0 auto; padding: 60px 40px 100px; }
+
+  .header { border-bottom: 1px solid var(--rule); padding-bottom: 40px; margin-bottom: 60px; }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 24px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .eyebrow::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+  h1 {
+    font-family: 'Fraunces', serif; font-weight: 800;
+    font-size: clamp(46px, 7vw, 78px);
+    line-height: 0.95; letter-spacing: -0.03em; margin-bottom: 24px;
+  }
+  h1 .italic { font-style: italic; font-weight: 500; color: var(--accent); }
+  .subtitle {
+    font-family: 'Fraunces', serif; font-style: italic;
+    font-size: 22px; color: var(--ink-soft);
+    max-width: 680px; line-height: 1.4;
+  }
+
+  .toc {
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 4px; padding: 28px 32px;
+    margin-bottom: 60px; box-shadow: 6px 6px 0 var(--bg-soft);
+  }
+  .toc-title {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px;
+  }
+  .toc ol { list-style: none; counter-reset: toc; }
+  .toc li { counter-increment: toc; padding: 6px 0; }
+  .toc li::before {
+    content: counter(toc, decimal-leading-zero);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--accent); margin-right: 12px;
+  }
+  .toc a {
+    color: var(--ink); text-decoration: none; font-size: 15px;
+    border-bottom: 1px dotted transparent; transition: border-color 0.2s;
+  }
+  .toc a:hover { border-bottom-color: var(--accent); }
+
+  section { margin-bottom: 70px; scroll-margin-top: 30px; }
+  .section-number {
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    color: var(--accent); letter-spacing: 0.15em; margin-bottom: 12px;
+  }
+  h2 {
+    font-family: 'Fraunces', serif; font-weight: 700;
+    font-size: clamp(30px, 4vw, 42px);
+    line-height: 1.05; letter-spacing: -0.02em;
+    margin-bottom: 24px; max-width: 720px;
+  }
+  h3 {
+    font-family: 'Fraunces', serif; font-weight: 600;
+    font-size: 24px; margin-top: 32px; margin-bottom: 14px;
+  }
+  h4 {
+    font-family: 'Fraunces', serif; font-weight: 600;
+    font-size: 19px; margin-top: 22px; margin-bottom: 10px;
+  }
+  p { margin-bottom: 18px; max-width: 720px; }
+  p strong { font-weight: 600; color: var(--accent-deep); }
+
+  pre {
+    background: var(--code-bg); color: var(--code-text);
+    padding: 22px 26px; border-radius: 6px;
+    overflow-x: auto; margin: 20px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px; line-height: 1.7;
+    position: relative; box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  pre::before {
+    content: ''; position: absolute; top: 12px; left: 14px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #f38ba8; box-shadow: 16px 0 0 #f9e2af, 32px 0 0 #a6e3a1;
+  }
+  pre code { padding-top: 18px; display: block; }
+  .file-label {
+    position: absolute; top: 14px; right: 18px;
+    font-size: 11px; color: #6c7086;
+    font-family: 'JetBrains Mono', monospace; letter-spacing: 0.05em;
+  }
+  code:not(pre code) {
+    background: var(--bg-soft); padding: 2px 7px;
+    border-radius: 3px; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88em; color: var(--accent-deep);
+    border: 1px solid var(--rule);
+  }
+  .k { color: #cba6f7; }
+  .s { color: #a6e3a1; }
+  .c { color: #6c7086; font-style: italic; }
+  .t { color: #f9e2af; }
+  .m { color: #89b4fa; }
+  .n { color: #fab387; }
+  .dec { color: #f38ba8; }
+
+  .step {
+    background: var(--paper); border: 1px solid var(--rule);
+    border-left: 4px solid var(--accent);
+    padding: 22px 28px; margin: 22px 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .step-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700; margin-bottom: 8px;
+  }
+  .step-title {
+    font-family: 'Fraunces', serif; font-size: 22px;
+    font-weight: 600; margin-bottom: 10px;
+  }
+
+  table.methods {
+    width: 100%; border-collapse: collapse; margin: 20px 0;
+    background: var(--paper); border-radius: 6px;
+    overflow: hidden; border: 1px solid var(--rule);
+    font-size: 15px;
+  }
+  table.methods thead tr { background: var(--accent); color: var(--paper); }
+  table.methods th {
+    padding: 14px 16px; text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.15em;
+  }
+  table.methods td {
+    padding: 12px 16px;
+    border-bottom: 1px dashed var(--rule);
+    vertical-align: top;
+  }
+  table.methods tr:last-child td { border-bottom: none; }
+  table.methods td:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; color: var(--accent-deep);
+    white-space: nowrap; width: 40%;
+  }
+
+  .warning {
+    background: #fef0ee; border: 1px solid #f4c0b8;
+    border-left: 4px solid var(--red);
+    padding: 22px 26px; margin: 24px 0;
+    border-radius: 0 6px 6px 0; max-width: 720px;
+  }
+  .warning-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    letter-spacing: 0.2em; color: var(--red);
+    font-weight: 700; margin-bottom: 8px;
+  }
+  .warning-title {
+    font-family: 'Fraunces', serif; font-size: 21px;
+    font-weight: 600; margin-bottom: 8px; color: var(--red);
+  }
+
+  .tip {
+    background: var(--green-soft); border-left: 4px solid var(--green);
+    padding: 20px 26px; margin: 24px 0;
+    border-radius: 0 6px 6px 0; max-width: 720px;
+  }
+  .tip-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    letter-spacing: 0.2em; color: var(--green);
+    font-weight: 700; margin-bottom: 6px;
+  }
+
+  .jargon {
+    background: var(--accent-soft); border-left: 3px solid var(--accent);
+    padding: 16px 22px; margin: 20px 0;
+    border-radius: 0 4px 4px 0; font-size: 15px; max-width: 720px;
+  }
+  .jargon-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent-deep); margin-bottom: 6px; display: block;
+  }
+  .jargon-term {
+    font-family: 'Fraunces', serif; font-style: italic;
+    font-weight: 600; color: var(--accent-deep);
+  }
+
+  .decision-table {
+    margin: 24px 0; border: 1px solid var(--rule);
+    border-radius: 8px; overflow: hidden;
+    background: var(--paper);
+  }
+  .decision-table table { width: 100%; border-collapse: collapse; }
+  .decision-table thead tr { background: var(--accent); color: var(--paper); }
+  .decision-table th {
+    padding: 14px; text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.15em;
+  }
+  .decision-table td {
+    padding: 14px; border-bottom: 1px dashed var(--rule);
+    vertical-align: top; font-size: 15px;
+  }
+  .decision-table tr:last-child td { border-bottom: none; }
+  .decision-table td:first-child {
+    font-weight: 600; color: var(--accent-deep); width: 45%;
+  }
+
+  .footer {
+    border-top: 1px solid var(--rule);
+    padding-top: 40px; margin-top: 80px;
+    text-align: center; font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--ink-soft);
+    letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  .footer-ornament {
+    font-family: 'Fraunces', serif; font-size: 24px;
+    color: var(--accent); margin-bottom: 16px;
+  }
+
+  @media (max-width: 720px) {
+    .container { padding: 40px 22px 60px; }
+    pre { font-size: 12px; padding: 18px 20px; }
+    table.methods, .decision-table table { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="header">
+    <div class="eyebrow">Angular · Browser Storage</div>
+    <h1>Reading <span class="italic">Cookies</span> in Angular</h1>
+    <p class="subtitle">A practical guide covering the easy library approach, the dependency-free approach, and the security gotcha that catches almost every beginner.</p>
+  </header>
+
+  <nav class="toc">
+    <div class="toc-title">In this guide</div>
+    <ol>
+      <li><a href="#recommended">The recommended approach — ngx-cookie-service</a></li>
+      <li><a href="#methods">All the useful methods at a glance</a></li>
+      <li><a href="#setting">Setting cookies with options</a></li>
+      <li><a href="#no-library">Reading cookies without any library</a></li>
+      <li><a href="#httponly">The HttpOnly warning every dev must know</a></li>
+      <li><a href="#sending">Sending cookies with HTTP requests</a></li>
+      <li><a href="#decision">Quick decision guide</a></li>
+    </ol>
+  </nav>
+
+  <section id="recommended">
+    <div class="section-number">01 / Recommended Approach</div>
+    <h2>Using the <code>ngx-cookie-service</code> library</h2>
+    <p>This is by far the most popular and clean way to handle cookies in Angular. It's a small library that gives you simple methods to read, write, and delete cookies.</p>
+
+    <div class="step">
+      <div class="step-label">Step 1</div>
+      <div class="step-title">Install the package</div>
+      <p style="margin-bottom: 12px;">Open your terminal in the Angular project folder and run:</p>
+      <pre><code>npm install ngx-cookie-service</code></pre>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 2</div>
+      <div class="step-title">Set it up in your app</div>
+      <p style="margin-bottom: 12px;">If you're using <strong>standalone components</strong> (Angular 17+), no module setup is needed — just inject the service where you want to use it.</p>
+      <p style="margin-bottom: 12px;">If you're using <strong>NgModule</strong> (older Angular setup), add it to your <code>app.module.ts</code>:</p>
+      <pre><span class="file-label">app.module.ts</span><code><span class="k">import</span> { <span class="t">CookieService</span> } <span class="k">from</span> <span class="s">'ngx-cookie-service'</span>;
+
+<span class="dec">@NgModule</span>({
+  <span class="c">// ...</span>
+  providers: [<span class="t">CookieService</span>]
+})
+<span class="k">export class</span> <span class="t">AppModule</span> { }</code></pre>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 3</div>
+      <div class="step-title">Read cookies in your component</div>
+      <pre><span class="file-label">home.component.ts</span><code><span class="k">import</span> { <span class="t">Component</span>, <span class="t">OnInit</span>, inject } <span class="k">from</span> <span class="s">'@angular/core'</span>;
+<span class="k">import</span> { <span class="t">CookieService</span> } <span class="k">from</span> <span class="s">'ngx-cookie-service'</span>;
+
+<span class="dec">@Component</span>({
+  selector: <span class="s">'app-home'</span>,
+  template: <span class="s">`&lt;p&gt;Welcome, {{ username }}&lt;/p&gt;`</span>
+})
+<span class="k">export class</span> <span class="t">HomeComponent</span> <span class="k">implements</span> <span class="t">OnInit</span> {
+
+  <span class="k">private</span> cookieService = <span class="m">inject</span>(<span class="t">CookieService</span>);
+  username: <span class="t">string</span> = <span class="s">''</span>;
+
+  <span class="m">ngOnInit</span>(): <span class="k">void</span> {
+    <span class="c">// Read a specific cookie by name</span>
+    <span class="k">this</span>.username = <span class="k">this</span>.cookieService.<span class="m">get</span>(<span class="s">'username'</span>);
+
+    <span class="c">// Check if a cookie exists</span>
+    <span class="k">if</span> (<span class="k">this</span>.cookieService.<span class="m">check</span>(<span class="s">'authToken'</span>)) {
+      <span class="k">const</span> token = <span class="k">this</span>.cookieService.<span class="m">get</span>(<span class="s">'authToken'</span>);
+      <span class="t">console</span>.<span class="m">log</span>(<span class="s">'Token:'</span>, token);
+    }
+
+    <span class="c">// Get all cookies as an object</span>
+    <span class="k">const</span> allCookies = <span class="k">this</span>.cookieService.<span class="m">getAll</span>();
+    <span class="t">console</span>.<span class="m">log</span>(allCookies);
+    <span class="c">// Example output: { username: "Aarav", authToken: "abc123" }</span>
+  }
+}</code></pre>
+    </div>
+  </section>
+
+  <section id="methods">
+    <div class="section-number">02 / Reference</div>
+    <h2>All the useful methods at a glance</h2>
+    <table class="methods">
+      <thead>
+        <tr>
+          <th>METHOD</th>
+          <th>WHAT IT DOES</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>cookieService.get('name')</td>
+          <td>Returns the cookie value as a string (empty string if not found)</td>
+        </tr>
+        <tr>
+          <td>cookieService.getAll()</td>
+          <td>Returns all cookies as an object</td>
+        </tr>
+        <tr>
+          <td>cookieService.check('name')</td>
+          <td>Returns <code>true</code> if the cookie exists, <code>false</code> otherwise</td>
+        </tr>
+        <tr>
+          <td>cookieService.set('name', 'value')</td>
+          <td>Creates or updates a cookie</td>
+        </tr>
+        <tr>
+          <td>cookieService.delete('name')</td>
+          <td>Deletes a cookie</td>
+        </tr>
+        <tr>
+          <td>cookieService.deleteAll()</td>
+          <td>Deletes all cookies</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="setting">
+    <div class="section-number">03 / Writing</div>
+    <h2>Setting cookies with options</h2>
+    <p>The <code>set</code> method accepts several optional parameters to control how the cookie behaves:</p>
+
+    <pre><code><span class="c">// Set a cookie that expires in 7 days, scoped to the whole site, secure</span>
+<span class="k">this</span>.cookieService.<span class="m">set</span>(
+  <span class="s">'authToken'</span>,           <span class="c">// name</span>
+  <span class="s">'abc123xyz'</span>,           <span class="c">// value</span>
+  <span class="n">7</span>,                     <span class="c">// expires in 7 days</span>
+  <span class="s">'/'</span>,                   <span class="c">// path (whole site)</span>
+  <span class="s">''</span>,                    <span class="c">// domain</span>
+  <span class="k">true</span>,                  <span class="c">// secure (HTTPS only)</span>
+  <span class="s">'Strict'</span>               <span class="c">// sameSite</span>
+);</code></pre>
+
+    <div class="jargon">
+      <span class="jargon-label">Jargon Buster</span>
+      <span class="jargon-term">SameSite</span> — A cookie setting that controls when the cookie is sent on cross-site requests. <code>Strict</code> = never sent across sites, <code>Lax</code> = sent only on top-level navigation, <code>None</code> = always sent (requires Secure flag).
+    </div>
+  </section>
+
+  <section id="no-library">
+    <div class="section-number">04 / Alternative</div>
+    <h2>Reading cookies without any library</h2>
+    <p>If you don't want to add a dependency, you can read cookies using plain JavaScript through <code>document.cookie</code>. But you should inject the <code>DOCUMENT</code> token instead of using <code>document</code> directly — this keeps your code testable and works on the server side too.</p>
+
+    <h3>Create a simple cookie service</h3>
+    <pre><span class="file-label">my-cookie.service.ts</span><code><span class="k">import</span> { <span class="t">Injectable</span>, <span class="t">Inject</span> } <span class="k">from</span> <span class="s">'@angular/core'</span>;
+<span class="k">import</span> { <span class="t">DOCUMENT</span> } <span class="k">from</span> <span class="s">'@angular/common'</span>;
+
+<span class="dec">@Injectable</span>({ providedIn: <span class="s">'root'</span> })
+<span class="k">export class</span> <span class="t">MyCookieService</span> {
+
+  <span class="k">constructor</span>(<span class="dec">@Inject</span>(<span class="t">DOCUMENT</span>) <span class="k">private</span> document: <span class="t">Document</span>) { }
+
+  <span class="m">getCookie</span>(name: <span class="t">string</span>): <span class="t">string</span> | <span class="k">null</span> {
+    <span class="c">// document.cookie returns a string like:</span>
+    <span class="c">// "username=Aarav; authToken=abc123; theme=dark"</span>
+    <span class="k">const</span> cookies = <span class="k">this</span>.document.cookie.<span class="m">split</span>(<span class="s">'; '</span>);
+
+    <span class="k">for</span> (<span class="k">const</span> cookie <span class="k">of</span> cookies) {
+      <span class="k">const</span> [key, value] = cookie.<span class="m">split</span>(<span class="s">'='</span>);
+      <span class="k">if</span> (key === name) {
+        <span class="k">return</span> <span class="m">decodeURIComponent</span>(value);
+      }
+    }
+    <span class="k">return null</span>;
+  }
+
+  <span class="m">getAllCookies</span>(): { [key: <span class="t">string</span>]: <span class="t">string</span> } {
+    <span class="k">const</span> result: { [key: <span class="t">string</span>]: <span class="t">string</span> } = {};
+    <span class="k">if</span> (!<span class="k">this</span>.document.cookie) <span class="k">return</span> result;
+
+    <span class="k">this</span>.document.cookie.<span class="m">split</span>(<span class="s">'; '</span>).<span class="m">forEach</span>(cookie =&gt; {
+      <span class="k">const</span> [key, value] = cookie.<span class="m">split</span>(<span class="s">'='</span>);
+      result[key] = <span class="m">decodeURIComponent</span>(value);
+    });
+    <span class="k">return</span> result;
+  }
+}</code></pre>
+
+    <h3>Use it in a component</h3>
+    <pre><code><span class="k">import</span> { <span class="t">Component</span>, <span class="t">OnInit</span>, inject } <span class="k">from</span> <span class="s">'@angular/core'</span>;
+<span class="k">import</span> { <span class="t">MyCookieService</span> } <span class="k">from</span> <span class="s">'./my-cookie.service'</span>;
+
+<span class="dec">@Component</span>({ <span class="c">/* ... */</span> })
+<span class="k">export class</span> <span class="t">HomeComponent</span> <span class="k">implements</span> <span class="t">OnInit</span> {
+  <span class="k">private</span> cookieService = <span class="m">inject</span>(<span class="t">MyCookieService</span>);
+
+  <span class="m">ngOnInit</span>(): <span class="k">void</span> {
+    <span class="k">const</span> username = <span class="k">this</span>.cookieService.<span class="m">getCookie</span>(<span class="s">'username'</span>);
+    <span class="t">console</span>.<span class="m">log</span>(username);
+  }
+}</code></pre>
+
+    <div class="tip">
+      <div class="tip-label">★ TIP</div>
+      <p style="margin-bottom: 0;">This approach is fine for simple needs, but the <code>ngx-cookie-service</code> library handles edge cases (encoding, special characters, expiration dates, SameSite, server-side rendering) much better, so most teams prefer the library.</p>
+    </div>
+  </section>
+
+  <section id="httponly">
+    <div class="section-number">05 / Critical Warning</div>
+    <h2>The HttpOnly trap every developer must know</h2>
+    <p>This trips up a lot of developers, so it's worth highlighting clearly.</p>
+
+    <div class="warning">
+      <div class="warning-label">⚠ CRITICAL</div>
+      <div class="warning-title">HttpOnly cookies CANNOT be read from JavaScript at all</div>
+      <p style="margin-bottom: 0;">Not by <code>ngx-cookie-service</code>, not by <code>document.cookie</code>, not by anything in the browser's JavaScript layer. They are completely invisible to your Angular code.</p>
+    </div>
+
+    <h3>Why does this restriction exist?</h3>
+    <p><code>HttpOnly</code> cookies are a security feature. They're set by the server and only the server can read them (via the <code>Cookie</code> header on requests). The browser sends them automatically with every request, but hides them from JavaScript to protect against XSS (cross-site scripting) attacks that try to steal authentication tokens.</p>
+
+    <div class="jargon">
+      <span class="jargon-label">Jargon Buster</span>
+      <span class="jargon-term">XSS (Cross-Site Scripting)</span> — A type of attack where malicious JavaScript is injected into a webpage and runs in users' browsers. If your auth token is stored in a regular (non-HttpOnly) cookie, an XSS attack can read it and impersonate the user. HttpOnly blocks this attack vector entirely.
+    </div>
+
+    <h3>What does this look like in practice?</h3>
+    <p>If your backend sets an authentication cookie like this:</p>
+
+    <pre><code><span class="t">Set-Cookie</span>: authToken=abc123; HttpOnly; Secure; SameSite=Strict</code></pre>
+
+    <p>You <strong>cannot</strong> read <code>authToken</code> in Angular. And honestly, you shouldn't need to — the browser sends it automatically with every request to the server, which is the whole point.</p>
+
+    <h3>Common scenarios</h3>
+    <ul style="list-style: none; max-width: 720px;">
+      <li style="padding: 10px 0 10px 28px; position: relative; border-bottom: 1px solid var(--rule);">
+        <span style="position:absolute; left:6px; top:12px; color:var(--green);">✓</span>
+        <strong>Reading user preferences, theme, language</strong> → cookies usually not HttpOnly → Angular can read them.
+      </li>
+      <li style="padding: 10px 0 10px 28px; position: relative;">
+        <span style="position:absolute; left:6px; top:12px; color:var(--red);">✗</span>
+        <strong>Reading auth tokens</strong> → cookies usually HttpOnly → Angular cannot read them, only the server can.
+      </li>
+    </ul>
+
+    <div class="tip">
+      <div class="tip-label">★ THE STANDARD PATTERN</div>
+      <p style="margin-bottom: 0;">If you need to share user identity with the frontend, keep the auth token in an HttpOnly cookie, and expose a separate API endpoint like <code>GET /api/me</code> that returns the user's profile info. Don't try to read auth tokens directly.</p>
+    </div>
+  </section>
+
+  <section id="sending">
+    <div class="section-number">06 / Related</div>
+    <h2>Sending cookies with HTTP requests</h2>
+    <p>A related thing you'll likely run into: when your Angular app makes HTTP calls to a backend on a different domain, browser-stored cookies aren't sent automatically. You have to set <code>withCredentials: true</code>:</p>
+
+    <pre><span class="file-label">api.service.ts</span><code><span class="k">import</span> { <span class="t">HttpClient</span> } <span class="k">from</span> <span class="s">'@angular/common/http'</span>;
+<span class="k">import</span> { inject } <span class="k">from</span> <span class="s">'@angular/core'</span>;
+
+<span class="k">export class</span> <span class="t">ApiService</span> {
+  <span class="k">private</span> http = <span class="m">inject</span>(<span class="t">HttpClient</span>);
+
+  <span class="m">getUserProfile</span>() {
+    <span class="k">return this</span>.http.<span class="m">get</span>(<span class="s">'/api/me'</span>, {
+      withCredentials: <span class="k">true</span>   <span class="c">// send cookies with this request</span>
+    });
+  }
+}</code></pre>
+
+    <div class="warning">
+      <div class="warning-label">⚠ BACKEND CHECK</div>
+      <div class="warning-title">CORS configuration is also required</div>
+      <p style="margin-bottom: 0;">Your backend also needs to send the right CORS headers (<code>Access-Control-Allow-Credentials: true</code> and a specific origin, not <code>*</code>) for this to work. Otherwise the browser will refuse to send the cookies.</p>
+    </div>
+  </section>
+
+  <section id="decision">
+    <div class="section-number">07 / Quick Reference</div>
+    <h2>Quick decision guide</h2>
+
+    <div class="decision-table">
+      <table>
+        <thead>
+          <tr>
+            <th>YOUR NEED</th>
+            <th>BEST APPROACH</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Simple cookie read/write in your app</td>
+            <td><code>ngx-cookie-service</code> library</td>
+          </tr>
+          <tr>
+            <td>You can't add dependencies</td>
+            <td>Inject <code>DOCUMENT</code> and parse <code>document.cookie</code></td>
+          </tr>
+          <tr>
+            <td>Reading the auth token from Angular</td>
+            <td>Stop — use HttpOnly cookies and a <code>/me</code> endpoint</td>
+          </tr>
+          <tr>
+            <td>Server-side rendering (SSR)</td>
+            <td>Use the <code>DOCUMENT</code> injection approach or check <code>isPlatformBrowser</code> before reading</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Final summary</h3>
+    <p>For 95% of cases, just install <code>ngx-cookie-service</code> and call <code>cookieService.get('cookieName')</code>. It's clean, well-tested, and handles all the edge cases. Use the plain JavaScript approach only if you want zero dependencies, and always remember that HttpOnly cookies are invisible to JavaScript by design.</p>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-ornament">✦ ✦ ✦</div>
+    <div>End of guide · Happy coding</div>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Partial Classes — A Beginner's Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,500&family=JetBrains+Mono:wght@400;500;700&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f1e8;
+    --bg-soft: #ebe5d4;
+    --ink: #1a1a1a;
+    --ink-soft: #4a4a4a;
+    --paper: #ffffff;
+    --accent: #c44536;
+    --accent-deep: #8b2e25;
+    --accent-soft: #f4d4cf;
+    --highlight: #e8c547;
+    --code-bg: #1e1e2e;
+    --code-text: #cdd6f4;
+    --code-keyword: #cba6f7;
+    --code-string: #a6e3a1;
+    --code-comment: #6c7086;
+    --code-type: #f9e2af;
+    --code-method: #89b4fa;
+    --rule: #d4c9b0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter Tight', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 17px;
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(196, 69, 54, 0.06) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(232, 197, 71, 0.08) 0%, transparent 40%);
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 60px 40px 100px;
+  }
+
+  /* HEADER */
+  .header {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 40px;
+    margin-bottom: 60px;
+    position: relative;
+  }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .eyebrow::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: clamp(48px, 7vw, 84px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+  }
+  h1 .italic {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .subtitle {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 22px;
+    color: var(--ink-soft);
+    max-width: 620px;
+    line-height: 1.4;
+  }
+
+  /* TOC */
+  .toc {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 28px 32px;
+    margin-bottom: 70px;
+    box-shadow: 6px 6px 0 var(--bg-soft);
+  }
+  .toc-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .toc ol {
+    list-style: none;
+    counter-reset: toc;
+    columns: 2;
+    column-gap: 40px;
+  }
+  .toc li {
+    counter-increment: toc;
+    padding: 6px 0;
+    break-inside: avoid;
+  }
+  .toc li::before {
+    content: counter(toc, decimal-leading-zero);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-right: 12px;
+  }
+  .toc a {
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 15px;
+    border-bottom: 1px dotted transparent;
+    transition: border-color 0.2s;
+  }
+  .toc a:hover { border-bottom-color: var(--accent); }
+
+  /* SECTIONS */
+  section {
+    margin-bottom: 80px;
+    scroll-margin-top: 30px;
+  }
+  .section-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    margin-bottom: 12px;
+  }
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: clamp(32px, 4.5vw, 46px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+    max-width: 720px;
+  }
+  h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 26px;
+    margin-top: 36px;
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+  }
+  p { margin-bottom: 18px; max-width: 720px; }
+  p strong { font-weight: 600; color: var(--accent-deep); }
+
+  /* JARGON BOX */
+  .jargon {
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    padding: 18px 22px;
+    margin: 22px 0;
+    border-radius: 0 4px 4px 0;
+    font-size: 15px;
+    max-width: 720px;
+  }
+  .jargon-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    margin-bottom: 6px;
+    display: block;
+  }
+  .jargon-term {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 600;
+    color: var(--accent-deep);
+  }
+
+  /* CODE */
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 22px 26px;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 20px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    position: relative;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  pre::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #f38ba8;
+    box-shadow: 16px 0 0 #f9e2af, 32px 0 0 #a6e3a1;
+  }
+  pre code { padding-top: 18px; display: block; }
+  .file-label {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    font-size: 11px;
+    color: var(--code-comment);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+  code:not(pre code) {
+    background: var(--bg-soft);
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: var(--accent-deep);
+    border: 1px solid var(--rule);
+  }
+  .k { color: var(--code-keyword); }
+  .s { color: var(--code-string); }
+  .c { color: var(--code-comment); font-style: italic; }
+  .t { color: var(--code-type); }
+  .m { color: var(--code-method); }
+  .n { color: #fab387; }
+
+  /* COMPARISON TABLE */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    margin: 24px 0;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--paper);
+  }
+  .compare-col { padding: 22px 26px; }
+  .compare-col:first-child { border-right: 1px solid var(--rule); }
+  .compare-head {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .compare ul { list-style: none; }
+  .compare li {
+    padding: 8px 0;
+    font-size: 15px;
+    border-bottom: 1px dashed var(--rule);
+  }
+  .compare li:last-child { border-bottom: none; }
+  .compare li::before {
+    content: '→';
+    color: var(--accent);
+    margin-right: 10px;
+  }
+
+  /* CALLOUT */
+  .callout {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 24px 28px;
+    margin: 26px 0;
+    border-radius: 4px;
+    position: relative;
+    box-shadow: 4px 4px 0 var(--bg-soft);
+  }
+  .callout::before {
+    content: attr(data-icon);
+    font-family: 'Fraunces', serif;
+    font-size: 38px;
+    font-style: italic;
+    color: var(--accent);
+    position: absolute;
+    top: -8px;
+    left: 22px;
+    background: var(--bg);
+    padding: 0 8px;
+    line-height: 1;
+  }
+  .callout-content { padding-top: 14px; }
+  .callout-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+
+  /* SCENARIO CARD */
+  .scenario {
+    background: linear-gradient(135deg, var(--paper) 0%, var(--bg-soft) 100%);
+    padding: 28px 32px;
+    margin: 26px 0;
+    border-radius: 6px;
+    border-left: 4px solid var(--highlight);
+  }
+  .scenario-tag {
+    display: inline-block;
+    background: var(--highlight);
+    color: var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 3px;
+    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+  }
+  .scenario h4 {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+
+  /* KEY POINTS */
+  ul.points {
+    list-style: none;
+    margin: 16px 0;
+    max-width: 720px;
+  }
+  ul.points li {
+    padding: 10px 0 10px 32px;
+    position: relative;
+    border-bottom: 1px solid var(--rule);
+  }
+  ul.points li:last-child { border-bottom: none; }
+  ul.points li::before {
+    content: '◆';
+    position: absolute;
+    left: 8px;
+    top: 12px;
+    color: var(--accent);
+    font-size: 12px;
+  }
+
+  /* DIAGRAM */
+  .diagram {
+    background: var(--paper);
+    padding: 32px;
+    margin: 30px 0;
+    border-radius: 6px;
+    border: 1px solid var(--rule);
+    text-align: center;
+  }
+  .diagram-caption {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-top: 14px;
+  }
+
+  /* FOOTER */
+  .footer {
+    border-top: 1px solid var(--rule);
+    padding-top: 40px;
+    margin-top: 80px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .footer-ornament {
+    font-family: 'Fraunces', serif;
+    font-size: 24px;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 720px) {
+    .container { padding: 40px 22px 60px; }
+    .toc ol { columns: 1; }
+    .compare { grid-template-columns: 1fr; }
+    .compare-col:first-child { border-right: none; border-bottom: 1px solid var(--rule); }
+    pre { font-size: 12px; padding: 18px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="eyebrow">C# Fundamentals · Object-Oriented Programming</div>
+    <h1>The <span class="italic">Partial</span> Class</h1>
+    <p class="subtitle">One class, many files. A complete beginner's guide to splitting code across pieces — what it is, why it exists, and how the pros use it.</p>
+  </header>
+
+  <!-- TABLE OF CONTENTS -->
+  <nav class="toc">
+    <div class="toc-title">In this guide</div>
+    <ol>
+      <li><a href="#intro">What is a Partial Class?</a></li>
+      <li><a href="#normal-vs-partial">Normal Class vs Partial Class</a></li>
+      <li><a href="#syntax">The Syntax</a></li>
+      <li><a href="#rules">The Rules You Must Follow</a></li>
+      <li><a href="#how-it-works">How the Compiler Sees It</a></li>
+      <li><a href="#inheritance">Can We Inherit a Partial Class?</a></li>
+      <li><a href="#real-world">Real-World Scenarios</a></li>
+      <li><a href="#advanced">Advanced Use: Partial Methods</a></li>
+      <li><a href="#benefits">What Can We Achieve?</a></li>
+      <li><a href="#pitfalls">Common Mistakes</a></li>
+      <li><a href="#summary">Quick Summary</a></li>
+    </ol>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section id="intro">
+    <div class="section-number">01 / Introduction</div>
+    <h2>What exactly is a Partial Class?</h2>
+    <p>Imagine you're writing a book. Normally, you write the whole book in one notebook. But what if the book is huge — say 1,000 pages? Wouldn't it be easier if you and a few friends each wrote different chapters in separate notebooks, and then someone bound them together at the end into a single book?</p>
+    <p>That's <strong>exactly</strong> what a partial class lets you do in C#. It allows you to <strong>split the definition of a single class across multiple files</strong>. When your program is compiled (turned into something the computer can run), the C# compiler glues all those pieces together and treats them as one single class.</p>
+
+    <div class="jargon">
+      <span class="jargon-label">Jargon Buster</span>
+      <span class="jargon-term">Compiler</span> — A special program that translates the C# code you write into a language the computer actually understands (machine code or, in C#'s case, "IL" — Intermediate Language). Think of it as a translator.
+    </div>
+
+    <div class="callout" data-icon="✦">
+      <div class="callout-content">
+        <div class="callout-title">Think of it like a puzzle</div>
+        <p style="margin-bottom:0">Each <code>partial</code> file is one puzzle piece. None of them are complete on their own — but when the compiler joins them, they form one complete picture (one class).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="normal-vs-partial">
+    <div class="section-number">02 / Comparison</div>
+    <h2>Normal Class vs Partial Class — what's the difference?</h2>
+    <p>A normal class lives in <strong>one file</strong>. A partial class can live in <strong>many files</strong>. But after compilation, both behave exactly the same. The only difference is how the source code is <em>organized</em> on your computer.</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-head">Normal Class</div>
+        <ul>
+          <li>Defined entirely in one file</li>
+          <li>One developer works on it at a time (usually)</li>
+          <li>Can get very long and hard to read</li>
+          <li>No special keyword needed</li>
+          <li>All members visible in one place</li>
+        </ul>
+      </div>
+      <div class="compare-col">
+        <div class="compare-head">Partial Class</div>
+        <ul>
+          <li>Defined across multiple files</li>
+          <li>Multiple developers can work on it at once</li>
+          <li>Each file stays small and focused</li>
+          <li>Requires the <code>partial</code> keyword</li>
+          <li>Members are split logically across files</li>
+        </ul>
+      </div>
+    </div>
+
+    <p>The most important thing to understand: <strong>once compiled, there is no difference</strong>. The computer doesn't know — and doesn't care — that you wrote the class in pieces. It's the same class either way.</p>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="syntax">
+    <div class="section-number">03 / Syntax</div>
+    <h2>The syntax — how to write one</h2>
+    <p>You just add the keyword <code>partial</code> before the word <code>class</code>. That's the whole change. Let's see a complete example with two files defining one <code>Employee</code> class.</p>
+
+    <h3>File 1 — Employee.Personal.cs</h3>
+    <pre><span class="file-label">Employee.Personal.cs</span><code><span class="k">public partial class</span> <span class="t">Employee</span>
+{
+    <span class="c">// Properties related to personal information</span>
+    <span class="k">public string</span> FirstName { <span class="k">get</span>; <span class="k">set</span>; }
+    <span class="k">public string</span> LastName { <span class="k">get</span>; <span class="k">set</span>; }
+    <span class="k">public int</span> Age { <span class="k">get</span>; <span class="k">set</span>; }
+
+    <span class="k">public string</span> <span class="m">GetFullName</span>()
+    {
+        <span class="k">return</span> FirstName + <span class="s">" "</span> + LastName;
+    }
+}</code></pre>
+
+    <h3>File 2 — Employee.Work.cs</h3>
+    <pre><span class="file-label">Employee.Work.cs</span><code><span class="k">public partial class</span> <span class="t">Employee</span>
+{
+    <span class="c">// Properties related to work / job information</span>
+    <span class="k">public string</span> Department { <span class="k">get</span>; <span class="k">set</span>; }
+    <span class="k">public decimal</span> Salary { <span class="k">get</span>; <span class="k">set</span>; }
+
+    <span class="k">public decimal</span> <span class="m">CalculateBonus</span>()
+    {
+        <span class="k">return</span> Salary * <span class="n">0.10m</span>;
+    }
+}</code></pre>
+
+    <h3>Using it — exactly like a normal class</h3>
+    <pre><span class="file-label">Program.cs</span><code><span class="t">Employee</span> emp = <span class="k">new</span> <span class="t">Employee</span>();
+emp.FirstName = <span class="s">"Aarav"</span>;
+emp.LastName  = <span class="s">"Sharma"</span>;
+emp.Salary    = <span class="n">50000m</span>;
+
+<span class="t">Console</span>.<span class="m">WriteLine</span>(emp.<span class="m">GetFullName</span>());      <span class="c">// from file 1</span>
+<span class="t">Console</span>.<span class="m">WriteLine</span>(emp.<span class="m">CalculateBonus</span>());   <span class="c">// from file 2</span></code></pre>
+
+    <p>Notice — when you use <code>Employee</code>, you don't need to know it was split. You access all its properties and methods as if they were defined together. That's the magic.</p>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="rules">
+    <div class="section-number">04 / Rules</div>
+    <h2>The rules you must follow</h2>
+    <p>Partial classes are flexible, but the compiler enforces a few strict rules so the pieces fit together correctly:</p>
+
+    <ul class="points">
+      <li><strong>All parts must use the <code>partial</code> keyword.</strong> If even one file forgets it, you'll get a compile error.</li>
+      <li><strong>All parts must have the same access modifier.</strong> If one part is <code>public</code>, every part must be <code>public</code>. You can't mix <code>public</code> and <code>private</code>.</li>
+      <li><strong>All parts must be in the same namespace.</strong> They must belong to the same "neighborhood" in your code.</li>
+      <li><strong>All parts must be in the same assembly (project).</strong> You can't split a class across two different projects.</li>
+      <li><strong>The class name must match exactly</strong> — including capitalization. <code>Employee</code> and <code>employee</code> are different.</li>
+      <li><strong>If one part uses <code>abstract</code> or <code>sealed</code>, the whole class becomes abstract or sealed.</strong></li>
+    </ul>
+
+    <div class="jargon">
+      <span class="jargon-label">Jargon Buster</span>
+      <span class="jargon-term">Access Modifier</span> — A keyword like <code>public</code>, <code>private</code>, <code>protected</code>, or <code>internal</code> that decides who can use the class. <code>public</code> = everyone can use it. <code>private</code> = only the class itself.
+    </div>
+
+    <div class="jargon">
+      <span class="jargon-label">Jargon Buster</span>
+      <span class="jargon-term">Namespace</span> — A way to group related classes together so their names don't clash. Think of it like a folder. Two classes named <code>Customer</code> can exist if they're in different namespaces (like two files named "notes.txt" in different folders).
+    </div>
+
+    <div class="jargon">
+      <span class="jargon-label">Jargon Buster</span>
+      <span class="jargon-term">Assembly</span> — The compiled output of your project — usually a <code>.dll</code> or <code>.exe</code> file. One project = one assembly.
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="how-it-works">
+    <div class="section-number">05 / Behind the Scenes</div>
+    <h2>How the compiler sees a partial class</h2>
+    <p>Here's the secret: <strong>partial classes are a feature for humans, not for the computer.</strong> When the compiler reads your code, it finds all the parts marked <code>partial</code> with the same name and namespace, then merges them into one single class in the final output.</p>
+
+    <div class="diagram">
+      <svg viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg" style="max-width: 100%; height: auto;">
+        <!-- File boxes -->
+        <rect x="20" y="40" width="140" height="60" rx="4" fill="#fff" stroke="#c44536" stroke-width="2"/>
+        <text x="90" y="65" font-family="JetBrains Mono, monospace" font-size="11" fill="#1a1a1a" text-anchor="middle">Employee.Personal.cs</text>
+        <text x="90" y="85" font-family="JetBrains Mono, monospace" font-size="10" fill="#4a4a4a" text-anchor="middle">partial class</text>
+
+        <rect x="20" y="120" width="140" height="60" rx="4" fill="#fff" stroke="#c44536" stroke-width="2"/>
+        <text x="90" y="145" font-family="JetBrains Mono, monospace" font-size="11" fill="#1a1a1a" text-anchor="middle">Employee.Work.cs</text>
+        <text x="90" y="165" font-family="JetBrains Mono, monospace" font-size="10" fill="#4a4a4a" text-anchor="middle">partial class</text>
+
+        <rect x="20" y="200" width="140" height="60" rx="4" fill="#fff" stroke="#c44536" stroke-width="2"/>
+        <text x="90" y="225" font-family="JetBrains Mono, monospace" font-size="11" fill="#1a1a1a" text-anchor="middle">Employee.Address.cs</text>
+        <text x="90" y="245" font-family="JetBrains Mono, monospace" font-size="10" fill="#4a4a4a" text-anchor="middle">partial class</text>
+
+        <!-- Arrows -->
+        <path d="M 165 70 Q 240 70 280 145" stroke="#c44536" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+        <path d="M 165 150 L 280 150" stroke="#c44536" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+        <path d="M 165 230 Q 240 230 280 155" stroke="#c44536" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+            <path d="M 0 0 L 8 3 L 0 6 z" fill="#c44536"/>
+          </marker>
+        </defs>
+
+        <!-- Compiler -->
+        <rect x="280" y="115" width="120" height="70" rx="6" fill="#e8c547" stroke="#1a1a1a" stroke-width="2"/>
+        <text x="340" y="145" font-family="Fraunces, serif" font-size="14" font-weight="600" fill="#1a1a1a" text-anchor="middle">Compiler</text>
+        <text x="340" y="165" font-family="Fraunces, serif" font-size="11" font-style="italic" fill="#1a1a1a" text-anchor="middle">merges them</text>
+
+        <!-- Arrow to result -->
+        <path d="M 400 150 L 450 150" stroke="#c44536" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+
+        <!-- Final class -->
+        <rect x="455" y="100" width="130" height="100" rx="6" fill="#c44536" stroke="#8b2e25" stroke-width="2"/>
+        <text x="520" y="130" font-family="Fraunces, serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">Employee</text>
+        <text x="520" y="150" font-family="JetBrains Mono, monospace" font-size="10" fill="#fff" text-anchor="middle">One single class</text>
+        <text x="520" y="170" font-family="JetBrains Mono, monospace" font-size="10" fill="#fff" text-anchor="middle">in the .dll</text>
+      </svg>
+      <div class="diagram-caption">Three source files → one compiled class</div>
+    </div>
+
+    <p>So in our example, even though we wrote <code>Employee</code> across three files, the compiled <code>.dll</code> contains only one <code>Employee</code> class with all the properties and methods combined.</p>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="inheritance">
+    <div class="section-number">06 / Inheritance</div>
+    <h2>Can we inherit a partial class?</h2>
+    <p>Yes — absolutely! A partial class is just a regular class in disguise. So everything you can do with a normal class, you can do with a partial class, including inheritance.</p>
+
+    <div class="jargon">
+      <span class="jargon-label">Jargon Buster</span>
+      <span class="jargon-term">Inheritance</span> — A way for one class (child) to "borrow" the properties and methods of another class (parent). Like how a child inherits traits from their parents. In C#, we use a colon <code>:</code> to inherit.
+    </div>
+
+    <h3>Important rule about inheritance</h3>
+    <p>You only need to write the base class <strong>once</strong> — in any one of the partial files. You don't have to repeat it. But if you do repeat it, every part must declare the <strong>same</strong> base class. You cannot inherit from different classes in different parts.</p>
+
+    <pre><span class="file-label">Manager.Part1.cs</span><code><span class="k">public partial class</span> <span class="t">Manager</span> : <span class="t">Employee</span>   <span class="c">// base class declared here</span>
+{
+    <span class="k">public string</span> TeamName { <span class="k">get</span>; <span class="k">set</span>; }
+}</code></pre>
+
+    <pre><span class="file-label">Manager.Part2.cs</span><code><span class="k">public partial class</span> <span class="t">Manager</span>   <span class="c">// no need to repeat ": Employee"</span>
+{
+    <span class="k">public void</span> <span class="m">ConductMeeting</span>()
+    {
+        <span class="t">Console</span>.<span class="m">WriteLine</span>(<span class="s">"Meeting started for "</span> + TeamName);
+    }
+}</code></pre>
+
+    <p>Here, <code>Manager</code> inherits from <code>Employee</code>. The <code>Manager</code> class is split across two files, but it still inherits all the properties of <code>Employee</code> (like <code>FirstName</code>, <code>Salary</code>, etc.) and adds its own.</p>
+
+    <p><strong>Partial classes can also implement interfaces</strong> — you can declare different interfaces on different parts, and the compiler combines them.</p>
+
+    <div class="jargon">
+      <span class="jargon-label">Jargon Buster</span>
+      <span class="jargon-term">Interface</span> — A contract that says "any class that signs me must have these methods." It's like a job description — it lists what must be done, but not how.
+    </div>
+
+    <pre><code><span class="k">public partial class</span> <span class="t">Manager</span> : <span class="t">Employee</span>, <span class="t">IPrintable</span>
+{ <span class="c">/* ... */</span> }
+
+<span class="k">public partial class</span> <span class="t">Manager</span> : <span class="t">ISavable</span>   <span class="c">// adds another interface</span>
+{ <span class="c">/* ... */</span> }</code></pre>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section id="real-world">
+    <div class="section-number">07 / Real-World</div>
+    <h2>Where do we actually use partial classes?</h2>
+    <p>This is where partial classes really shine. Here are the most common real-world scenarios where they save the day.</p>
+
+    <div class="scenario">
+      <div class="scenario-tag">SCENARIO 01</div>
+      <h4>Auto-generated code (the #1 reason partial exists)</h4>
+      <p>Many tools — like Visual Studio's form designer, Entity Framework, and WPF — automatically generate C# code for you. For example, when you drag a button onto a Windows Form, Visual Studio writes the code for that button behind the scenes.</p>
+      <p>The problem: if that auto-generated code lived in the same file as <em>your</em> code, the tool would overwrite your changes every time it regenerated. <strong>Disaster.</strong></p>
+      <p>The solution: the tool puts its code in <code>Form1.Designer.cs</code> (partial class), and you write your code in <code>Form1.cs</code> (partial class). The tool regenerates only its file. Your code is safe.</p>
+    </div>
+
+    <div class="jargon">
+      <span class="jargon-label">Jargon Buster</span>
+      <span class="jargon-term">Entity Framework</span> — A Microsoft library that lets you talk to a database (like SQL Server) using C# objects instead of writing SQL by hand.
+    </div>
+
+    <pre><span class="file-label">Form1.Designer.cs (auto-generated, do not edit)</span><code><span class="k">public partial class</span> <span class="t">Form1</span>
+{
+    <span class="k">private</span> <span class="t">Button</span> btnSubmit;
+    <span class="k">private void</span> <span class="m">InitializeComponent</span>() { <span class="c">/* tool-generated stuff */</span> }
+}</code></pre>
+
+    <pre><span class="file-label">Form1.cs (your code)</span><code><span class="k">public partial class</span> <span class="t">Form1</span> : <span class="t">Form</span>
+{
+    <span class="k">public</span> <span class="m">Form1</span>()
+    {
+        <span class="m">InitializeComponent</span>();
+    }
+
+    <span class="k">private void</span> <span class="m">btnSubmit_Click</span>(<span class="k">object</span> sender, <span class="t">EventArgs</span> e)
+    {
+        <span class="t">MessageBox</span>.<span class="m">Show</span>(<span class="s">"Hello!"</span>);   <span class="c">// your custom logic</span>
+    }
+}</code></pre>
+
+    <div class="scenario">
+      <div class="scenario-tag">SCENARIO 02</div>
+      <h4>Large classes — splitting by responsibility</h4>
+      <p>Imagine a <code>Customer</code> class with 50 properties and 30 methods. It would be 1,500 lines in one file — painful to navigate. Instead, split it logically:</p>
+      <ul class="points" style="margin-top: 12px;">
+        <li><code>Customer.Properties.cs</code> — all the properties</li>
+        <li><code>Customer.Validation.cs</code> — methods that validate data</li>
+        <li><code>Customer.Database.cs</code> — methods that save/load from DB</li>
+        <li><code>Customer.Reporting.cs</code> — methods that generate reports</li>
+      </ul>
+      <p style="margin-top: 12px;">Each file is small and focused. Easier to find code. Easier to maintain.</p>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-tag">SCENARIO 03</div>
+      <h4>Team collaboration — multiple developers, one class</h4>
+      <p>If two developers need to work on the same class at the same time, they'd normally conflict in version control (like Git). With a partial class, Developer A works on <code>Order.Pricing.cs</code> while Developer B works on <code>Order.Shipping.cs</code> — no conflicts.</p>
+    </div>
+
+    <div class="jargon">
+      <span class="jargon-label">Jargon Buster</span>
+      <span class="jargon-term">Version Control / Git</span> — A system that tracks who changed what in your code. Two people editing the same file at the same time causes "merge conflicts" — annoying problems you have to fix manually.
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-tag">SCENARIO 04</div>
+      <h4>Adding logic to generated database models</h4>
+      <p>When Entity Framework generates a class like <code>Customer</code> from your database, it creates basic properties. But you may want to add a <code>GetFullName()</code> method or validation. Adding it to the generated file is dangerous — it'll be overwritten. So you create a second partial file for <code>Customer</code> and put your custom code there. Safe and clean.</p>
+    </div>
+  </section>
+
+  <!-- SECTION 8 -->
+  <section id="advanced">
+    <div class="section-number">08 / Advanced</div>
+    <h2>Advanced — Partial Methods</h2>
+    <p>Once you understand partial classes, there's a more advanced cousin called <strong>partial methods</strong>. These can only exist <em>inside</em> a partial class.</p>
+    <p>A partial method is a method whose <strong>signature</strong> is declared in one file but the <strong>implementation</strong> (the actual code) can optionally appear in another. If no one implements it, the compiler simply removes it from the final code — it costs nothing.</p>
+
+    <div class="jargon">
+      <span class="jargon-label">Jargon Buster</span>
+      <span class="jargon-term">Method Signature</span> — The "name card" of a method: its name, parameters, and return type. The signature tells you <em>what</em> the method does, but not <em>how</em>.
+    </div>
+
+    <pre><span class="file-label">Customer.Generated.cs</span><code><span class="k">public partial class</span> <span class="t">Customer</span>
+{
+    <span class="k">partial void</span> <span class="m">OnNameChanged</span>(<span class="k">string</span> newName);   <span class="c">// declaration only</span>
+
+    <span class="k">private string</span> _name;
+    <span class="k">public string</span> Name
+    {
+        <span class="k">get</span> => _name;
+        <span class="k">set</span>
+        {
+            _name = value;
+            <span class="m">OnNameChanged</span>(value);   <span class="c">// call the partial method</span>
+        }
+    }
+}</code></pre>
+
+    <pre><span class="file-label">Customer.Custom.cs</span><code><span class="k">public partial class</span> <span class="t">Customer</span>
+{
+    <span class="c">// We choose to implement it — adding behavior without touching generated code</span>
+    <span class="k">partial void</span> <span class="m">OnNameChanged</span>(<span class="k">string</span> newName)
+    {
+        <span class="t">Console</span>.<span class="m">WriteLine</span>(<span class="s">$"Name changed to: {newName}"</span>);
+    }
+}</code></pre>
+
+    <p><strong>Why is this useful?</strong> Code generators (like Entity Framework) use partial methods to give you "hooks" — places where you can plug in custom behavior without modifying the auto-generated file. If you don't need the hook, you don't implement it, and there's zero performance cost.</p>
+
+    <p>Partial structs and partial interfaces also exist in modern C# — same idea, just applied to <code>struct</code> and <code>interface</code> instead of <code>class</code>.</p>
+  </section>
+
+  <!-- SECTION 9 -->
+  <section id="benefits">
+    <div class="section-number">09 / Benefits</div>
+    <h2>What can we achieve with partial classes?</h2>
+    <ul class="points">
+      <li><strong>Cleaner organization</strong> — split a giant class into small, focused files based on responsibility.</li>
+      <li><strong>Safer code generation</strong> — auto-generated code and hand-written code can live side by side without overwriting each other.</li>
+      <li><strong>Better teamwork</strong> — multiple developers can edit different parts of the same class without merge conflicts.</li>
+      <li><strong>Easier maintenance</strong> — finding code becomes faster when files are named meaningfully (<code>Customer.Validation.cs</code> vs scrolling through 2,000 lines).</li>
+      <li><strong>Separation of concerns</strong> — keep database logic in one file, UI logic in another, business rules in a third — all within the same logical class.</li>
+      <li><strong>Extensibility hooks</strong> — combined with partial methods, you get optional plug-in points for custom behavior.</li>
+    </ul>
+
+    <div class="jargon">
+      <span class="jargon-label">Jargon Buster</span>
+      <span class="jargon-term">Separation of Concerns</span> — A design principle that says "each piece of code should do one thing only." It makes code easier to understand, test, and change.
+    </div>
+  </section>
+
+  <!-- SECTION 10 -->
+  <section id="pitfalls">
+    <div class="section-number">10 / Pitfalls</div>
+    <h2>Common mistakes to avoid</h2>
+    <ul class="points">
+      <li><strong>Don't overuse partial classes.</strong> If your class is small (say, under 200 lines), splitting it just makes navigation harder. Use partial only when there's a real reason.</li>
+      <li><strong>Don't use partial as a band-aid for a bad design.</strong> If your class is huge because it does too many things, the right fix is to break it into <em>separate</em> classes — not just split the file. A 3,000-line partial class is still a 3,000-line class.</li>
+      <li><strong>Forgetting the <code>partial</code> keyword on one file.</strong> The error message can be confusing — always check every file when you see "duplicate definition" errors.</li>
+      <li><strong>Mismatched access modifiers.</strong> If one part is <code>public</code> and another is <code>internal</code>, your code won't compile.</li>
+      <li><strong>Putting parts in different namespaces.</strong> The compiler treats them as completely different classes.</li>
+    </ul>
+
+    <div class="callout" data-icon="⚠">
+      <div class="callout-content">
+        <div class="callout-title">A word of wisdom</div>
+        <p style="margin-bottom:0">Partial classes are a <em>tool for organization</em>, not a design pattern. They don't add any new capability to your code — anything you do with a partial class, you could also do in a single file. Use them when they make your life easier, not just because they exist.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 11 -->
+  <section id="summary">
+    <div class="section-number">11 / Recap</div>
+    <h2>Quick summary — everything in one glance</h2>
+    <ul class="points">
+      <li><strong>What:</strong> A partial class is a single class whose definition is split across multiple files using the <code>partial</code> keyword.</li>
+      <li><strong>Why:</strong> To organize large classes, separate auto-generated code from manual code, and enable team collaboration.</li>
+      <li><strong>Syntax:</strong> Add <code>partial</code> before <code>class</code> in every file. All parts must share the same name, namespace, access modifier, and assembly.</li>
+      <li><strong>Inheritance:</strong> Yes — partial classes can inherit from a base class and implement interfaces, just like normal classes.</li>
+      <li><strong>At compile time:</strong> All parts are merged into one single class. The runtime has no idea the class was split.</li>
+      <li><strong>Bonus:</strong> Partial methods let you declare a method in one file and optionally implement it in another — perfect for extensibility hooks.</li>
+    </ul>
+
+    <div class="callout" data-icon="❀">
+      <div class="callout-content">
+        <div class="callout-title">The one-line takeaway</div>
+        <p style="margin-bottom:0">A <code>partial</code> class isn't a different kind of class — it's the same class, written across multiple files for the convenience of the people working on it.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-ornament">✦ ✦ ✦</div>
+    <div>End of guide · Happy coding</div>
+  </footer>
+
+</div>
+</body>
+</html>

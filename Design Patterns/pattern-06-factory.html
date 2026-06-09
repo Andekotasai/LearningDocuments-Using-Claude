@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pattern #6 — Factory Pattern | ASP.NET Design Patterns</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181b24;
+    --surface2: #1e222d;
+    --border: #2a2f3d;
+    --text: #e2e4ea;
+    --text-dim: #8b90a0;
+    --accent: #60a5fa;
+    --accent2: #a78bfa;
+    --accent3: #34d399;
+    --accent4: #fb923c;
+    --danger: #f87171;
+    --teal: #2dd4bf;
+    --code-bg: #12141c;
+    --keyword: #c084fc;
+    --string: #86efac;
+    --comment: #6b7280;
+    --type: #67e8f9;
+    --number: #fbbf24;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; font-size: 16px; }
+  .container { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+
+  .hero { text-align: center; padding: 60px 20px 50px; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 600px; height: 600px; background: radial-gradient(circle, rgba(45,212,191,0.1) 0%, transparent 70%); pointer-events: none; }
+  .hero .pattern-num { font-size: 0.75rem; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--teal); margin-bottom: 8px; }
+  .hero h1 { font-size: 2.8rem; font-weight: 800; letter-spacing: -1px; background: linear-gradient(135deg, var(--teal), var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+  .hero .subtitle { font-size: 1.1rem; color: var(--text-dim); font-weight: 300; }
+
+  .section { margin: 50px 0; }
+  .section-label { display: inline-block; font-size: 0.7rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); background: rgba(45,212,191,0.1); padding: 4px 12px; border-radius: 4px; margin-bottom: 12px; }
+  h2 { font-size: 1.9rem; font-weight: 700; margin-bottom: 20px; letter-spacing: -0.5px; }
+  h3 { font-size: 1.35rem; font-weight: 600; margin: 30px 0 14px; color: var(--teal); }
+  h4 { font-size: 1.1rem; font-weight: 600; margin: 24px 0 10px; color: var(--accent); }
+  p { margin-bottom: 16px; color: var(--text); font-weight: 300; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; margin: 20px 0; }
+  .card.highlight { border-left: 3px solid var(--accent); }
+  .card.warn { border-left: 3px solid var(--accent4); background: rgba(251,146,60,0.04); }
+  .card.success { border-left: 3px solid var(--accent3); background: rgba(52,211,153,0.04); }
+  .card.danger { border-left: 3px solid var(--danger); background: rgba(248,113,113,0.04); }
+  .card.teal { border-left: 3px solid var(--teal); background: rgba(45,212,191,0.04); }
+  .card-title { font-weight: 600; font-size: 1.05rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+
+  .vocab { background: var(--surface2); border: 1px dashed var(--border); border-radius: 8px; padding: 16px 20px; margin: 16px 0; }
+  .vocab-term { font-weight: 600; color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; }
+  .vocab-def { color: var(--text-dim); font-size: 0.92rem; margin-top: 4px; }
+
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px; overflow-x: auto; margin: 16px 0; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 1.7; }
+  code { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; }
+  .inline-code { background: var(--surface2); padding: 2px 7px; border-radius: 4px; color: var(--accent); font-size: 0.85em; }
+  .kw { color: var(--keyword); }
+  .str { color: var(--string); }
+  .cmt { color: var(--comment); font-style: italic; }
+  .tp { color: var(--type); }
+  .num { color: var(--number); }
+  .fn { color: #60a5fa; }
+
+  .analogy { background: linear-gradient(135deg, rgba(45,212,191,0.08), rgba(96,165,250,0.08)); border: 1px solid rgba(45,212,191,0.2); border-radius: 12px; padding: 24px; margin: 20px 0; }
+  .analogy-title { font-weight: 600; color: var(--teal); margin-bottom: 8px; font-size: 1rem; }
+
+  .step { display: flex; gap: 16px; margin: 20px 0; align-items: flex-start; }
+  .step-num { flex-shrink: 0; width: 36px; height: 36px; background: linear-gradient(135deg, var(--teal), var(--accent)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; color: #0f1117; }
+  .step-content { flex: 1; padding-top: 5px; }
+  .step-content h4 { margin: 0 0 6px; color: var(--text); }
+
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+  @media (max-width: 640px) { .compare { grid-template-columns: 1fr; } .hero h1 { font-size: 2rem; } .factory-grid { grid-template-columns: 1fr !important; } }
+  .compare-bad, .compare-good { border-radius: 10px; padding: 20px; border: 1px solid var(--border); }
+  .compare-bad { background: rgba(248,113,113,0.05); border-top: 3px solid var(--danger); }
+  .compare-good { background: rgba(52,211,153,0.05); border-top: 3px solid var(--accent3); }
+  .compare-label { font-weight: 600; font-size: 0.85rem; margin-bottom: 10px; letter-spacing: 0.5px; }
+  .compare-bad .compare-label { color: var(--danger); }
+  .compare-good .compare-label { color: var(--accent3); }
+
+  .flow { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 20px 0; padding: 24px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); }
+  .flow-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 18px; font-weight: 500; font-size: 0.9rem; text-align: center; }
+  .flow-arrow { color: var(--teal); font-size: 1.2rem; font-weight: 700; }
+
+  .divider { height: 1px; background: linear-gradient(to right, transparent, var(--border), transparent); margin: 50px 0; }
+
+  .file-tree { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 2; margin: 16px 0; }
+  .file-tree .folder { color: var(--accent); }
+  .file-tree .file { color: var(--text-dim); }
+  .file-tree .highlight-file { color: var(--accent3); font-weight: 600; }
+
+  /* Factory type cards */
+  .factory-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin: 20px 0; }
+  .factory-type { border-radius: 10px; padding: 18px; border: 1px solid var(--border); background: var(--surface); }
+  .factory-type.f1 { border-top: 3px solid var(--teal); }
+  .factory-type.f2 { border-top: 3px solid var(--accent2); }
+  .factory-type.f3 { border-top: 3px solid var(--accent4); }
+  .factory-type-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+  .factory-type.f1 .factory-type-title { color: var(--teal); }
+  .factory-type.f2 .factory-type-title { color: var(--accent2); }
+  .factory-type.f3 .factory-type-title { color: var(--accent4); }
+  .factory-type-desc { font-size: 0.8rem; color: var(--text-dim); font-weight: 300; }
+
+  /* Scenario cards */
+  .scenario { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin: 14px 0; display: flex; gap: 14px; align-items: flex-start; }
+  .scenario-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 2px; }
+  .scenario-content { flex: 1; }
+  .scenario-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+  .scenario-desc { font-size: 0.88rem; color: var(--text-dim); font-weight: 300; margin: 0; }
+
+  /* Version tabs */
+  .version-tab { display: inline-block; font-size: 0.72rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; padding: 5px 12px; border-radius: 6px; margin-bottom: 10px; margin-right: 6px; }
+  .version-tab.t1 { background: rgba(45,212,191,0.15); color: var(--teal); }
+  .version-tab.t2 { background: rgba(167,139,250,0.15); color: var(--accent2); }
+  .version-tab.t3 { background: rgba(251,146,60,0.15); color: var(--accent4); }
+  .version-tab.rec { background: rgba(96,165,250,0.15); color: var(--accent); }
+
+  /* Input/Output visual */
+  .io-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin: 20px 0; text-align: center; }
+  .io-row { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 10px 0; }
+  .io-input { padding: 10px 18px; border-radius: 8px; background: rgba(45,212,191,0.12); border: 1px solid rgba(45,212,191,0.3); color: var(--teal); font-weight: 600; font-size: 0.88rem; }
+  .io-factory { padding: 14px 22px; border-radius: 10px; background: rgba(167,139,250,0.12); border: 2px solid rgba(167,139,250,0.3); color: var(--accent2); font-weight: 700; font-size: 0.95rem; }
+  .io-output { padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 0.88rem; }
+  .io-output.a { background: rgba(96,165,250,0.12); border: 1px solid rgba(96,165,250,0.3); color: var(--accent); }
+  .io-output.b { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.3); color: var(--accent3); }
+  .io-output.c { background: rgba(251,146,60,0.12); border: 1px solid rgba(251,146,60,0.3); color: var(--accent4); }
+  .io-arrow { color: var(--text-dim); font-weight: 700; font-size: 1.1rem; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="pattern-num">Pattern #6</div>
+    <h1>Factory Pattern</h1>
+    <p class="subtitle">Creating objects dynamically without hardcoding which class to use</p>
+  </div>
+
+  <!-- WHAT IS FACTORY -->
+  <div class="section">
+    <span class="section-label">Understanding Factory</span>
+    <h2>What is the Factory Pattern?</h2>
+
+    <div class="analogy">
+      <div class="analogy-title">🏭 Real Factory Analogy</div>
+      <p style="margin:0">Think of a <strong>pizza restaurant</strong>. You walk in and say "I want a Margherita pizza." You DON'T go to the kitchen and make it yourself. The <strong>kitchen (factory)</strong> decides HOW to make it — what dough, what sauce, what toppings. You just asked for the type.</p>
+      <p style="margin:10px 0 0">Now imagine you say "Pepperoni" instead — the same kitchen makes a completely different pizza. <strong>You give input (type), the factory gives you the right product.</strong></p>
+      <p style="margin:10px 0 0"><strong>Factory Pattern = A class whose ONLY job is to create objects for you. You tell it WHAT you want, and it figures out HOW to create it.</strong></p>
+    </div>
+
+    <div class="card highlight">
+      <div class="card-title">🔑 Factory in One Sentence</div>
+      <p style="margin:0">Instead of using <code class="inline-code">new ClassName()</code> directly in your code, you ask a Factory to create the object for you. The Factory decides WHICH class to create based on some input (like a string, enum, or configuration).</p>
+    </div>
+
+    <!-- Visual: Input → Factory → Output -->
+    <h3>How a Factory Works — Visual</h3>
+
+    <div class="io-box">
+      <p style="font-size:0.85rem;color:var(--text-dim);margin-bottom:12px">You provide the TYPE, the factory creates the RIGHT object</p>
+      <div class="io-row">
+        <div class="io-input">"email"</div>
+        <div class="io-arrow">→</div>
+        <div class="io-factory">🏭 Notification Factory</div>
+        <div class="io-arrow">→</div>
+        <div class="io-output a">EmailNotification</div>
+      </div>
+      <div class="io-row">
+        <div class="io-input">"sms"</div>
+        <div class="io-arrow">→</div>
+        <div class="io-factory">🏭 Notification Factory</div>
+        <div class="io-arrow">→</div>
+        <div class="io-output b">SmsNotification</div>
+      </div>
+      <div class="io-row">
+        <div class="io-input">"push"</div>
+        <div class="io-arrow">→</div>
+        <div class="io-factory">🏭 Notification Factory</div>
+        <div class="io-arrow">→</div>
+        <div class="io-output c">PushNotification</div>
+      </div>
+    </div>
+
+    <p>The code that USES the notification doesn't need to know which specific class was created. It just calls <code class="inline-code">.Send()</code> on whatever the factory returns. This is the power of the Factory pattern.</p>
+
+    <div class="divider"></div>
+
+    <!-- WHY DO WE NEED IT -->
+    <span class="section-label">The Problem</span>
+    <h2>Why Do We Need the Factory Pattern?</h2>
+
+    <p>Let's say your app needs to send notifications — sometimes via email, sometimes via SMS, sometimes via push. Here's what the code looks like WITHOUT a factory:</p>
+
+<pre><span class="cmt">// ❌ BAD: Deciding which notification to create using if-else everywhere</span>
+
+<span class="kw">public class</span> <span class="tp">OrderService</span>
+{
+    <span class="kw">public void</span> <span class="fn">NotifyCustomer</span>(<span class="kw">string</span> type, <span class="kw">string</span> message)
+    {
+        <span class="cmt">// 👇 This if-else block appears EVERYWHERE notifications are sent</span>
+        <span class="kw">if</span> (type == <span class="str">"email"</span>)
+        {
+            <span class="kw">var</span> notifier = <span class="kw">new</span> <span class="tp">EmailNotification</span>();
+            notifier.<span class="fn">Send</span>(message);
+        }
+        <span class="kw">else if</span> (type == <span class="str">"sms"</span>)
+        {
+            <span class="kw">var</span> notifier = <span class="kw">new</span> <span class="tp">SmsNotification</span>();
+            notifier.<span class="fn">Send</span>(message);
+        }
+        <span class="kw">else if</span> (type == <span class="str">"push"</span>)
+        {
+            <span class="kw">var</span> notifier = <span class="kw">new</span> <span class="tp">PushNotification</span>();
+            notifier.<span class="fn">Send</span>(message);
+        }
+        <span class="cmt">// What if you add WhatsApp tomorrow? Change EVERY file!</span>
+    }
+}
+
+<span class="cmt">// Same if-else is copy-pasted in PaymentService, UserService, etc. 💀</span></pre>
+
+    <div class="card danger">
+      <div class="card-title">❌ Problems with the Code Above</div>
+      <p><strong>1. Violates Open/Closed Principle</strong> — Every time you add a new notification type (WhatsApp, Slack, etc.), you must modify EVERY service that sends notifications.</p>
+      <p><strong>2. Duplicate code</strong> — The same if-else block is copied across multiple files.</p>
+      <p><strong>3. Tightly coupled</strong> — Every service directly knows about EmailNotification, SmsNotification, etc. They use <code class="inline-code">new</code> directly.</p>
+      <p style="margin:0"><strong>4. Hard to test</strong> — You can't easily replace notifications with fakes because they're hardcoded with <code class="inline-code">new</code>.</p>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Open/Closed Principle (OCP)</div>
+      <div class="vocab-def">One of the SOLID principles. It says: "A class should be <strong>open for extension</strong> (you can add new features) but <strong>closed for modification</strong> (you don't change existing code to add them)." With a factory, adding WhatsApp means creating a new class and registering it — you DON'T modify existing classes.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">SOLID Principles</div>
+      <div class="vocab-def">Five foundational rules for writing good object-oriented code. The letters stand for: <strong>S</strong>ingle Responsibility, <strong>O</strong>pen/Closed, <strong>L</strong>iskov Substitution, <strong>I</strong>nterface Segregation, <strong>D</strong>ependency Inversion. These principles guide design patterns. You'll naturally follow them when using patterns like Factory, Strategy, and DI.</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- TYPES OF FACTORY -->
+    <span class="section-label">Factory Variations</span>
+    <h2>Three Flavors of Factory</h2>
+
+    <p>The Factory pattern comes in three variations. I'll teach you all three from simplest to most advanced:</p>
+
+    <div class="factory-grid">
+      <div class="factory-type f1">
+        <div class="factory-type-title">🏭 Simple Factory</div>
+        <div class="factory-type-desc">A single method with a switch/if-else that creates the right object. Simple and straightforward. <strong>Most commonly used.</strong></div>
+      </div>
+      <div class="factory-type f2">
+        <div class="factory-type-title">🏗️ Factory Method</div>
+        <div class="factory-type-desc">Uses inheritance — subclasses decide which object to create. More flexible, more complex.</div>
+      </div>
+      <div class="factory-type f3">
+        <div class="factory-type-title">🏛️ Abstract Factory</div>
+        <div class="factory-type-desc">A factory of factories. Creates families of related objects. Most complex — rarely needed.</div>
+      </div>
+    </div>
+
+    <p>For ASP.NET Core development, the <strong>Simple Factory</strong> combined with DI covers 90% of real-world needs. Let's start there.</p>
+
+    <div class="divider"></div>
+
+    <!-- IMPLEMENTATION: SIMPLE FACTORY -->
+    <span class="section-label">Implementation #1</span>
+    <h2>Simple Factory — The Most Practical Version</h2>
+
+    <div class="version-tab t1">Simple Factory</div>
+    <div class="version-tab rec">Most Used</div>
+
+    <p>Let's build a notification system where the factory creates the right notification service based on a type string.</p>
+
+    <h3>Project Structure</h3>
+    <div class="file-tree">
+<span class="folder">📁 ProductStore.API/</span>
+├── <span class="highlight-file">Program.cs</span>
+├── <span class="folder">📁 Interfaces/</span>
+│   ├── <span class="highlight-file">INotification.cs</span>                 <span class="cmt">← Common contract</span>
+│   └── <span class="highlight-file">INotificationFactory.cs</span>          <span class="cmt">← Factory contract</span>
+├── <span class="folder">📁 Notifications/</span>                         <span class="cmt">← All notification types</span>
+│   ├── <span class="highlight-file">EmailNotification.cs</span>
+│   ├── <span class="highlight-file">SmsNotification.cs</span>
+│   └── <span class="highlight-file">PushNotification.cs</span>
+├── <span class="folder">📁 Factories/</span>                              <span class="cmt">← 🆕 Factory lives here</span>
+│   └── <span class="highlight-file">NotificationFactory.cs</span>
+└── <span class="folder">📁 Services/</span>
+    └── <span class="highlight-file">OrderService.cs</span>                   <span class="cmt">← Uses the factory</span>
+    </div>
+
+    <!-- Step 1: Common Interface -->
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>Create the Common Interface</h4>
+        <p>All notification types must follow this contract — they all have a <code class="inline-code">Send()</code> method.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Interfaces/INotification.cs</span>
+<span class="cmt">// Every notification type (Email, SMS, Push) must implement this</span>
+
+<span class="kw">namespace</span> ProductStore.API.Interfaces;
+
+<span class="kw">public interface</span> <span class="tp">INotification</span>
+{
+    <span class="kw">void</span> <span class="fn">Send</span>(<span class="kw">string</span> to, <span class="kw">string</span> message);
+}</pre>
+
+    <!-- Step 2: Implementations -->
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>Create the Notification Implementations</h4>
+        <p>Each type has its own class with different sending logic.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Notifications/EmailNotification.cs</span>
+
+<span class="kw">using</span> ProductStore.API.Interfaces;
+
+<span class="kw">namespace</span> ProductStore.API.Notifications;
+
+<span class="kw">public class</span> <span class="tp">EmailNotification</span> : <span class="tp">INotification</span>
+{
+    <span class="kw">public void</span> <span class="fn">Send</span>(<span class="kw">string</span> to, <span class="kw">string</span> message)
+    {
+        <span class="cmt">// In real app: use SMTP, SendGrid, AWS SES, etc.</span>
+        Console.<span class="fn">WriteLine</span>($<span class="str">"📧 EMAIL to {to}: {message}"</span>);
+    }
+}</pre>
+
+<pre><span class="cmt">// File: Notifications/SmsNotification.cs</span>
+
+<span class="kw">using</span> ProductStore.API.Interfaces;
+
+<span class="kw">namespace</span> ProductStore.API.Notifications;
+
+<span class="kw">public class</span> <span class="tp">SmsNotification</span> : <span class="tp">INotification</span>
+{
+    <span class="kw">public void</span> <span class="fn">Send</span>(<span class="kw">string</span> to, <span class="kw">string</span> message)
+    {
+        <span class="cmt">// In real app: use Twilio, AWS SNS, etc.</span>
+        Console.<span class="fn">WriteLine</span>($<span class="str">"📱 SMS to {to}: {message}"</span>);
+    }
+}</pre>
+
+<pre><span class="cmt">// File: Notifications/PushNotification.cs</span>
+
+<span class="kw">using</span> ProductStore.API.Interfaces;
+
+<span class="kw">namespace</span> ProductStore.API.Notifications;
+
+<span class="kw">public class</span> <span class="tp">PushNotification</span> : <span class="tp">INotification</span>
+{
+    <span class="kw">public void</span> <span class="fn">Send</span>(<span class="kw">string</span> to, <span class="kw">string</span> message)
+    {
+        <span class="cmt">// In real app: use Firebase Cloud Messaging, Apple Push, etc.</span>
+        Console.<span class="fn">WriteLine</span>($<span class="str">"🔔 PUSH to {to}: {message}"</span>);
+    }
+}</pre>
+
+    <!-- Step 3: Factory Interface -->
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4>Create the Factory Interface</h4>
+        <p>The contract for our factory — it takes a type and returns the right notification.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Interfaces/INotificationFactory.cs</span>
+
+<span class="kw">namespace</span> ProductStore.API.Interfaces;
+
+<span class="kw">public interface</span> <span class="tp">INotificationFactory</span>
+{
+    <span class="cmt">// Give me a type string, I'll give you the right INotification</span>
+    <span class="tp">INotification</span> <span class="fn">Create</span>(<span class="kw">string</span> type);
+}</pre>
+
+    <!-- Step 4: Factory Implementation -->
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h4>Create the Factory Implementation</h4>
+        <p>This is the class that actually decides which notification to create.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Factories/NotificationFactory.cs</span>
+<span class="cmt">// The FACTORY — creates the right object based on input</span>
+
+<span class="kw">using</span> ProductStore.API.Interfaces;
+<span class="kw">using</span> ProductStore.API.Notifications;
+
+<span class="kw">namespace</span> ProductStore.API.Factories;
+
+<span class="kw">public class</span> <span class="tp">NotificationFactory</span> : <span class="tp">INotificationFactory</span>
+{
+    <span class="kw">public</span> <span class="tp">INotification</span> <span class="fn">Create</span>(<span class="kw">string</span> type)
+    {
+        <span class="cmt">// 👇 The switch decides which class to instantiate</span>
+        <span class="kw">return</span> type.<span class="fn">ToLower</span>() <span class="kw">switch</span>
+        {
+            <span class="str">"email"</span> => <span class="kw">new</span> <span class="tp">EmailNotification</span>(),
+            <span class="str">"sms"</span>   => <span class="kw">new</span> <span class="tp">SmsNotification</span>(),
+            <span class="str">"push"</span>  => <span class="kw">new</span> <span class="tp">PushNotification</span>(),
+            _       => <span class="kw">throw new</span> <span class="tp">ArgumentException</span>(
+                           $<span class="str">"Unknown notification type: '{type}'. "</span> +
+                           <span class="str">"Supported types: email, sms, push"</span>)
+        };
+    }
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">Switch Expression (C# 8+)</div>
+      <div class="vocab-def">A modern, cleaner way to write switch statements. Instead of <code style="color:var(--accent)">switch (x) { case "a": return ...; }</code>, you write <code style="color:var(--accent)">x switch { "a" => ..., "b" => ... }</code>. Much shorter and more readable. The <code style="color:var(--accent)">_</code> is the default case (matches anything not listed above).</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">ToLower()</div>
+      <div class="vocab-def">Converts a string to all lowercase letters. <code style="color:var(--accent)">"EMAIL".ToLower()</code> becomes <code style="color:var(--accent)">"email"</code>. We use it to make the comparison case-insensitive — so "Email", "EMAIL", and "email" all work.</div>
+    </div>
+
+    <!-- Step 5: Using the Factory in a Service -->
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <h4>Use the Factory in Your Service</h4>
+        <p>The service doesn't know about Email, SMS, or Push. It just asks the factory.</p>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Services/OrderService.cs</span>
+<span class="cmt">// ✅ The service has NO idea which notification class it's using</span>
+<span class="cmt">// ✅ No if-else chains. No "new EmailNotification()". Clean!</span>
+
+<span class="kw">using</span> ProductStore.API.Interfaces;
+
+<span class="kw">namespace</span> ProductStore.API.Services;
+
+<span class="kw">public class</span> <span class="tp">OrderService</span> : <span class="tp">IOrderService</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">IUnitOfWork</span> _unitOfWork;
+    <span class="kw">private readonly</span> <span class="tp">INotificationFactory</span> _notificationFactory;
+
+    <span class="kw">public</span> <span class="fn">OrderService</span>(
+        <span class="tp">IUnitOfWork</span> unitOfWork,
+        <span class="tp">INotificationFactory</span> notificationFactory)
+    {
+        _unitOfWork = unitOfWork;
+        _notificationFactory = notificationFactory;
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span> <span class="fn">PlaceOrderAsync</span>(<span class="kw">int</span> productId, <span class="kw">int</span> qty, <span class="kw">string</span> notifyVia)
+    {
+        <span class="cmt">// ... (order creation logic from Pattern #4) ...</span>
+
+        <span class="kw">var</span> product = <span class="kw">await</span> _unitOfWork.Products.<span class="fn">GetByIdAsync</span>(productId);
+        <span class="kw">if</span> (product == <span class="kw">null</span>) <span class="kw">throw new</span> <span class="tp">ArgumentException</span>(<span class="str">"Product not found"</span>);
+
+        <span class="cmt">// Create order, payment, etc...</span>
+
+        <span class="kw">await</span> _unitOfWork.<span class="fn">SaveChangesAsync</span>();
+
+        <span class="cmt">// ============================</span>
+        <span class="cmt">// FACTORY IN ACTION!</span>
+        <span class="cmt">// "notifyVia" could be "email", "sms", or "push"</span>
+        <span class="cmt">// The factory creates the right one — we don't care which!</span>
+        <span class="cmt">// ============================</span>
+        <span class="kw">var</span> notification = _notificationFactory.<span class="fn">Create</span>(notifyVia);
+        notification.<span class="fn">Send</span>(<span class="str">"customer@email.com"</span>, $<span class="str">"Order for {product.Name} confirmed!"</span>);
+    }
+}</pre>
+
+    <div class="card success">
+      <div class="card-title">✅ Look How Clean This Is!</div>
+      <p><strong>No if-else. No switch. No <code class="inline-code">new EmailNotification()</code>.</strong></p>
+      <p style="margin:0">The OrderService says "give me a notification for this type" and the factory handles everything. If you add WhatsApp tomorrow, you create <code class="inline-code">WhatsAppNotification</code>, add one line to the factory's switch, and ZERO changes to OrderService or any other service.</p>
+    </div>
+
+    <!-- Step 6: Program.cs -->
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-content">
+        <h4>Register the Factory in Program.cs</h4>
+      </div>
+    </div>
+
+<pre><span class="cmt">// File: Program.cs</span>
+
+<span class="cmt">// Register the factory — Singleton because it has no state</span>
+builder.Services.<span class="fn">AddSingleton</span>&lt;<span class="tp">INotificationFactory</span>, <span class="tp">NotificationFactory</span>&gt;();
+
+<span class="cmt">// The factory itself is registered, NOT the individual notification classes</span>
+<span class="cmt">// The factory creates them internally when needed</span></pre>
+
+    <!-- Before vs After -->
+    <h3>Before Factory vs After Factory</h3>
+
+    <div class="compare">
+      <div class="compare-bad">
+        <div class="compare-label">❌ WITHOUT Factory</div>
+<pre style="border:none;margin:0;padding:12px;font-size:0.75rem"><span class="cmt">// Every service has this mess:</span>
+<span class="kw">if</span> (type == <span class="str">"email"</span>)
+    <span class="kw">new</span> <span class="tp">EmailNotification</span>().<span class="fn">Send</span>(msg);
+<span class="kw">else if</span> (type == <span class="str">"sms"</span>)
+    <span class="kw">new</span> <span class="tp">SmsNotification</span>().<span class="fn">Send</span>(msg);
+<span class="kw">else if</span> (type == <span class="str">"push"</span>)
+    <span class="kw">new</span> <span class="tp">PushNotification</span>().<span class="fn">Send</span>(msg);
+
+<span class="cmt">// Adding WhatsApp = change 15 files</span></pre>
+        <p style="font-size:0.8rem;color:var(--text-dim);margin:6px 0 0">if-else everywhere. Adding a new type means modifying every file. Nightmare!</p>
+      </div>
+      <div class="compare-good">
+        <div class="compare-label">✅ WITH Factory</div>
+<pre style="border:none;margin:0;padding:12px;font-size:0.75rem"><span class="cmt">// Every service just does this:</span>
+<span class="kw">var</span> notifier = _factory.<span class="fn">Create</span>(type);
+notifier.<span class="fn">Send</span>(msg);
+
+<span class="cmt">// Adding WhatsApp =</span>
+<span class="cmt">// 1. Create WhatsAppNotification class</span>
+<span class="cmt">// 2. Add one line in factory switch</span>
+<span class="cmt">// 3. DONE! Zero changes elsewhere</span></pre>
+        <p style="font-size:0.8rem;color:var(--text-dim);margin:6px 0 0">One line in the service. New type = new class + one line in factory. Clean!</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- BETTER: FACTORY WITH DI -->
+    <span class="section-label">Level Up</span>
+    <h2>Factory + DI — The Professional Approach</h2>
+
+    <p>The Simple Factory above works great, but there's one issue: the notification classes are created with <code class="inline-code">new</code> inside the factory. This means if <code class="inline-code">EmailNotification</code> itself needs dependencies (like an SMTP client or logger), the factory can't provide them through DI.</p>
+
+    <p>The solution: <strong>let DI create the notification instances, and the factory just PICKS the right one.</strong></p>
+
+    <div class="version-tab t1">DI-Powered Factory</div>
+    <div class="version-tab rec">Recommended</div>
+
+<pre><span class="cmt">// File: Factories/NotificationFactory.cs (DI-powered version)</span>
+<span class="cmt">// Now the factory gets pre-built notification instances from DI</span>
+
+<span class="kw">using</span> ProductStore.API.Interfaces;
+<span class="kw">using</span> ProductStore.API.Notifications;
+
+<span class="kw">namespace</span> ProductStore.API.Factories;
+
+<span class="kw">public class</span> <span class="tp">NotificationFactory</span> : <span class="tp">INotificationFactory</span>
+{
+    <span class="cmt">// Store all available notification types in a dictionary</span>
+    <span class="kw">private readonly</span> <span class="tp">Dictionary</span>&lt;<span class="kw">string</span>, <span class="tp">INotification</span>&gt; _notifications;
+
+    <span class="cmt">// 👇 DI injects ALL INotification implementations!</span>
+    <span class="kw">public</span> <span class="fn">NotificationFactory</span>(<span class="tp">IEnumerable</span>&lt;<span class="tp">INotification</span>&gt; notifications)
+    {
+        <span class="cmt">// Build a lookup dictionary: class name → instance</span>
+        _notifications = notifications.<span class="fn">ToDictionary</span>(
+            n => n.<span class="fn">GetType</span>().Name
+                   .<span class="fn">Replace</span>(<span class="str">"Notification"</span>, <span class="str">""</span>)
+                   .<span class="fn">ToLower</span>(),    <span class="cmt">// "EmailNotification" → "email"</span>
+            n => n
+        );
+    }
+
+    <span class="kw">public</span> <span class="tp">INotification</span> <span class="fn">Create</span>(<span class="kw">string</span> type)
+    {
+        <span class="kw">var</span> key = type.<span class="fn">ToLower</span>();
+
+        <span class="kw">if</span> (_notifications.<span class="fn">TryGetValue</span>(key, <span class="kw">out var</span> notification))
+        {
+            <span class="kw">return</span> notification;
+        }
+
+        <span class="kw">throw new</span> <span class="tp">ArgumentException</span>(
+            $<span class="str">"Unknown notification type: '{type}'. "</span> +
+            $<span class="str">"Available: {string.Join(", ", _notifications.Keys)}"</span>);
+    }
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">IEnumerable&lt;T&gt;</div>
+      <div class="vocab-def">A type that represents a collection you can loop through. When you register MULTIPLE implementations of the same interface in DI, injecting <code style="color:var(--accent)">IEnumerable&lt;INotification&gt;</code> gives you ALL of them. It's like saying "give me everything that implements INotification" — DI gives you a list of all registered notification types.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">ToDictionary()</div>
+      <div class="vocab-def">A LINQ method that converts a list into a Dictionary (key-value pairs). You provide two functions: one to generate the key, one to generate the value. <code style="color:var(--accent)">.ToDictionary(n => n.GetType().Name, n => n)</code> means "use the class name as the key and the object itself as the value."</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">GetType().Name</div>
+      <div class="vocab-def">Every object in C# knows what class it was created from. <code style="color:var(--accent)">GetType()</code> returns the type information, and <code style="color:var(--accent)">.Name</code> gives you the class name as a string. So for an EmailNotification object, <code style="color:var(--accent)">GetType().Name</code> returns <code style="color:var(--accent)">"EmailNotification"</code>.</div>
+    </div>
+
+    <h4>Register Everything in Program.cs</h4>
+
+<pre><span class="cmt">// File: Program.cs</span>
+
+<span class="cmt">// ============================</span>
+<span class="cmt">// Register ALL notification types as INotification</span>
+<span class="cmt">// DI will collect them all when IEnumerable&lt;INotification&gt; is requested</span>
+<span class="cmt">// ============================</span>
+builder.Services.<span class="fn">AddSingleton</span>&lt;<span class="tp">INotification</span>, <span class="tp">EmailNotification</span>&gt;();
+builder.Services.<span class="fn">AddSingleton</span>&lt;<span class="tp">INotification</span>, <span class="tp">SmsNotification</span>&gt;();
+builder.Services.<span class="fn">AddSingleton</span>&lt;<span class="tp">INotification</span>, <span class="tp">PushNotification</span>&gt;();
+
+<span class="cmt">// Register the factory</span>
+builder.Services.<span class="fn">AddSingleton</span>&lt;<span class="tp">INotificationFactory</span>, <span class="tp">NotificationFactory</span>&gt;();
+
+<span class="cmt">// 🎉 Adding WhatsApp later:</span>
+<span class="cmt">// 1. Create WhatsAppNotification : INotification</span>
+<span class="cmt">// 2. Add: builder.Services.AddSingleton&lt;INotification, WhatsAppNotification&gt;();</span>
+<span class="cmt">// 3. DONE! Factory auto-discovers it via IEnumerable!</span></pre>
+
+    <div class="card teal">
+      <div class="card-title">🎯 Why This DI Version Is Better</div>
+      <p><strong>1. Auto-discovery</strong> — The factory doesn't hardcode class names. It discovers ALL registered implementations automatically.</p>
+      <p><strong>2. Each notification can have its own dependencies.</strong> — EmailNotification can inject ISmtpClient, SmsNotification can inject ITwilioClient — DI handles all of it.</p>
+      <p style="margin:0"><strong>3. Adding new types = NO changes to the factory.</strong> — Just create the class and register it in Program.cs. The factory's IEnumerable picks it up.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ENUM-BASED FACTORY -->
+    <span class="section-label">Alternative Approach</span>
+    <h2>Factory with Enum Instead of String</h2>
+
+    <p>Using strings like <code class="inline-code">"email"</code> is error-prone — you might type <code class="inline-code">"emal"</code> by mistake. A safer approach uses an Enum.</p>
+
+<pre><span class="cmt">// Define an enum for notification types — typos become compile errors!</span>
+
+<span class="kw">public enum</span> <span class="tp">NotificationType</span>
+{
+    Email,
+    Sms,
+    Push,
+    WhatsApp
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">Enum (Enumeration)</div>
+      <div class="vocab-def">A type that defines a set of named constants. Instead of using magic strings like <code style="color:var(--accent)">"email"</code>, you use <code style="color:var(--accent)">NotificationType.Email</code>. Benefits: (1) IntelliSense auto-completes the options, (2) typos cause compile errors instead of runtime bugs, (3) you can see all valid options in one place.</div>
+    </div>
+
+<pre><span class="cmt">// Factory using Enum — type-safe and auto-complete friendly</span>
+
+<span class="kw">public interface</span> <span class="tp">INotificationFactory</span>
+{
+    <span class="tp">INotification</span> <span class="fn">Create</span>(<span class="tp">NotificationType</span> type);
+}
+
+<span class="kw">public class</span> <span class="tp">NotificationFactory</span> : <span class="tp">INotificationFactory</span>
+{
+    <span class="kw">public</span> <span class="tp">INotification</span> <span class="fn">Create</span>(<span class="tp">NotificationType</span> type)
+    {
+        <span class="kw">return</span> type <span class="kw">switch</span>
+        {
+            <span class="tp">NotificationType</span>.Email    => <span class="kw">new</span> <span class="tp">EmailNotification</span>(),
+            <span class="tp">NotificationType</span>.Sms      => <span class="kw">new</span> <span class="tp">SmsNotification</span>(),
+            <span class="tp">NotificationType</span>.Push     => <span class="kw">new</span> <span class="tp">PushNotification</span>(),
+            <span class="tp">NotificationType</span>.WhatsApp => <span class="kw">new</span> <span class="tp">WhatsAppNotification</span>(),
+            _ => <span class="kw">throw new</span> <span class="tp">ArgumentException</span>($<span class="str">"Unsupported type: {type}"</span>)
+        };
+    }
+}
+
+<span class="cmt">// Usage — now with auto-complete and no typo risk:</span>
+<span class="kw">var</span> notifier = _factory.<span class="fn">Create</span>(<span class="tp">NotificationType</span>.Email);
+notifier.<span class="fn">Send</span>(<span class="str">"user@email.com"</span>, <span class="str">"Welcome!"</span>);</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">Magic String</div>
+      <div class="vocab-def">A hardcoded string value like <code style="color:var(--accent)">"email"</code> scattered throughout your code. It's called "magic" because its meaning isn't clear, and typos won't be caught until runtime. Using enums or constants instead removes the "magic" and makes the code safer.</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- FACTORY METHOD PATTERN -->
+    <span class="section-label">Implementation #2</span>
+    <h2>Factory Method Pattern — The GoF Version</h2>
+
+    <div class="version-tab t2">Factory Method</div>
+
+    <p>This is the "official" Gang of Four version. Instead of one factory class with a switch, you use <strong>inheritance</strong>: each subclass decides what to create.</p>
+
+    <div class="analogy">
+      <div class="analogy-title">📱 Phone Store Analogy</div>
+      <p style="margin:0">Imagine a phone store chain. The <strong>base store</strong> knows how to sell phones (common behavior). But each <strong>specific store</strong> (Apple Store, Samsung Store) creates DIFFERENT phones. The Apple Store creates iPhones, the Samsung Store creates Galaxy phones. Same selling process, different products.</p>
+    </div>
+
+<pre><span class="cmt">// The ABSTRACT creator — defines the "template" but doesn't decide WHICH object</span>
+
+<span class="kw">public abstract class</span> <span class="tp">NotificationSender</span>
+{
+    <span class="cmt">// 👇 The FACTORY METHOD — subclasses MUST implement this</span>
+    <span class="cmt">// Each subclass returns a different INotification</span>
+    <span class="kw">protected abstract</span> <span class="tp">INotification</span> <span class="fn">CreateNotification</span>();
+
+    <span class="cmt">// Common logic that ALL notification senders share</span>
+    <span class="kw">public void</span> <span class="fn">Notify</span>(<span class="kw">string</span> to, <span class="kw">string</span> message)
+    {
+        <span class="cmt">// Step 1: Create the notification (subclass decides which type)</span>
+        <span class="kw">var</span> notification = <span class="fn">CreateNotification</span>();
+
+        <span class="cmt">// Step 2: Common logic — log, validate, etc.</span>
+        Console.<span class="fn">WriteLine</span>($<span class="str">"Preparing to send notification to {to}..."</span>);
+
+        <span class="cmt">// Step 3: Send it</span>
+        notification.<span class="fn">Send</span>(to, message);
+
+        <span class="cmt">// Step 4: Common follow-up</span>
+        Console.<span class="fn">WriteLine</span>(<span class="str">"Notification sent successfully."</span>);
+    }
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">abstract class</div>
+      <div class="vocab-def">A class that CANNOT be instantiated (you can't write <code style="color:var(--accent)">new NotificationSender()</code>). It's designed to be a PARENT class. It can have: (1) regular methods with code (shared behavior), and (2) abstract methods WITHOUT code (subclasses must fill these in). Think of it as a half-finished template.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">abstract method</div>
+      <div class="vocab-def">A method declaration WITHOUT a body (no code). <code style="color:var(--accent)">abstract INotification CreateNotification();</code> just says "this method exists and returns INotification" but doesn't say HOW. Every class that inherits from this abstract class MUST provide the actual code. It forces subclasses to implement specific behavior.</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">protected</div>
+      <div class="vocab-def">An access modifier that means "accessible by this class AND its children (subclasses), but NOT by outsiders." It's between <code style="color:var(--accent)">private</code> (only this class) and <code style="color:var(--accent)">public</code> (everyone). Perfect for methods that subclasses need to override but shouldn't be called from outside.</div>
+    </div>
+
+<pre><span class="cmt">// CONCRETE creators — each decides which notification to create</span>
+
+<span class="kw">public class</span> <span class="tp">EmailNotificationSender</span> : <span class="tp">NotificationSender</span>
+{
+    <span class="kw">protected override</span> <span class="tp">INotification</span> <span class="fn">CreateNotification</span>()
+    {
+        <span class="kw">return new</span> <span class="tp">EmailNotification</span>();  <span class="cmt">// This sender creates emails</span>
+    }
+}
+
+<span class="kw">public class</span> <span class="tp">SmsNotificationSender</span> : <span class="tp">NotificationSender</span>
+{
+    <span class="kw">protected override</span> <span class="tp">INotification</span> <span class="fn">CreateNotification</span>()
+    {
+        <span class="kw">return new</span> <span class="tp">SmsNotification</span>();  <span class="cmt">// This sender creates SMS</span>
+    }
+}
+
+<span class="cmt">// Usage:</span>
+<span class="tp">NotificationSender</span> sender = <span class="kw">new</span> <span class="tp">EmailNotificationSender</span>();
+sender.<span class="fn">Notify</span>(<span class="str">"user@email.com"</span>, <span class="str">"Hello!"</span>);
+<span class="cmt">// Output:</span>
+<span class="cmt">// "Preparing to send notification to user@email.com..."</span>
+<span class="cmt">// "📧 EMAIL to user@email.com: Hello!"</span>
+<span class="cmt">// "Notification sent successfully."</span></pre>
+
+    <div class="vocab">
+      <div class="vocab-term">override</div>
+      <div class="vocab-def">A keyword used in a subclass to provide a specific implementation for a method that was marked as <code style="color:var(--accent)">abstract</code> or <code style="color:var(--accent)">virtual</code> in the parent class. It says: "I'm replacing the parent's version with my own." The parent says "create a notification" (abstract), the child says "HERE's how I create one" (override).</div>
+    </div>
+
+    <div class="vocab">
+      <div class="vocab-term">Concrete class</div>
+      <div class="vocab-def">A regular, non-abstract class that CAN be instantiated (you CAN write <code style="color:var(--accent)">new EmailNotificationSender()</code>). It has all methods fully implemented with real code. "Concrete" means "actual, specific" — as opposed to "abstract" which means "general, blueprint."</div>
+    </div>
+
+    <div class="card warn">
+      <div class="card-title">⚠️ When to Use Factory Method vs Simple Factory</div>
+      <p><strong>Simple Factory</strong> — Use when you just need to pick which class to create based on a parameter. This covers 90% of real-world cases in ASP.NET.</p>
+      <p style="margin:0"><strong>Factory Method</strong> — Use when different creators share common logic (like the Notify method above) but each creates different products. It's more about the PROCESS around creation, not just the creation itself. Less common in ASP.NET web APIs.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- REAL-WORLD: PAYMENT GATEWAY FACTORY -->
+    <span class="section-label">Real-World Example</span>
+    <h2>Payment Gateway Factory — A Practical Scenario</h2>
+
+    <p>Here's a scenario you'll actually encounter in production: supporting multiple payment gateways (Stripe, PayPal, Razorpay). The user chooses how to pay, and the factory creates the right gateway.</p>
+
+<pre><span class="cmt">// File: Interfaces/IPaymentGateway.cs</span>
+
+<span class="kw">public interface</span> <span class="tp">IPaymentGateway</span>
+{
+    <span class="kw">string</span> GatewayName { <span class="kw">get</span>; }
+    <span class="tp">Task</span>&lt;<span class="tp">PaymentResult</span>&gt; <span class="fn">ProcessPaymentAsync</span>(<span class="kw">decimal</span> amount, <span class="kw">string</span> currency);
+    <span class="tp">Task</span>&lt;<span class="kw">bool</span>&gt; <span class="fn">RefundAsync</span>(<span class="kw">string</span> transactionId);
+}
+
+<span class="kw">public class</span> <span class="tp">PaymentResult</span>
+{
+    <span class="kw">public bool</span> Success { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> TransactionId { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">string</span>.Empty;
+    <span class="kw">public string</span> Message { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">string</span>.Empty;
+}</pre>
+
+<pre><span class="cmt">// File: Gateways/StripeGateway.cs</span>
+
+<span class="kw">public class</span> <span class="tp">StripeGateway</span> : <span class="tp">IPaymentGateway</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">IConfiguration</span> _config;
+
+    <span class="cmt">// 👇 Stripe needs an API key — DI can provide IConfiguration!</span>
+    <span class="kw">public</span> <span class="fn">StripeGateway</span>(<span class="tp">IConfiguration</span> config)
+    {
+        _config = config;
+    }
+
+    <span class="kw">public string</span> GatewayName => <span class="str">"Stripe"</span>;
+
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">PaymentResult</span>&gt; <span class="fn">ProcessPaymentAsync</span>(<span class="kw">decimal</span> amount, <span class="kw">string</span> currency)
+    {
+        <span class="kw">var</span> apiKey = _config[<span class="str">"PaymentGateways:Stripe:ApiKey"</span>];
+        <span class="cmt">// In real app: call Stripe's API using the SDK</span>
+        Console.<span class="fn">WriteLine</span>($<span class="str">"💳 Stripe: Charging {currency} {amount}"</span>);
+
+        <span class="kw">return new</span> <span class="tp">PaymentResult</span>
+        {
+            Success = <span class="kw">true</span>,
+            TransactionId = $<span class="str">"stripe_{Guid.NewGuid():N}"</span>,
+            Message = <span class="str">"Payment processed via Stripe"</span>
+        };
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="kw">bool</span>&gt; <span class="fn">RefundAsync</span>(<span class="kw">string</span> transactionId)
+    {
+        Console.<span class="fn">WriteLine</span>($<span class="str">"💳 Stripe: Refunding {transactionId}"</span>);
+        <span class="kw">return true</span>;
+    }
+}</pre>
+
+<pre><span class="cmt">// File: Gateways/RazorpayGateway.cs</span>
+
+<span class="kw">public class</span> <span class="tp">RazorpayGateway</span> : <span class="tp">IPaymentGateway</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">IConfiguration</span> _config;
+
+    <span class="kw">public</span> <span class="fn">RazorpayGateway</span>(<span class="tp">IConfiguration</span> config)
+    {
+        _config = config;
+    }
+
+    <span class="kw">public string</span> GatewayName => <span class="str">"Razorpay"</span>;
+
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">PaymentResult</span>&gt; <span class="fn">ProcessPaymentAsync</span>(<span class="kw">decimal</span> amount, <span class="kw">string</span> currency)
+    {
+        <span class="kw">var</span> apiKey = _config[<span class="str">"PaymentGateways:Razorpay:ApiKey"</span>];
+        Console.<span class="fn">WriteLine</span>($<span class="str">"🇮🇳 Razorpay: Charging {currency} {amount}"</span>);
+
+        <span class="kw">return new</span> <span class="tp">PaymentResult</span>
+        {
+            Success = <span class="kw">true</span>,
+            TransactionId = $<span class="str">"rzp_{Guid.NewGuid():N}"</span>,
+            Message = <span class="str">"Payment processed via Razorpay"</span>
+        };
+    }
+
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="kw">bool</span>&gt; <span class="fn">RefundAsync</span>(<span class="kw">string</span> transactionId)
+    {
+        Console.<span class="fn">WriteLine</span>($<span class="str">"🇮🇳 Razorpay: Refunding {transactionId}"</span>);
+        <span class="kw">return true</span>;
+    }
+}</pre>
+
+    <div class="vocab">
+      <div class="vocab-term">Guid.NewGuid()</div>
+      <div class="vocab-def">Generates a <strong>Globally Unique Identifier</strong> — a random 128-bit number that is practically guaranteed to be unique every time. Example: <code style="color:var(--accent)">3f2504e0-4f89-41d3-9a0c-0305e82c3301</code>. Used for transaction IDs, user IDs, etc. where you need a unique value without coordinating with a database. The <code style="color:var(--accent)">:N</code> format removes the dashes.</div>
+    </div>
+
+<pre><span class="cmt">// File: Factories/PaymentGatewayFactory.cs</span>
+<span class="cmt">// DI-powered factory — auto-discovers all registered gateways</span>
+
+<span class="kw">public interface</span> <span class="tp">IPaymentGatewayFactory</span>
+{
+    <span class="tp">IPaymentGateway</span> <span class="fn">Create</span>(<span class="kw">string</span> gatewayName);
+    <span class="tp">List</span>&lt;<span class="kw">string</span>&gt; <span class="fn">GetAvailableGateways</span>();
+}
+
+<span class="kw">public class</span> <span class="tp">PaymentGatewayFactory</span> : <span class="tp">IPaymentGatewayFactory</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">Dictionary</span>&lt;<span class="kw">string</span>, <span class="tp">IPaymentGateway</span>&gt; _gateways;
+
+    <span class="kw">public</span> <span class="fn">PaymentGatewayFactory</span>(<span class="tp">IEnumerable</span>&lt;<span class="tp">IPaymentGateway</span>&gt; gateways)
+    {
+        <span class="cmt">// Build lookup: "stripe" → StripeGateway, "razorpay" → RazorpayGateway</span>
+        _gateways = gateways.<span class="fn">ToDictionary</span>(
+            g => g.GatewayName.<span class="fn">ToLower</span>(),
+            g => g
+        );
+    }
+
+    <span class="kw">public</span> <span class="tp">IPaymentGateway</span> <span class="fn">Create</span>(<span class="kw">string</span> gatewayName)
+    {
+        <span class="kw">if</span> (_gateways.<span class="fn">TryGetValue</span>(gatewayName.<span class="fn">ToLower</span>(), <span class="kw">out var</span> gateway))
+            <span class="kw">return</span> gateway;
+
+        <span class="kw">throw new</span> <span class="tp">ArgumentException</span>(
+            $<span class="str">"Gateway '{gatewayName}' not found. "</span> +
+            $<span class="str">"Available: {string.Join(", ", _gateways.Keys)}"</span>);
+    }
+
+    <span class="kw">public</span> <span class="tp">List</span>&lt;<span class="kw">string</span>&gt; <span class="fn">GetAvailableGateways</span>()
+    {
+        <span class="kw">return</span> _gateways.Keys.<span class="fn">ToList</span>();
+    }
+}</pre>
+
+<pre><span class="cmt">// Program.cs registration:</span>
+
+<span class="cmt">// Register all gateways — each with their own dependencies</span>
+builder.Services.<span class="fn">AddSingleton</span>&lt;<span class="tp">IPaymentGateway</span>, <span class="tp">StripeGateway</span>&gt;();
+builder.Services.<span class="fn">AddSingleton</span>&lt;<span class="tp">IPaymentGateway</span>, <span class="tp">RazorpayGateway</span>&gt;();
+
+<span class="cmt">// Register the factory</span>
+builder.Services.<span class="fn">AddSingleton</span>&lt;<span class="tp">IPaymentGatewayFactory</span>, <span class="tp">PaymentGatewayFactory</span>&gt;();</pre>
+
+<pre><span class="cmt">// Usage in a controller:</span>
+
+[<span class="tp">HttpPost</span>(<span class="str">"pay"</span>)]
+<span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">IActionResult</span>&gt; <span class="fn">Pay</span>(
+    [<span class="tp">FromQuery</span>] <span class="kw">string</span> gateway,     <span class="cmt">// "stripe" or "razorpay"</span>
+    [<span class="tp">FromQuery</span>] <span class="kw">decimal</span> amount)
+{
+    <span class="kw">var</span> paymentGateway = _gatewayFactory.<span class="fn">Create</span>(gateway);
+    <span class="kw">var</span> result = <span class="kw">await</span> paymentGateway.<span class="fn">ProcessPaymentAsync</span>(amount, <span class="str">"INR"</span>);
+    <span class="kw">return</span> <span class="fn">Ok</span>(result);
+}
+
+[<span class="tp">HttpGet</span>(<span class="str">"gateways"</span>)]
+<span class="kw">public</span> <span class="tp">IActionResult</span> <span class="fn">GetGateways</span>()
+{
+    <span class="cmt">// Returns: ["stripe", "razorpay"]</span>
+    <span class="kw">return</span> <span class="fn">Ok</span>(_gatewayFactory.<span class="fn">GetAvailableGateways</span>());
+}</pre>
+
+    <div class="divider"></div>
+
+    <!-- WHEN TO USE -->
+    <span class="section-label">Real-World Guidance</span>
+    <h2>When to Use the Factory Pattern</h2>
+
+    <div class="scenario">
+      <div class="scenario-icon">✅</div>
+      <div class="scenario-content">
+        <div class="scenario-title">Multiple Implementations of the Same Interface</div>
+        <p class="scenario-desc">Notification channels (Email/SMS/Push), payment gateways (Stripe/PayPal), export formats (PDF/Excel/CSV), storage providers (AWS S3/Azure Blob/Local), etc.</p>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-icon">✅</div>
+      <div class="scenario-content">
+        <div class="scenario-title">Runtime Decision Making</div>
+        <p class="scenario-desc">When the type of object to create depends on user input, configuration, or data from the database — things you don't know at compile time.</p>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-icon">✅</div>
+      <div class="scenario-content">
+        <div class="scenario-title">Replacing Complex if-else/switch Chains</div>
+        <p class="scenario-desc">If you see the same if-else block deciding which class to create in multiple places, that's a strong signal you need a factory.</p>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-icon">⚠️</div>
+      <div class="scenario-content">
+        <div class="scenario-title">Don't Overuse It</div>
+        <p class="scenario-desc">If you only ever have ONE implementation and there's no chance of adding more, a factory adds unnecessary complexity. Just inject the service directly.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- BEST PRACTICES -->
+    <span class="section-label">Best Practices</span>
+    <h2>Factory Pattern Rules</h2>
+
+    <div class="card warn">
+      <div class="card-title">📝 Factory Best Practices</div>
+      <p><strong>1. Use the DI-powered factory approach in ASP.NET Core.</strong><br>
+      Let DI create and manage the objects. The factory just selects the right one.</p>
+
+      <p><strong>2. Prefer enum over string for type selection.</strong><br>
+      Enums give you compile-time safety and IntelliSense. Use strings only when the type comes from external input (API request, config file).</p>
+
+      <p><strong>3. Factory should do ONLY one thing: create objects.</strong><br>
+      Don't put business logic in the factory. It creates, others use.</p>
+
+      <p><strong>4. Always provide a meaningful error for unknown types.</strong><br>
+      Include the list of available options in the error message. Makes debugging much easier.</p>
+
+      <p style="margin:0"><strong>5. Register the factory as Singleton (usually).</strong><br>
+      Factories are typically stateless — they just pick and return objects. Singleton is the right lifetime for this.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- HOW PATTERNS CONNECT -->
+    <span class="section-label">Connecting the Dots</span>
+    <h2>How All 6 Patterns Work Together</h2>
+
+    <div class="flow">
+      <div class="flow-box" style="border-color:var(--accent4)"><span style="color:var(--accent4)">Controller</span><br><small style="color:var(--text-dim)">MVC #2</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box" style="border-color:var(--accent2)"><span style="color:var(--accent2)">Service</span><br><small style="color:var(--text-dim)">Business Logic</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box" style="border-color:var(--teal)"><span style="color:var(--teal)">Factory</span><br><small style="color:var(--text-dim)">#6 Creates</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box"><span style="color:var(--accent)">Right Object</span><br><small style="color:var(--text-dim)">Email/SMS/etc</small></div>
+    </div>
+
+    <p>The Service says "I need a notification" → the Factory creates the right one → DI (Pattern #1) wires the factory into the service → MVC (Pattern #2) handles the request → Repository + UoW (Patterns #3 & #4) manage data → Singleton (#5) keeps the factory alive. <strong>Every pattern has its role.</strong></p>
+
+    <div class="card success">
+      <div class="card-title">✅ What You've Learned So Far</div>
+      <p style="margin:0"><strong>#1 DI</strong> — Connect pieces loosely</p>
+      <p style="margin:4px 0 0"><strong>#2 MVC</strong> — Structure your application</p>
+      <p style="margin:4px 0 0"><strong>#3 Repository</strong> — Clean database access</p>
+      <p style="margin:4px 0 0"><strong>#4 Unit of Work</strong> — Safe multi-table operations</p>
+      <p style="margin:4px 0 0"><strong>#5 Singleton</strong> — One shared instance</p>
+      <p style="margin:4px 0 0"><strong>#6 Factory</strong> — Create objects dynamically</p>
+      <p style="margin:12px 0 0">Next: <strong>Strategy Pattern</strong> — swapping algorithms/behavior at runtime. You'll see it's closely related to Factory!</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="card" style="text-align:center;background:linear-gradient(135deg, rgba(45,212,191,0.08), rgba(96,165,250,0.08));">
+      <p style="font-size:1.1rem;margin:0"><strong>Pattern #6: Factory Pattern ✅ Done!</strong></p>
+      <p style="color:var(--text-dim);margin:8px 0 0">Ask for the next pattern whenever you're ready.<br>Next up: <strong>Pattern #7 — Strategy Pattern</strong></p>
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>

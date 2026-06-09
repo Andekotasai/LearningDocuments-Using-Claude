@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Firewall & Microsegmentation — Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Fraunces:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181b24;
+    --surface2: #1e2230;
+    --border: #2a2e3d;
+    --text: #e0e2eb;
+    --text-dim: #8b90a5;
+    --accent: #5b8dff;
+    --accent-glow: rgba(91,141,255,0.15);
+    --green: #3ecf8e;
+    --green-glow: rgba(62,207,142,0.12);
+    --orange: #f59e42;
+    --orange-glow: rgba(245,158,66,0.12);
+    --red: #ef5f5f;
+    --red-glow: rgba(239,95,95,0.12);
+    --purple: #a78bfa;
+    --purple-glow: rgba(167,139,250,0.12);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16.5px;
+    line-height: 1.75;
+    padding: 0;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 72px 24px 48px;
+    background: linear-gradient(180deg, #151825 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    background: linear-gradient(135deg, #5b8dff, #a78bfa, #3ecf8e);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+  }
+
+  .hero p {
+    color: var(--text-dim);
+    font-size: 1.05rem;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* ---- TOC ---- */
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin: 40px 0 56px;
+  }
+
+  .toc h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    margin-bottom: 14px;
+    color: var(--accent);
+  }
+
+  .toc ol {
+    padding-left: 20px;
+  }
+
+  .toc li {
+    margin-bottom: 6px;
+  }
+
+  .toc a {
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color .2s;
+  }
+
+  .toc a:hover { color: var(--accent); }
+
+  /* ---- Sections ---- */
+  section {
+    margin-bottom: 60px;
+  }
+
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 1.7rem;
+    margin-bottom: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+
+  h2 .num {
+    color: var(--accent);
+    margin-right: 8px;
+  }
+
+  h3 {
+    font-weight: 700;
+    font-size: 1.12rem;
+    margin: 28px 0 10px;
+    color: var(--purple);
+  }
+
+  p { margin-bottom: 14px; }
+
+  /* ---- Cards ---- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin: 18px 0;
+  }
+
+  .card.green  { border-left: 4px solid var(--green);  background: linear-gradient(90deg, var(--green-glow), var(--surface) 40%); }
+  .card.orange { border-left: 4px solid var(--orange); background: linear-gradient(90deg, var(--orange-glow), var(--surface) 40%); }
+  .card.red    { border-left: 4px solid var(--red);    background: linear-gradient(90deg, var(--red-glow), var(--surface) 40%); }
+  .card.blue   { border-left: 4px solid var(--accent); background: linear-gradient(90deg, var(--accent-glow), var(--surface) 40%); }
+  .card.purple { border-left: 4px solid var(--purple); background: linear-gradient(90deg, var(--purple-glow), var(--surface) 40%); }
+
+  .card-title {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 8px;
+  }
+
+  /* ---- Diagram ---- */
+  .diagram {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 20px;
+    margin: 22px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88rem;
+    line-height: 1.9;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--text-dim);
+  }
+
+  .diagram .label { color: var(--accent); font-weight: 500; }
+  .diagram .arrow { color: var(--green); }
+  .diagram .arrow-in { color: var(--orange); }
+  .diagram .port  { color: var(--purple); }
+  .diagram .comment { color: #555a6e; font-style: italic; }
+
+  /* ---- Term Box ---- */
+  .term {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88rem;
+    color: var(--accent);
+  }
+
+  /* ---- Table ---- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    font-size: 0.95rem;
+  }
+
+  th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border-bottom: 2px solid var(--border);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  /* ---- Glossary tag ---- */
+  .gloss {
+    color: var(--orange);
+    cursor: help;
+    border-bottom: 1px dashed var(--orange);
+  }
+
+  /* ---- Key Point ---- */
+  .key {
+    background: var(--accent-glow);
+    border-left: 3px solid var(--accent);
+    padding: 14px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+    font-size: 0.97rem;
+  }
+
+  .key strong { color: var(--accent); }
+
+  /* ---- Analogy ---- */
+  .analogy {
+    background: var(--purple-glow);
+    border: 1px dashed var(--purple);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 18px 0;
+    font-size: 0.97rem;
+  }
+
+  .analogy::before {
+    content: '💡 Simple Analogy';
+    display: block;
+    font-weight: 700;
+    color: var(--purple);
+    margin-bottom: 6px;
+    font-size: 0.92rem;
+  }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 600px) {
+    .hero { padding: 48px 16px 32px; }
+    .container { padding: 0 14px 60px; }
+    .card { padding: 18px 16px; }
+    .diagram { font-size: 0.78rem; padding: 16px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======= HERO ======= -->
+<div class="hero">
+  <h1>Firewall &amp; Microsegmentation</h1>
+  <p>A beginner-friendly, complete guide covering firewall requests, inbound/outbound rules, DB request logic, and microsegmentation — explained in simple words.</p>
+</div>
+
+<div class="container">
+
+<!-- ======= TOC ======= -->
+<nav class="toc">
+  <h3>📑 What's Inside</h3>
+  <ol>
+    <li><a href="#s1">How a Firewall Request Works (Source, Destination, Port)</a></li>
+    <li><a href="#s2">Inbound vs Outbound vs Both — Meaning Explained</a></li>
+    <li><a href="#s3">Why "Inbound" for a Database (Oracle) Request?</a></li>
+    <li><a href="#s4">Microsegmentation — Everything You Need to Know</a></li>
+    <li><a href="#s5">Quick Reference &amp; Glossary</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<!-- SECTION 1 -->
+<!-- ============================================================ -->
+<section id="s1">
+  <h2><span class="num">01</span> How a Firewall Request Works</h2>
+
+  <div class="analogy">
+    Think of a firewall as a <strong>security guard</strong> sitting at the gate of a building. No one can enter or leave unless the guard has been given a list of who is allowed, where they're going, and which door they should use. A firewall request is you filling out that permission slip.
+  </div>
+
+  <p>When you raise a firewall request, you provide three key pieces of information:</p>
+
+  <div class="card green">
+    <div class="card-title">① Source IP</div>
+    <p>This is the <strong>starting point</strong> — the IP address of the machine that wants to send data. Think of it as the "from" address on a letter.</p>
+    <p><span class="term">IP Address</span> = A unique number assigned to every computer/server on a network (like a phone number). Example: <span class="term">10.20.30.40</span></p>
+  </div>
+
+  <div class="card blue">
+    <div class="card-title">② Destination IP / IP Segment</div>
+    <p>This is the <strong>target</strong> — the IP address (or a range of IPs called a "segment") of the machine that should receive the data. Think of it as the "to" address on a letter.</p>
+    <p><span class="term">IP Segment</span> = A group/range of IP addresses, e.g. <span class="term">10.20.30.0/24</span> means all IPs from 10.20.30.0 to 10.20.30.255 (256 addresses).</p>
+  </div>
+
+  <div class="card purple">
+    <div class="card-title">③ Port Number</div>
+    <p>A port is like a <strong>specific door number</strong> on a building. A single server can have many services running, each listening on a different port. You specify the port so the firewall knows <em>which service</em> the traffic is meant for.</p>
+    <p>Common examples: <span class="term">80</span> = HTTP (web), <span class="term">443</span> = HTTPS (secure web), <span class="term">1521</span> = Oracle DB, <span class="term">22</span> = SSH.</p>
+  </div>
+
+  <h3>What happens after you submit?</h3>
+  <p>The network/security team takes these details and creates a <strong>firewall rule</strong>. This rule tells the firewall: "If traffic comes from this Source IP, going to this Destination IP on this Port — <em>let it through</em>." Everything else remains blocked by default.</p>
+
+  <div class="diagram"><span class="label">Your App Server</span>          <span class="label">Firewall</span>          <span class="label">Oracle DB Server</span>
+  10.1.1.50          ┃              10.2.2.100:1521
+       │              ┃                   │
+       ├──── <span class="arrow">request ──────▶</span> ┃ <span class="comment">checks rule</span> ──▶  │
+       │              ┃  ✅ <span class="arrow">allowed</span>       │
+       │              ┃ ─────────────────▶│
+       │              ┃                   │
+       │              ┃  <span class="arrow-in">◀── response ───</span> │
+       │  <span class="arrow-in">◀───────────</span>┃                   │</div>
+
+  <div class="key">
+    <strong>Key Point:</strong> A firewall works on a "deny all by default" principle. Nothing is allowed unless a specific rule is created to permit it. That's why you raise a request — to create that "allow" rule.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 2 -->
+<!-- ============================================================ -->
+<section id="s2">
+  <h2><span class="num">02</span> Inbound vs Outbound vs Both</h2>
+
+  <p>These terms describe the <strong>direction of traffic</strong> from the perspective of a specific server (usually the destination server for which the rule is being created).</p>
+
+  <div class="analogy">
+    Imagine you're standing inside your house. <strong>Inbound</strong> = someone coming INTO your house from outside. <strong>Outbound</strong> = you going OUT of your house to the outside world. The perspective is always <em>from the server where the rule is applied</em>.
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Direction</th><th>Meaning (from the rule-target server's view)</th><th>Example</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong style="color:var(--orange)">Inbound</strong></td>
+        <td>Traffic coming <strong>into</strong> the server from outside. The rule says: "Allow outsiders to reach me."</td>
+        <td>Your app server connects to Oracle DB → on the Oracle server, this is <em>inbound</em> traffic.</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--green)">Outbound</strong></td>
+        <td>Traffic going <strong>out from</strong> the server to somewhere else. The rule says: "Allow me to reach the outside."</td>
+        <td>Your app server sends a request to an external API → on the app server, this is <em>outbound</em> traffic.</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--accent)">Both</strong></td>
+        <td>Rules created in <strong>both directions</strong> — inbound AND outbound — so traffic can flow freely both ways through that path.</td>
+        <td>Two servers that need to talk back and forth regularly.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="card orange">
+    <div class="card-title">⚠️ Important: Perspective Matters!</div>
+    <p>The same network connection can be called "inbound" or "outbound" depending on <em>which server you're looking at</em>.</p>
+    <p>If Server A talks to Server B:</p>
+    <p>→ On <strong>Server A</strong>, this is <strong>outbound</strong> (data going out).<br>
+    → On <strong>Server B</strong>, this is <strong>inbound</strong> (data coming in).</p>
+    <p>When your team says "inbound" or "outbound," they are speaking <strong>from the perspective of the server where the firewall rule is being applied</strong>.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 3 -->
+<!-- ============================================================ -->
+<section id="s3">
+  <h2><span class="num">03</span> Why "Inbound" for the DB (Oracle) Request?</h2>
+
+  <p>This is the part that often confuses people, so let's break it down step by step.</p>
+
+  <h3>The Scenario</h3>
+  <div class="card blue">
+    <div class="card-title">Your Setup</div>
+    <p><strong>Your Application Server</strong> (the client) wants to connect to an <strong>Oracle Database Server</strong> (the destination) on port <span class="term">1521</span>.</p>
+  </div>
+
+  <h3>Why did your DevOps team say "Inbound"?</h3>
+  <p>Because the firewall rule is being created <strong>on/for the Oracle DB server's side</strong>. From the Oracle server's perspective:</p>
+
+  <div class="diagram"><span class="comment">── Perspective of the Oracle DB Server ──</span>
+
+  <span class="label">App Server</span>  ────── <span class="arrow-in">comes INTO ──▶</span>  <span class="label">🔥 Firewall</span>  ──▶  <span class="label">Oracle DB</span>
+  (10.1.1.50)                                       (10.2.2.100)
+
+  The traffic is <span class="arrow-in">ARRIVING</span> at the Oracle server.
+  From Oracle's point of view = <span class="arrow-in">INBOUND</span></div>
+
+  <p>Here's the logic in simple steps:</p>
+
+  <div class="card green">
+    <div class="card-title">Step-by-step reasoning</div>
+    <p><strong>1.</strong> Your app server <em>initiates</em> (starts) the connection to Oracle DB.</p>
+    <p><strong>2.</strong> The firewall sits in front of the Oracle DB server to protect it.</p>
+    <p><strong>3.</strong> The firewall rule needs to say: "Allow this app server's traffic to <em>come in</em> to the Oracle server."</p>
+    <p><strong>4.</strong> Since the traffic is <em>entering</em> the Oracle server → it's an <strong>INBOUND</strong> rule on the Oracle side.</p>
+  </div>
+
+  <div class="card purple">
+    <div class="card-title">If it were "Outbound" instead…</div>
+    <p>An outbound rule on the Oracle DB would mean: "Allow Oracle to <em>send traffic out</em> to somewhere." That's a different scenario — for example, if Oracle needed to push data to an external backup server. That's not what's happening here.</p>
+  </div>
+
+  <h3>Practical reason for Inbound on DB servers</h3>
+  <p>Database servers are treated as <strong>highly protected assets</strong>. Security teams want tight control over <em>who can reach</em> them. So the rule is applied <em>at the DB server's firewall</em> as an inbound rule — this way, only specifically approved sources can connect. It's a security best practice: <strong>protect the crown jewels (your data) by controlling what comes in</strong>.</p>
+
+  <div class="key">
+    <strong>Key Point:</strong> "Inbound" for a DB request means the firewall rule is applied on the database server's side, allowing your app server's traffic to enter. It does NOT mean traffic flows from DB to your app.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 4 -->
+<!-- ============================================================ -->
+<section id="s4">
+  <h2><span class="num">04</span> Microsegmentation — Complete Guide</h2>
+
+  <!-- 4.1 What -->
+  <h3>4.1 What is Microsegmentation?</h3>
+
+  <div class="analogy">
+    Traditional firewalls are like having <strong>one security guard at the main entrance</strong> of an office building — once you're inside, you can walk to any room. Microsegmentation is like putting <strong>a separate lock on every single room</strong> inside the building. Even if someone gets into the building, they can only enter the specific rooms they have a key for.
+  </div>
+
+  <p><strong>Microsegmentation</strong> is a security technique where you divide your network into very small, isolated segments (zones) — sometimes as small as a <em>single server or application</em> — and apply security rules between each of those tiny segments.</p>
+
+  <p>Instead of one big wall around your entire network, you create <strong>many small walls</strong> around each individual workload (server, application, container, or VM).</p>
+
+  <p><span class="term">Workload</span> = Any computing unit — a virtual machine (VM), a container, a server, or an application running on a server.</p>
+
+  <!-- 4.2 Why / Use -->
+  <h3>4.2 What is the Use? Why Do We Need It?</h3>
+
+  <div class="card green">
+    <div class="card-title">Problem it solves: Lateral Movement</div>
+    <p><span class="term">Lateral Movement</span> = When an attacker breaks into one server, they then move "sideways" to other servers within the same network. Traditional firewalls often can't stop this because all internal servers trust each other by default.</p>
+    <p>Microsegmentation <strong>stops lateral movement</strong>. Even if an attacker compromises Server A, they cannot reach Server B, C, or D because each has its own security boundary.</p>
+  </div>
+
+  <div class="card blue">
+    <div class="card-title">Additional Benefits</div>
+    <p><strong>Better Visibility:</strong> You can see exactly which servers talk to which other servers, on what ports, and how often.</p>
+    <p><strong>Compliance:</strong> Regulations like PCI-DSS (for credit card data) require isolating sensitive systems. Microsegmentation makes this easy to prove.</p>
+    <p><strong>Reduced Blast Radius:</strong> If something goes wrong (a hack, a misconfiguration), the damage is limited to just that one small segment, not your entire network.</p>
+    <p><strong>Zero Trust:</strong> Microsegmentation is a core building block of "Zero Trust" security — the idea that you should <em>never trust, always verify</em>, even inside your own network.</p>
+  </div>
+
+  <p><span class="term">Blast Radius</span> = How much damage can spread from a single failure or attack. Smaller segments = smaller blast radius.</p>
+  <p><span class="term">Zero Trust</span> = A security model that says: don't trust anything by default, whether inside or outside your network. Every connection must prove it's allowed.</p>
+
+  <!-- 4.3 When -->
+  <h3>4.3 When Do We Use Microsegmentation?</h3>
+
+  <div class="card orange">
+    <div class="card-title">Common scenarios</div>
+    <p><strong>Protecting databases:</strong> Your Oracle DB should only be reachable by specific app servers — nothing else.</p>
+    <p><strong>Multi-tier applications:</strong> Web server → App server → DB server. Each tier should only talk to the next tier, not directly to everything.</p>
+    <p><strong>Cloud environments:</strong> In AWS, Azure, GCP — hundreds of VMs/containers running. Microsegmentation controls traffic between them.</p>
+    <p><strong>Compliance requirements:</strong> When auditors require proof that sensitive data systems are isolated.</p>
+    <p><strong>After a security incident:</strong> Organizations often adopt microsegmentation after experiencing a breach where lateral movement caused widespread damage.</p>
+  </div>
+
+  <!-- 4.4 What we achieve -->
+  <h3>4.4 What Can We Achieve with Microsegmentation?</h3>
+
+  <table>
+    <thead>
+      <tr><th>Achievement</th><th>Explanation in Simple Words</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Granular Control</td><td>You control traffic at the level of individual servers, not just networks. Like controlling access room-by-room, not just building-by-building.</td></tr>
+      <tr><td>Isolation of Critical Systems</td><td>Your DB, payment systems, and sensitive apps are each in their own "bubble" — even from other internal servers.</td></tr>
+      <tr><td>Reduced Attack Surface</td><td>Fewer paths an attacker can take = fewer ways to break in.</td></tr>
+      <tr><td>Easier Troubleshooting</td><td>If something breaks, you know exactly which segment is affected.</td></tr>
+      <tr><td>Regulatory Compliance</td><td>Easily prove to auditors that sensitive data is properly isolated.</td></tr>
+    </tbody>
+  </table>
+
+  <p><span class="term">Attack Surface</span> = All the possible points where an attacker could try to get in. Fewer open doors = smaller attack surface.</p>
+
+  <!-- 4.5 What to take care of -->
+  <h3>4.5 Things to Take Care of When Using Microsegmentation</h3>
+
+  <div class="card red">
+    <div class="card-title">⚠️ Important Considerations</div>
+    <p><strong>Map your traffic first:</strong> Before creating rules, you must understand which servers talk to which other servers. If you block legitimate traffic by accident, applications will break.</p>
+    <p><strong>Start in "monitor/audit" mode:</strong> Most microsegmentation tools let you watch traffic without blocking anything first. Use this to learn your traffic patterns before enforcing rules.</p>
+    <p><strong>Document everything:</strong> Keep a clear record of every rule — who requested it, why, and when it expires.</p>
+    <p><strong>Plan for changes:</strong> When new servers are added or applications change, microsegmentation rules must be updated too. Have a process for this.</p>
+    <p><strong>Don't over-segment:</strong> Too many tiny rules become hard to manage. Find the right balance between security and manageability.</p>
+    <p><strong>Test after applying:</strong> Always verify that applications still work correctly after new rules are enforced.</p>
+    <p><strong>Coordinate with DevOps:</strong> Development and operations teams must know about microsegmentation so they can request rules for new deployments.</p>
+  </div>
+
+  <!-- 4.6 Without microsegmentation -->
+  <h3>4.6 Can We Achieve Security Without Microsegmentation?</h3>
+
+  <p>Yes, you <em>can</em> use traditional firewalls without microsegmentation — and many organizations do. But here's the difference:</p>
+
+  <table>
+    <thead>
+      <tr><th>Aspect</th><th>Traditional Firewall Only</th><th>With Microsegmentation</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Protection Level</td><td>Protects the network border (perimeter). Inside the network, servers often trust each other.</td><td>Protects every individual server/workload. No blind trust inside.</td></tr>
+      <tr><td>Lateral Movement</td><td>Hard to prevent. Once inside, attacker can move freely.</td><td>Blocked. Each server is isolated.</td></tr>
+      <tr><td>Granularity</td><td>Rules at network/subnet level (groups of servers).</td><td>Rules at individual server/application level.</td></tr>
+      <tr><td>Complexity</td><td>Simpler to set up and manage.</td><td>More complex, needs planning and tooling.</td></tr>
+      <tr><td>Cloud Readiness</td><td>Designed for physical networks. Harder to adapt to cloud/containers.</td><td>Built for modern cloud/container environments.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="key">
+    <strong>Key Point:</strong> Traditional firewalls and microsegmentation are NOT replacements for each other — they work <strong>together</strong>. Firewalls protect the outer boundary. Microsegmentation protects the inside. Think of it as a castle wall (firewall) + locked rooms inside the castle (microsegmentation).
+  </div>
+
+  <!-- 4.7 Relationship -->
+  <h3>4.7 Relationship Between Microsegmentation and Firewall</h3>
+
+  <div class="diagram"><span class="comment">── How they work together ──</span>
+
+  <span class="label">Internet</span>
+      │
+      ▼
+  ┌──────────────────────────────────────────────┐
+  │  <span class="label">🔥 Perimeter Firewall</span>  (Traditional)        │
+  │  Blocks external threats from entering        │
+  └──────────────────────────────────────────────┘
+      │
+      ▼
+  ┌──────────────────────────────────────────────┐
+  │  <span class="label">Internal Network</span>                            │
+  │                                                │
+  │  ┌──────────┐   ┌──────────┐   ┌──────────┐  │
+  │  │ <span class="port">Web Srv</span>  │──▶│ <span class="port">App Srv</span>  │──▶│ <span class="port">Oracle</span>  │  │
+  │  │          │   │          │   │ <span class="port">DB Srv</span>  │  │
+  │  └──────────┘   └──────────┘   └──────────┘  │
+  │       🔒              🔒             🔒        │
+  │   <span class="arrow-in">micro-rules</span>     <span class="arrow-in">micro-rules</span>    <span class="arrow-in">micro-rules</span>  │
+  │                                                │
+  │  Each server has its own security boundary     │
+  │  = <span class="label">Microsegmentation</span>                        │
+  └──────────────────────────────────────────────┘</div>
+
+  <div class="card purple">
+    <div class="card-title">The Relationship Summarized</div>
+    <p><strong>Firewall (perimeter):</strong> Stops threats from the outside world (north-south traffic).</p>
+    <p><strong>Microsegmentation:</strong> Stops threats from spreading <em>inside</em> the network (east-west traffic).</p>
+    <p>They are <strong>complementary layers</strong> — like wearing both a seatbelt AND having airbags. You want both.</p>
+  </div>
+
+  <p><span class="term">North-South Traffic</span> = Traffic entering or leaving your network (from/to the internet). Handled by traditional firewalls.</p>
+  <p><span class="term">East-West Traffic</span> = Traffic moving between servers <em>inside</em> your network. This is what microsegmentation controls.</p>
+
+  <!-- 4.8 How it's handled -->
+  <h3>4.8 How is Microsegmentation Handled / Implemented?</h3>
+
+  <div class="card blue">
+    <div class="card-title">Implementation Methods</div>
+    <p><strong>Software-Defined:</strong> Most microsegmentation is done through software, not physical hardware. Tools install a lightweight agent on each server that enforces rules. No need to buy new physical firewalls for each server.</p>
+    <p><strong>Popular Tools:</strong> VMware NSX, Illumio, Cisco Tetration (Secure Workload), Guardicore (by Akamai), cloud-native security groups (AWS Security Groups, Azure NSGs).</p>
+    <p><strong>Policy-Based:</strong> You define policies like "App Server X can talk to Oracle DB on port 1521 only." The tool enforces it automatically across all your servers.</p>
+    <p><strong>Tag/Label Based:</strong> Instead of managing IPs, you can tag servers by role (e.g., "database", "web-server", "production") and write rules based on tags. This makes managing rules much easier in large environments.</p>
+  </div>
+
+  <p><span class="term">Agent</span> = A small piece of software installed on a server that monitors and controls traffic on that specific machine.</p>
+  <p><span class="term">Security Group</span> = A cloud-provider's built-in feature (like AWS Security Groups) that acts as a virtual firewall for individual servers/VMs in the cloud.</p>
+  <p><span class="term">NSG (Network Security Group)</span> = Azure's version of a security group — a set of rules that filter traffic to/from Azure resources.</p>
+
+  <div class="card green">
+    <div class="card-title">Typical Workflow for Your Team</div>
+    <p><strong>1.</strong> Identify which servers need to communicate (e.g., App → DB).</p>
+    <p><strong>2.</strong> Define the rule: Source, Destination, Port, Protocol, Direction.</p>
+    <p><strong>3.</strong> Submit a request (this is the firewall/microsegmentation request you raise).</p>
+    <p><strong>4.</strong> Security team reviews and approves.</p>
+    <p><strong>5.</strong> Rule is applied — either as a traditional firewall rule, a microsegmentation policy, or both.</p>
+    <p><strong>6.</strong> Test connectivity to confirm the application works.</p>
+  </div>
+
+  <div class="key">
+    <strong>Key Point:</strong> When your team mentions "microsegmentation" alongside a firewall request, it likely means the firewall rules are being applied at a very granular (individual server) level, possibly using a software-defined tool rather than (or in addition to) a traditional hardware firewall.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 5 -->
+<!-- ============================================================ -->
+<section id="s5">
+  <h2><span class="num">05</span> Quick Reference &amp; Glossary</h2>
+
+  <h3>Your DB Request — Putting It All Together</h3>
+  <div class="card green">
+    <div class="card-title">What Your Firewall Request Looks Like</div>
+    <p><strong>Source IP:</strong> Your Application Server (e.g., 10.1.1.50)</p>
+    <p><strong>Destination IP:</strong> Oracle DB Server (e.g., 10.2.2.100)</p>
+    <p><strong>Port:</strong> 1521 (Oracle's default listener port)</p>
+    <p><strong>Direction:</strong> Inbound (rule applied on the Oracle DB side, allowing your app server's traffic to enter)</p>
+    <p><strong>Microsegmentation:</strong> This rule is applied at the individual server level, ensuring only your specific app server can reach this specific DB — no other server can.</p>
+  </div>
+
+  <h3>Glossary of Terms</h3>
+
+  <table>
+    <thead>
+      <tr><th>Term</th><th>Simple Explanation</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>IP Address</td><td>A unique number identifying a device on a network, like a phone number for computers.</td></tr>
+      <tr><td>IP Segment / Subnet</td><td>A range of IP addresses grouped together (e.g., 10.1.1.0/24 = 256 addresses).</td></tr>
+      <tr><td>Port</td><td>A numbered "door" on a server. Different services use different ports (web = 80/443, Oracle DB = 1521).</td></tr>
+      <tr><td>Firewall</td><td>A security barrier that filters traffic based on rules. Default: block everything unless explicitly allowed.</td></tr>
+      <tr><td>Inbound</td><td>Traffic coming INTO a server (from the server's perspective).</td></tr>
+      <tr><td>Outbound</td><td>Traffic going OUT from a server (from the server's perspective).</td></tr>
+      <tr><td>Lateral Movement</td><td>An attacker moving sideways from one compromised server to another inside the network.</td></tr>
+      <tr><td>Microsegmentation</td><td>Dividing a network into tiny isolated zones (per server/app) with individual security rules.</td></tr>
+      <tr><td>Perimeter</td><td>The outer boundary of your network — where it meets the internet.</td></tr>
+      <tr><td>North-South Traffic</td><td>Traffic entering/leaving the network (internet ↔ internal).</td></tr>
+      <tr><td>East-West Traffic</td><td>Traffic between servers inside the same network.</td></tr>
+      <tr><td>Zero Trust</td><td>"Never trust, always verify." Every connection must prove it's authorized.</td></tr>
+      <tr><td>Agent</td><td>Small software on a server that monitors and controls its traffic.</td></tr>
+      <tr><td>Blast Radius</td><td>How far damage can spread from a single point of failure or attack.</td></tr>
+      <tr><td>Attack Surface</td><td>All the possible entry points an attacker could use.</td></tr>
+      <tr><td>Security Group</td><td>Cloud provider's virtual firewall for individual VMs/servers (e.g., AWS Security Groups).</td></tr>
+      <tr><td>Protocol</td><td>The "language" used for communication — usually TCP or UDP.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</div><!-- /container -->
+</body>
+</html>

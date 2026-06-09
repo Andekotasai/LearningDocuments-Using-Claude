@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FluentValidation & Generic Action Filter — Complete Learning Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf8f4;
+    --surface: #ffffff;
+    --surface2: #f3f0ea;
+    --border: #e2ddd4;
+    --border-strong: #c9c2b6;
+    --text: #2c2a26;
+    --text-dim: #6b665c;
+    --accent: #b44a1e;
+    --accent-light: rgba(180,74,30,0.08);
+    --blue: #2563a8;
+    --blue-light: rgba(37,99,168,0.07);
+    --green: #1a7a4c;
+    --green-light: rgba(26,122,76,0.07);
+    --purple: #6d4aad;
+    --purple-light: rgba(109,74,173,0.07);
+    --red: #c43333;
+    --red-light: rgba(196,51,51,0.06);
+    --orange: #c27820;
+    --orange-light: rgba(194,120,32,0.08);
+    --code-bg: #2b2926;
+    --code-text: #e8e4dc;
+    --code-comment: #7a7568;
+    --code-keyword: #e8a46b;
+    --code-string: #8cc88c;
+    --code-type: #7ab8e0;
+    --code-num: #d4a0d4;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 17px;
+    line-height: 1.78;
+  }
+
+  /* ---- Hero ---- */
+  .hero {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 64px 24px 52px;
+    text-align: center;
+    border-bottom: 4px solid var(--accent);
+  }
+
+  .hero h1 {
+    font-family: 'Literata', serif;
+    font-weight: 900;
+    font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+    line-height: 1.25;
+    margin-bottom: 14px;
+  }
+
+  .hero h1 .hl { color: var(--code-keyword); }
+
+  .hero p {
+    color: var(--code-comment);
+    font-size: 1.05rem;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  /* ---- Container ---- */
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 24px 100px;
+  }
+
+  /* ---- TOC ---- */
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 28px 32px;
+    margin: 44px 0 56px;
+  }
+
+  .toc h3 {
+    font-family: 'Literata', serif;
+    font-size: 1.1rem;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+
+  .toc ol { padding-left: 22px; }
+  .toc li { margin-bottom: 5px; }
+  .toc a { color: var(--text-dim); text-decoration: none; }
+  .toc a:hover { color: var(--accent); text-decoration: underline; }
+
+  /* ---- Sections ---- */
+  section { margin-bottom: 64px; }
+
+  h2 {
+    font-family: 'Literata', serif;
+    font-weight: 700;
+    font-size: 1.55rem;
+    margin-bottom: 20px;
+    padding-top: 24px;
+    border-top: 2px solid var(--border);
+    color: var(--text);
+  }
+
+  h2 .num {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.78rem;
+    font-family: 'IBM Plex Mono', monospace;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 10px;
+    position: relative;
+    top: -2px;
+  }
+
+  h3 {
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin: 30px 0 10px;
+    color: var(--purple);
+  }
+
+  h4 {
+    font-weight: 700;
+    font-size: 1rem;
+    margin: 22px 0 8px;
+    color: var(--blue);
+  }
+
+  p { margin-bottom: 14px; }
+
+  /* ---- Code blocks ---- */
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.84rem;
+    line-height: 1.75;
+    padding: 22px 24px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 14px 0 18px;
+    border: 1px solid #3d3a35;
+  }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.88em;
+  }
+
+  .inline-code {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-size: 0.86em;
+    color: var(--accent);
+  }
+
+  .cm { color: var(--code-comment); }
+  .kw { color: var(--code-keyword); }
+  .st { color: var(--code-string); }
+  .tp { color: var(--code-type); }
+  .nm { color: var(--code-num); }
+
+  /* ---- Cards ---- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 16px 0;
+  }
+
+  .card.accent  { border-left: 4px solid var(--accent);  background: var(--accent-light); }
+  .card.blue    { border-left: 4px solid var(--blue);    background: var(--blue-light); }
+  .card.green   { border-left: 4px solid var(--green);   background: var(--green-light); }
+  .card.purple  { border-left: 4px solid var(--purple);  background: var(--purple-light); }
+  .card.red     { border-left: 4px solid var(--red);     background: var(--red-light); }
+  .card.orange  { border-left: 4px solid var(--orange);  background: var(--orange-light); }
+
+  .card-title {
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-size: 0.98rem;
+  }
+
+  /* ---- Analogy ---- */
+  .analogy {
+    background: var(--purple-light);
+    border: 1px dashed var(--purple);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 18px 0;
+  }
+
+  .analogy::before {
+    content: '💡 Simple Analogy';
+    display: block;
+    font-weight: 700;
+    color: var(--purple);
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+  }
+
+  /* ---- Key point ---- */
+  .key {
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    padding: 14px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+  }
+
+  .key strong { color: var(--accent); }
+
+  /* ---- Diagram box ---- */
+  .diagram {
+    background: var(--code-bg);
+    color: var(--code-comment);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.85;
+    padding: 24px 20px;
+    border-radius: 10px;
+    overflow-x: auto;
+    white-space: pre;
+    margin: 16px 0;
+    border: 1px solid #3d3a35;
+  }
+
+  .diagram .hl { color: var(--code-keyword); }
+  .diagram .ok { color: var(--code-string); }
+  .diagram .tp { color: var(--code-type); }
+  .diagram .er { color: #e06060; }
+
+  /* ---- Table ---- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.94rem;
+  }
+
+  th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border-bottom: 2px solid var(--border-strong);
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ---- Step indicator ---- */
+  .step {
+    display: inline-block;
+    background: var(--blue);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 12px;
+    margin-right: 6px;
+  }
+
+  .step.green { background: var(--green); }
+  .step.orange { background: var(--orange); }
+  .step.red { background: var(--red); }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 600px) {
+    .hero { padding: 44px 16px 36px; }
+    .container { padding: 0 14px 60px; }
+    pre { padding: 16px 14px; font-size: 0.78rem; }
+    .card { padding: 16px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>FluentValidation &amp; <span class="hl">Generic Action Filter</span></h1>
+  <p>A complete beginner-friendly guide covering DI internals, Type system, typeof/GetType, ValidationContext, and building a generic action filter — explained step by step.</p>
+</div>
+
+<div class="container">
+
+<nav class="toc">
+  <h3>📑 Table of Contents</h3>
+  <ol>
+    <li><a href="#s1">Foundation: What is a Type Object?</a></li>
+    <li><a href="#s2">typeof vs GetType — Two Ways to Get a Type</a></li>
+    <li><a href="#s3">How DI Container Really Works Internally</a></li>
+    <li><a href="#s4">Constructor Injection vs GetService — Same Thing</a></li>
+    <li><a href="#s5">What is FluentValidation?</a></li>
+    <li><a href="#s6">The Problem: FluentValidation.AspNetCore is Deprecated</a></li>
+    <li><a href="#s7">What are Action Filters?</a></li>
+    <li><a href="#s8">How Model-Bound Data Reaches Action Filters</a></li>
+    <li><a href="#s9">Understanding MakeGenericType</a></li>
+    <li><a href="#s10">Understanding ValidationContext</a></li>
+    <li><a href="#s11">Complete Generic Action Filter Implementation</a></li>
+    <li><a href="#s12">Full Execution Trace with Real Data</a></li>
+    <li><a href="#s13">Quick Reference</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<!-- SECTION 1 -->
+<!-- ============================================================ -->
+<section id="s1">
+  <h2><span class="num">01</span> Foundation: What is a Type Object?</h2>
+
+  <div class="analogy">
+    Every person has an Aadhaar card that describes them — name, date of birth, address, photo. Similarly, every class in C# has a <strong>Type object</strong> that describes it — class name, properties, methods, namespace, etc. The Type object is the "identity card" of a class.
+  </div>
+
+  <p>A <code class="inline-code">Type</code> object contains <strong>all information about a class</strong> — but it does NOT contain actual data. It describes the <em>structure</em> of the class.</p>
+
+  <div class="card blue">
+    <div class="card-title">A class object vs a Type object</div>
+    <p><strong>Class object</strong> (instance) holds DATA:</p>
+    <pre>User user = new User { Name = "Rahul", Age = 25 };
+<span class="cm">// user.Name = "Rahul"  ← actual data</span>
+<span class="cm">// user.Age = 25        ← actual data</span></pre>
+    <p><strong>Type object</strong> holds DESCRIPTION of the class itself:</p>
+    <pre>Type userType = typeof(User);
+
+Console.WriteLine(userType.Name);          <span class="cm">// "User"</span>
+Console.WriteLine(userType.FullName);      <span class="cm">// "MyApp.Models.User"</span>
+Console.WriteLine(userType.Namespace);     <span class="cm">// "MyApp.Models"</span>
+Console.WriteLine(userType.IsClass);       <span class="cm">// true</span>
+Console.WriteLine(userType.IsInterface);   <span class="cm">// false</span>
+Console.WriteLine(userType.IsAbstract);    <span class="cm">// false</span>
+Console.WriteLine(userType.IsPublic);      <span class="cm">// true</span>
+
+<span class="cm">// It even knows about properties:</span>
+var props = userType.GetProperties();
+<span class="cm">// Returns: [PropertyInfo("Name", String), PropertyInfo("Age", Int32)]</span></pre>
+  </div>
+
+  <div class="key">
+    <strong>Key Point:</strong> A Type object is like a blueprint — it tells you what the class looks like but doesn't hold any actual data from an instance of that class.
+  </div>
+
+  <h3>What does Console.WriteLine show for a Type?</h3>
+
+  <pre><span class="tp">Type</span> t1 = <span class="kw">typeof</span>(IUserService);
+Console.WriteLine(t1);    <span class="cm">// "MyApp.Services.IUserService"</span>
+
+<span class="tp">Type</span> t2 = <span class="kw">typeof</span>(string);
+Console.WriteLine(t2);    <span class="cm">// "System.String"</span>
+
+<span class="tp">Type</span> t3 = <span class="kw">typeof</span>(IValidator&lt;User&gt;);
+Console.WriteLine(t3);    <span class="cm">// "FluentValidation.IValidator`1[MyApp.Models.User]"</span>
+
+<span class="tp">Type</span> t4 = <span class="kw">typeof</span>(Dictionary&lt;string, int&gt;);
+Console.WriteLine(t4);    <span class="cm">// "System.Collections.Generic.Dictionary`2[System.String,System.Int32]"</span></pre>
+
+  <p>When you print a Type, it shows the <code class="inline-code">FullName</code>. But this string is just for display — it's not used for matching internally.</p>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 2 -->
+<!-- ============================================================ -->
+<section id="s2">
+  <h2><span class="num">02</span> typeof vs GetType — Two Ways to Get a Type</h2>
+
+  <p>Both give you a Type object, but you use them in different situations:</p>
+
+  <table>
+    <thead>
+      <tr><th>typeof()</th><th>GetType()</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Used when you <strong>KNOW</strong> the class name while writing code</td><td>Used when you have an <strong>OBJECT</strong> and need to discover its type</td></tr>
+      <tr><td>Works at <strong>compile time</strong></td><td>Works at <strong>runtime</strong></td></tr>
+      <tr><td><code class="inline-code">typeof(User)</code></td><td><code class="inline-code">myObject.GetType()</code></td></tr>
+    </tbody>
+  </table>
+
+  <pre><span class="cm">// typeof — you write the class name directly</span>
+<span class="tp">Type</span> t1 = <span class="kw">typeof</span>(User);           <span class="cm">// You KNOW it's User</span>
+<span class="tp">Type</span> t2 = <span class="kw">typeof</span>(string);          <span class="cm">// You KNOW it's string</span>
+
+<span class="cm">// GetType — you discover the type from an object</span>
+var user = <span class="kw">new</span> User { Name = <span class="st">"Rahul"</span> };
+<span class="tp">Type</span> t3 = user.GetType();          <span class="cm">// Returns typeof(User)</span>
+
+<span class="cm">// They give the SAME result:</span>
+Console.WriteLine(t1 == t3);       <span class="cm">// true — same Type object</span></pre>
+
+  <h3>Why does GetType matter?</h3>
+
+  <pre><span class="cm">// Imagine you receive an unknown object</span>
+<span class="kw">object</span> mystery = GetSomethingFromRequest();
+
+<span class="cm">// You have NO IDEA what type it is</span>
+<span class="cm">// typeof(???) — what would you write? You don't know!</span>
+
+<span class="cm">// GetType discovers it at runtime:</span>
+<span class="tp">Type</span> mysteryType = mystery.GetType();
+Console.WriteLine(mysteryType.Name);  <span class="cm">// "User" — now you know!</span></pre>
+
+  <div class="key">
+    <strong>Key Point:</strong> <code class="inline-code">typeof</code> = "I know the type, give me its ID card." <code class="inline-code">GetType()</code> = "I have this object, tell me what type it is." Both return the same Type object.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 3 -->
+<!-- ============================================================ -->
+<section id="s3">
+  <h2><span class="num">03</span> How DI Container Really Works Internally</h2>
+
+  <div class="analogy">
+    Think of the DI container as a <strong>phone directory</strong>. When you register a service, you're adding an entry: "If someone asks for this interface, give them this class." The directory stores <strong>Type objects</strong> as both the key and the value — like storing Aadhaar card numbers, not actual people.
+  </div>
+
+  <h3>What happens when you register services?</h3>
+
+  <pre><span class="cm">// What you write in Program.cs:</span>
+services.AddScoped&lt;IOrderService, OrderService&gt;();
+services.AddScoped&lt;IUserService, UserService&gt;();
+services.AddScoped&lt;IValidator&lt;User&gt;, UserValidator&gt;();
+services.AddScoped&lt;IValidator&lt;Order&gt;, OrderValidator&gt;();</pre>
+
+  <p>Internally, the DI container creates a <strong>list of records</strong>. Each record is called a <code class="inline-code">ServiceDescriptor</code>:</p>
+
+  <pre><span class="cm">// What DI container stores internally (simplified):</span>
+container.Registrations = <span class="kw">new</span> List&lt;ServiceDescriptor&gt;
+{
+    <span class="kw">new</span> ServiceDescriptor
+    {
+        ServiceType        = <span class="kw">typeof</span>(IOrderService),     <span class="cm">// Key — a Type object</span>
+        ImplementationType = <span class="kw">typeof</span>(OrderService),      <span class="cm">// Value — a Type object</span>
+        Lifetime           = ServiceLifetime.Scoped
+    },
+    <span class="kw">new</span> ServiceDescriptor
+    {
+        ServiceType        = <span class="kw">typeof</span>(IUserService),
+        ImplementationType = <span class="kw">typeof</span>(UserService),
+        Lifetime           = ServiceLifetime.Scoped
+    },
+    <span class="kw">new</span> ServiceDescriptor
+    {
+        ServiceType        = <span class="kw">typeof</span>(IValidator&lt;User&gt;),
+        ImplementationType = <span class="kw">typeof</span>(UserValidator),
+        Lifetime           = ServiceLifetime.Scoped
+    },
+    <span class="kw">new</span> ServiceDescriptor
+    {
+        ServiceType        = <span class="kw">typeof</span>(IValidator&lt;Order&gt;),
+        ImplementationType = <span class="kw">typeof</span>(OrderValidator),
+        Lifetime           = ServiceLifetime.Scoped
+    }
+};</pre>
+
+  <p>Visualized as a table:</p>
+
+  <div class="diagram"><span class="hl">DI Container Internal Table</span>
+══════════════════════════════════════════════════════════════════
+ ServiceType (Key)              │ ImplementationType (Value) │ Lifetime
+────────────────────────────────┼────────────────────────────┼─────────
+ typeof(IOrderService)          │ typeof(OrderService)       │ Scoped
+ typeof(IUserService)           │ typeof(UserService)        │ Scoped
+ typeof(IValidator&lt;User&gt;)       │ typeof(UserValidator)      │ Scoped
+ typeof(IValidator&lt;Order&gt;)      │ typeof(OrderValidator)     │ Scoped
+══════════════════════════════════════════════════════════════════
+
+<span class="tp">Both Key and Value are Type objects — "identity cards" of classes!</span></div>
+
+  <h3>How does DI find and return the right service?</h3>
+
+  <p>DI matches by <strong>Type identity</strong> — like fingerprint matching. It does NOT compare names, namespaces, or any individual field. It checks: "Is this the <em>same</em> Type object?"</p>
+
+  <pre><span class="cm">// Every Type object has a unique identity</span>
+<span class="tp">Type</span> t1 = <span class="kw">typeof</span>(IUserService);
+<span class="tp">Type</span> t2 = <span class="kw">typeof</span>(IUserService);
+<span class="tp">Type</span> t3 = <span class="kw">typeof</span>(UserService);
+
+Console.WriteLine(t1 == t2);   <span class="cm">// true  — same identity</span>
+Console.WriteLine(t1 == t3);   <span class="cm">// false — different types entirely</span>
+
+<span class="cm">// DI does this comparison internally when searching</span></pre>
+
+  <div class="key">
+    <strong>Key Point:</strong> The DI container is essentially a lookup table where both the key and value are <code class="inline-code">Type</code> objects. When you ask for a service, it compares Type identities (like fingerprints) to find the match.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 4 -->
+<!-- ============================================================ -->
+<section id="s4">
+  <h2><span class="num">04</span> Constructor Injection vs GetService — Same Thing</h2>
+
+  <p>Both do the exact same thing — search the DI container using a Type object. The difference is just <em>who builds the Type</em>.</p>
+
+  <pre><span class="cm">// Way 1: Constructor Injection</span>
+<span class="kw">public</span> MyController(<span class="tp">IUserService</span> userService)
+{
+    <span class="cm">// DI framework internally does:</span>
+    <span class="cm">// 1. Reads parameter type → typeof(IUserService)</span>
+    <span class="cm">// 2. Searches container for typeof(IUserService)</span>
+    <span class="cm">// 3. Finds match → typeof(UserService)</span>
+    <span class="cm">// 4. Creates new UserService()</span>
+    <span class="cm">// 5. Passes to constructor</span>
+}
+
+<span class="cm">// Way 2: GetService with typeof</span>
+var service = _serviceProvider.GetService(<span class="kw">typeof</span>(IUserService));
+<span class="cm">// 1. You provide typeof(IUserService) directly</span>
+<span class="cm">// 2-4: Same search → same result</span>
+
+<span class="cm">// Way 3: GetService generic (shorthand for Way 2)</span>
+var service = _serviceProvider.GetService&lt;<span class="tp">IUserService</span>&gt;();
+<span class="cm">// Internally: (IUserService)GetService(typeof(IUserService))</span>
+
+<span class="cm">// All three return the SAME UserService instance</span></pre>
+
+  <div class="diagram"><span class="hl">Comparison: Who builds the Type object?</span>
+══════════════════════════════════════════════════════════════════
+
+<span class="tp">Constructor Injection:</span>
+  You write:     IUserService userService
+  DI reads:      parameter type → typeof(IUserService)    ← <span class="ok">DI does this for you</span>
+  DI searches:   container for typeof(IUserService)
+  DI returns:    new UserService()
+
+<span class="tp">GetService(typeof(...)):</span>
+  You write:     GetService(typeof(IUserService))
+  You provide:   typeof(IUserService)                     ← <span class="hl">YOU do this yourself</span>
+  DI searches:   container for typeof(IUserService)
+  DI returns:    new UserService()
+
+<span class="tp">Same search. Same result. Different syntax.</span>
+══════════════════════════════════════════════════════════════════</div>
+
+  <h3>When do we use GetService instead of constructor injection?</h3>
+
+  <div class="card orange">
+    <div class="card-title">When you DON'T know the type at compile time</div>
+    <p>In a generic action filter, you don't know which model will come — it could be <code class="inline-code">User</code>, <code class="inline-code">Order</code>, <code class="inline-code">Product</code>, etc. You can't inject all possible validators in the constructor. So you use <code class="inline-code">IServiceProvider</code> to ask for the right validator at runtime.</p>
+  </div>
+
+  <pre><span class="cm">// ❌ IMPOSSIBLE in a generic filter:</span>
+<span class="kw">public</span> FluentValidationFilter(
+    IValidator&lt;User&gt; v1,      <span class="cm">// what if User never comes?</span>
+    IValidator&lt;Order&gt; v2,     <span class="cm">// inject ALL validators for ALL models???</span>
+    IValidator&lt;Product&gt; v3    <span class="cm">// not practical!</span>
+) { }
+
+<span class="cm">// ✅ SOLUTION: inject the container itself</span>
+<span class="kw">public</span> FluentValidationFilter(<span class="tp">IServiceProvider</span> serviceProvider)
+{
+    <span class="cm">// Now at runtime, we can ask for ANY validator:</span>
+    <span class="cm">// serviceProvider.GetService(typeof(IValidator&lt;User&gt;))</span>
+    <span class="cm">// serviceProvider.GetService(typeof(IValidator&lt;Order&gt;))</span>
+    <span class="cm">// Whatever type we discover at runtime</span>
+}</pre>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 5 -->
+<!-- ============================================================ -->
+<section id="s5">
+  <h2><span class="num">05</span> What is FluentValidation?</h2>
+
+  <p>FluentValidation is a library that lets you write validation rules for your models in a clean, readable way using a "fluent" syntax (chaining methods with dots).</p>
+
+  <h3>Model</h3>
+  <pre><span class="kw">public class</span> <span class="tp">CreateOrderRequest</span>
+{
+    <span class="kw">public</span> <span class="tp">string</span> CustomerName { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">string</span> Email { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">decimal</span> Amount { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">int</span> Quantity { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</pre>
+
+  <h3>Validator</h3>
+  <pre><span class="kw">using</span> FluentValidation;
+
+<span class="kw">public class</span> <span class="tp">CreateOrderRequestValidator</span> : <span class="tp">AbstractValidator</span>&lt;<span class="tp">CreateOrderRequest</span>&gt;
+{
+    <span class="kw">public</span> CreateOrderRequestValidator()
+    {
+        RuleFor(x =&gt; x.CustomerName)
+            .NotEmpty().WithMessage(<span class="st">"Customer name is required"</span>)
+            .MaximumLength(<span class="nm">100</span>).WithMessage(<span class="st">"Name cannot exceed 100 characters"</span>);
+
+        RuleFor(x =&gt; x.Email)
+            .NotEmpty().WithMessage(<span class="st">"Email is required"</span>)
+            .EmailAddress().WithMessage(<span class="st">"Invalid email format"</span>);
+
+        RuleFor(x =&gt; x.Amount)
+            .GreaterThan(<span class="nm">0</span>).WithMessage(<span class="st">"Amount must be greater than zero"</span>);
+
+        RuleFor(x =&gt; x.Quantity)
+            .InclusiveBetween(<span class="nm">1</span>, <span class="nm">100</span>).WithMessage(<span class="st">"Quantity must be 1 to 100"</span>);
+    }
+}</pre>
+
+  <h3>How to use manually (inside a controller)</h3>
+  <pre><span class="kw">public class</span> <span class="tp">OrdersController</span> : ControllerBase
+{
+    <span class="cm">// Inject the specific validator through constructor</span>
+    <span class="kw">private readonly</span> <span class="tp">IValidator&lt;CreateOrderRequest&gt;</span> _validator;
+
+    <span class="kw">public</span> OrdersController(<span class="tp">IValidator&lt;CreateOrderRequest&gt;</span> validator)
+    {
+        _validator = validator;  <span class="cm">// DI provides CreateOrderRequestValidator</span>
+    }
+
+    [HttpPost]
+    <span class="kw">public async</span> Task&lt;IActionResult&gt; CreateOrder([FromBody] <span class="tp">CreateOrderRequest</span> request)
+    {
+        <span class="cm">// request = the model-bound data from JSON body</span>
+        <span class="cm">// We pass it to the validator manually</span>
+        var result = <span class="kw">await</span> _validator.ValidateAsync(request);
+        <span class="cm">// result.IsValid = true/false</span>
+        <span class="cm">// result.Errors = list of error messages</span>
+
+        <span class="kw">if</span> (!result.IsValid)
+        {
+            <span class="kw">return</span> BadRequest(result.Errors);
+        }
+
+        <span class="cm">// Validation passed — proceed</span>
+        <span class="kw">return</span> Ok(<span class="st">"Order created"</span>);
+    }
+}</pre>
+
+  <div class="card red">
+    <div class="card-title">⚠️ Problem with manual validation</div>
+    <p>You have to copy-paste the validation block (<code class="inline-code">ValidateAsync</code> → check <code class="inline-code">IsValid</code> → return <code class="inline-code">BadRequest</code>) in <strong>every single action method</strong> across <strong>every controller</strong>. If you have 50 endpoints, you write the same code 50 times.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 6 -->
+<!-- ============================================================ -->
+<section id="s6">
+  <h2><span class="num">06</span> The Problem: FluentValidation.AspNetCore is Deprecated</h2>
+
+  <table>
+    <thead>
+      <tr><th>Old Way (Deprecated)</th><th>New Way (Recommended)</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Install <code class="inline-code">FluentValidation.AspNetCore</code></td>
+        <td>Install <code class="inline-code">FluentValidation</code> + <code class="inline-code">FluentValidation.DependencyInjectionExtensions</code></td>
+      </tr>
+      <tr>
+        <td><code class="inline-code">AddFluentValidationAutoValidation()</code> — automatic</td>
+        <td>Write your own Action Filter — you control everything</td>
+      </tr>
+      <tr>
+        <td>Zero validation code in controllers</td>
+        <td>Zero validation code in controllers (same result with filter!)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="key">
+    <strong>Key Point:</strong> The solution is to build a <strong>Generic Action Filter</strong> that replicates the automatic validation behavior. Before we build it, we need to understand Action Filters and a few supporting concepts.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 7 -->
+<!-- ============================================================ -->
+<section id="s7">
+  <h2><span class="num">07</span> What are Action Filters?</h2>
+
+  <div class="analogy">
+    Think of an Action Filter as a <strong>security checkpoint</strong> at an airport gate. Before you board the plane (controller action), you must pass through security (the filter). The security guard can inspect your belongings (request data), let you through, or stop you entirely.
+  </div>
+
+  <p>An Action Filter is a piece of code that runs <strong>automatically</strong> before (and/or after) every controller action. ASP.NET has a pipeline of stages that every request goes through:</p>
+
+  <div class="diagram"><span class="hl">ASP.NET Request Pipeline (Simplified)</span>
+══════════════════════════════════════════════════════════════════
+
+  HTTP Request arrives
+       │
+       ▼
+  ┌─────────────────────┐
+  │ <span class="tp">Routing</span>              │  Which controller/action to call?
+  └─────────────────────┘
+       │
+       ▼
+  ┌─────────────────────┐
+  │ <span class="tp">Model Binding</span>        │  JSON body → C# object
+  └─────────────────────┘  Query string → parameters
+       │                   Route values → parameters
+       ▼
+  ┌─────────────────────┐
+  │ <span class="hl">ACTION FILTERS</span>       │  ← <span class="hl">YOUR CODE RUNS HERE</span>
+  │                     │  Has access to model-bound data
+  │                     │  Can STOP the pipeline (return error)
+  │                     │  Can let it CONTINUE (call next)
+  └─────────────────────┘
+       │
+       ▼
+  ┌─────────────────────┐
+  │ <span class="tp">Controller Action</span>    │  Your actual business logic
+  └─────────────────────┘
+       │
+       ▼
+  HTTP Response sent
+
+══════════════════════════════════════════════════════════════════</div>
+
+  <h3>How to create an Action Filter</h3>
+
+  <p>You implement the <code class="inline-code">IAsyncActionFilter</code> interface which has one method: <code class="inline-code">OnActionExecutionAsync</code>.</p>
+
+  <pre><span class="kw">public class</span> <span class="tp">MyFilter</span> : <span class="tp">IAsyncActionFilter</span>
+{
+    <span class="kw">public async</span> Task OnActionExecutionAsync(
+        <span class="tp">ActionExecutingContext</span> context,     <span class="cm">// Contains request info + model-bound data</span>
+        <span class="tp">ActionExecutionDelegate</span> next)        <span class="cm">// Call this to continue to controller</span>
+    {
+        <span class="cm">// Code here runs BEFORE the controller action</span>
+
+        <span class="kw">await</span> next();   <span class="cm">// This calls the controller action</span>
+
+        <span class="cm">// Code here runs AFTER the controller action</span>
+    }
+}</pre>
+
+  <p>Two critical things to understand:</p>
+
+  <div class="card green">
+    <div class="card-title">ActionExecutingContext — gives you everything about the request</div>
+    <p>Contains model-bound parameters, controller info, HTTP context, and more. This is HOW model-bound data reaches the filter.</p>
+  </div>
+
+  <div class="card accent">
+    <div class="card-title">next() — the gate control</div>
+    <p>If you call <code class="inline-code">await next()</code>, the controller action executes. If you DON'T call it (set <code class="inline-code">context.Result</code> and return instead), the controller action is <strong>skipped entirely</strong>.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 8 -->
+<!-- ============================================================ -->
+<section id="s8">
+  <h2><span class="num">08</span> How Model-Bound Data Reaches Action Filters</h2>
+
+  <p>This is the key question: how does the filter access the data that was bound to the controller action's parameters?</p>
+
+  <p>The answer: <code class="inline-code">context.ActionArguments</code> — a <code class="inline-code">Dictionary&lt;string, object&gt;</code> that contains ALL action method parameters after model binding.</p>
+
+  <h3>Example: A controller action with multiple parameter sources</h3>
+
+  <pre><span class="cm">// Controller action:</span>
+[HttpPost(<span class="st">"create/{customerId}"</span>)]
+<span class="kw">public</span> IActionResult CreateOrder(
+    [FromBody]  <span class="tp">CreateOrderRequest</span> request,    <span class="cm">// from JSON body</span>
+    [FromRoute] <span class="tp">int</span> customerId,                  <span class="cm">// from URL: /create/42</span>
+    [FromQuery] <span class="tp">string</span> region)                   <span class="cm">// from query: ?region=south</span></pre>
+
+  <p>When someone calls <code class="inline-code">POST /api/orders/create/42?region=south</code> with a JSON body, ASP.NET does the model binding <strong>before</strong> the filter runs:</p>
+
+  <div class="diagram"><span class="hl">What ASP.NET does BEFORE the filter runs:</span>
+══════════════════════════════════════════════════════════════════
+
+<span class="tp">Source: URL path "/create/42"</span>
+  → Model Binding extracts 42
+  → Converts to int
+  → Stores as: { "customerId": 42 }
+
+<span class="tp">Source: Query string "?region=south"</span>
+  → Model Binding extracts "south"
+  → Keeps as string
+  → Stores as: { "region": "south" }
+
+<span class="tp">Source: JSON body { "customerName": "Rahul", "email": "r@test.com", "amount": 500 }</span>
+  → Model Binding deserializes JSON into C# object
+  → Creates CreateOrderRequest object
+  → Stores as: { "request": CreateOrderRequest{...} }
+
+<span class="hl">FINAL context.ActionArguments:</span>
+══════════════════════════════════════════════════════════════════
+ Key             │ Value                              │ Type
+─────────────────┼────────────────────────────────────┼──────────────────
+ "request"       │ CreateOrderRequest {               │ CreateOrderRequest
+                 │   CustomerName = "Rahul",          │
+                 │   Email = "r@test.com",            │
+                 │   Amount = 500,                    │
+                 │   Quantity = 0                     │
+                 │ }                                  │
+ "customerId"    │ 42                                 │ int
+ "region"        │ "south"                            │ string
+══════════════════════════════════════════════════════════════════
+
+<span class="ok">All data is already converted and ready! The filter just reads it.</span></div>
+
+  <h3>Inside the filter — accessing this data</h3>
+
+  <pre><span class="kw">public async</span> Task OnActionExecutionAsync(
+    <span class="tp">ActionExecutingContext</span> context,
+    <span class="tp">ActionExecutionDelegate</span> next)
+{
+    <span class="cm">// Loop through ALL values in ActionArguments</span>
+    <span class="kw">foreach</span> (var argument <span class="kw">in</span> context.ActionArguments.Values)
+    {
+        <span class="cm">// Iteration 1: argument = CreateOrderRequest object</span>
+        <span class="cm">// Iteration 2: argument = 42 (int)</span>
+        <span class="cm">// Iteration 3: argument = "south" (string)</span>
+    }
+}</pre>
+
+  <div class="key">
+    <strong>Key Point:</strong> You don't need to parse JSON, read query strings, or extract route values yourself. ASP.NET does all of that during model binding and puts the results in <code class="inline-code">context.ActionArguments</code>. By the time your filter runs, everything is already a C# object.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 9 -->
+<!-- ============================================================ -->
+<section id="s9">
+  <h2><span class="num">09</span> Understanding MakeGenericType</h2>
+
+  <p>This is needed because inside the filter, we don't know the model type at compile time. We need to build <code class="inline-code">IValidator&lt;T&gt;</code> dynamically at runtime.</p>
+
+  <h3>The problem</h3>
+
+  <pre><span class="kw">foreach</span> (var argument <span class="kw">in</span> context.ActionArguments.Values)
+{
+    <span class="cm">// argument is declared as "object" — not a specific type</span>
+    <span class="cm">// You don't know if it's User, Order, Product, or int</span>
+
+    <span class="cm">// ❌ You CANNOT write:</span>
+    IValidator&lt;???&gt; validator;
+    <span class="cm">// What goes in ???? You don't know while writing this code!</span>
+
+    <span class="cm">// ❌ You CANNOT write:</span>
+    IValidator&lt;argument&gt; validator;
+    <span class="cm">// "argument" is a variable, not a type — compiler error!</span>
+}</pre>
+
+  <h3>The solution: MakeGenericType</h3>
+
+  <pre><span class="cm">// typeof(IValidator&lt;&gt;) is an "open generic" — a template with a blank slot</span>
+<span class="cm">// Think of it as:  IValidator&lt;___&gt;</span>
+
+<span class="cm">// .MakeGenericType(someType) fills in the blank:</span>
+
+<span class="kw">typeof</span>(IValidator&lt;&gt;).MakeGenericType(<span class="kw">typeof</span>(User))
+<span class="cm">// Result: typeof(IValidator&lt;User&gt;)</span>
+
+<span class="kw">typeof</span>(IValidator&lt;&gt;).MakeGenericType(<span class="kw">typeof</span>(Order))
+<span class="cm">// Result: typeof(IValidator&lt;Order&gt;)</span>
+
+<span class="cm">// The power: you can pass a VARIABLE</span>
+<span class="tp">Type</span> unknownType = argument.GetType();   <span class="cm">// discovered at runtime</span>
+<span class="kw">typeof</span>(IValidator&lt;&gt;).MakeGenericType(unknownType);
+<span class="cm">// Fills in whatever type was discovered!</span></pre>
+
+  <div class="analogy">
+    Think of <code class="inline-code">typeof(IValidator&lt;&gt;)</code> as a <strong>form with a blank field</strong>: "Validator for ___". <code class="inline-code">MakeGenericType</code> fills in that blank with whatever type you give it. Without this, you'd need a separate line of code for every possible model type — impractical when you have dozens of models.
+  </div>
+
+  <h3>Without MakeGenericType vs With it</h3>
+
+  <pre><span class="cm">// ❌ WITHOUT MakeGenericType — terrible approach:</span>
+<span class="kw">if</span> (argument <span class="kw">is</span> User)
+    var v = serviceProvider.GetService&lt;IValidator&lt;User&gt;&gt;();
+<span class="kw">else if</span> (argument <span class="kw">is</span> Order)
+    var v = serviceProvider.GetService&lt;IValidator&lt;Order&gt;&gt;();
+<span class="kw">else if</span> (argument <span class="kw">is</span> Product)
+    var v = serviceProvider.GetService&lt;IValidator&lt;Product&gt;&gt;();
+<span class="cm">// ... 50 more if-else for 50 models — unmaintainable!</span>
+
+<span class="cm">// ✅ WITH MakeGenericType — ONE line handles ALL types:</span>
+var argumentType = argument.GetType();
+var validatorType = <span class="kw">typeof</span>(IValidator&lt;&gt;).MakeGenericType(argumentType);
+var validator = _serviceProvider.GetService(validatorType);
+<span class="cm">// Works for User, Order, Product, and ANY future model</span></pre>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 10 -->
+<!-- ============================================================ -->
+<section id="s10">
+  <h2><span class="num">10</span> Understanding ValidationContext</h2>
+
+  <p>This concept confuses people the most. Let me explain WHY we need it.</p>
+
+  <h3>The root cause</h3>
+
+  <p>When we get a validator from DI using <code class="inline-code">GetService</code>, it comes back typed as <code class="inline-code">IValidator</code> (the non-generic base interface), not as <code class="inline-code">IValidator&lt;CreateOrderRequest&gt;</code> (the specific generic interface).</p>
+
+  <pre><span class="cm">// We get the validator from DI:</span>
+var validator = _serviceProvider.GetService(validatorType) <span class="kw">as</span> <span class="tp">IValidator</span>;
+
+<span class="cm">// Why "as IValidator" (non-generic)?</span>
+<span class="cm">// Because we CAN'T cast to the generic version:</span>
+var validator = _serviceProvider.GetService(validatorType) <span class="kw">as</span> IValidator&lt;???&gt;;
+<span class="cm">// Same problem — we don't know ??? at compile time!</span></pre>
+
+  <p>These two interfaces have <strong>different method signatures</strong>:</p>
+
+  <pre><span class="cm">// IValidator&lt;CreateOrderRequest&gt; (generic) has:</span>
+ValidateAsync(<span class="tp">CreateOrderRequest</span> instance)
+<span class="cm">// ↑ Accepts your model directly — no wrapper needed</span>
+
+<span class="cm">// IValidator (non-generic base) has:</span>
+ValidateAsync(<span class="tp">IValidationContext</span> context)
+<span class="cm">// ↑ Accepts a context wrapper — NOT your model directly</span></pre>
+
+  <p>Since our validator is typed as <code class="inline-code">IValidator</code> (non-generic), we must use the second method. And that method requires the model to be wrapped in a <code class="inline-code">ValidationContext</code>.</p>
+
+  <pre><span class="cm">// ❌ Can't do this — IValidator doesn't have this method:</span>
+validator.ValidateAsync(argument);
+<span class="cm">// Error: expects IValidationContext, not object</span>
+
+<span class="cm">// ✅ Wrap it first, then validate:</span>
+var validationContext = <span class="kw">new</span> <span class="tp">ValidationContext</span>&lt;<span class="kw">object</span>&gt;(argument);
+var result = <span class="kw">await</span> validator.ValidateAsync(validationContext);
+<span class="cm">// ValidationContext implements IValidationContext — type matches!</span></pre>
+
+  <div class="analogy">
+    Think of ValidationContext as a <strong>gift box</strong>. Your model is the gift inside. The <code class="inline-code">IValidator.ValidateAsync</code> method only accepts gift boxes (IValidationContext), not unwrapped gifts (raw objects). So you put your model in the box, hand it over, and FluentValidation opens the box inside, takes out your model, and validates it.
+  </div>
+
+  <h3>When do you need ValidationContext vs when you don't?</h3>
+
+  <table>
+    <thead>
+      <tr><th>Scenario</th><th>Need ValidationContext?</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Controller with <code class="inline-code">IValidator&lt;User&gt;</code> injected</td>
+        <td><strong>NO</strong></td>
+        <td>Generic interface has <code class="inline-code">ValidateAsync(User)</code> — accepts model directly</td>
+      </tr>
+      <tr>
+        <td>Filter with <code class="inline-code">IValidator</code> from GetService</td>
+        <td><strong>YES</strong></td>
+        <td>Non-generic interface only has <code class="inline-code">ValidateAsync(IValidationContext)</code> — needs wrapper</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 11 -->
+<!-- ============================================================ -->
+<section id="s11">
+  <h2><span class="num">11</span> Complete Generic Action Filter Implementation</h2>
+
+  <p>Now that we understand all the building blocks, let's put them together.</p>
+
+  <h3><span class="step">1</span> Install NuGet Packages</h3>
+  <pre>Install-Package FluentValidation
+Install-Package FluentValidation.DependencyInjectionExtensions</pre>
+
+  <h3><span class="step">2</span> Create Models</h3>
+  <pre><span class="kw">public class</span> <span class="tp">CreateOrderRequest</span>
+{
+    <span class="kw">public</span> <span class="tp">string</span> CustomerName { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">string</span> Email { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">decimal</span> Amount { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">int</span> Quantity { <span class="kw">get</span>; <span class="kw">set</span>; }
+}
+
+<span class="kw">public class</span> <span class="tp">CreateUserRequest</span>
+{
+    <span class="kw">public</span> <span class="tp">string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">int</span> Age { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="tp">string</span> Phone { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</pre>
+
+  <h3><span class="step">3</span> Create Validators</h3>
+  <pre><span class="kw">using</span> FluentValidation;
+
+<span class="kw">public class</span> <span class="tp">CreateOrderRequestValidator</span> : <span class="tp">AbstractValidator</span>&lt;<span class="tp">CreateOrderRequest</span>&gt;
+{
+    <span class="kw">public</span> CreateOrderRequestValidator()
+    {
+        RuleFor(x =&gt; x.CustomerName)
+            .NotEmpty().WithMessage(<span class="st">"Customer name is required"</span>);
+
+        RuleFor(x =&gt; x.Email)
+            .NotEmpty().EmailAddress().WithMessage(<span class="st">"Valid email is required"</span>);
+
+        RuleFor(x =&gt; x.Amount)
+            .GreaterThan(<span class="nm">0</span>).WithMessage(<span class="st">"Amount must be greater than zero"</span>);
+
+        RuleFor(x =&gt; x.Quantity)
+            .InclusiveBetween(<span class="nm">1</span>, <span class="nm">100</span>).WithMessage(<span class="st">"Quantity must be 1 to 100"</span>);
+    }
+}
+
+<span class="kw">public class</span> <span class="tp">CreateUserRequestValidator</span> : <span class="tp">AbstractValidator</span>&lt;<span class="tp">CreateUserRequest</span>&gt;
+{
+    <span class="kw">public</span> CreateUserRequestValidator()
+    {
+        RuleFor(x =&gt; x.Name)
+            .NotEmpty().WithMessage(<span class="st">"Name is required"</span>);
+
+        RuleFor(x =&gt; x.Age)
+            .InclusiveBetween(<span class="nm">18</span>, <span class="nm">120</span>).WithMessage(<span class="st">"Age must be 18 to 120"</span>);
+
+        RuleFor(x =&gt; x.Phone)
+            .Matches(<span class="st">@"^\d{10}$"</span>).WithMessage(<span class="st">"Phone must be 10 digits"</span>);
+    }
+}</pre>
+
+  <h3><span class="step">4</span> Create the Generic Action Filter</h3>
+
+  <pre><span class="kw">using</span> FluentValidation;
+<span class="kw">using</span> Microsoft.AspNetCore.Mvc;
+<span class="kw">using</span> Microsoft.AspNetCore.Mvc.Filters;
+
+<span class="kw">public class</span> <span class="tp">FluentValidationFilter</span> : <span class="tp">IAsyncActionFilter</span>
+{
+    <span class="cm">// We inject IServiceProvider — the master key to the DI container</span>
+    <span class="cm">// This lets us ask for ANY validator at runtime</span>
+    <span class="kw">private readonly</span> <span class="tp">IServiceProvider</span> _serviceProvider;
+
+    <span class="kw">public</span> FluentValidationFilter(<span class="tp">IServiceProvider</span> serviceProvider)
+    {
+        _serviceProvider = serviceProvider;
+    }
+
+    <span class="kw">public async</span> Task OnActionExecutionAsync(
+        <span class="tp">ActionExecutingContext</span> context,    <span class="cm">// has model-bound data</span>
+        <span class="tp">ActionExecutionDelegate</span> next)       <span class="cm">// call to continue to controller</span>
+    {
+        <span class="cm">// ─── STEP A: Loop through all action method parameters ───</span>
+        <span class="cm">// context.ActionArguments.Values contains every parameter</span>
+        <span class="cm">// that was bound from body, route, query string, etc.</span>
+
+        <span class="kw">foreach</span> (var argument <span class="kw">in</span> context.ActionArguments.Values)
+        {
+            <span class="cm">// ─── STEP B: Skip nulls ───</span>
+            <span class="kw">if</span> (argument == <span class="kw">null</span>) <span class="kw">continue</span>;
+
+            <span class="cm">// ─── STEP C: Get the runtime type of this argument ───</span>
+            <span class="cm">// Example: if argument is a CreateOrderRequest object,</span>
+            <span class="cm">// argumentType = typeof(CreateOrderRequest)</span>
+            var argumentType = argument.GetType();
+
+            <span class="cm">// ─── STEP D: Skip simple types ───</span>
+            <span class="cm">// We only validate complex model objects, not int/string/etc.</span>
+            <span class="cm">// No one writes IValidator&lt;int&gt; or IValidator&lt;string&gt;</span>
+            <span class="kw">if</span> (argumentType.IsPrimitive
+                || argumentType == <span class="kw">typeof</span>(<span class="tp">string</span>)
+                || argumentType == <span class="kw">typeof</span>(<span class="tp">decimal</span>)
+                || argumentType == <span class="kw">typeof</span>(<span class="tp">Guid</span>))
+            {
+                <span class="kw">continue</span>;
+            }
+
+            <span class="cm">// ─── STEP E: Build IValidator&lt;T&gt; type dynamically ───</span>
+            <span class="cm">// typeof(IValidator&lt;&gt;) = "IValidator with blank slot"</span>
+            <span class="cm">// .MakeGenericType(argumentType) = "fill blank with our type"</span>
+            <span class="cm">// Result: typeof(IValidator&lt;CreateOrderRequest&gt;)</span>
+            var validatorType = <span class="kw">typeof</span>(IValidator&lt;&gt;).MakeGenericType(argumentType);
+
+            <span class="cm">// ─── STEP F: Ask DI container for the validator ───</span>
+            <span class="cm">// DI searches: "Do I have typeof(IValidator&lt;CreateOrderRequest&gt;)?"</span>
+            <span class="cm">// If found → returns CreateOrderRequestValidator instance</span>
+            <span class="cm">// If not found → returns null</span>
+            <span class="cm">// Cast to IValidator (non-generic) because we don't know T</span>
+            var validator = _serviceProvider.GetService(validatorType) <span class="kw">as</span> <span class="tp">IValidator</span>;
+
+            <span class="cm">// ─── STEP G: No validator for this type? Skip ───</span>
+            <span class="cm">// Not every model needs validation</span>
+            <span class="kw">if</span> (validator == <span class="kw">null</span>) <span class="kw">continue</span>;
+
+            <span class="cm">// ─── STEP H: Wrap model in ValidationContext ───</span>
+            <span class="cm">// Needed because IValidator (non-generic) expects</span>
+            <span class="cm">// IValidationContext, not a raw object</span>
+            var validationContext = <span class="kw">new</span> <span class="tp">ValidationContext</span>&lt;<span class="kw">object</span>&gt;(argument);
+
+            <span class="cm">// ─── STEP I: Run validation ───</span>
+            var result = <span class="kw">await</span> validator.ValidateAsync(validationContext);
+
+            <span class="cm">// ─── STEP J: If validation failed → return error ───</span>
+            <span class="kw">if</span> (!result.IsValid)
+            {
+                <span class="cm">// Group errors by property name for clean response</span>
+                var errors = result.Errors
+                    .GroupBy(e =&gt; e.PropertyName)
+                    .ToDictionary(
+                        g =&gt; g.Key,
+                        g =&gt; g.Select(e =&gt; e.ErrorMessage).ToArray()
+                    );
+
+                <span class="cm">// Set the response — this STOPS the pipeline</span>
+                context.Result = <span class="kw">new</span> BadRequestObjectResult(<span class="kw">new</span>
+                {
+                    Success = <span class="kw">false</span>,
+                    StatusCode = <span class="nm">400</span>,
+                    Errors = errors
+                });
+
+                <span class="cm">// Return WITHOUT calling next()</span>
+                <span class="cm">// Controller action NEVER executes</span>
+                <span class="kw">return</span>;
+            }
+        }
+
+        <span class="cm">// ─── STEP K: All validations passed → continue ───</span>
+        <span class="cm">// Calling next() passes control to the controller action</span>
+        <span class="kw">await</span> next();
+    }
+}</pre>
+
+  <h3><span class="step">5</span> Register Everything in Program.cs</h3>
+
+  <pre><span class="kw">using</span> FluentValidation;
+
+var builder = WebApplication.CreateBuilder(args);
+
+<span class="cm">// Register the filter GLOBALLY — runs for ALL controller actions</span>
+builder.Services.AddControllers(options =&gt;
+{
+    options.Filters.Add&lt;<span class="tp">FluentValidationFilter</span>&gt;();
+});
+
+<span class="cm">// Auto-register ALL validators from this project</span>
+<span class="cm">// Scans the assembly, finds every class extending AbstractValidator&lt;T&gt;</span>
+<span class="cm">// and registers it as IValidator&lt;T&gt; in DI</span>
+<span class="cm">// Equivalent to manually writing:</span>
+<span class="cm">//   services.AddScoped&lt;IValidator&lt;CreateOrderRequest&gt;, CreateOrderRequestValidator&gt;()</span>
+<span class="cm">//   services.AddScoped&lt;IValidator&lt;CreateUserRequest&gt;, CreateUserRequestValidator&gt;()</span>
+<span class="cm">// ...but automatically for ALL validators</span>
+builder.Services.AddValidatorsFromAssemblyContaining&lt;Program&gt;();
+
+var app = builder.Build();
+app.MapControllers();
+app.Run();</pre>
+
+  <h3><span class="step">6</span> Controllers — Completely Clean</h3>
+
+  <pre><span class="cm">// No IValidator injection. No manual validation. No repeated code.</span>
+<span class="cm">// The filter handles everything automatically.</span>
+
+[ApiController]
+[Route(<span class="st">"api/[controller]"</span>)]
+<span class="kw">public class</span> <span class="tp">OrdersController</span> : ControllerBase
+{
+    [HttpPost]
+    <span class="kw">public</span> IActionResult CreateOrder([FromBody] <span class="tp">CreateOrderRequest</span> request)
+    {
+        <span class="cm">// ✅ If code reaches here, request is ALREADY validated</span>
+        <span class="kw">return</span> Ok(<span class="kw">new</span> { Message = <span class="st">"Order created"</span>, request.CustomerName });
+    }
+}
+
+[ApiController]
+[Route(<span class="st">"api/[controller]"</span>)]
+<span class="kw">public class</span> <span class="tp">UsersController</span> : ControllerBase
+{
+    [HttpPost]
+    <span class="kw">public</span> IActionResult CreateUser([FromBody] <span class="tp">CreateUserRequest</span> request)
+    {
+        <span class="cm">// ✅ If code reaches here, request is ALREADY validated</span>
+        <span class="kw">return</span> Ok(<span class="kw">new</span> { Message = <span class="st">"User created"</span>, request.Name });
+    }
+}</pre>
+
+  <div class="key">
+    <strong>To add validation for any new model:</strong> Just create the model class and its validator class. That's it. No changes to Program.cs, no changes to the filter, no changes to the controller. The filter discovers new validators automatically through DI.
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 12 -->
+<!-- ============================================================ -->
+<section id="s12">
+  <h2><span class="num">12</span> Full Execution Trace with Real Data</h2>
+
+  <h3>Test 1: Invalid Order Request</h3>
+
+  <div class="card accent">
+    <div class="card-title">Request</div>
+    <p><code class="inline-code">POST /api/orders</code></p>
+    <pre>{ "customerName": "", "email": "bad", "amount": -5, "quantity": 0 }</pre>
+  </div>
+
+  <div class="diagram"><span class="hl">STEP-BY-STEP EXECUTION:</span>
+══════════════════════════════════════════════════════════════════
+
+<span class="tp">① ASP.NET receives the HTTP request</span>
+
+<span class="tp">② Routing determines:</span>
+   Controller = OrdersController
+   Action     = CreateOrder
+   Parameter  = CreateOrderRequest request (from body)
+
+<span class="tp">③ Model Binding: JSON → C# object</span>
+   CreateOrderRequest {
+       CustomerName = ""          <span class="cm">← empty string from JSON</span>
+       Email        = "bad"       <span class="cm">← string from JSON</span>
+       Amount       = -5          <span class="cm">← number from JSON</span>
+       Quantity     = 0           <span class="cm">← number from JSON</span>
+   }
+
+<span class="tp">④ ActionArguments populated:</span>
+   { "request" → CreateOrderRequest object above }
+
+<span class="tp">⑤ FluentValidationFilter.OnActionExecutionAsync() starts</span>
+
+   <span class="hl">foreach loop — Iteration 1:</span>
+   │
+   ├─ argument = CreateOrderRequest { CustomerName="", Email="bad", ... }
+   │
+   ├─ <span class="ok">Step B:</span> argument == null? → NO
+   │
+   ├─ <span class="ok">Step C:</span> argumentType = argument.GetType()
+   │         = typeof(CreateOrderRequest)
+   │         Console.WriteLine would show: "MyApp.Models.CreateOrderRequest"
+   │
+   ├─ <span class="ok">Step D:</span> Is it primitive? → NO (it's a class)
+   │         Is it string? → NO
+   │         Is it decimal? → NO
+   │         Is it Guid? → NO
+   │         → Continue to next step
+   │
+   ├─ <span class="ok">Step E:</span> Build validator type dynamically
+   │         typeof(IValidator&lt;&gt;)
+   │           = "IValidator with blank slot"
+   │         .MakeGenericType(typeof(CreateOrderRequest))
+   │           = "fill blank with CreateOrderRequest"
+   │         validatorType = typeof(IValidator&lt;CreateOrderRequest&gt;)
+   │
+   ├─ <span class="ok">Step F:</span> Ask DI container
+   │         _serviceProvider.GetService(typeof(IValidator&lt;CreateOrderRequest&gt;))
+   │
+   │         DI searches its table:
+   │         ┌──────────────────────────────────┬─────────────────────────────┐
+   │         │ ServiceType                      │ ImplementationType          │
+   │         ├──────────────────────────────────┼─────────────────────────────┤
+   │         │ typeof(IValidator&lt;CreateOrder..&gt;)│ typeof(CreateOrderReq...Val)│ ← <span class="ok">MATCH!</span>
+   │         │ typeof(IValidator&lt;CreateUser...&gt;)│ typeof(CreateUserReq...Val) │
+   │         └──────────────────────────────────┴─────────────────────────────┘
+   │
+   │         Returns: new CreateOrderRequestValidator()
+   │         Cast to IValidator (non-generic)
+   │
+   ├─ <span class="ok">Step G:</span> validator == null? → NO (found it!)
+   │
+   ├─ <span class="ok">Step H:</span> Wrap model in ValidationContext
+   │         validationContext = new ValidationContext&lt;object&gt;(argument)
+   │         Inside: the CreateOrderRequest object
+   │
+   ├─ <span class="ok">Step I:</span> Run validation
+   │         validator.ValidateAsync(validationContext)
+   │
+   │         CreateOrderRequestValidator checks each rule:
+   │         ┌───────────────┬──────────┬────────┬──────────────────────────────┐
+   │         │ Property      │ Value    │ Result │ Message                      │
+   │         ├───────────────┼──────────┼────────┼──────────────────────────────┤
+   │         │ CustomerName  │ ""       │ <span class="er">FAIL</span>   │ "Customer name is required"  │
+   │         │ Email         │ "bad"    │ <span class="er">FAIL</span>   │ "Valid email is required"    │
+   │         │ Amount        │ -5       │ <span class="er">FAIL</span>   │ "Amount must be > zero"      │
+   │         │ Quantity      │ 0        │ <span class="er">FAIL</span>   │ "Quantity must be 1 to 100"  │
+   │         └───────────────┴──────────┴────────┴──────────────────────────────┘
+   │
+   │         result.IsValid = <span class="er">false</span>
+   │         result.Errors = 4 errors
+   │
+   ├─ <span class="ok">Step J:</span> Validation failed!
+   │         → Group errors by PropertyName
+   │         → Set context.Result = BadRequestObjectResult
+   │         → <span class="er">return; ← STOPS HERE. next() is NEVER called.</span>
+   │
+   └─ <span class="er">Controller action NEVER executes</span>
+
+<span class="tp">⑥ Response sent:</span></div>
+
+  <pre>{
+    <span class="st">"success"</span>: <span class="kw">false</span>,
+    <span class="st">"statusCode"</span>: <span class="nm">400</span>,
+    <span class="st">"errors"</span>: {
+        <span class="st">"CustomerName"</span>: [<span class="st">"Customer name is required"</span>],
+        <span class="st">"Email"</span>: [<span class="st">"Valid email is required"</span>],
+        <span class="st">"Amount"</span>: [<span class="st">"Amount must be greater than zero"</span>],
+        <span class="st">"Quantity"</span>: [<span class="st">"Quantity must be 1 to 100"</span>]
+    }
+}</pre>
+
+  <h3>Test 2: Valid User Request</h3>
+
+  <div class="card green">
+    <div class="card-title">Request</div>
+    <p><code class="inline-code">POST /api/users</code></p>
+    <pre>{ "name": "Rahul", "age": 25, "phone": "9876543210" }</pre>
+  </div>
+
+  <div class="diagram"><span class="hl">STEP-BY-STEP EXECUTION:</span>
+══════════════════════════════════════════════════════════════════
+
+<span class="tp">① → ③ Model Binding:</span>
+   CreateUserRequest { Name = "Rahul", Age = 25, Phone = "9876543210" }
+
+<span class="tp">④ ActionArguments:</span>
+   { "request" → CreateUserRequest object }
+
+<span class="tp">⑤ Filter runs:</span>
+
+   <span class="hl">foreach loop — Iteration 1:</span>
+   │
+   ├─ argument = CreateUserRequest { Name="Rahul", Age=25, Phone="9876543210" }
+   ├─ argumentType = typeof(CreateUserRequest)
+   ├─ Not primitive/string → continue
+   │
+   ├─ validatorType = typeof(IValidator&lt;CreateUserRequest&gt;)
+   ├─ DI finds: CreateUserRequestValidator → <span class="ok">MATCH!</span>
+   │
+   ├─ Validates:
+   │   Name  → "Rahul"      → <span class="ok">✅ PASS</span> (not empty)
+   │   Age   → 25            → <span class="ok">✅ PASS</span> (between 18-120)
+   │   Phone → "9876543210"  → <span class="ok">✅ PASS</span> (10 digits)
+   │
+   ├─ result.IsValid = <span class="ok">true</span>
+   └─ Does NOT set context.Result → loop continues
+
+   No more arguments → loop ends
+
+   <span class="ok">await next(); ← Controller action RUNS!</span>
+
+<span class="tp">⑥ UsersController.CreateUser() executes</span>
+   Returns: { "message": "User created", "name": "Rahul" }
+
+══════════════════════════════════════════════════════════════════</div>
+
+  <h3>Test 3: GET Request with Simple Types (No Validation Needed)</h3>
+
+  <div class="card blue">
+    <div class="card-title">Request</div>
+    <p><code class="inline-code">GET /api/orders/42?region=south</code></p>
+    <p>Action: <code class="inline-code">GetOrder([FromRoute] int id, [FromQuery] string region)</code></p>
+  </div>
+
+  <div class="diagram"><span class="hl">STEP-BY-STEP EXECUTION:</span>
+══════════════════════════════════════════════════════════════════
+
+<span class="tp">ActionArguments:</span> { "id" → 42, "region" → "south" }
+
+<span class="tp">Filter runs:</span>
+
+   <span class="hl">Iteration 1:</span>
+   ├─ argument = 42 (int)
+   ├─ argumentType = typeof(int)
+   ├─ Is it primitive? → <span class="hl">YES → SKIP</span>
+
+   <span class="hl">Iteration 2:</span>
+   ├─ argument = "south" (string)
+   ├─ argumentType = typeof(string)
+   ├─ Is it string? → <span class="hl">YES → SKIP</span>
+
+   No validations needed → <span class="ok">await next() → controller runs normally</span>
+
+══════════════════════════════════════════════════════════════════</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 13 -->
+<!-- ============================================================ -->
+<section id="s13">
+  <h2><span class="num">13</span> Quick Reference</h2>
+
+  <h3>Concepts You Need to Know</h3>
+
+  <table>
+    <thead>
+      <tr><th>Concept</th><th>What It Is (Simple)</th><th>Why We Need It Here</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code class="inline-code">Type</code> object</td>
+        <td>An "identity card" describing a class — its name, properties, methods, etc.</td>
+        <td>DI container stores and searches using Type objects</td>
+      </tr>
+      <tr>
+        <td><code class="inline-code">typeof()</code></td>
+        <td>Gets the Type object when you know the class name at compile time</td>
+        <td>Used to build <code class="inline-code">typeof(IValidator&lt;&gt;)</code> template</td>
+      </tr>
+      <tr>
+        <td><code class="inline-code">GetType()</code></td>
+        <td>Gets the Type object from a variable at runtime</td>
+        <td>Discovers which model type came in the request</td>
+      </tr>
+      <tr>
+        <td><code class="inline-code">MakeGenericType</code></td>
+        <td>Fills the blank in an open generic type (e.g. <code class="inline-code">IValidator&lt;___&gt;</code>)</td>
+        <td>Builds <code class="inline-code">IValidator&lt;T&gt;</code> dynamically when T is unknown</td>
+      </tr>
+      <tr>
+        <td><code class="inline-code">IServiceProvider</code></td>
+        <td>Master key to the DI container — can ask for any registered service at runtime</td>
+        <td>Gets the right validator when we can't use constructor injection</td>
+      </tr>
+      <tr>
+        <td><code class="inline-code">GetService(type)</code></td>
+        <td>Asks DI: "Search your table for this Type and give me an instance"</td>
+        <td>Resolves <code class="inline-code">IValidator&lt;T&gt;</code> from DI at runtime</td>
+      </tr>
+      <tr>
+        <td><code class="inline-code">ValidationContext</code></td>
+        <td>A wrapper that packages your model in the format IValidator expects</td>
+        <td>Non-generic IValidator needs IValidationContext, not a raw object</td>
+      </tr>
+      <tr>
+        <td><code class="inline-code">ActionArguments</code></td>
+        <td>A dictionary of all action method parameters after model binding</td>
+        <td>How the filter accesses model-bound data</td>
+      </tr>
+      <tr>
+        <td><code class="inline-code">IAsyncActionFilter</code></td>
+        <td>Interface for code that runs before/after controller actions</td>
+        <td>Our filter implements this to intercept every request</td>
+      </tr>
+      <tr>
+        <td><code class="inline-code">next()</code></td>
+        <td>Continues the pipeline to the controller action</td>
+        <td>If validation passes, we call it. If not, we skip it.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Complete Flow Summary</h3>
+
+  <div class="diagram"><span class="hl">HTTP Request</span>
+    │
+    ▼
+<span class="tp">Model Binding</span> (JSON/route/query → C# objects)
+    │
+    ▼
+<span class="hl">FluentValidationFilter</span>
+    │
+    ├─ Gets model from <span class="tp">ActionArguments</span>
+    ├─ Discovers type with <span class="tp">GetType()</span>
+    ├─ Builds IValidator&lt;T&gt; with <span class="tp">MakeGenericType</span>
+    ├─ Gets validator from DI with <span class="tp">GetService</span>
+    ├─ Wraps model in <span class="tp">ValidationContext</span>
+    ├─ Runs <span class="tp">ValidateAsync</span>
+    │
+    ├─ <span class="er">FAIL → 400 Bad Request (return, skip controller)</span>
+    └─ <span class="ok">PASS → await next() (controller action runs)</span>
+          │
+          ▼
+     <span class="tp">Controller Action</span> (your business logic)
+          │
+          ▼
+     <span class="ok">HTTP Response</span></div>
+
+  <h3>Project Structure</h3>
+
+  <div class="diagram">MyProject/
+├── Program.cs                              <span class="cm">← Register filter + validators</span>
+├── Filters/
+│   └── FluentValidationFilter.cs           <span class="cm">← Generic filter (write ONCE)</span>
+├── Models/
+│   ├── CreateOrderRequest.cs               <span class="cm">← Model classes</span>
+│   └── CreateUserRequest.cs
+├── Validators/
+│   ├── CreateOrderRequestValidator.cs      <span class="cm">← Validation rules</span>
+│   └── CreateUserRequestValidator.cs
+└── Controllers/
+    ├── OrdersController.cs                 <span class="cm">← NO validation code here</span>
+    └── UsersController.cs                  <span class="cm">← NO validation code here</span></div>
+
+  <h3>Adding a New Model — What You Need to Do</h3>
+
+  <div class="card green">
+    <div class="card-title">Only 2 files to create:</div>
+    <p><strong>1.</strong> Create the model class (e.g. <code class="inline-code">CreateProductRequest.cs</code>)</p>
+    <p><strong>2.</strong> Create its validator (e.g. <code class="inline-code">CreateProductRequestValidator.cs</code>)</p>
+    <p>That's it. No changes to Program.cs. No changes to the filter. No changes to the controller. Everything is discovered automatically.</p>
+  </div>
+
+</section>
+
+</div><!-- /container -->
+</body>
+</html>

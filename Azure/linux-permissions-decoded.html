@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Linux Permissions Decoded — Every Character Explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafaf6;
+    --bg-alt: #ece8db;
+    --ink: #14181f;
+    --ink-soft: #4a5364;
+    --accent: #0e7a5f;
+    --accent-soft: #d0ebe1;
+    --type: #7c3aed;
+    --type-soft: #ede9fe;
+    --owner: #db2777;
+    --owner-soft: #fce7f3;
+    --group: #2563eb;
+    --group-soft: #dbeafe;
+    --other: #ea580c;
+    --other-soft: #fed7aa;
+    --read: #16a34a;
+    --read-soft: #d1fae5;
+    --write: #d97706;
+    --write-soft: #fde68a;
+    --execute: #dc2626;
+    --execute-soft: #fee2e2;
+    --warm: #d97706;
+    --warm-soft: #fde8c6;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --rule: #d4cfc0;
+    --highlight: #fff3a8;
+    --display: 'Fraunces', Georgia, serif;
+    --body: 'Manrope', -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ================ HERO ================ */
+  .hero {
+    padding: 70px 7vw 80px;
+    border-bottom: 1px solid var(--rule);
+    background:
+      radial-gradient(ellipse at 90% 10%, var(--accent-soft) 0%, transparent 55%),
+      radial-gradient(ellipse at 10% 90%, var(--type-soft) 0%, transparent 55%),
+      var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.2;
+    pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    display: inline-block;
+    padding: 8px 16px;
+    background: white;
+    border: 1px solid var(--accent);
+    border-radius: 100px;
+    font-weight: 600;
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(38px, 6.5vw, 76px);
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 28px;
+    max-width: 18ch;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+  }
+  .lede {
+    font-size: 20px;
+    max-width: 62ch;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  /* ================ THE STRING DISPLAY ================ */
+  .perm-display {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 32px 28px;
+    border-radius: 14px;
+    margin: 36px 0 16px;
+    text-align: center;
+  }
+  .perm-display .perm-string {
+    font-family: var(--mono);
+    font-size: clamp(36px, 6vw, 56px);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    display: inline-block;
+    margin-bottom: 20px;
+  }
+  .perm-display .perm-char {
+    display: inline-block;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: transform 0.2s;
+  }
+  .perm-display .perm-char.type { background: var(--type); color: white; }
+  .perm-display .perm-char.owner { background: var(--owner); color: white; }
+  .perm-display .perm-char.group { background: var(--group); color: white; }
+  .perm-display .perm-char.other { background: var(--other); color: white; }
+  .perm-display .perm-char.dash { color: #6b7388; }
+  .perm-display .perm-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-top: 8px;
+  }
+  .perm-display .group-labels {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    font-family: var(--mono);
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  .perm-display .group-label {
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: 11px;
+  }
+  .perm-display .group-label.type { background: var(--type-soft); color: var(--type); }
+  .perm-display .group-label.owner { background: var(--owner-soft); color: var(--owner); }
+  .perm-display .group-label.group { background: var(--group-soft); color: var(--group); }
+  .perm-display .group-label.other { background: var(--other-soft); color: var(--other); }
+
+  /* ================ MAIN ================ */
+  main {
+    padding: 0 7vw;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  section {
+    padding: 60px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  section:last-of-type { border-bottom: none; }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    margin-bottom: 14px;
+    display: block;
+    font-weight: 600;
+  }
+
+  h2.section-title {
+    font-family: var(--display);
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+    max-width: 26ch;
+  }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 24px;
+    font-weight: 600;
+    margin-top: 36px;
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+  }
+
+  h4 {
+    font-family: var(--body);
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: 22px;
+    margin-bottom: 10px;
+  }
+
+  p {
+    margin-bottom: 16px;
+    max-width: 70ch;
+  }
+
+  strong { font-weight: 700; color: var(--ink); }
+  em { font-style: italic; }
+
+  .highlight {
+    background: linear-gradient(180deg, transparent 60%, var(--highlight) 60%);
+    padding: 0 2px;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--bg-alt);
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    color: var(--accent);
+  }
+
+  /* ================ POSITION CARDS ================ */
+  .position-card {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    border-left: 6px solid;
+  }
+  .position-card.type { border-left-color: var(--type); }
+  .position-card.owner { border-left-color: var(--owner); }
+  .position-card.group { border-left-color: var(--group); }
+  .position-card.other { border-left-color: var(--other); }
+
+  .position-card .position-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .position-card .pos-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+  .position-card .char-display {
+    font-family: var(--mono);
+    font-size: 36px;
+    font-weight: 700;
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+  }
+  .position-card.type .char-display { background: var(--type); }
+  .position-card.owner .char-display { background: var(--owner); }
+  .position-card.group .char-display { background: var(--group); }
+  .position-card.other .char-display { background: var(--other); }
+
+  .position-card h3 {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 24px;
+  }
+
+  /* ================ RWX TABLE ================ */
+  .rwx-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    font-size: 15px;
+  }
+  .rwx-table th, .rwx-table td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .rwx-table th {
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .rwx-table tr:last-child td { border-bottom: none; }
+  .rwx-table td.letter {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 22px;
+    text-align: center;
+    width: 80px;
+    color: white;
+  }
+  .rwx-table td.letter.r { background: var(--read); }
+  .rwx-table td.letter.w { background: var(--write); }
+  .rwx-table td.letter.x { background: var(--execute); }
+  .rwx-table td.letter.dash { background: #6b7388; color: white; }
+
+  /* ================ TYPE TABLE ================ */
+  .type-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    font-size: 15px;
+  }
+  .type-table th, .type-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+  }
+  .type-table th {
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .type-table tr:last-child td { border-bottom: none; }
+  .type-table td.letter {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 18px;
+    text-align: center;
+    width: 60px;
+    color: var(--type);
+  }
+
+  /* ================ CALLOUTS ================ */
+  .key {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 20px 24px;
+    margin: 24px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .key::before {
+    content: '💡 Lock this in';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .key p:last-child { margin-bottom: 0; }
+
+  .analogy {
+    background: var(--warm-soft);
+    border-left: 4px solid var(--warm);
+    padding: 20px 24px;
+    margin: 24px 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .analogy::before {
+    content: '🏠 Picture this';
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--warm);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .analogy p:last-child { margin-bottom: 0; }
+
+  /* ================ FULL DECODE ================ */
+  .full-decode {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 28px;
+    margin: 28px 0;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+  }
+  .full-decode h4 {
+    margin-top: 0;
+    font-family: var(--display);
+    font-size: 20px;
+    margin-bottom: 16px;
+  }
+  .full-decode .decode-row {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    background: var(--bg-alt);
+    border-radius: 8px;
+  }
+  .full-decode .decode-row .char {
+    font-family: var(--mono);
+    font-size: 24px;
+    font-weight: 700;
+    text-align: center;
+    background: white;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--rule);
+  }
+  .full-decode .decode-row .char.r { color: var(--read); }
+  .full-decode .decode-row .char.w { color: var(--write); }
+  .full-decode .decode-row .char.x { color: var(--execute); }
+  .full-decode .decode-row .char.d { color: var(--type); }
+  .full-decode .decode-row .char.dash { color: #6b7388; }
+  .full-decode .decode-row .meaning {
+    font-size: 15px;
+  }
+
+  /* ================ EXAMPLES TABLE ================ */
+  .examples-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    font-size: 14px;
+  }
+  .examples-table th, .examples-table td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .examples-table th {
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .examples-table tr:last-child td { border-bottom: none; }
+  .examples-table td.perm-str {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .examples-table td.numeric {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--warm);
+    text-align: center;
+  }
+
+  /* ================ NUMERIC ================ */
+  .numeric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+  }
+  .num-card {
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 18px 20px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .num-card .perm-letters {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .num-card .number {
+    font-family: var(--mono);
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--warm);
+    margin: 8px 0;
+  }
+  .num-card .math {
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-family: var(--mono);
+  }
+
+  /* ================ TERMINAL ================ */
+  .terminal {
+    background: #0d1117;
+    color: #c9d1d9;
+    border-radius: 10px;
+    margin: 20px 0;
+    overflow: hidden;
+  }
+  .terminal-header {
+    background: #1c2128;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .terminal-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .terminal-dot.red { background: #ff5f56; }
+  .terminal-dot.yellow { background: #ffbd2e; }
+  .terminal-dot.green { background: #27c93f; }
+  .terminal-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #8a90a0;
+    margin-left: 10px;
+  }
+  .terminal-body {
+    padding: 16px 20px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .terminal-body pre { white-space: pre; }
+  .prompt { color: #6ee787; font-weight: 700; }
+  .cmd { color: #79c0ff; }
+  .arg { color: #f1d77a; }
+  .out { color: #aab1c0; }
+  .comment { color: #6b7388; font-style: italic; }
+
+  /* ================ FOOTER ================ */
+  footer {
+    padding: 50px 7vw;
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+  }
+  footer p {
+    color: var(--bg);
+    margin: 0 auto 8px;
+    max-width: none;
+  }
+  footer .small {
+    font-family: var(--mono);
+    font-size: 12px;
+    opacity: 0.6;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 720px) {
+    body { font-size: 16px; }
+    .hero { padding: 50px 6vw 60px; }
+    section { padding: 40px 0; }
+    .position-card { padding: 22px; }
+    .position-card .char-display { width: 50px; height: 50px; font-size: 28px; }
+    .examples-table th, .examples-table td { padding: 10px 12px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== HERO ========== -->
+<header class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">Linux permissions · Decoded character by character</span>
+    <h1>Decoding <em>drwxr-xr-x</em></h1>
+    <p class="lede">When you run <code>ls -la</code> in Linux, that mysterious 10-character string at the start of every file tells you EVERYTHING about who can do what with it. Let's decode every single character — what it represents, why it's there, and what it actually means.</p>
+
+    <div class="perm-display">
+      <div class="perm-string">
+        <span class="perm-char type">d</span><span class="perm-char owner">r</span><span class="perm-char owner">w</span><span class="perm-char owner">x</span><span class="perm-char group">r</span><span class="perm-char group dash">-</span><span class="perm-char group">x</span><span class="perm-char other">r</span><span class="perm-char other dash">-</span><span class="perm-char other">x</span>
+      </div>
+      <div class="group-labels">
+        <span class="group-label type">type</span>
+        <span class="group-label owner">owner</span>
+        <span class="group-label group">group</span>
+        <span class="group-label other">other</span>
+      </div>
+      <div class="perm-label">10 characters · 4 separate sections</div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ========== SEC 1: THE BIG PICTURE ========== -->
+<section>
+  <span class="section-num">— 01 —</span>
+  <h2 class="section-title">The big picture — 10 characters, 4 sections</h2>
+
+  <p>The string <code>drwxr-xr-x</code> has exactly <strong>10 characters</strong>. Those 10 characters are split into 4 groups that answer 4 questions:</p>
+
+  <div class="full-decode">
+    <h4>The 4 sections at a glance</h4>
+    <div class="decode-row">
+      <div class="char d">d</div>
+      <div class="meaning"><strong>Position 1</strong> — Is this a file or a directory?</div>
+    </div>
+    <div class="decode-row">
+      <div class="char r">rwx</div>
+      <div class="meaning"><strong>Positions 2-4</strong> — What can the <strong>OWNER</strong> do?</div>
+    </div>
+    <div class="decode-row">
+      <div class="char w">r-x</div>
+      <div class="meaning"><strong>Positions 5-7</strong> — What can users in the <strong>GROUP</strong> do?</div>
+    </div>
+    <div class="decode-row">
+      <div class="char x">r-x</div>
+      <div class="meaning"><strong>Positions 8-10</strong> — What can <strong>EVERYONE ELSE</strong> do?</div>
+    </div>
+  </div>
+
+  <p>So when you see <code>drwxr-xr-x</code>, Linux is telling you:</p>
+  <ul style="padding-left: 24px; margin-bottom: 18px;">
+    <li>It's a directory (<code>d</code>)</li>
+    <li>The owner can read, write, and execute (<code>rwx</code>)</li>
+    <li>Group members can read and execute, but not write (<code>r-x</code>)</li>
+    <li>Everyone else can also read and execute, but not write (<code>r-x</code>)</li>
+  </ul>
+
+  <div class="analogy">
+    <p>Think of <code>drwxr-xr-x</code> like a label on a room door. The first letter tells you what's inside (a room or a closet). The next 9 letters describe access rules for three different groups of people: <strong>the owner</strong> (you), <strong>your team</strong>, and <strong>everyone else in the building</strong>. Each group gets exactly 3 letters telling you what they can do.</p>
+  </div>
+</section>
+
+<!-- ========== SEC 2: POSITION 1 ========== -->
+<section>
+  <span class="section-num">— 02 —</span>
+  <h2 class="section-title">Position 1 — file type</h2>
+
+  <div class="position-card type">
+    <div class="position-header">
+      <div>
+        <div class="pos-num">Position 1 of 10</div>
+        <h3>The first character: what KIND of thing is this?</h3>
+      </div>
+      <div class="char-display">d</div>
+    </div>
+
+    <p>The very first character tells you what type of "thing" this entry is. Linux treats everything as a file — but there are different KINDS of files. This character distinguishes them.</p>
+
+    <table class="type-table">
+      <thead>
+        <tr>
+          <th>Letter</th>
+          <th>What it means</th>
+          <th>How often you'll see it</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="letter">-</td>
+          <td><strong>Regular file</strong> — a normal file like a document, image, script, or program</td>
+          <td>All the time</td>
+        </tr>
+        <tr>
+          <td class="letter">d</td>
+          <td><strong>Directory</strong> (folder) — contains other files</td>
+          <td>All the time</td>
+        </tr>
+        <tr>
+          <td class="letter">l</td>
+          <td><strong>Symbolic link</strong> — a shortcut pointing to another file (like Windows shortcuts)</td>
+          <td>Sometimes</td>
+        </tr>
+        <tr>
+          <td class="letter">c</td>
+          <td><strong>Character device</strong> — represents a hardware device (keyboard, etc.)</td>
+          <td>Rare — only in /dev/</td>
+        </tr>
+        <tr>
+          <td class="letter">b</td>
+          <td><strong>Block device</strong> — represents storage hardware (disks)</td>
+          <td>Rare — only in /dev/</td>
+        </tr>
+        <tr>
+          <td class="letter">s</td>
+          <td><strong>Socket</strong> — used for inter-process communication</td>
+          <td>Very rare</td>
+        </tr>
+        <tr>
+          <td class="letter">p</td>
+          <td><strong>Named pipe (FIFO)</strong> — for communication between programs</td>
+          <td>Very rare</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="key">
+      <p>For everyday Azure VM work, you'll see only three: <code>-</code> for files, <code>d</code> for directories, and occasionally <code>l</code> for symbolic links. The rest you can safely ignore until you need them.</p>
+    </div>
+
+    <p>So in our example <code>drwxr-xr-x</code>, the first <code>d</code> means <strong>"this is a directory."</strong></p>
+  </div>
+</section>
+
+<!-- ========== SEC 3: THE 3 PERMISSION TYPES ========== -->
+<section>
+  <span class="section-num">— 03 —</span>
+  <h2 class="section-title">The three permission letters — r, w, x</h2>
+
+  <p>The remaining 9 characters (positions 2 through 10) repeat the same 3-letter pattern three times: <code>rwx</code>. Each letter represents one type of permission:</p>
+
+  <table class="rwx-table">
+    <thead>
+      <tr>
+        <th>Letter</th>
+        <th>Name</th>
+        <th>What it allows on a FILE</th>
+        <th>What it allows on a DIRECTORY</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="letter r">r</td>
+        <td><strong>Read</strong></td>
+        <td>View the file's contents (cat, less, open in editor)</td>
+        <td>List the contents (ls) — see what's inside</td>
+      </tr>
+      <tr>
+        <td class="letter w">w</td>
+        <td><strong>Write</strong></td>
+        <td>Modify or delete the file's contents</td>
+        <td>Create, rename, or delete files inside</td>
+      </tr>
+      <tr>
+        <td class="letter x">x</td>
+        <td><strong>Execute</strong></td>
+        <td>Run the file as a program/script</td>
+        <td>Enter the directory (cd into it) — slightly different meaning!</td>
+      </tr>
+      <tr>
+        <td class="letter dash">-</td>
+        <td><strong>None</strong></td>
+        <td colspan="2">Permission NOT granted — the action is blocked</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4>The crucial detail about directories</h4>
+  <p>Note that the same letters mean slightly different things for files vs. directories:</p>
+
+  <ul style="padding-left: 24px; margin-bottom: 18px;">
+    <li><strong>r on a directory</strong> = "I can see WHAT files are inside" (run <code>ls</code>)</li>
+    <li><strong>w on a directory</strong> = "I can add, delete, or rename files inside"</li>
+    <li><strong>x on a directory</strong> = "I can CD into it and access files within"</li>
+  </ul>
+
+  <div class="key">
+    <p>Tricky case: you can have <code>r</code> on a directory (see file names) but NOT <code>x</code> (can't actually go in and access them). Both are needed for normal use. <code>x</code> on a directory is called the "execute" or sometimes "search" bit.</p>
+  </div>
+</section>
+
+<!-- ========== SEC 4: POSITIONS 2-4 OWNER ========== -->
+<section>
+  <span class="section-num">— 04 —</span>
+  <h2 class="section-title">Positions 2-4 — the OWNER's permissions</h2>
+
+  <div class="position-card owner">
+    <div class="position-header">
+      <div>
+        <div class="pos-num">Positions 2, 3, 4</div>
+        <h3>What can the file's owner do?</h3>
+      </div>
+      <div class="char-display">rwx</div>
+    </div>
+
+    <p>The next 3 characters tell you what the <strong>owner of the file</strong> can do. The owner is one specific user — usually the person who created the file.</p>
+
+    <p>In our example <code>drwxr-xr-x</code>, positions 2-4 are <code>rwx</code>. That means:</p>
+
+    <div class="full-decode">
+      <div class="decode-row">
+        <div class="char r">r</div>
+        <div class="meaning"><strong>Position 2: Read</strong> — The owner CAN read this directory's contents</div>
+      </div>
+      <div class="decode-row">
+        <div class="char w">w</div>
+        <div class="meaning"><strong>Position 3: Write</strong> — The owner CAN add, delete, or rename files inside</div>
+      </div>
+      <div class="decode-row">
+        <div class="char x">x</div>
+        <div class="meaning"><strong>Position 4: Execute</strong> — The owner CAN cd into this directory</div>
+      </div>
+    </div>
+
+    <p>So the owner has <strong>full control</strong> over this directory — read, write, and access. Typical for your own folders.</p>
+
+    <h4>How do you know WHO the owner is?</h4>
+    <p>The permissions string only tells you WHAT they can do — not WHO they are. To see the owner, look further along the <code>ls -la</code> output:</p>
+
+    <div class="terminal">
+      <div class="terminal-header">
+        <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+        <span class="terminal-title">ls -la</span>
+      </div>
+      <div class="terminal-body"><pre><span class="prompt">$</span> <span class="cmd">ls</span> <span class="arg">-la</span>
+<span class="out"><span style="color: #c026d3;">drwxr-xr-x</span>  3 <span style="color: #ea580c; font-weight: 700;">priya</span> <span style="color: #16a34a; font-weight: 700;">developers</span> 4096 May 18 10:00 my-folder</span>
+<span class="out">  ↑          ↑        ↑      ↑
+permissions  owner  group  size</span></pre></div>
+    </div>
+
+    <p>In this example, the permissions are <code>drwxr-xr-x</code>, the <strong>owner is "priya"</strong>, and the group is "developers." So "priya" has rwx permissions on this directory.</p>
+  </div>
+</section>
+
+<!-- ========== SEC 5: POSITIONS 5-7 GROUP ========== -->
+<section>
+  <span class="section-num">— 05 —</span>
+  <h2 class="section-title">Positions 5-7 — the GROUP's permissions</h2>
+
+  <div class="position-card group">
+    <div class="position-header">
+      <div>
+        <div class="pos-num">Positions 5, 6, 7</div>
+        <h3>What can users in the file's group do?</h3>
+      </div>
+      <div class="char-display">r-x</div>
+    </div>
+
+    <p>The next 3 characters tell you what users belonging to <strong>the file's assigned group</strong> can do. A group is a collection of users — like a team — that can share permissions.</p>
+
+    <p>In our example <code>drwxr-xr-x</code>, positions 5-7 are <code>r-x</code>. That means:</p>
+
+    <div class="full-decode">
+      <div class="decode-row">
+        <div class="char r">r</div>
+        <div class="meaning"><strong>Position 5: Read</strong> — Group members CAN list contents (run ls)</div>
+      </div>
+      <div class="decode-row">
+        <div class="char dash">-</div>
+        <div class="meaning"><strong>Position 6: Write</strong> — The dash means NO write permission. Group members CANNOT add, delete, or rename files</div>
+      </div>
+      <div class="decode-row">
+        <div class="char x">x</div>
+        <div class="meaning"><strong>Position 7: Execute</strong> — Group members CAN cd into the directory</div>
+      </div>
+    </div>
+
+    <p>So group members can <strong>look and enter, but not modify</strong>. They're like read-only visitors.</p>
+
+    <h4>What's a "group" in Linux?</h4>
+    <p>A group is just a named collection of user accounts. For example, you might have:</p>
+
+    <ul style="padding-left: 24px; margin-bottom: 18px;">
+      <li><strong>developers</strong> — contains priya, ravi, anjali</li>
+      <li><strong>admins</strong> — contains ravi, mike</li>
+      <li><strong>www-data</strong> — the system group that web servers run as</li>
+    </ul>
+
+    <p>If priya owns a file and the group is "developers," then priya gets the OWNER permissions (positions 2-4), while ravi and anjali get the GROUP permissions (positions 5-7).</p>
+
+    <div class="analogy">
+      <p>Think of a shared office folder. As the owner, you have full keys (rwx). Your teammates (the group) might have read-only access — they can see and use the documents but not edit them (r-x). Everyone outside your team has even more restricted access.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SEC 6: POSITIONS 8-10 OTHER ========== -->
+<section>
+  <span class="section-num">— 06 —</span>
+  <h2 class="section-title">Positions 8-10 — EVERYONE ELSE's permissions</h2>
+
+  <div class="position-card other">
+    <div class="position-header">
+      <div>
+        <div class="pos-num">Positions 8, 9, 10</div>
+        <h3>What can everyone else (not the owner, not in the group) do?</h3>
+      </div>
+      <div class="char-display">r-x</div>
+    </div>
+
+    <p>The last 3 characters tell you what <strong>everyone else on the system</strong> can do — people who aren't the owner and aren't in the file's group. This is sometimes called "others" or "world" permissions.</p>
+
+    <p>In our example <code>drwxr-xr-x</code>, positions 8-10 are <code>r-x</code>. That means:</p>
+
+    <div class="full-decode">
+      <div class="decode-row">
+        <div class="char r">r</div>
+        <div class="meaning"><strong>Position 8: Read</strong> — Anyone can list contents</div>
+      </div>
+      <div class="decode-row">
+        <div class="char dash">-</div>
+        <div class="meaning"><strong>Position 9: Write</strong> — Dash = no write. Cannot add, delete, or rename</div>
+      </div>
+      <div class="decode-row">
+        <div class="char x">x</div>
+        <div class="meaning"><strong>Position 10: Execute</strong> — Anyone can cd into the directory</div>
+      </div>
+    </div>
+
+    <p>So strangers can <strong>look but not modify</strong>. Same as the group in this case.</p>
+
+    <div class="key">
+      <p>"Other" includes any user account on the system that isn't the owner and isn't in the assigned group. On a shared server with many users, this is usually most people. On your personal Azure VM with just one user, "other" might be just system services or processes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SEC 7: COMPLETE READ-THROUGH ========== -->
+<section>
+  <span class="section-num">— 07 —</span>
+  <h2 class="section-title">Reading <code>drwxr-xr-x</code> — the complete answer</h2>
+
+  <p>Now let's put it all together. Here's the full character-by-character translation:</p>
+
+  <div class="full-decode">
+    <h4>drwxr-xr-x decoded</h4>
+    <div class="decode-row">
+      <div class="char d">d</div>
+      <div class="meaning"><strong>Type:</strong> This is a <strong>directory</strong> (folder)</div>
+    </div>
+    <div class="decode-row">
+      <div class="char r">r</div>
+      <div class="meaning"><strong>Owner can:</strong> Read (list contents)</div>
+    </div>
+    <div class="decode-row">
+      <div class="char w">w</div>
+      <div class="meaning"><strong>Owner can:</strong> Write (add/delete/rename inside)</div>
+    </div>
+    <div class="decode-row">
+      <div class="char x">x</div>
+      <div class="meaning"><strong>Owner can:</strong> Execute (cd into it)</div>
+    </div>
+    <div class="decode-row">
+      <div class="char r">r</div>
+      <div class="meaning"><strong>Group can:</strong> Read</div>
+    </div>
+    <div class="decode-row">
+      <div class="char dash">-</div>
+      <div class="meaning"><strong>Group can NOT:</strong> Write</div>
+    </div>
+    <div class="decode-row">
+      <div class="char x">x</div>
+      <div class="meaning"><strong>Group can:</strong> Execute</div>
+    </div>
+    <div class="decode-row">
+      <div class="char r">r</div>
+      <div class="meaning"><strong>Other can:</strong> Read</div>
+    </div>
+    <div class="decode-row">
+      <div class="char dash">-</div>
+      <div class="meaning"><strong>Other can NOT:</strong> Write</div>
+    </div>
+    <div class="decode-row">
+      <div class="char x">x</div>
+      <div class="meaning"><strong>Other can:</strong> Execute</div>
+    </div>
+  </div>
+
+  <p class="highlight" style="display: inline-block; padding: 8px 14px;"><strong>In plain English:</strong> "This is a directory. The owner has full control. Everyone else can see and enter it, but cannot modify anything inside." This is the typical permission set for shared folders that you want others to see but not change.</p>
+</section>
+
+<!-- ========== SEC 8: COMMON PATTERNS ========== -->
+<section>
+  <span class="section-num">— 08 —</span>
+  <h2 class="section-title">Common permission patterns you'll see</h2>
+
+  <p>You'll keep seeing the same patterns over and over. Here are the ones to recognize at a glance:</p>
+
+  <table class="examples-table">
+    <thead>
+      <tr>
+        <th>Permission String</th>
+        <th>What it means</th>
+        <th>When you see this</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="perm-str">drwxr-xr-x</td>
+        <td>Directory. Owner: full. Group + Other: can view and enter, not modify.</td>
+        <td>Most folders by default</td>
+      </tr>
+      <tr>
+        <td class="perm-str">drwx------</td>
+        <td>Directory. Only owner can do anything. Total privacy.</td>
+        <td>Private folders like ~/.ssh/</td>
+      </tr>
+      <tr>
+        <td class="perm-str">drwxrwxrwx</td>
+        <td>Directory. Everyone can do everything. Wide open.</td>
+        <td>Usually too permissive — dangerous!</td>
+      </tr>
+      <tr>
+        <td class="perm-str">-rw-r--r--</td>
+        <td>Regular file. Owner can read/write. Everyone else read-only.</td>
+        <td>Default for text files, configs</td>
+      </tr>
+      <tr>
+        <td class="perm-str">-rwxr-xr-x</td>
+        <td>Regular file. Owner has all permissions. Others can read and run it.</td>
+        <td>Executable scripts and programs</td>
+      </tr>
+      <tr>
+        <td class="perm-str">-rw-------</td>
+        <td>File. Only owner can read/write. Maximum privacy.</td>
+        <td>SSH private keys, passwords</td>
+      </tr>
+      <tr>
+        <td class="perm-str">-rwxrwxrwx</td>
+        <td>File. Everyone can read, write, AND execute.</td>
+        <td>Should almost never be used — too open</td>
+      </tr>
+      <tr>
+        <td class="perm-str">lrwxrwxrwx</td>
+        <td>Symbolic link. (For links, permissions don't matter much — they apply to the target.)</td>
+        <td>Shortcuts</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ========== SEC 9: NUMERIC SHORTHAND ========== -->
+<section>
+  <span class="section-num">— 09 —</span>
+  <h2 class="section-title">The numeric shorthand — 755, 644, etc.</h2>
+
+  <p>You'll often see permissions written as numbers like <code>chmod 755</code> or <code>chmod 644</code>. These are a faster shorthand for the same thing. Each of the three groups (owner, group, other) gets one digit. Each digit is the sum of the permissions it represents:</p>
+
+  <div class="numeric-grid">
+    <div class="num-card">
+      <div class="perm-letters">r w x</div>
+      <div class="number">7</div>
+      <div class="math">4 + 2 + 1</div>
+    </div>
+    <div class="num-card">
+      <div class="perm-letters">r w -</div>
+      <div class="number">6</div>
+      <div class="math">4 + 2 + 0</div>
+    </div>
+    <div class="num-card">
+      <div class="perm-letters">r - x</div>
+      <div class="number">5</div>
+      <div class="math">4 + 0 + 1</div>
+    </div>
+    <div class="num-card">
+      <div class="perm-letters">r - -</div>
+      <div class="number">4</div>
+      <div class="math">4 + 0 + 0</div>
+    </div>
+    <div class="num-card">
+      <div class="perm-letters">- w x</div>
+      <div class="number">3</div>
+      <div class="math">0 + 2 + 1</div>
+    </div>
+    <div class="num-card">
+      <div class="perm-letters">- w -</div>
+      <div class="number">2</div>
+      <div class="math">0 + 2 + 0</div>
+    </div>
+    <div class="num-card">
+      <div class="perm-letters">- - x</div>
+      <div class="number">1</div>
+      <div class="math">0 + 0 + 1</div>
+    </div>
+    <div class="num-card">
+      <div class="perm-letters">- - -</div>
+      <div class="number">0</div>
+      <div class="math">0 + 0 + 0</div>
+    </div>
+  </div>
+
+  <h4>The math:</h4>
+  <ul style="padding-left: 24px;">
+    <li><strong>Read = 4</strong></li>
+    <li><strong>Write = 2</strong></li>
+    <li><strong>Execute = 1</strong></li>
+    <li><strong>Add them up</strong> for each group of 3</li>
+  </ul>
+
+  <h4>Examples</h4>
+  <table class="examples-table">
+    <thead>
+      <tr>
+        <th>Numeric</th>
+        <th>Letters</th>
+        <th>Owner</th>
+        <th>Group</th>
+        <th>Other</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="numeric">755</td>
+        <td class="perm-str">rwxr-xr-x</td>
+        <td>7 = rwx</td>
+        <td>5 = r-x</td>
+        <td>5 = r-x</td>
+      </tr>
+      <tr>
+        <td class="numeric">644</td>
+        <td class="perm-str">rw-r--r--</td>
+        <td>6 = rw-</td>
+        <td>4 = r--</td>
+        <td>4 = r--</td>
+      </tr>
+      <tr>
+        <td class="numeric">700</td>
+        <td class="perm-str">rwx------</td>
+        <td>7 = rwx</td>
+        <td>0 = ---</td>
+        <td>0 = ---</td>
+      </tr>
+      <tr>
+        <td class="numeric">600</td>
+        <td class="perm-str">rw-------</td>
+        <td>6 = rw-</td>
+        <td>0 = ---</td>
+        <td>0 = ---</td>
+      </tr>
+      <tr>
+        <td class="numeric">777</td>
+        <td class="perm-str">rwxrwxrwx</td>
+        <td>7 = rwx</td>
+        <td>7 = rwx</td>
+        <td>7 = rwx</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>So <code>drwxr-xr-x</code> in numeric form (ignoring the leading <code>d</code>) is <code>755</code>. Now you know exactly what people mean when they say "set the permissions to 755."</p>
+
+  <div class="key">
+    <p>The three most common numbers you'll use on a Linux server:</p>
+    <p><strong>755</strong> for directories and executable files (owner full, others read/execute)<br>
+    <strong>644</strong> for regular files like configs (owner read/write, others read-only)<br>
+    <strong>600</strong> for sensitive files like SSH keys (only owner can access)</p>
+  </div>
+</section>
+
+<!-- ========== SEC 10: WORKED EXAMPLES ========== -->
+<section>
+  <span class="section-num">— 10 —</span>
+  <h2 class="section-title">Worked examples — read these like a pro</h2>
+
+  <p>Let's practice reading permission strings as if you were scanning <code>ls -la</code> output:</p>
+
+  <h3>Example 1: A typical script file</h3>
+  <p>Permission string: <code>-rwxr-xr-x</code></p>
+  <ul style="padding-left: 24px; margin-bottom: 18px;">
+    <li><code>-</code> → regular file</li>
+    <li><code>rwx</code> → owner: read, write, execute</li>
+    <li><code>r-x</code> → group: read, execute, no write</li>
+    <li><code>r-x</code> → others: read, execute, no write</li>
+  </ul>
+  <p><strong>In English:</strong> "An executable file. Owner can do everything. Others can read and run it but can't modify it." Typical for a deployed script or program.</p>
+
+  <h3>Example 2: A protected SSH key</h3>
+  <p>Permission string: <code>-rw-------</code></p>
+  <ul style="padding-left: 24px; margin-bottom: 18px;">
+    <li><code>-</code> → regular file</li>
+    <li><code>rw-</code> → owner: read, write (no execute)</li>
+    <li><code>---</code> → group: nothing</li>
+    <li><code>---</code> → others: nothing</li>
+  </ul>
+  <p><strong>In English:</strong> "Only the owner can read or modify it. Nobody else can do anything." Perfect for an SSH private key — if your key has any other permission, SSH will refuse to use it for security.</p>
+
+  <h3>Example 3: A public-readable config</h3>
+  <p>Permission string: <code>-rw-r--r--</code></p>
+  <ul style="padding-left: 24px; margin-bottom: 18px;">
+    <li><code>-</code> → regular file</li>
+    <li><code>rw-</code> → owner: read, write</li>
+    <li><code>r--</code> → group: read only</li>
+    <li><code>r--</code> → others: read only</li>
+  </ul>
+  <p><strong>In English:</strong> "Owner can change it; everyone else can only read it." Most config files and text files default to this.</p>
+
+  <h3>Example 4: A locked-down personal folder</h3>
+  <p>Permission string: <code>drwx------</code></p>
+  <ul style="padding-left: 24px; margin-bottom: 18px;">
+    <li><code>d</code> → directory</li>
+    <li><code>rwx</code> → owner: full access</li>
+    <li><code>---</code> → group: nothing</li>
+    <li><code>---</code> → others: nothing</li>
+  </ul>
+  <p><strong>In English:</strong> "Only the owner can see or do anything inside." This is what your <code>~/.ssh/</code> folder looks like — extremely private.</p>
+</section>
+
+<!-- ========== SEC 11: USEFUL COMMANDS ========== -->
+<section>
+  <span class="section-num">— 11 —</span>
+  <h2 class="section-title">Useful commands for working with permissions</h2>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+      <span class="terminal-title">permissions commands</span>
+    </div>
+    <div class="terminal-body"><pre><span class="comment"># See permissions on all files in current folder</span>
+<span class="prompt">$</span> <span class="cmd">ls</span> <span class="arg">-la</span>
+
+<span class="comment"># Change permissions using numeric notation</span>
+<span class="prompt">$</span> <span class="cmd">chmod</span> <span class="arg">755 script.sh</span>      <span class="comment"># rwxr-xr-x</span>
+<span class="prompt">$</span> <span class="cmd">chmod</span> <span class="arg">644 config.txt</span>     <span class="comment"># rw-r--r--</span>
+<span class="prompt">$</span> <span class="cmd">chmod</span> <span class="arg">600 secret.key</span>     <span class="comment"># rw-------</span>
+
+<span class="comment"># Change permissions using symbolic notation (easier to remember)</span>
+<span class="prompt">$</span> <span class="cmd">chmod</span> <span class="arg">+x script.sh</span>        <span class="comment"># Add execute for everyone</span>
+<span class="prompt">$</span> <span class="cmd">chmod</span> <span class="arg">u+x script.sh</span>       <span class="comment"># Add execute for User (owner) only</span>
+<span class="prompt">$</span> <span class="cmd">chmod</span> <span class="arg">g+w file.txt</span>        <span class="comment"># Add write for Group</span>
+<span class="prompt">$</span> <span class="cmd">chmod</span> <span class="arg">o-r secret.txt</span>      <span class="comment"># Remove read for Others</span>
+<span class="prompt">$</span> <span class="cmd">chmod</span> <span class="arg">a+r file.txt</span>        <span class="comment"># Add read for All (everyone)</span>
+
+<span class="comment"># Apply recursively to a folder and all contents</span>
+<span class="prompt">$</span> <span class="cmd">chmod</span> <span class="arg">-R 755 my-folder/</span>
+
+<span class="comment"># Change ownership</span>
+<span class="prompt">$</span> <span class="cmd">sudo chown</span> <span class="arg">priya file.txt</span>             <span class="comment"># Change owner</span>
+<span class="prompt">$</span> <span class="cmd">sudo chown</span> <span class="arg">priya:developers file.txt</span>  <span class="comment"># Owner AND group</span>
+
+<span class="comment"># See your current user and groups</span>
+<span class="prompt">$</span> <span class="cmd">whoami</span>           <span class="comment"># Your username</span>
+<span class="prompt">$</span> <span class="cmd">groups</span>           <span class="comment"># Groups you belong to</span>
+<span class="prompt">$</span> <span class="cmd">id</span>               <span class="comment"># Detailed user/group info</span></pre></div>
+  </div>
+
+  <h4>Symbolic shorthand decoded</h4>
+  <ul style="padding-left: 24px;">
+    <li><strong>u</strong> = user (owner)</li>
+    <li><strong>g</strong> = group</li>
+    <li><strong>o</strong> = other</li>
+    <li><strong>a</strong> = all (u+g+o)</li>
+    <li><strong>+</strong> = add the permission</li>
+    <li><strong>-</strong> = remove the permission</li>
+    <li><strong>=</strong> = set exactly to (replaces existing)</li>
+  </ul>
+</section>
+
+<!-- ========== SEC 12: SELF CHECK ========== -->
+<section>
+  <span class="section-num">— Self-check —</span>
+  <h2 class="section-title">Can you decode these now?</h2>
+
+  <p>Try reading each of these without looking at the answers:</p>
+
+  <ol style="padding-left: 24px;">
+    <li><code>-rw-r--r--</code> &nbsp;&nbsp;<em>(file; owner read/write; group and others read only)</em></li>
+    <li><code>drwx------</code> &nbsp;&nbsp;<em>(directory; only owner has full access; nobody else can see or enter)</em></li>
+    <li><code>-rwxrwxrwx</code> &nbsp;&nbsp;<em>(file; everyone can do everything — overly permissive)</em></li>
+    <li><code>drwxr-x---</code> &nbsp;&nbsp;<em>(directory; owner full access; group can read+enter; others have NO access)</em></li>
+    <li><code>lrwxrwxrwx</code> &nbsp;&nbsp;<em>(symbolic link — permissions don't matter much; refers to target)</em></li>
+    <li><code>-rw-------</code> &nbsp;&nbsp;<em>(file; only owner can read or write; nobody else can do anything — like an SSH key)</em></li>
+    <li>Numeric <code>750</code> &nbsp;&nbsp;<em>(rwxr-x---: owner full, group read+execute, others nothing)</em></li>
+    <li>Numeric <code>755</code> &nbsp;&nbsp;<em>(rwxr-xr-x: owner full, others read+execute — standard for executables and directories)</em></li>
+  </ol>
+
+  <div class="key">
+    <p>If you can decode these naturally, you've got it. From now on, any time you run <code>ls -la</code>, you'll instantly understand who can do what with every file you see.</p>
+  </div>
+</section>
+
+<!-- ========== WRAP UP ========== -->
+<section>
+  <span class="section-num">— Wrap up —</span>
+  <h2 class="section-title">The whole guide in one paragraph</h2>
+
+  <p>A Linux permission string like <code>drwxr-xr-x</code> has 10 characters split into 4 sections. The first character is the type (<code>d</code> = directory, <code>-</code> = file, <code>l</code> = link). The next 9 characters are three groups of 3, in this order: <strong>owner</strong>, <strong>group</strong>, <strong>everyone else</strong>. Each group has 3 slots for <strong>r</strong>ead, <strong>w</strong>rite, and e<strong>x</strong>ecute. A letter means the permission is granted; a dash (<code>-</code>) means it's denied. So <code>drwxr-xr-x</code> means: <em>"It's a directory. The owner can do everything. The group can read and enter. Everyone else can read and enter."</em> That's it. The whole system.</p>
+
+  <p style="font-family: var(--display); font-style: italic; font-size: 22px; border-left: 4px solid var(--accent); padding: 12px 0 12px 24px; margin: 28px 0;">10 characters, 4 groups, 3 permissions, 1 question answered for each: "what can YOU do here?"</p>
+</section>
+
+</main>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <p style="font-family: var(--display); font-size: 22px; font-style: italic; margin-bottom: 14px;">d / rwx / rwx / rwx — type, owner, group, everyone.</p>
+  <p class="small">Linux permissions decoded · One character at a time</p>
+</footer>
+
+</body>
+</html>
