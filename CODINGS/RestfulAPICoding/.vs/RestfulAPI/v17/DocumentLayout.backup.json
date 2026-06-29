@@ -1,0 +1,75 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\RestfulAPI\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{B6A61463-FFDB-4CA5-849B-BCC75F57BDD2}|RestfulAPI\\RestfulAPI.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\restfulapi\\restfulapi\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B6A61463-FFDB-4CA5-849B-BCC75F57BDD2}|RestfulAPI\\RestfulAPI.csproj|solutionrelative:restfulapi\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B6A61463-FFDB-4CA5-849B-BCC75F57BDD2}|RestfulAPI\\RestfulAPI.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\restfulapi\\restfulapi\\httpclientconcept.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B6A61463-FFDB-4CA5-849B-BCC75F57BDD2}|RestfulAPI\\RestfulAPI.csproj|solutionrelative:restfulapi\\httpclientconcept.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B6A61463-FFDB-4CA5-849B-BCC75F57BDD2}|RestfulAPI\\RestfulAPI.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\restfulapi\\restfulapi\\persondetails.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B6A61463-FFDB-4CA5-849B-BCC75F57BDD2}|RestfulAPI\\RestfulAPI.csproj|solutionrelative:restfulapi\\persondetails.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 3,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "HttpClientConcept.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\RestfulAPI\\RestfulAPI\\HttpClientConcept.cs",
+              "RelativeDocumentMoniker": "RestfulAPI\\HttpClientConcept.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\RestfulAPI\\RestfulAPI\\HttpClientConcept.cs",
+              "RelativeToolTip": "RestfulAPI\\HttpClientConcept.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABgAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-23T17:01:57.389Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "PersonDetails.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\RestfulAPI\\RestfulAPI\\PersonDetails.cs",
+              "RelativeDocumentMoniker": "RestfulAPI\\PersonDetails.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\RestfulAPI\\RestfulAPI\\PersonDetails.cs",
+              "RelativeToolTip": "RestfulAPI\\PersonDetails.cs",
+              "ViewState": "AgIAAAgAAAAAAAAAAAAxwBIAAAApAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-15T10:50:46.439Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\RestfulAPI\\RestfulAPI\\Program.cs",
+              "RelativeDocumentMoniker": "RestfulAPI\\Program.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\RestfulAPI\\RestfulAPI\\Program.cs",
+              "RelativeToolTip": "RestfulAPI\\Program.cs",
+              "ViewState": "AgIAACAAAAAAAAAAAAAAAC0AAAAdAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-14T17:46:16.346Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

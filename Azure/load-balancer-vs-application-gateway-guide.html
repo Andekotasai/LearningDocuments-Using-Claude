@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Load Balancer vs Application Gateway — A Plain-English Learning Guide</title>
+<style>
+  :root{
+    --ink:#16202e;
+    --ink-soft:#41506a;
+    --paper:#f6f4ee;
+    --paper-2:#fffefb;
+    --line:#e2dccd;
+    --lb:#1d7a63;       /* load balancer green-teal */
+    --lb-soft:#e3f3ee;
+    --ag:#c0552f;       /* app gateway coral */
+    --ag-soft:#faece5;
+    --accent3:#b8901f;
+    --term:#efeafa;
+    --term-line:#6f55d6;
+    --note:#e9f2f1;
+    --warn:#fdf0e8;
+    --shadow:0 10px 30px rgba(22,32,46,.08);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    background:
+      radial-gradient(circle at 10% 6%, rgba(29,122,99,.06), transparent 40%),
+      radial-gradient(circle at 92% 3%, rgba(192,85,47,.06), transparent 38%),
+      var(--paper);
+    color:var(--ink);
+    line-height:1.74;
+    font-size:18px;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 26px 120px;}
+
+  header.hero{padding:70px 0 42px;border-bottom:3px double var(--line);}
+  .kicker{font-family:"DejaVu Sans Mono","Courier New",monospace;letter-spacing:.26em;text-transform:uppercase;font-size:12px;color:var(--ag);margin:0 0 18px;}
+  h1{font-size:clamp(32px,5.5vw,54px);line-height:1.06;margin:0 0 18px;letter-spacing:-.01em;}
+  .lede{font-size:20px;color:var(--ink-soft);max-width:680px;margin:0;}
+  .meta{margin-top:24px;font-family:"DejaVu Sans Mono",monospace;font-size:12.5px;color:var(--ink-soft);display:flex;gap:14px;flex-wrap:wrap;}
+  .meta span{background:var(--paper-2);border:1px solid var(--line);padding:5px 12px;border-radius:999px;}
+
+  nav.toc{background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:24px 30px;margin:36px 0 54px;box-shadow:var(--shadow);}
+  nav.toc h2{margin:0 0 12px;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--lb);font-family:"DejaVu Sans Mono",monospace;}
+  nav.toc ol{margin:0;padding-left:22px;columns:2;column-gap:34px;}
+  nav.toc li{margin:7px 0;break-inside:avoid;}
+  nav.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;transition:.2s;}
+  nav.toc a:hover{color:var(--ag);border-bottom-color:var(--ag);}
+
+  section{margin:60px 0;scroll-margin-top:24px;}
+  .secnum{font-family:"DejaVu Sans Mono",monospace;color:var(--ag);font-size:13px;letter-spacing:.2em;}
+  h2.title{font-size:clamp(25px,4vw,36px);line-height:1.14;margin:6px 0 22px;padding-bottom:14px;border-bottom:2px solid var(--line);}
+  h3{font-size:22px;margin:36px 0 12px;}
+  h4{font-size:17px;margin:24px 0 8px;color:var(--lb);font-family:"DejaVu Sans Mono",monospace;letter-spacing:.03em;}
+  p{margin:14px 0;}
+  ul,ol{margin:14px 0;padding-left:26px;}
+  li{margin:8px 0;}
+  code{font-family:"DejaVu Sans Mono","Courier New",monospace;background:#ece6d6;padding:2px 7px;border-radius:5px;font-size:.84em;color:#8a3d22;}
+
+  .term{background:var(--term);border-left:4px solid var(--term-line);border-radius:0 10px 10px 0;padding:15px 20px;margin:20px 0;font-size:16.5px;}
+  .term .label{font-family:"DejaVu Sans Mono",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--term-line);display:block;margin-bottom:3px;}
+  .term .word{font-weight:bold;font-size:18px;}
+
+  .note{background:var(--note);border-left:4px solid var(--lb);border-radius:0 10px 10px 0;padding:15px 20px;margin:20px 0;font-size:16.5px;}
+  .warn{background:var(--warn);border-left:4px solid var(--ag);border-radius:0 10px 10px 0;padding:15px 20px;margin:20px 0;font-size:16.5px;}
+  .note .h,.warn .h{font-weight:bold;display:block;margin-bottom:4px;font-family:"DejaVu Sans Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;}
+  .note .h{color:var(--lb);}
+  .warn .h{color:var(--ag);}
+
+  .analogy{background:var(--paper-2);border:1px dashed var(--accent3);border-radius:12px;padding:18px 22px;margin:22px 0;font-style:italic;color:var(--ink-soft);}
+  .analogy strong{font-style:normal;color:var(--ink);}
+
+  table{width:100%;border-collapse:collapse;margin:22px 0;font-size:15.5px;background:var(--paper-2);border-radius:10px;overflow:hidden;box-shadow:var(--shadow);}
+  th,td{padding:12px 15px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:var(--ink);color:var(--paper);font-family:"DejaVu Sans Mono",monospace;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;}
+  tr:last-child td{border-bottom:none;}
+  tr:nth-child(even) td{background:#fcfaf3;}
+  td.lbcol{color:var(--lb);font-weight:bold;}
+  td.agcol{color:var(--ag);font-weight:bold;}
+
+  .step{display:flex;gap:18px;margin:20px 0;align-items:flex-start;}
+  .step .num{flex:0 0 auto;width:40px;height:40px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-family:"DejaVu Sans Mono",monospace;font-weight:bold;font-size:17px;box-shadow:var(--shadow);}
+  .step.lb .num{background:var(--lb);}
+  .step.ag .num{background:var(--ag);}
+  .step .body{flex:1;}
+  .step .body h4{margin-top:4px;}
+
+  figure{margin:30px 0;background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow);}
+  figure svg{width:100%;height:auto;display:block;}
+  figcaption{margin-top:14px;font-size:14.5px;color:var(--ink-soft);text-align:center;font-style:italic;}
+
+  /* svg helper text styles */
+  .svgtitle{font:600 15px "DejaVu Sans",sans-serif;}
+  .svglabel{font:600 13px "DejaVu Sans",sans-serif;}
+  .svgsub{font:12px "DejaVu Sans",sans-serif;}
+  .svgsmall{font:11px "DejaVu Sans Mono",monospace;}
+
+  hr.fancy{border:none;height:1px;background:var(--line);margin:58px 0;position:relative;}
+  hr.fancy::after{content:"§";position:absolute;left:50%;top:-14px;transform:translateX(-50%);background:var(--paper);padding:0 14px;color:var(--accent3);font-size:22px;}
+
+  .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-family:"DejaVu Sans Mono",monospace;letter-spacing:.04em;}
+  .pill.lb{background:var(--lb-soft);color:var(--lb);}
+  .pill.ag{background:var(--ag-soft);color:var(--ag);}
+
+  footer{margin-top:80px;padding-top:30px;border-top:3px double var(--line);color:var(--ink-soft);font-size:15px;}
+  ::selection{background:var(--ag);color:#fff;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="kicker">Azure Networking · Plain-English Learning Guide</p>
+  <h1>Load Balancer vs Application Gateway</h1>
+  <p class="lede">Two ways Azure receives traffic and sends it to your servers — explained from scratch, side by side, with both workflows drawn out and walked through one step at a time. No jargon left undefined.</p>
+  <div class="meta">
+    <span>Level: Beginner</span>
+    <span>Includes: 2 workflow diagrams</span>
+    <span>Style: Plain English</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#big-idea">The one big idea first</a></li>
+    <li><a href="#building-blocks">Shared building blocks</a></li>
+    <li><a href="#lb-flow">Load Balancer — full workflow</a></li>
+    <li><a href="#lb-config">What you configure for a Load Balancer</a></li>
+    <li><a href="#ag-flow">Application Gateway — full workflow</a></li>
+    <li><a href="#ag-config">What you configure for a Gateway</a></li>
+    <li><a href="#tls">TLS / HTTPS: where decryption happens</a></li>
+    <li><a href="#routing">Routing rules &amp; why Kestrel still routes</a></li>
+    <li><a href="#compare">Side-by-side comparison</a></li>
+    <li><a href="#choose">Which one should you use?</a></li>
+  </ol>
+</nav>
+
+<!-- 1 -->
+<section id="big-idea">
+  <p class="secnum">SECTION 01</p>
+  <h2 class="title">The one big idea, before anything else</h2>
+
+  <p>Both a load balancer and an application gateway sit at the front of your servers and answer the same basic question: <em>"A request just arrived — which of my servers should handle it?"</em> The difference is <strong>how much of the request they read</strong> before deciding.</p>
+
+  <div class="analogy">
+    Picture two receptionists at a building's front desk.<br><br>
+    <strong>The Load Balancer</strong> is a fast receptionist who never opens your envelope. They glance only at the address written on the outside (the IP and port number) and forward the sealed envelope straight to a floor. Quick, simple, but they have no idea what's inside.<br><br>
+    <strong>The Application Gateway</strong> is a smart receptionist who opens and reads your letter. "Ah, this is about <em>orders</em> — send it to the orders team. This one's about <em>payments</em> — send it to the payments team." Slower, because reading takes effort, but far smarter about <em>where</em> things go, based on what's actually inside.
+  </div>
+
+  <p>That single difference — <strong>reads the outside only</strong> vs <strong>opens and reads the content</strong> — is the root of every other difference in this guide. Hold onto the receptionist picture; we'll keep coming back to it.</p>
+
+  <div class="term">
+    <span class="label">Technical words</span>
+    <span class="word">Layer 4 vs Layer 7</span>
+    <p>"Layer 4" means working with just the address and port (the outside of the envelope) — that's the <span class="pill lb">Load Balancer</span>. "Layer 7" means working with the actual web content like the URL and headers (the letter inside) — that's the <span class="pill ag">Application Gateway</span>. The numbers come from a standard model of network layers; you don't need the full model, just "4 = outside, 7 = content."</p>
+  </div>
+</section>
+
+<hr class="fancy">
+
+<!-- 2 -->
+<section id="building-blocks">
+  <p class="secnum">SECTION 02</p>
+  <h2 class="title">The shared building blocks (same for both)</h2>
+
+  <p>Before the two differ, they share a lot. These Azure pieces are identical whether you pick a load balancer or a gateway, so learn them once.</p>
+
+  <div class="term"><span class="label">word</span><span class="word">Resource Group</span><p>A folder that holds all the Azure things for one project together, so you can manage and delete them as a set.</p></div>
+  <div class="term"><span class="label">word</span><span class="word">VNet (Virtual Network)</span><p>Your own private, fenced network inside Azure. Everything in it can talk to each other privately, and nothing outside gets in unless you allow it. It has an address range like <code>10.0.0.0/16</code>.</p></div>
+  <div class="term"><span class="label">word</span><span class="word">Subnet</span><p>A smaller fenced section inside the VNet with its own slice of addresses (like <code>10.0.1.0/24</code>). You group related servers into one subnet.</p></div>
+  <div class="term"><span class="label">word</span><span class="word">NSG (Network Security Group)</span><p>A firewall rule list attached to a subnet or server, saying which addresses and ports are allowed in or out. Example: "allow port 443 in, block the rest."</p></div>
+  <div class="term"><span class="label">word</span><span class="word">VM (Virtual Machine)</span><p>A rented computer in Azure where your actual application runs.</p></div>
+  <div class="term"><span class="label">word</span><span class="word">Backend Pool</span><p>The <em>group</em> of servers (VMs) that requests get sent to. "Pool" = the group; one server inside it is a "backend server." The point of a pool is that traffic is spread across several identical servers.</p></div>
+  <div class="term"><span class="label">word</span><span class="word">Health Probe</span><p>A small automatic check that keeps pinging each server to ask "are you alive and healthy?" If a server stops answering, traffic stops going to it until it recovers. Both load balancer and gateway use this.</p></div>
+  <div class="term"><span class="label">word</span><span class="word">Route Table</span><p>A set of "if traffic is going to X, send it via path Y" rules that steer how traffic moves <em>inside</em> the VNet — often used for the outgoing direction.</p></div>
+  <div class="term"><span class="label">word</span><span class="word">Public IP / Private IP</span><p>A public IP is reachable from the internet (only the front door usually has one). A private IP is reachable only inside the VNet (all your VMs use these).</p></div>
+
+  <div class="note">
+    <span class="h">Keep this in mind</span>
+    Resource Group, VNet, subnets, NSG, route table, VMs, backend pool, and health probe appear in <strong>both</strong> diagrams below. When we get to the gateway, only the middle changes — the wrapping stays the same.
+  </div>
+</section>
+
+<hr class="fancy">
+
+<!-- 3 -->
+<section id="lb-flow">
+  <p class="secnum">SECTION 03</p>
+  <h2 class="title"><span class="pill lb">Load Balancer</span> — the full workflow</h2>
+
+  <p>Here is the load balancer setup, drawn out. Follow the arrows left to right: a user on the internet sends a request, it reaches the load balancer's public address, and the load balancer forwards it to one of the identical servers in the backend pool.</p>
+
+  <figure>
+    <svg viewBox="0 0 860 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Load balancer workflow diagram">
+      <defs>
+        <marker id="lbArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#1d7a63" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- Azure outer -->
+      <rect x="120" y="20" width="720" height="430" rx="18" fill="none" stroke="#185FA5" stroke-width="1" stroke-dasharray="3 5"/>
+      <text class="svgsmall" x="138" y="42" fill="#185FA5">Azure  ·  Resource Group</text>
+
+      <!-- VNet -->
+      <rect x="150" y="56" width="670" height="372" rx="14" fill="none" stroke="#993556" stroke-width="1" stroke-dasharray="2 5"/>
+      <text class="svgsmall" x="166" y="76" fill="#993556">VNET  10.0.0.0/16</text>
+
+      <!-- User -->
+      <rect x="20" y="200" width="80" height="64" rx="10" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1"/>
+      <text class="svglabel" x="60" y="228" text-anchor="middle" fill="#2C2C2A">User</text>
+      <text class="svgsub" x="60" y="247" text-anchor="middle" fill="#5F5E5A">request</text>
+      <line x1="100" y1="232" x2="172" y2="232" stroke="#1d7a63" stroke-width="2" marker-end="url(#lbArrow)"/>
+
+      <!-- Load balancer -->
+      <rect x="176" y="186" width="150" height="92" rx="10" fill="#E3F3EE" stroke="#1d7a63" stroke-width="1.2"/>
+      <text class="svglabel" x="251" y="214" text-anchor="middle" fill="#0F6E56">Load Balancer</text>
+      <text class="svgsub" x="251" y="234" text-anchor="middle" fill="#0F6E56">Public IP + port</text>
+      <text class="svgsub" x="251" y="252" text-anchor="middle" fill="#0F6E56">reads outside only</text>
+      <text class="svgsmall" x="251" y="270" text-anchor="middle" fill="#5F5E5A">Layer 4</text>
+
+      <line x1="326" y1="232" x2="392" y2="232" stroke="#1d7a63" stroke-width="2" marker-end="url(#lbArrow)"/>
+
+      <!-- Health probe -->
+      <rect x="396" y="200" width="104" height="64" rx="10" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.1"/>
+      <text class="svgsub" x="448" y="228" text-anchor="middle" fill="#27500A">Health</text>
+      <text class="svgsub" x="448" y="246" text-anchor="middle" fill="#27500A">probe</text>
+
+      <line x1="500" y1="232" x2="566" y2="232" stroke="#1d7a63" stroke-width="2" marker-end="url(#lbArrow)"/>
+
+      <!-- Backend subnet -->
+      <rect x="560" y="96" width="240" height="300" rx="12" fill="none" stroke="#0F6E56" stroke-width="1" stroke-dasharray="2 5"/>
+      <text class="svgsmall" x="576" y="116" fill="#0F6E56">Subnet  10.0.1.0/24</text>
+
+      <!-- backend pool box -->
+      <rect x="578" y="128" width="172" height="200" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.1"/>
+      <text class="svglabel" x="664" y="152" text-anchor="middle" fill="#0C447C">Backend pool</text>
+      <rect x="596" y="166" width="136" height="36" rx="6" fill="#fff" stroke="#185FA5" stroke-width="1"/>
+      <text class="svgsub" x="664" y="189" text-anchor="middle" fill="#0C447C">VM (identical)</text>
+      <rect x="596" y="210" width="136" height="36" rx="6" fill="#fff" stroke="#185FA5" stroke-width="1"/>
+      <text class="svgsub" x="664" y="233" text-anchor="middle" fill="#0C447C">VM (identical)</text>
+      <rect x="596" y="254" width="136" height="36" rx="6" fill="#fff" stroke="#185FA5" stroke-width="1"/>
+      <text class="svgsub" x="664" y="277" text-anchor="middle" fill="#0C447C">VM (identical)</text>
+
+      <!-- NSG + route table -->
+      <rect x="578" y="338" width="80" height="44" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.1"/>
+      <text class="svgsub" x="618" y="365" text-anchor="middle" fill="#633806">NSG</text>
+      <rect x="668" y="338" width="82" height="44" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1.1"/>
+      <text class="svgsmall" x="709" y="356" text-anchor="middle" fill="#2C2C2A">Route</text>
+      <text class="svgsmall" x="709" y="372" text-anchor="middle" fill="#2C2C2A">table</text>
+    </svg>
+    <figcaption>Load balancer: one public front door spreads traffic evenly across identical servers. It never reads the URL.</figcaption>
+  </figure>
+
+  <h3>Step by step, in plain words</h3>
+
+  <div class="step lb"><div class="num">1</div><div class="body"><h4>The user sends a request</h4>The user's browser sends a request to your public address. It travels across the internet to the load balancer's <strong>public IP</strong> on a specific <strong>port</strong> (say 443).</div></div>
+
+  <div class="step lb"><div class="num">2</div><div class="body"><h4>The load balancer looks at the outside only</h4>It reads just the destination address and port — the outside of the envelope. It does <strong>not</strong> open the request or look at the URL. It doesn't know or care whether you asked for <code>/orders</code> or <code>/products</code>.</div></div>
+
+  <div class="step lb"><div class="num">3</div><div class="body"><h4>It picks a healthy server from the pool</h4>Using the <strong>health probe</strong> results, it knows which servers are alive. It picks one — spreading the load so no single server is overwhelmed — and changes the destination from its own public IP to that server's <strong>private IP</strong>.</div></div>
+
+  <div class="step lb"><div class="num">4</div><div class="body"><h4>The NSG checks the door</h4>Before the request reaches the chosen VM, the subnet's <strong>NSG (firewall)</strong> confirms the port is allowed. If yes, the request passes; if not, it's blocked.</div></div>
+
+  <div class="step lb"><div class="num">5</div><div class="body"><h4>The server handles it and replies</h4>The VM runs your app, produces a response, and sends it back. The <strong>route table</strong> can steer the outgoing path. The response returns through the load balancer to the user.</div></div>
+
+  <div class="note">
+    <span class="h">The key limitation</span>
+    Because the load balancer never reads the URL, <strong>every request to that address goes to the same pool of identical servers.</strong> It can't send <code>/orders</code> to one group and <code>/payments</code> to another — it simply can't see the difference. That's exactly the gap the application gateway fills.
+  </div>
+</section>
+
+<hr class="fancy">
+
+<!-- 4 -->
+<section id="lb-config">
+  <p class="secnum">SECTION 04</p>
+  <h2 class="title">What you actually configure for a <span class="pill lb">Load Balancer</span></h2>
+  <p>The configuration is short, which is part of its appeal:</p>
+  <ul>
+    <li><strong>A frontend public IP and port</strong> — the address the world connects to.</li>
+    <li><strong>A backend pool</strong> — the list of VMs that should receive traffic.</li>
+    <li><strong>A health probe</strong> — usually "is this port open?" on each VM.</li>
+    <li><strong>A rule</strong> — "traffic arriving on this front port goes to this backend pool on this port." Note: this is a simple port-to-pool mapping, <em>not</em> a content/URL rule.</li>
+  </ul>
+  <p>That's essentially it. No certificate, no URL rules, no content inspection — because it never opens the request.</p>
+</section>
+
+<hr class="fancy">
+
+<!-- 5 -->
+<section id="ag-flow">
+  <p class="secnum">SECTION 05</p>
+  <h2 class="title"><span class="pill ag">Application Gateway</span> — the full workflow</h2>
+
+  <p>Now the gateway. Notice the outer wrapping (Resource Group, VNet, subnets, NSG, route table, VMs) is <strong>identical</strong> to the load balancer. Only the middle changes: instead of one simple hop, the gateway has four configurable pieces — and it can feed <strong>several</strong> backend pools, choosing between them by reading the URL.</p>
+
+  <figure>
+    <svg viewBox="0 0 860 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Application gateway workflow diagram">
+      <defs>
+        <marker id="agArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#c0552f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- Azure outer -->
+      <rect x="120" y="20" width="720" height="520" rx="18" fill="none" stroke="#185FA5" stroke-width="1" stroke-dasharray="3 5"/>
+      <text class="svgsmall" x="138" y="42" fill="#185FA5">Azure  ·  Resource Group</text>
+
+      <!-- VNet -->
+      <rect x="150" y="56" width="670" height="462" rx="14" fill="none" stroke="#993556" stroke-width="1" stroke-dasharray="2 5"/>
+      <text class="svgsmall" x="166" y="76" fill="#993556">VNET  10.0.0.0/16</text>
+
+      <!-- User -->
+      <rect x="20" y="250" width="80" height="64" rx="10" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1"/>
+      <text class="svglabel" x="60" y="278" text-anchor="middle" fill="#2C2C2A">User</text>
+      <text class="svgsub" x="60" y="297" text-anchor="middle" fill="#5F5E5A">HTTPS</text>
+      <line x1="100" y1="282" x2="172" y2="282" stroke="#c0552f" stroke-width="2" marker-end="url(#agArrow)"/>
+
+      <!-- Gateway subnet -->
+      <rect x="176" y="92" width="210" height="396" rx="12" fill="none" stroke="#0F6E56" stroke-width="1" stroke-dasharray="2 5"/>
+      <text class="svgsmall" x="192" y="112" fill="#0F6E56">Gateway subnet  10.0.0.0/24</text>
+
+      <!-- Listener -->
+      <rect x="196" y="124" width="170" height="60" rx="9" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.2"/>
+      <text class="svglabel" x="281" y="148" text-anchor="middle" fill="#085041">Listener</text>
+      <text class="svgsub" x="281" y="167" text-anchor="middle" fill="#0F6E56">Front IP · port · certificate</text>
+
+      <!-- arrow down -->
+      <line x1="281" y1="184" x2="281" y2="208" stroke="#c0552f" stroke-width="2" marker-end="url(#agArrow)"/>
+
+      <!-- Routing rules -->
+      <rect x="196" y="210" width="170" height="60" rx="9" fill="#FAECE7" stroke="#c0552f" stroke-width="1.2"/>
+      <text class="svglabel" x="281" y="234" text-anchor="middle" fill="#993C1D">Routing rules</text>
+      <text class="svgsub" x="281" y="253" text-anchor="middle" fill="#993C1D">choose pool by URL path</text>
+
+      <line x1="281" y1="270" x2="281" y2="294" stroke="#c0552f" stroke-width="2" marker-end="url(#agArrow)"/>
+
+      <!-- HTTP settings -->
+      <rect x="196" y="296" width="170" height="60" rx="9" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.2"/>
+      <text class="svglabel" x="281" y="320" text-anchor="middle" fill="#085041">HTTP settings</text>
+      <text class="svgsub" x="281" y="339" text-anchor="middle" fill="#0F6E56">backend protocol + port</text>
+
+      <line x1="281" y1="356" x2="281" y2="378" stroke="#c0552f" stroke-width="2" marker-end="url(#agArrow)"/>
+
+      <!-- Health probe -->
+      <rect x="210" y="380" width="142" height="48" rx="9" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.1"/>
+      <text class="svgsub" x="281" y="408" text-anchor="middle" fill="#27500A">Health probe (URL check)</text>
+
+      <!-- arrows to pools -->
+      <line x1="366" y1="240" x2="556" y2="170" stroke="#c0552f" stroke-width="2" marker-end="url(#agArrow)"/>
+      <line x1="366" y1="240" x2="556" y2="380" stroke="#c0552f" stroke-width="2" marker-end="url(#agArrow)"/>
+
+      <!-- Backend subnet -->
+      <rect x="552" y="96" width="256" height="404" rx="12" fill="none" stroke="#0F6E56" stroke-width="1" stroke-dasharray="2 5"/>
+      <text class="svgsmall" x="568" y="116" fill="#0F6E56">Backend subnet  10.0.1.0/24</text>
+
+      <!-- Pool A -->
+      <rect x="570" y="128" width="190" height="104" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.1"/>
+      <text class="svglabel" x="665" y="150" text-anchor="middle" fill="#0C447C">Pool A — /orders</text>
+      <rect x="586" y="160" width="158" height="28" rx="6" fill="#fff" stroke="#185FA5" stroke-width="1"/>
+      <text class="svgsub" x="665" y="179" text-anchor="middle" fill="#0C447C">VM</text>
+      <rect x="586" y="194" width="158" height="28" rx="6" fill="#fff" stroke="#185FA5" stroke-width="1"/>
+      <text class="svgsub" x="665" y="213" text-anchor="middle" fill="#0C447C">VM</text>
+
+      <!-- Pool B -->
+      <rect x="570" y="296" width="190" height="104" rx="10" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.1"/>
+      <text class="svglabel" x="665" y="318" text-anchor="middle" fill="#3C3489">Pool B — /payments</text>
+      <rect x="586" y="328" width="158" height="28" rx="6" fill="#fff" stroke="#534AB7" stroke-width="1"/>
+      <text class="svgsub" x="665" y="347" text-anchor="middle" fill="#3C3489">VM</text>
+      <rect x="586" y="362" width="158" height="28" rx="6" fill="#fff" stroke="#534AB7" stroke-width="1"/>
+      <text class="svgsub" x="665" y="381" text-anchor="middle" fill="#3C3489">VM</text>
+
+      <!-- NSG + route table -->
+      <rect x="570" y="446" width="86" height="40" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.1"/>
+      <text class="svgsub" x="613" y="471" text-anchor="middle" fill="#633806">NSG</text>
+      <rect x="666" y="446" width="94" height="40" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1.1"/>
+      <text class="svgsmall" x="713" y="471" text-anchor="middle" fill="#2C2C2A">Route table</text>
+    </svg>
+    <figcaption>Application gateway: reads the URL, then sends each path to a different backend pool. The four green/coral boxes are the extra config the load balancer doesn't have.</figcaption>
+  </figure>
+
+  <h3>Step by step, in plain words</h3>
+
+  <div class="step ag"><div class="num">1</div><div class="body"><h4>The user sends an HTTPS request</h4>The browser sends an encrypted HTTPS request to the gateway's public address. Say it's for <code>/api/orders</code>.</div></div>
+
+  <div class="step ag"><div class="num">2</div><div class="body"><h4>The Listener receives and decrypts it</h4>The <strong>Listener</strong> is the front door. It holds the public IP, the port, and — importantly — the <strong>certificate</strong>. Using the certificate it <em>decrypts</em> the HTTPS request, so the gateway can now read the contents (the URL and headers). A load balancer never does this.</div></div>
+
+  <div class="step ag"><div class="num">3</div><div class="body"><h4>The Routing rules read the URL and pick a pool</h4>Now that it can read <code>/api/orders</code>, the <strong>routing rules</strong> apply: "anything starting with <code>/api/orders</code> goes to Pool A; anything starting with <code>/api/payments</code> goes to Pool B." This content-based choice is the gateway's superpower.</div></div>
+
+  <div class="step ag"><div class="num">4</div><div class="body"><h4>The HTTP settings decide how to talk to the backend</h4>The <strong>HTTP settings</strong> say which protocol and port to use when contacting the chosen pool — plain <strong>HTTP</strong> (since it's now inside the safe private network) or <strong>HTTPS</strong> again for extra security. (More on this in Section 07.)</div></div>
+
+  <div class="step ag"><div class="num">5</div><div class="body"><h4>The Health probe ensures the target is alive</h4>The gateway's <strong>health probe</strong> can check an actual URL on each VM and expect a specific response — more thorough than the load balancer's simple "is the port open?" It only sends traffic to healthy VMs.</div></div>
+
+  <div class="step ag"><div class="num">6</div><div class="body"><h4>The chosen VM handles it; Kestrel routes to the method</h4>The request reaches a VM in Pool A. Inside that VM, your app's own web server (<strong>Kestrel</strong>) reads the precise URL and runs the exact controller action. The gateway chose the <em>building</em>; Kestrel finds the <em>desk</em>. (Section 08.)</div></div>
+
+  <div class="step ag"><div class="num">7</div><div class="body"><h4>The response returns</h4>The response travels back through the gateway to the user — re-encrypted on the public side so the browser receives proper HTTPS.</div></div>
+</section>
+
+<hr class="fancy">
+
+<!-- 6 -->
+<section id="ag-config">
+  <p class="secnum">SECTION 06</p>
+  <h2 class="title">What you configure for a <span class="pill ag">Gateway</span> (the four new pieces)</h2>
+
+  <div class="term"><span class="label">word</span><span class="word">Listener</span><p>The front door. Holds the public IP, the port (usually 443), and the <strong>SSL/TLS certificate</strong> used to decrypt incoming HTTPS. The load balancer has no certificate; the gateway needs one because it opens the request.</p></div>
+  <div class="term"><span class="label">word</span><span class="word">Routing rules (your "route routes")</span><p>The instructions that map URL paths to backend pools, e.g. <code>/api/orders/*</code> → Pool A. You write <strong>broad path patterns per pool</strong>, not one rule per endpoint. The <code>*</code> means "anything starting with this."</p></div>
+  <div class="term"><span class="label">word</span><span class="word">HTTP settings</span><p>How the gateway talks to the backend — the backend <strong>protocol (HTTP or HTTPS) and port</strong>, plus options like cookie-based session stickiness.</p></div>
+  <div class="term"><span class="label">word</span><span class="word">Health probe (richer version)</span><p>Same idea as the load balancer's, but it can request a specific URL and expect a specific response code/body, so "healthy" means "actually serving correctly," not just "port is open."</p></div>
+
+  <div class="warn">
+    <span class="h">Important: you do NOT list every endpoint</span>
+    A common worry: "do I add a routing rule for each of my API endpoints?" <strong>No.</strong> You add a few broad rules per <em>backend pool</em>. One rule like <code>/api/orders/*</code> covers <em>all</em> your order endpoints (<code>/api/orders/list</code>, <code>/api/orders/123</code>, etc.). The gateway only picks the pool; your app's Kestrel picks the exact method afterward.
+  </div>
+</section>
+
+<hr class="fancy">
+
+<!-- 7 -->
+<section id="tls">
+  <p class="secnum">SECTION 07</p>
+  <h2 class="title">HTTPS &amp; where decryption happens (the part that confuses everyone)</h2>
+
+  <div class="term"><span class="label">word</span><span class="word">TLS / SSL termination</span><p>"Termination" means the encrypted HTTPS connection is <em>opened and decrypted</em> at a certain point. Whoever terminates it can read the request. The application gateway terminates TLS at the Listener — that's <em>why</em> it can read the URL to route.</p></div>
+
+  <h3>The load balancer does NOT decrypt</h3>
+  <p>A plain (Layer 4) load balancer passes the sealed, encrypted request straight through to the backend. <strong>The backend server itself decrypts it.</strong> The load balancer never sees the contents — which is exactly why it can't route by URL.</p>
+
+  <h3>The gateway DOES decrypt — and may re-encrypt</h3>
+  <p>The gateway must decrypt at the Listener (to read the URL). Then, for the short hop to your backend, you choose in the HTTP settings:</p>
+
+  <table>
+    <tr><th>Backend setting</th><th>What happens on the back hop</th><th>When to use</th></tr>
+    <tr><td class="agcol">HTTP</td><td>Gateway sends plain (unencrypted) text to the VM. The VM needs no certificate.</td><td>Most apps — the private network is already trusted. Simpler.</td></tr>
+    <tr><td class="agcol">HTTPS</td><td>Gateway re-encrypts and the VM decrypts again using its own certificate ("end-to-end encryption").</td><td>Banking, healthcare, "encrypt everything everywhere" rules.</td></tr>
+  </table>
+
+  <h3>End-to-end HTTPS, traced in plain words</h3>
+  <p>When you pick HTTPS on the backend, a single request involves <strong>two separate locked tunnels</strong> with the gateway in the middle:</p>
+  <ol>
+    <li><strong>Tunnel 1 — Browser to Gateway:</strong> browser encrypts, gateway decrypts. Now the gateway can read the URL and route.</li>
+    <li><strong>Tunnel 2 — Gateway to Backend:</strong> the gateway re-encrypts using a <em>different</em> secret, sends it on; the VM's web server (Kestrel) decrypts it with its own certificate and runs your code.</li>
+    <li><strong>The response reverses it:</strong> Kestrel encrypts back to the gateway, the gateway decrypts, then re-encrypts on Tunnel 1 for the browser.</li>
+  </ol>
+
+  <div class="note">
+    <span class="h">The link to remember</span>
+    Decryption and routing go hand in hand: <strong>you must open the letter (decrypt) before you can sort it by content (route by URL).</strong> That's the whole reason the gateway has a certificate and the load balancer doesn't.
+  </div>
+</section>
+
+<hr class="fancy">
+
+<!-- 8 -->
+<section id="routing">
+  <p class="secnum">SECTION 08</p>
+  <h2 class="title">Routing rules vs Kestrel — two different jobs</h2>
+
+  <p>A natural question: "If my app's web server (Kestrel) already routes the URL to the right action method, why does the gateway also have routing rules? Isn't that doubled up?" No — they work at two different zoom levels.</p>
+
+  <div class="analogy">
+    A letter arrives for a big company with several buildings.<br><br>
+    <strong>The gateway</strong> is the <em>area sorting office</em>. It decides only <em>which building</em> the letter goes to — "anything for orders → Building A." Broad strokes, by path pattern.<br><br>
+    <strong>Kestrel</strong> is the <em>mailroom inside that building</em>. Once the letter arrives, it finds the exact desk — the specific controller and action method.
+  </div>
+
+  <table>
+    <tr><th>Level</th><th>Who decides</th><th>Decides what</th><th>How specific</th></tr>
+    <tr><td>Gateway routing</td><td class="agcol">Application Gateway</td><td>Which backend <em>pool</em> (group of servers)</td><td>Broad — by path pattern like <code>/api/orders/*</code></td></tr>
+    <tr><td>App routing</td><td class="lbcol">Kestrel + your .NET code</td><td>Which exact controller <em>action method</em></td><td>Fine — every individual endpoint</td></tr>
+  </table>
+
+  <p>They don't overlap; they hand off. The gateway can only choose <em>which building</em> because Kestrel on one set of servers knows nothing about the servers in another pool. Something has to pick the building first — that's the gateway. Kestrel's job begins only after the request has already arrived at the right group of servers.</p>
+
+  <div class="note">
+    <span class="h">If you only have one backend pool</span>
+    Then the gateway barely uses routing rules — just one rule, "everything → that pool." In that case the gateway is mostly acting as a secure HTTPS front door. URL routing rules only earn their keep when you have <strong>several</strong> pools that should receive different paths.
+  </div>
+</section>
+
+<hr class="fancy">
+
+<!-- 9 -->
+<section id="compare">
+  <p class="secnum">SECTION 09</p>
+  <h2 class="title">Side-by-side comparison</h2>
+
+  <table>
+    <tr><th>Aspect</th><th>Load Balancer</th><th>Application Gateway</th></tr>
+    <tr><td>What it reads</td><td class="lbcol">Address + port (outside)</td><td class="agcol">URL + headers (content)</td></tr>
+    <tr><td>Layer</td><td class="lbcol">Layer 4</td><td class="agcol">Layer 7</td></tr>
+    <tr><td>Decrypts HTTPS?</td><td class="lbcol">No — passes through</td><td class="agcol">Yes — at the Listener</td></tr>
+    <tr><td>Needs a certificate?</td><td class="lbcol">No</td><td class="agcol">Yes</td></tr>
+    <tr><td>Route by URL?</td><td class="lbcol">No</td><td class="agcol">Yes (routing rules)</td></tr>
+    <tr><td>Backend pools</td><td class="lbcol">Usually one</td><td class="agcol">Often several</td></tr>
+    <tr><td>Built-in web firewall?</td><td class="lbcol">No</td><td class="agcol">Yes (optional WAF)</td></tr>
+    <tr><td>Health probe</td><td class="lbcol">Port open?</td><td class="agcol">URL + response check</td></tr>
+    <tr><td>Speed / cost</td><td class="lbcol">Faster, cheaper</td><td class="agcol">More work, more features</td></tr>
+    <tr><td>Works with any traffic?</td><td class="lbcol">Yes (web, DB, custom)</td><td class="agcol">Web (HTTP/HTTPS) focused</td></tr>
+    <tr><td>Shared pieces</td><td colspan="2" style="text-align:center;color:var(--ink-soft)">Resource Group · VNet · Subnets · NSG · Route table · VMs — identical for both</td></tr>
+  </table>
+</section>
+
+<hr class="fancy">
+
+<!-- 10 -->
+<section id="choose">
+  <p class="secnum">SECTION 10</p>
+  <h2 class="title">Which one should you use?</h2>
+
+  <h3>Use a <span class="pill lb">Load Balancer</span> when…</h3>
+  <ul>
+    <li>All your backend servers are identical and any of them can handle any request — no need to sort by URL.</li>
+    <li>You want maximum speed and lowest cost — it doesn't do the heavy work of reading content.</li>
+    <li>You're balancing non-web traffic too (databases, custom protocols), not just HTTP/HTTPS.</li>
+  </ul>
+
+  <h3>Use an <span class="pill ag">Application Gateway</span> when…</h3>
+  <ul>
+    <li>You need to send different URLs to different server groups (<code>/orders</code> vs <code>/payments</code>).</li>
+    <li>You want to handle HTTPS centrally — decrypt once at the gateway instead of on every server.</li>
+    <li>You want a built-in <strong>web application firewall</strong> to inspect content and block attacks (only possible because it reads the content).</li>
+    <li>You want web features like cookie-based session stickiness.</li>
+  </ul>
+
+  <div class="note">
+    <span class="h">The one-line takeaway</span>
+    <strong>Load balancer = fast and blind</strong> (sorts by the address on the envelope). <strong>Application gateway = smart and aware</strong> (opens the letter and sorts by what's inside). Everything else — the certificate, the routing rules, the HTTP settings, the multiple pools — flows from that single difference.
+  </div>
+</section>
+
+<footer>
+  <p>You now have the full picture: both share the same Azure foundation (Resource Group, VNet, subnets, NSG, route table, VMs), and they differ only in the middle. The load balancer forwards sealed envelopes by address; the gateway opens them, reads the URL, decrypts the HTTPS, and routes each path to its own pool — after which your app's Kestrel server finds the exact method. Re-read the receptionist analogy in Section 01 whenever the details feel tangled; it anchors everything else.</p>
+</footer>
+
+</div>
+</body>
+</html>

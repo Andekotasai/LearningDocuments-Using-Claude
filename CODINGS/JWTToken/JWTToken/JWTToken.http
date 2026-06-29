@@ -1,0 +1,27 @@
+@JWTToken_HostAddress = https://localhost:7074
+
+GET {{JWTToken_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+POST {{JWTToken_HostAddress}}/api/login/Login
+Content-Type: application/json
+
+{
+  //Login
+}
+
+###
+
+GET {{JWTToken_HostAddress}}/weatherforecast
+
+###
+
+GET {{JWTToken_HostAddress}}/weatherforecast
+
+###
+
+GET {{JWTToken_HostAddress}}/weatherforecast
+
+###

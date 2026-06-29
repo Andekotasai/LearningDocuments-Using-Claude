@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Request, End to End — Practical Walkthrough</title>
+<style>
+  :root{
+    --ink:#0d2436; --ink-soft:#1b3a52; --paper:#f6f2e9; --paper-line:#e7dfcd;
+    --body:#22303c; --muted:#5d6b76; --amber:#d4811f; --amber-soft:#fbe9cf;
+    --teal:#0f7b6c; --teal-soft:#d9eee9; --rule:#cfc6b2;
+    --code-bg:#0d2436; --code-fg:#e8eef3; --code-key:#8fd0c4; --code-amber:#f0b66a;
+    --shadow:0 1px 0 rgba(0,0,0,.04), 0 8px 28px -18px rgba(13,36,54,.55);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:linear-gradient(180deg,#0b1f30 0%, #0d2436 100%);
+    color:var(--body);font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+    line-height:1.62;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:880px;margin:0 auto;padding:0 22px 120px;}
+
+  header.mast{color:#eaf1f6;padding:64px 0 38px;
+    border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:46px;}
+  .kicker{font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+    font-size:.74rem;letter-spacing:.32em;text-transform:uppercase;color:#7fa6bf;margin:0 0 18px;}
+  .mast h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.05;margin:0;
+    font-weight:600;letter-spacing:-.01em;color:#fff;}
+  .mast h1 em{font-style:normal;color:var(--code-amber);}
+  .mast p.lede{margin:22px 0 0;max-width:62ch;color:#b9c9d4;font-size:1.06rem;}
+  .mast .meta{margin-top:26px;font-family:"SF Mono",ui-monospace,Consolas,monospace;
+    font-size:.72rem;letter-spacing:.06em;color:#6f93ab;}
+
+  nav.toc{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+    border-radius:10px;padding:22px 26px;margin-bottom:54px;}
+  nav.toc h2{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:.7rem;
+    letter-spacing:.28em;text-transform:uppercase;color:#7fa6bf;margin:0 0 14px;font-weight:600;}
+  nav.toc ol{margin:0;padding:0;list-style:none;counter-reset:toc;}
+  nav.toc li{counter-increment:toc;margin:0;}
+  nav.toc a{display:flex;gap:14px;align-items:baseline;text-decoration:none;color:#cdd9e2;
+    padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.98rem;transition:color .15s;}
+  nav.toc li:last-child a{border-bottom:none;}
+  nav.toc a:hover{color:var(--code-amber);}
+  nav.toc a::before{content:counter(toc,decimal-leading-zero);
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:.72rem;color:#5a7d96;min-width:2.2em;}
+
+  section{background:var(--paper);border-radius:12px;padding:42px 44px;margin-bottom:30px;
+    box-shadow:var(--shadow);border:1px solid var(--paper-line);}
+  section > .sec-no{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:.72rem;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--amber);font-weight:700;margin:0 0 6px;}
+  section > h2{font-size:1.55rem;line-height:1.18;margin:0 0 8px;color:var(--ink);
+    font-weight:600;letter-spacing:-.01em;}
+  section > h2 + .sub{color:var(--muted);margin:0 0 24px;font-size:1.01rem;}
+  h3{font-size:1.16rem;margin:30px 0 8px;color:var(--ink-soft);font-weight:600;}
+  h4{font-size:1rem;margin:18px 0 6px;color:var(--ink);
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;}
+  p{margin:0 0 15px;}
+  strong{color:var(--ink);font-weight:600;}
+  ul,ol{margin:0 0 16px;padding-left:1.3em;}
+  li{margin:0 0 7px;}
+
+  code{font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.86em;
+    background:#ece5d6;color:#1b3a52;padding:.12em .42em;border-radius:4px;}
+  pre{background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:20px 22px;
+    overflow-x:auto;font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+    font-size:.82rem;line-height:1.55;margin:6px 0 20px;border:1px solid #173249;}
+  pre code{background:none;color:inherit;padding:0;font-size:1em;}
+  pre .k{color:var(--code-key);}
+  pre .a{color:var(--code-amber);}
+  pre .c{color:#6f93ab;font-style:italic;}
+
+  .step{display:flex;gap:16px;margin:0 0 8px;align-items:flex-start;}
+  .step .n{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--ink);
+    color:#fff;font-family:"SF Mono",ui-monospace,Consolas,monospace;font-weight:700;
+    font-size:.85rem;display:flex;align-items:center;justify-content:center;margin-top:2px;}
+  .step .c{flex:1;}
+  .step .c h4{margin:2px 0 4px;font-family:inherit;font-size:1.08rem;color:var(--ink);font-weight:600;}
+
+  .box{border-radius:10px;padding:18px 22px 6px;margin:6px 0 22px;border:1px solid;font-size:.99rem;}
+  .box .tag{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:.68rem;
+    letter-spacing:.18em;text-transform:uppercase;font-weight:700;display:inline-block;margin-bottom:8px;}
+  .box.ok{background:var(--teal-soft);border-color:#a9d4cb;}
+  .box.ok .tag{color:#0b5e52;}
+  .box.note{background:#e9eef2;border-color:#c4d2dc;}
+  .box.note .tag{color:#3a5a72;}
+  .box.warn{background:var(--amber-soft);border-color:#e6c08a;}
+  .box.warn .tag{color:#a8631a;}
+  .box p:last-child{margin-bottom:12px;}
+
+  .tbl-wrap{overflow-x:auto;margin:8px 0 24px;}
+  table{border-collapse:collapse;width:100%;font-size:.92rem;background:#fffdf8;
+    border:1px solid var(--rule);border-radius:8px;overflow:hidden;}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--paper-line);vertical-align:top;}
+  th{background:var(--ink);color:#eaf1f6;font-weight:600;font-size:.82rem;letter-spacing:.02em;
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;}
+  tr:last-child td{border-bottom:none;}
+  td code{font-size:.82em;}
+
+  .flow{background:#fffdf8;border:1px solid var(--rule);border-radius:10px;padding:24px;
+    margin:6px 0 22px;font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:.8rem;
+    color:var(--ink-soft);line-height:1.85;white-space:pre;overflow-x:auto;}
+  .flow .stage{color:var(--amber);font-weight:700;}
+  .flow .arr{color:var(--muted);}
+  .flow .ok{color:var(--teal);font-weight:700;}
+
+  .takeaway{border-left:4px solid var(--amber);background:#fffdf8;padding:14px 20px;
+    margin:22px 0 6px;border-radius:0 8px 8px 0;font-size:1.01rem;}
+  .takeaway b{color:var(--ink);}
+
+  footer{color:#7fa6bf;text-align:center;padding:36px 0 0;
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:.74rem;letter-spacing:.08em;}
+
+  @media (max-width:620px){section{padding:30px 22px;}.mast{padding:46px 0 30px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="mast">
+    <p class="kicker">.NET Internals · Study Notes · Vol. 4</p>
+    <h1>One Request,<br><em>End to End</em></h1>
+    <p class="lede">Following a single real request all the way through — the socket the browser opens, the data that travels, the reverse proxy and its TLS handshake, the plain request sent to Kestrel, and how your application reads and answers it. Then the same journey mapped onto Azure networking.</p>
+    <p class="meta">PRACTICAL WALKTHROUGH · REAL URL, HEADERS &amp; STEPS · BEGINNER-FRIENDLY</p>
+  </header>
+
+  <nav class="toc">
+    <h2>Index</h2>
+    <ol>
+      <li><a href="#s1">The setup — our example request</a></li>
+      <li><a href="#s2">Packets vs chunks — clearing the confusion</a></li>
+      <li><a href="#s3">Step 1 — the client opens a socket &amp; sends</a></li>
+      <li><a href="#s4">Step 2 — the reverse proxy receives it</a></li>
+      <li><a href="#s5">The TLS handshake, step by step</a></li>
+      <li><a href="#s6">Step 3 — proxy sends a plain request to Kestrel</a></li>
+      <li><a href="#s7">Step 4 — Kestrel reads it &amp; calls your app</a></li>
+      <li><a href="#s8">Step 5 — your app processes &amp; responds</a></li>
+      <li><a href="#s9">The whole round trip on one page</a></li>
+      <li><a href="#s10">The same journey on Azure (VNet, Subnet, NSG, Route Table, VM)</a></li>
+      <li><a href="#s11">Quick-recall cheat sheet</a></li>
+    </ol>
+  </nav>
+
+  <!-- ===== 1 ===== -->
+  <section id="s1">
+    <p class="sec-no">Setup</p>
+    <h2>The setup — our example request</h2>
+    <p class="sub">We'll use one concrete request for the whole guide so you can follow the exact same data through every stage.</p>
+
+    <p>Imagine a user is on a shopping website and clicks "show my orders." The browser needs to ask your server for that data. Here is the actual request the browser builds:</p>
+    <pre><code><span class="k">GET</span> /api/orders?status=open <span class="k">HTTP/1.1</span>
+<span class="a">Host:</span> shop.example.com
+<span class="a">Authorization:</span> Bearer eyJhbGciOi...   <span class="c"># the user's login token</span>
+<span class="a">Accept:</span> application/json
+<span class="a">Accept-Encoding:</span> gzip
+<span class="a">User-Agent:</span> Mozilla/5.0 (Windows NT 10.0)
+<span class="a">Cookie:</span> session=abc123</code></pre>
+
+    <p>Let's name the parts, because we'll refer to them throughout:</p>
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>Part</th><th>What it is</th></tr>
+      <tr><td><strong>Method</strong> — <code>GET</code></td><td>What the user wants to do (GET = fetch/read data).</td></tr>
+      <tr><td><strong>URL / path</strong> — <code>/api/orders?status=open</code></td><td>Which resource is being asked for, plus a filter (<code>status=open</code>).</td></tr>
+      <tr><td><strong>Host</strong> — <code>shop.example.com</code></td><td>Which website this request is for.</td></tr>
+      <tr><td><strong>Headers</strong> — the <code>Authorization</code>, <code>Accept</code>, <code>Cookie</code> lines</td><td>Extra information about the request: who the user is, what format they want back, etc.</td></tr>
+      <tr><td><strong>Body</strong> — (none here)</td><td>A GET usually has no body. A POST/PUT would carry data here (e.g. a new order in JSON).</td></tr>
+    </table>
+    </div>
+
+    <p>Our server setup is the common production shape: a <strong>reverse proxy</strong> (say Nginx) facing the internet, with <strong>Kestrel</strong> + your <strong>ASP.NET Core app</strong> behind it on a private network.</p>
+  </section>
+
+  <!-- ===== 2 ===== -->
+  <section id="s2">
+    <p class="sec-no">Concept</p>
+    <h2>Packets vs chunks — clearing the confusion</h2>
+    <p class="sub">You've seen both words used. They live at different levels, and mixing them up causes confusion — so let's separate them once.</p>
+
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>Term</th><th>What level it belongs to</th><th>Plain meaning</th></tr>
+      <tr><td><strong>Packet</strong></td><td>Low level — the network itself (TCP/IP)</td><td>The internet can't send a big message in one go. It chops the data into small pieces called <strong>packets</strong> and sends them one by one; the other side reassembles them back into the full message.</td></tr>
+      <tr><td><strong>Chunk</strong></td><td>Higher level — HTTP</td><td>A way HTTP can send a response in <strong>parts</strong> when it doesn't know the full size yet (called "chunked transfer"). Each chunk is a piece of the response body, sent as it becomes ready.</td></tr>
+    </table>
+    </div>
+
+    <div class="box note">
+      <span class="tag">The simple way to hold it</span>
+      <p><strong>Packets</strong> are how the <em>network</em> moves any data (always happening, invisible to your app). <strong>Chunks</strong> are an <em>HTTP</em> feature for streaming a response in parts. They are not the same thing and not the same level: one message can be split into many packets regardless of whether HTTP chunking is used.</p>
+    </div>
+
+    <p>For our walkthrough: the request and response are <strong>messages</strong>. The network always carries them as <strong>packets</strong> underneath. We'll mention chunks only where HTTP streaming actually applies.</p>
+  </section>
+
+  <!-- ===== 3 ===== -->
+  <section id="s3">
+    <p class="sec-no">Step 1</p>
+    <h2>The client opens a socket &amp; sends</h2>
+    <p class="sub">Before any data moves, the browser needs a connection. That connection is a socket.</p>
+
+    <h3>What a socket is, in plain words</h3>
+    <p>A <strong>socket</strong> is simply an open phone line between two programs over the network. One end is the browser; the other end is the server. Once the line is open, data can travel both ways through it. The browser's HTTP client <strong>keeps this socket open until it has received the full response</strong> — then it can close it (or reuse it for the next request).</p>
+
+    <h3>What happens, in order</h3>
+    <div class="step"><div class="n">1</div><div class="c">
+      <h4>Find the server's address (DNS)</h4>
+      <p>The browser looks up <code>shop.example.com</code> and gets back an IP address, e.g. <code>52.10.x.x</code> — the address of our reverse proxy. (An IP address is like the street address of the server on the internet.)</p>
+    </div></div>
+    <div class="step"><div class="n">2</div><div class="c">
+      <h4>Open the socket (TCP connection)</h4>
+      <p>The browser opens a socket to that IP on <strong>port 443</strong> (the standard port for secure HTTPS). Opening a TCP connection is a quick three-message hello between the two sides ("can we talk?" → "yes" → "great") so both agree the line is open.</p>
+    </div></div>
+    <div class="step"><div class="n">3</div><div class="c">
+      <h4>Secure the line (TLS) — covered in detail in Step 2's section</h4>
+      <p>Because it's HTTPS, before sending the real request the two sides do a <strong>TLS handshake</strong> to agree on encryption. After this, everything sent is scrambled so no one in between can read it.</p>
+    </div></div>
+    <div class="step"><div class="n">4</div><div class="c">
+      <h4>Send the request through the socket</h4>
+      <p>The browser now sends our request (the <code>GET /api/orders...</code> text from the setup) into the socket. The network breaks this into <strong>packets</strong> and carries them to the server, where they're reassembled into the full request.</p>
+    </div></div>
+
+    <div class="box note">
+      <span class="tag">What the user end "contains"</span>
+      <p>On the user's side, the open socket holds: the destination IP + port (where it's going), the encryption keys agreed in the handshake (so it can scramble/unscramble), and the request text itself (method, URL, headers, body). The HTTP client waits on this socket until the full response comes back.</p>
+    </div>
+  </section>
+
+  <!-- ===== 4 ===== -->
+  <section id="s4">
+    <p class="sec-no">Step 2</p>
+    <h2>The reverse proxy receives it</h2>
+    <p class="sub">The packets arrive at the reverse proxy first — it is the public face of your system. Kestrel is hidden behind it.</p>
+
+    <p>The reverse proxy (Nginx) is listening on port 443. It receives the incoming packets and reassembles them. But remember — the connection is encrypted, so right now the proxy is holding <strong>scrambled data</strong>. Before it can read anything, it must complete the TLS handshake and decrypt. That's the next section.</p>
+
+    <p>Once decrypted, the proxy can finally read the plain request (our <code>GET /api/orders?status=open</code> with its headers). Now it does its jobs:</p>
+    <ul>
+      <li><strong>Check its cache</strong> — has it answered this exact request recently? If yes, it can reply immediately without bothering the backend at all.</li>
+      <li><strong>Decide where to send it</strong> — it knows the backend (Kestrel) sits at a private address, e.g. <code>10.0.1.4:5000</code>.</li>
+      <li><strong>Forward it</strong> — it opens a <em>second</em>, separate connection to Kestrel and sends the request on (covered in Step 3).</li>
+    </ul>
+
+    <div class="box note">
+      <span class="tag">Important — two separate connections</span>
+      <p>There are <strong>two</strong> sockets, not one continuous line: <strong>(1)</strong> client ↔ proxy (encrypted, over the internet), and <strong>(2)</strong> proxy ↔ Kestrel (plain, on the private network). The proxy is the bridge between them. This is exactly why Kestrel never has to deal with the encryption — the proxy already handled it.</p>
+    </div>
+  </section>
+
+  <!-- ===== 5 ===== -->
+  <section id="s5">
+    <p class="sec-no">Deep dive</p>
+    <h2>The TLS handshake, step by step</h2>
+    <p class="sub">This is the "make it secure" conversation that happens between the client and the reverse proxy before any real request is sent. Here's what each step actually does.</p>
+
+    <div class="step"><div class="n">1</div><div class="c">
+      <h4>Client says hello</h4>
+      <p>The browser sends a "hello" that lists the encryption methods it supports and a random number. (In plain terms: "Hi, here's how I can do encryption.")</p>
+    </div></div>
+    <div class="step"><div class="n">2</div><div class="c">
+      <h4>Server says hello + sends its certificate</h4>
+      <p>The proxy replies picking one encryption method, its own random number, and its <strong>certificate</strong>. The certificate is like an ID card proving "I really am shop.example.com," signed by a trusted authority.</p>
+    </div></div>
+    <div class="step"><div class="n">3</div><div class="c">
+      <h4>Certificate validation</h4>
+      <p>The browser checks the certificate: is it signed by someone trusted? Is it for the right website? Has it expired? If anything is wrong, the browser shows a security warning and stops. If all good, it continues.</p>
+    </div></div>
+    <div class="step"><div class="n">4</div><div class="c">
+      <h4>Key exchange</h4>
+      <p>Using the certificate and the two random numbers, both sides safely agree on one shared secret <strong>key</strong> — without ever sending that key in the open. This is the clever math part of TLS.</p>
+    </div></div>
+    <div class="step"><div class="n">5</div><div class="c">
+      <h4>Encryption begins</h4>
+      <p>From now on, both sides use that shared key to scramble (encrypt) everything they send and unscramble (decrypt) everything they receive. The secure line is ready; the real request can now travel safely.</p>
+    </div></div>
+
+    <div class="box warn">
+      <span class="tag">Why we offload this to the proxy</span>
+      <p>Every one of these steps — validating certificates, the key-exchange math, and then encrypting/decrypting every message — costs CPU. If Kestrel did this for thousands of users, it would burn its energy on encryption instead of running your app. So the proxy does it once at the edge, and sends a <strong>plain (already-decrypted) request</strong> to Kestrel over the trusted private network.</p>
+    </div>
+  </section>
+
+  <!-- ===== 6 ===== -->
+  <section id="s6">
+    <p class="sec-no">Step 3</p>
+    <h2>Proxy sends a plain request to Kestrel</h2>
+    <p class="sub">On the private network, there's no need for encryption — so the proxy forwards a plain HTTP request. But it adds a few helpful notes first.</p>
+
+    <p>The proxy forwards essentially the same request, but typically adds headers so the backend knows what happened at the edge. Here's what Kestrel actually receives:</p>
+    <pre><code><span class="k">GET</span> /api/orders?status=open <span class="k">HTTP/1.1</span>
+<span class="a">Host:</span> shop.example.com
+<span class="a">Authorization:</span> Bearer eyJhbGciOi...
+<span class="a">Accept:</span> application/json
+<span class="a">Accept-Encoding:</span> gzip
+<span class="a">Cookie:</span> session=abc123
+<span class="a">X-Forwarded-For:</span> 203.0.113.55      <span class="c"># the REAL user's IP</span>
+<span class="a">X-Forwarded-Proto:</span> https            <span class="c"># original was secure</span></code></pre>
+
+    <p>Two added headers matter:</p>
+    <ul>
+      <li><code>X-Forwarded-For</code> — because the request now comes <em>from the proxy</em>, Kestrel would otherwise only see the proxy's IP. This header preserves the <strong>real user's IP</strong>.</li>
+      <li><code>X-Forwarded-Proto: https</code> — tells the app the original connection was secure, even though this hop is plain HTTP.</li>
+    </ul>
+
+    <p>This travels over connection #2 (proxy ↔ Kestrel) on the private network — again as packets underneath, but now unencrypted because it's a trusted internal link.</p>
+  </section>
+
+  <!-- ===== 7 ===== -->
+  <section id="s7">
+    <p class="sec-no">Step 4</p>
+    <h2>Kestrel reads it &amp; calls your app</h2>
+    <p class="sub">Now Kestrel does the job from the earlier guides: receive, parse, and hand a clean request object to your code.</p>
+
+    <div class="step"><div class="n">1</div><div class="c">
+      <h4>Receive &amp; reassemble</h4>
+      <p>Kestrel, listening on the private port (e.g. <code>5000</code>), receives the packets from the proxy and reassembles the full request text.</p>
+    </div></div>
+    <div class="step"><div class="n">2</div><div class="c">
+      <h4>Parse into a clean object</h4>
+      <p>Kestrel reads the raw text and turns it into a tidy <code>HttpRequest</code> object — method = GET, path = <code>/api/orders</code>, query = <code>status=open</code>, headers as a lookup list, etc. This is the "make it clean" step. <strong>Kestrel always does this for its own connection</strong>, proxy or not.</p>
+    </div></div>
+    <div class="step"><div class="n">3</div><div class="c">
+      <h4>Hand it to ASP.NET Core's pipeline</h4>
+      <p>Kestrel passes that object into your application. The request flows through the <strong>middleware pipeline</strong> — a line of small handlers, each doing one job (logging, authentication, etc.) — and then to <strong>routing</strong>, which matches the URL to the right controller.</p>
+    </div></div>
+
+    <div class="box note">
+      <span class="tag">"How does the app know it came from Kestrel?"</span>
+      <p>The app doesn't need to "check" that — Kestrel <em>is part of the same app</em> (from Vol. 3). It directly hands the request object to the ASP.NET Core pipeline through a normal in-memory function call. There's no network step between Kestrel and your controller; they're the same running program. The app simply trusts the object Kestrel built, and reads details like the user's IP from <code>X-Forwarded-For</code> if it's configured to.</p>
+    </div>
+  </section>
+
+  <!-- ===== 8 ===== -->
+  <section id="s8">
+    <p class="sec-no">Step 5</p>
+    <h2>Your app processes &amp; responds</h2>
+    <p class="sub">Finally your own code runs — and the answer travels all the way back along the same path.</p>
+
+    <div class="step"><div class="n">1</div><div class="c">
+      <h4>Authentication &amp; routing</h4>
+      <p>Middleware reads the <code>Authorization: Bearer ...</code> header and confirms the user is logged in. Routing sees <code>GET /api/orders</code> and picks your <code>OrdersController</code>'s "get orders" method.</p>
+    </div></div>
+    <div class="step"><div class="n">2</div><div class="c">
+      <h4>Your controller code runs</h4>
+      <p>Your method reads <code>status=open</code>, queries the database for that user's open orders, and builds a result — a list of orders as C# objects.</p>
+    </div></div>
+    <div class="step"><div class="n">3</div><div class="c">
+      <h4>Turn the result into JSON</h4>
+      <p>ASP.NET Core converts your C# objects into JSON text (because the request's <code>Accept: application/json</code> asked for that), and builds an HTTP response:</p>
+      <pre><code><span class="k">HTTP/1.1</span> <span class="a">200 OK</span>
+<span class="a">Content-Type:</span> application/json
+<span class="a">Content-Length:</span> 184
+
+[{"id":91,"item":"Headphones","status":"open"}, ...]</code></pre>
+    </div></div>
+    <div class="step"><div class="n">4</div><div class="c">
+      <h4>Back through Kestrel → proxy → client</h4>
+      <p>Kestrel sends the response over connection #2 to the proxy. The proxy may now <strong>gzip-compress</strong> it (the request said <code>Accept-Encoding: gzip</code>), maybe <strong>cache</strong> it for next time, then <strong>encrypts</strong> it with the TLS key and sends it over connection #1 to the browser. The browser decrypts it, sees <code>200 OK</code> + JSON, and shows the orders. The socket's job is done.</p>
+    </div></div>
+
+    <div class="box note">
+      <span class="tag">Where "chunks" can appear</span>
+      <p>If the response were large or streamed (say, a live export), the app/Kestrel could send it as HTTP <strong>chunks</strong> — pieces sent as they become ready, instead of waiting to know the full size. Our small orders list doesn't need that; it sends a known <code>Content-Length</code> in one go. Underneath, the network still moves it as packets either way.</p>
+    </div>
+  </section>
+
+  <!-- ===== 9 ===== -->
+  <section id="s9">
+    <p class="sec-no">Whole picture</p>
+    <h2>The whole round trip on one page</h2>
+    <p class="sub">Every stage we walked through, in one view.</p>
+
+    <div class="flow"><span class="stage">USER'S BROWSER</span>
+   <span class="arr">opens socket → port 443 → TLS handshake → encrypts request</span>
+   <span class="arr">sends:  GET /api/orders?status=open  (+ headers, encrypted)</span>
+   <span class="arr">│  travels as PACKETS over the internet</span>
+   <span class="arr">▼</span>
+<span class="stage">REVERSE PROXY (Nginx)  — connection #1 ends here</span>
+   <span class="arr">• completes TLS handshake, DECRYPTS the request</span>
+   <span class="arr">• checks cache · picks backend · adds X-Forwarded-For</span>
+   <span class="arr">│  opens connection #2 (plain HTTP, private network)</span>
+   <span class="arr">▼</span>
+<span class="stage">KESTREL  (inside your app)</span>
+   <span class="arr">• receives packets, reassembles the request text</span>
+   <span class="arr">• PARSES it into a clean HttpRequest object  ← always does this</span>
+   <span class="arr">│  in-memory hand-off (same program)</span>
+   <span class="arr">▼</span>
+<span class="stage">YOUR ASP.NET CORE APP</span>
+   <span class="arr">• middleware: auth checks the Bearer token</span>
+   <span class="arr">• routing: GET /api/orders → OrdersController</span>
+   <span class="arr">• your code queries DB, builds the result</span>
+   <span class="arr">• result → JSON → HTTP 200 response</span>
+   <span class="arr">│</span>
+   <span class="ok">▲ response travels back: Kestrel → proxy (gzip + encrypt) → browser</span>
+   <span class="ok">  browser decrypts, shows the orders, socket closes</span></div>
+  </section>
+
+  <!-- ===== 10 ===== -->
+  <section id="s10">
+    <p class="sec-no">Azure version</p>
+    <h2>The same journey on Azure (VNet, Subnet, NSG, Route Table, VM)</h2>
+    <p class="sub">Now the same request, but showing where Azure's networking pieces sit. Each one is simpler than it sounds — here's what each does in plain words first.</p>
+
+    <h3>The pieces, in plain words</h3>
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>Azure piece</th><th>Plain meaning</th></tr>
+      <tr><td><strong>VNet</strong> (Virtual Network)</td><td>Your own private network in the cloud — a fenced-off area where your servers live and can talk to each other safely. Like the private land your whole setup sits on.</td></tr>
+      <tr><td><strong>Subnet</strong></td><td>A smaller section <em>inside</em> the VNet, used to separate groups of servers. Like dividing the land into zones — e.g. a "public zone" for the proxy and a "private zone" for the app.</td></tr>
+      <tr><td><strong>NSG</strong> (Network Security Group)</td><td>A set of allow/deny rules — a firewall / security guard that says which traffic may enter or leave a subnet or VM. E.g. "allow port 443 in, block everything else."</td></tr>
+      <tr><td><strong>Route Table</strong></td><td>A list of directions telling traffic which way to go next inside the network. Like road signs that say "to reach the app subnet, go this way."</td></tr>
+      <tr><td><strong>VM</strong> (Virtual Machine)</td><td>A computer in the cloud — a rented server where your software (the proxy, or Kestrel + your app) actually runs.</td></tr>
+    </table>
+    </div>
+
+    <h3>How they're arranged for our app</h3>
+    <div class="flow"><span class="stage">VNet  (10.0.0.0/16)</span>  — the whole private network
+ │
+ ├─ <span class="stage">Subnet: public  (10.0.0.0/24)</span>
+ │     <span class="arr">[NSG] allow 443 from internet</span>
+ │     <span class="arr">VM running the REVERSE PROXY  (public IP)</span>
+ │
+ └─ <span class="stage">Subnet: private  (10.0.1.0/24)</span>
+       <span class="arr">[NSG] allow 5000 ONLY from the public subnet — no internet</span>
+       <span class="arr">VM running KESTREL + your APP  (private IP 10.0.1.4)</span>
+       <span class="arr">[Route Table] keeps app→internet traffic controlled</span></div>
+
+    <h3>The request's journey, Azure version</h3>
+    <div class="step"><div class="n">1</div><div class="c">
+      <h4>Request hits the public IP</h4>
+      <p>The user's request arrives at the reverse proxy VM's public IP, on port 443. Before it's even allowed in, the <strong>NSG</strong> on the public subnet checks its rules: "is incoming port 443 allowed? Yes." So it lets the request through. (If it were some random blocked port, the NSG would drop it here.)</p>
+    </div></div>
+    <div class="step"><div class="n">2</div><div class="c">
+      <h4>Proxy VM does its work</h4>
+      <p>Inside the public subnet, the reverse proxy VM does exactly what we covered: TLS handshake, decrypt, check cache, add <code>X-Forwarded-For</code>. Now it needs to forward the plain request to the app at <code>10.0.1.4:5000</code>.</p>
+    </div></div>
+    <div class="step"><div class="n">3</div><div class="c">
+      <h4>Route Table points the way</h4>
+      <p>To reach the private subnet, the traffic follows the <strong>route table's</strong> directions inside the VNet. Because both subnets are in the same VNet, they can reach each other privately — no trip back out to the internet.</p>
+    </div></div>
+    <div class="step"><div class="n">4</div><div class="c">
+      <h4>Private subnet's NSG checks again</h4>
+      <p>At the private subnet, its <strong>NSG</strong> has a stricter rule: "allow port 5000, but <em>only</em> from the public subnet — reject anything coming straight from the internet." Since this request is coming from the proxy in the public subnet, it's allowed. This is what keeps Kestrel safe: the outside world literally cannot reach it directly.</p>
+    </div></div>
+    <div class="step"><div class="n">5</div><div class="c">
+      <h4>Kestrel + app handle it, response returns</h4>
+      <p>On the app VM, Kestrel parses the request and your app produces the JSON — same as before. The response travels back the same way: app VM → (route + NSG allow return traffic) → proxy VM → gzip + encrypt → out to the user.</p>
+    </div></div>
+
+    <div class="box ok">
+      <span class="tag">How it maps to the earlier walkthrough</span>
+      <p>The application flow is <em>identical</em> to Sections 3–8. Azure's pieces just add the "where things live and what's allowed" layer around it: <strong>VNet</strong> = the private land, <strong>subnets</strong> = zones (public proxy zone, private app zone), <strong>NSG</strong> = the guards deciding what traffic is allowed, <strong>route table</strong> = the signs directing traffic, <strong>VMs</strong> = the actual computers running the proxy and the app.</p>
+    </div>
+  </section>
+
+  <!-- ===== 11 ===== -->
+  <section id="s11">
+    <p class="sec-no">Recall</p>
+    <h2>Quick-recall cheat sheet</h2>
+    <p class="sub">Skim before an interview or whenever the journey blurs.</p>
+
+    <ul>
+      <li><strong>Socket</strong> = an open connection (phone line) between browser and server; the HTTP client keeps it open until the full response arrives.</li>
+      <li><strong>Packet</strong> = how the <em>network</em> chops and moves any data (always happening). <strong>Chunk</strong> = an <em>HTTP</em> way to stream a response in parts. Different levels, not the same thing.</li>
+      <li><strong>Two separate connections:</strong> client ↔ proxy (encrypted, internet) and proxy ↔ Kestrel (plain, private network). The proxy bridges them.</li>
+      <li><strong>TLS handshake</strong> (client ↔ proxy): hello → certificate → validate → key exchange → encryption begins. All CPU-costly, so the proxy does it, not Kestrel.</li>
+      <li><strong>Proxy adds</strong> <code>X-Forwarded-For</code> (real user IP) and <code>X-Forwarded-Proto</code> (original was https) before forwarding plain HTTP.</li>
+      <li><strong>Kestrel always parses its own request</strong> into a clean object — a proxy never removes that step; it only removes the heavy SSL/cache/compression work.</li>
+      <li><strong>App doesn't "check" the request came from Kestrel</strong> — Kestrel is part of the same program and hands the object over by an in-memory call.</li>
+      <li><strong>Azure:</strong> VNet = private network; Subnet = zone inside it; NSG = allow/deny firewall rules; Route Table = directions for traffic; VM = the cloud computer running your software.</li>
+      <li><strong>Azure safety pattern:</strong> proxy in a public subnet (allows 443 from internet); Kestrel+app in a private subnet (allows its port only from the public subnet) — so the internet can never reach the app directly.</li>
+    </ul>
+  </section>
+
+  <footer>END OF GUIDE · VOL. 4 · COMPANION TO THE WEB SERVERS &amp; NETWORK GUIDE</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure Security: Firewall vs WAF vs NSG (and SKU) — A Beginner's Guide</title>
+<style>
+  :root{
+    --azure:#0078d4;
+    --azure-dark:#004578;
+    --ink:#1b2733;
+    --muted:#5b6b7b;
+    --line:#d7e3ef;
+    --paper:#f6f9fc;
+    --card:#ffffff;
+    --green:#107c10;
+    --green-soft:#e7f4e7;
+    --orange:#d83b01;
+    --orange-soft:#fdeee6;
+    --pink:#e3458a;
+    --pink-soft:#fce8f1;
+    --shield:#0b6cbe;
+    --shield-soft:#e6f1fb;
+    --accent:#7a3ff2;
+    --accent-soft:#f0e9ff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Segoe UI",-apple-system,system-ui,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.65;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:32px 22px 90px;}
+
+  /* Header */
+  header.hero{
+    background:linear-gradient(135deg,#eaf3fb 0%,#f7fbff 60%,#fff 100%);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:34px 30px;
+    margin-bottom:30px;
+    position:relative;
+    overflow:hidden;
+  }
+  header.hero .brandrow{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .azlogo{width:34px;height:34px;flex:none;}
+  .brandrow span{font-weight:700;color:var(--azure);font-size:1.25rem;letter-spacing:.2px;}
+  header.hero h1{
+    margin:0 0 10px;
+    font-size:2rem;
+    line-height:1.2;
+    color:var(--ink);
+  }
+  header.hero p.lead{margin:0;color:var(--muted);font-size:1.05rem;max-width:760px;}
+
+  /* The big idea callout */
+  .bigidea{
+    background:var(--shield-soft);
+    border:1px solid #c7e0f6;
+    border-left:5px solid var(--azure);
+    border-radius:12px;
+    padding:18px 22px;
+    margin:26px 0;
+  }
+  .bigidea strong{color:var(--azure-dark);}
+
+  h2{
+    font-size:1.5rem;
+    margin:46px 0 6px;
+    padding-bottom:10px;
+    border-bottom:2px solid var(--line);
+    display:flex;align-items:center;gap:12px;
+  }
+  h2 .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:34px;height:34px;border-radius:9px;
+    background:var(--azure);color:#fff;font-size:.95rem;font-weight:700;flex:none;
+  }
+  h3{font-size:1.12rem;margin:26px 0 6px;color:var(--azure-dark);}
+  p{margin:10px 0;}
+  .sub{color:var(--muted);margin-top:0;}
+
+  /* Concept cards */
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 24px;
+    margin:18px 0;
+    box-shadow:0 1px 2px rgba(16,40,70,.04);
+  }
+  .tagrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;}
+  .tag{
+    font-size:.78rem;font-weight:600;padding:4px 11px;border-radius:20px;
+    border:1px solid transparent;
+  }
+  .tag.layer{background:var(--accent-soft);color:#5a23c7;border-color:#dcccff;}
+  .tag.free{background:var(--green-soft);color:var(--green);border-color:#bfe3bf;}
+  .tag.paid{background:var(--orange-soft);color:var(--orange);border-color:#f6cdb8;}
+
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.95rem;}
+  th,td{border:1px solid var(--line);padding:11px 13px;text-align:left;vertical-align:top;}
+  th{background:#eef5fc;color:var(--azure-dark);font-weight:700;}
+  td.feature{font-weight:600;color:var(--ink);background:#fafcff;width:24%;}
+
+  ul{margin:10px 0;padding-left:22px;}
+  li{margin:6px 0;}
+
+  .analogy{
+    background:#fffaf0;
+    border:1px dashed #e8c98a;
+    border-radius:12px;
+    padding:16px 20px;
+    margin:16px 0;
+  }
+  .analogy b{color:#a86b00;}
+
+  /* Diagram styling (mimics the uploaded Azure screenshot) */
+  .diagram-title{font-weight:700;color:var(--azure-dark);margin:24px 0 4px;font-size:1.05rem;}
+  .figcap{color:var(--muted);font-size:.86rem;margin:4px 0 10px;}
+  .diagram{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px;
+    overflow-x:auto;
+  }
+  svg{display:block;max-width:100%;height:auto;}
+
+  .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:.84rem;color:var(--muted);}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{width:12px;height:12px;border-radius:50%;display:inline-block;}
+
+  .when{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0;}
+  .when .box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff;}
+  .when .box.use{border-top:3px solid var(--green);}
+  .when .box.skip{border-top:3px solid var(--orange);}
+  .when .box h4{margin:0 0 8px;font-size:.95rem;}
+  .when .box.use h4{color:var(--green);}
+  .when .box.skip h4{color:var(--orange);}
+
+  .port-pill{display:inline-block;background:#102a46;color:#7fd1ff;font-family:"Consolas",monospace;
+    padding:2px 9px;border-radius:6px;font-size:.85rem;}
+
+  footer{margin-top:50px;text-align:center;color:var(--muted);font-size:.85rem;
+    border-top:1px solid var(--line);padding-top:20px;}
+
+  @media (max-width:640px){
+    .when{grid-template-columns:1fr;}
+    header.hero h1{font-size:1.55rem;}
+    h2{font-size:1.25rem;}
+    .wrap{padding:20px 14px 60px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="brandrow">
+    <svg class="azlogo" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#0078d4" d="M52 12 30 76h16l5-15 16 19H40L20 84h53L52 12z"/>
+      <path fill="#50b0ef" d="M52 12 30 76h16l22-64z" opacity=".85"/>
+    </svg>
+    <span>Microsoft Azure</span>
+  </div>
+  <h1>Firewall vs WAF Policy vs NSG — and what "SKU" means</h1>
+  <p class="lead">You've heard these words again and again in your course and they blur together. This guide untangles them in plain English: what each one is, what it checks, when you'd use it, and where it sits in the path a request takes before it reaches your VM or App Service. Plus simple flow diagrams in the same style as your screenshot.</p>
+</header>
+
+<div class="bigidea">
+  <strong>The one idea to hold onto:</strong> All three (Firewall, WAF, NSG) are <em>filters</em>. They all sit somewhere on the road between the outside world and your server, and they each decide <em>"allow this traffic or block it?"</em> The difference is <strong>how smart the filter is</strong> and <strong>where on the road it stands</strong>. Your "enable a port" question is the simplest version of this — that's the NSG. Let's build up from there.
+</div>
+
+<!-- ============ SECTION 1: PORT CONFUSION FIRST ============ -->
+<h2><span class="num">1</span> First, your port question (this is NSG)</h2>
+<p>You said: <em>"before reaching the server we enable a port, only then the request hits the server."</em> You're exactly right — and yes, that is the <strong>NSG (Network Security Group)</strong>, not Azure Firewall. They're different topics, so let's clear this up before anything else.</p>
+
+<p>A <strong>port</strong> is just a numbered door on your server. Web traffic uses door <span class="port-pill">80</span> (HTTP) and <span class="port-pill">443</span> (HTTPS). Remote login (RDP) uses <span class="port-pill">3389</span>, and SSH uses <span class="port-pill">22</span>. A server has thousands of these doors.</p>
+
+<div class="analogy">
+  <b>Analogy.</b> Think of your VM as a building. Ports are the doors. The <b>NSG is the security guard at the gate with a list</b>: "Door 443 — open to everyone. Door 22 — only the IT team's address. Everything else — locked." When you "enable a port in inbound rules," you're telling that guard to unlock a specific door for specific visitors. If the door isn't on the allow list, the request never even reaches the building.
+</div>
+
+<p><strong>Inbound</strong> = traffic coming <em>into</em> your server. <strong>Outbound</strong> = traffic your server sends <em>out</em>. NSG rules control both directions, and each rule is basically: <em>from this source → to this destination → on this port → allow or deny</em>.</p>
+
+<div class="diagram-title">Diagram A — How an NSG decides (the port check you described)</div>
+<p class="figcap">A request arrives, the NSG checks its rules top to bottom, and only allowed ports get through to the VM.</p>
+<div class="diagram">
+<svg viewBox="0 0 900 360" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+  <!-- user -->
+  <circle cx="55" cy="170" r="26" fill="#f2b441"/>
+  <circle cx="55" cy="160" r="11" fill="#fff"/>
+  <path d="M38 188a17 17 0 0134 0z" fill="#fff"/>
+  <text x="55" y="222" text-anchor="middle" font-size="13" fill="#5b6b7b">Internet user</text>
+
+  <!-- arrow to NSG -->
+  <line x1="88" y1="170" x2="165" y2="170" stroke="#9c1f1f" stroke-width="3"/>
+  <polygon points="165,164 178,170 165,176" fill="#9c1f1f"/>
+  <text x="128" y="158" text-anchor="middle" font-size="11" fill="#9c1f1f">request :443</text>
+
+  <!-- NSG shield -->
+  <g>
+    <path d="M255 95 l60 18 v55 c0 45 -32 70 -60 84 c-28 -14 -60 -39 -60 -84 v-55z" fill="var(--shield)"/>
+    <text x="255" y="165" text-anchor="middle" font-size="16" fill="#fff" font-weight="700">NSG</text>
+    <text x="255" y="186" text-anchor="middle" font-size="10" fill="#cfe6fb">rule list</text>
+  </g>
+  <text x="255" y="278" text-anchor="middle" font-size="13" fill="#5b6b7b" font-weight="600">Network Security Group</text>
+  <text x="255" y="296" text-anchor="middle" font-size="11" fill="#5b6b7b">checks: source · port · allow/deny</text>
+
+  <!-- rule mini table -->
+  <g font-size="11">
+    <rect x="345" y="98" width="200" height="26" fill="#e7f4e7" stroke="#bfe3bf"/>
+    <text x="356" y="115" fill="#107c10">✔ Allow :443 from Any</text>
+    <rect x="345" y="124" width="200" height="26" fill="#e7f4e7" stroke="#bfe3bf"/>
+    <text x="356" y="141" fill="#107c10">✔ Allow :22 from Admin IP</text>
+    <rect x="345" y="150" width="200" height="26" fill="#fdeee6" stroke="#f6cdb8"/>
+    <text x="356" y="167" fill="#d83b01">✘ Deny :3389 from Any</text>
+    <rect x="345" y="176" width="200" height="26" fill="#fdeee6" stroke="#f6cdb8"/>
+    <text x="356" y="193" fill="#d83b01">✘ Deny everything else</text>
+  </g>
+
+  <!-- allowed arrow to VM -->
+  <line x1="555" y1="138" x2="660" y2="138" stroke="#107c10" stroke-width="3"/>
+  <polygon points="660,132 673,138 660,144" fill="#107c10"/>
+  <text x="607" y="128" text-anchor="middle" font-size="11" fill="#107c10">allowed ✓</text>
+
+  <!-- blocked arrow -->
+  <line x1="555" y1="190" x2="650" y2="190" stroke="#d83b01" stroke-width="3" stroke-dasharray="6 5"/>
+  <line x1="648" y1="182" x2="664" y2="198" stroke="#d83b01" stroke-width="3"/>
+  <line x1="664" y1="182" x2="648" y2="198" stroke="#d83b01" stroke-width="3"/>
+  <text x="600" y="214" text-anchor="middle" font-size="11" fill="#d83b01">blocked ✗</text>
+
+  <!-- VM -->
+  <g>
+    <rect x="690" y="95" width="120" height="86" rx="8" fill="#eaf3fb" stroke="#0078d4"/>
+    <rect x="715" y="112" width="70" height="46" rx="4" fill="#0078d4"/>
+    <rect x="722" y="119" width="56" height="32" rx="2" fill="#fff"/>
+    <rect x="740" y="160" width="20" height="8" fill="#0078d4"/>
+    <rect x="728" y="168" width="44" height="6" rx="2" fill="#0078d4"/>
+  </g>
+  <text x="750" y="200" text-anchor="middle" font-size="13" fill="#5b6b7b" font-weight="600">Your VM</text>
+</svg>
+</div>
+<div class="legend">
+  <span><span class="dot" style="background:var(--green)"></span> allowed traffic</span>
+  <span><span class="dot" style="background:var(--orange)"></span> blocked traffic</span>
+  <span><span class="dot" style="background:var(--shield)"></span> NSG = the port-level guard</span>
+</div>
+
+<p style="margin-top:14px;">So your mental model was correct. <strong>Enabling/disabling a port in inbound &amp; outbound rules is the NSG concept.</strong> "Firewall" is a related but separate, bigger topic — which we'll get to next.</p>
+
+<!-- ============ SECTION 2: THE THREE SIDE BY SIDE ============ -->
+<h2><span class="num">2</span> The three filters, in one picture</h2>
+<p class="sub">Each one stands at a different point on the road and asks a different question.</p>
+
+<table>
+  <thead>
+    <tr><th>What it is</th><th>What it checks (its question)</th><th>Where it sits</th><th>How smart</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="feature">NSG<br><span style="font-weight:400;color:var(--muted);font-size:.85rem;">Network Security Group</span></td>
+      <td>"Is this <strong>IP address + port</strong> allowed in or out?"</td>
+      <td>Right next to your VM / subnet (inside the network)</td>
+      <td>Basic. Looks at addresses &amp; ports only — not the actual message.</td>
+    </tr>
+    <tr>
+      <td class="feature">Azure Firewall</td>
+      <td>"Across my <strong>whole network</strong>, which traffic, to which sites/services, is allowed?"</td>
+      <td>At the network's main gate (central, protects everything behind it)</td>
+      <td>Smart. Can filter by website name, threat lists, app rules, logging.</td>
+    </tr>
+    <tr>
+      <td class="feature">WAF Policy<br><span style="font-weight:400;color:var(--muted);font-size:.85rem;">Web Application Firewall</span></td>
+      <td>"Does this <strong>web request look like an attack</strong> (hacking attempt)?"</td>
+      <td>In front of your web app, on the web entry point (App Gateway / Front Door)</td>
+      <td>Smartest about web. Reads the request content for hack patterns.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="diagram-title">Diagram B — All three on the same road to your server</div>
+<p class="figcap">A web request can pass three checkpoints. Each asks its own question before traffic reaches the app.</p>
+<div class="diagram">
+<svg viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+  <!-- dotted azure boundary -->
+  <rect x="180" y="20" width="700" height="340" rx="16" fill="none" stroke="#0078d4" stroke-width="2" stroke-dasharray="3 7"/>
+  <text x="200" y="44" font-size="13" fill="#0078d4" font-weight="700">Azure network</text>
+
+  <!-- user -->
+  <circle cx="48" cy="190" r="26" fill="#f2b441"/>
+  <circle cx="48" cy="180" r="11" fill="#fff"/>
+  <path d="M31 208a17 17 0 0134 0z" fill="#fff"/>
+  <text x="48" y="242" text-anchor="middle" font-size="12" fill="#5b6b7b">User</text>
+
+  <line x1="80" y1="190" x2="200" y2="190" stroke="#9c1f1f" stroke-width="3"/>
+  <polygon points="200,184 213,190 200,196" fill="#9c1f1f"/>
+
+  <!-- Checkpoint 1: WAF (web entry) -->
+  <g>
+    <rect x="225" y="120" width="120" height="140" rx="12" fill="var(--pink-soft)" stroke="var(--pink)"/>
+    <rect x="258" y="140" width="54" height="40" rx="6" fill="var(--pink)"/>
+    <text x="285" y="166" text-anchor="middle" font-size="20" fill="#fff" font-weight="700">W</text>
+    <text x="285" y="206" text-anchor="middle" font-size="14" fill="#a01f5e" font-weight="700">WAF</text>
+    <text x="285" y="225" text-anchor="middle" font-size="10" fill="#a01f5e">attack patterns?</text>
+    <text x="285" y="245" text-anchor="middle" font-size="10" fill="#a01f5e">(SQLi, XSS…)</text>
+  </g>
+
+  <line x1="345" y1="190" x2="395" y2="190" stroke="#9c1f1f" stroke-width="3"/>
+  <polygon points="395,184 408,190 395,196" fill="#9c1f1f"/>
+
+  <!-- Checkpoint 2: Azure Firewall (central gate) -->
+  <g>
+    <rect x="420" y="120" width="120" height="140" rx="12" fill="#fff3e8" stroke="var(--orange)"/>
+    <path d="M480 138 l30 9 v30 c0 24 -17 37 -30 44 c-13 -7 -30 -20 -30 -44 v-30z" fill="var(--orange)"/>
+    <text x="480" y="184" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">FW</text>
+    <text x="480" y="216" text-anchor="middle" font-size="14" fill="#b53301" font-weight="700">Azure Firewall</text>
+    <text x="480" y="234" text-anchor="middle" font-size="10" fill="#b53301">which sites/services?</text>
+    <text x="480" y="250" text-anchor="middle" font-size="10" fill="#b53301">central, whole network</text>
+  </g>
+
+  <line x1="540" y1="190" x2="590" y2="190" stroke="#9c1f1f" stroke-width="3"/>
+  <polygon points="590,184 603,190 590,196" fill="#9c1f1f"/>
+
+  <!-- Checkpoint 3: NSG (next to VM) -->
+  <g>
+    <path d="M650 138 l46 14 v40 c0 33 -23 51 -46 62 c-23 -11 -46 -29 -46 -62 v-40z" fill="var(--shield)"/>
+    <text x="650" y="196" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">NSG</text>
+    <text x="650" y="225" text-anchor="middle" font-size="10" fill="#cfe6fb">port :443?</text>
+  </g>
+  <text x="650" y="262" text-anchor="middle" font-size="11" fill="#0b6cbe" font-weight="600">IP + port check</text>
+
+  <line x1="697" y1="190" x2="745" y2="190" stroke="#107c10" stroke-width="3"/>
+  <polygon points="745,184 758,190 745,196" fill="#107c10"/>
+
+  <!-- VM -->
+  <g>
+    <rect x="765" y="150" width="100" height="78" rx="8" fill="#eaf3fb" stroke="#0078d4"/>
+    <rect x="788" y="165" width="54" height="38" rx="4" fill="#0078d4"/>
+    <rect x="794" y="171" width="42" height="26" rx="2" fill="#fff"/>
+    <rect x="808" y="205" width="16" height="7" fill="#0078d4"/>
+  </g>
+  <text x="815" y="246" text-anchor="middle" font-size="12" fill="#5b6b7b" font-weight="600">App / VM</text>
+
+  <!-- labels above checkpoints -->
+  <text x="285" y="108" text-anchor="middle" font-size="11" fill="#a01f5e" font-weight="600">Checkpoint 1</text>
+  <text x="480" y="108" text-anchor="middle" font-size="11" fill="#b53301" font-weight="600">Checkpoint 2</text>
+  <text x="650" y="108" text-anchor="middle" font-size="11" fill="#0b6cbe" font-weight="600">Checkpoint 3</text>
+</svg>
+</div>
+<div class="legend">
+  <span><span class="dot" style="background:var(--pink)"></span> WAF — reads the web request</span>
+  <span><span class="dot" style="background:var(--orange)"></span> Azure Firewall — guards the whole network</span>
+  <span><span class="dot" style="background:var(--shield)"></span> NSG — IP + port at the VM</span>
+</div>
+<p style="margin-top:14px;color:var(--muted);font-size:.92rem;">Note: you rarely use all three at once, and the exact order/placement depends on your design. This picture is to show the <em>idea</em> — each filter answers a different question at a different spot.</p>
+
+<!-- ============ SECTION 3: NSG DETAIL ============ -->
+<h2><span class="num">3</span> NSG — the address &amp; port guard</h2>
+<div class="card">
+  <div class="tagrow">
+    <span class="tag layer">Works on: IP + Port</span>
+    <span class="tag free">Free</span>
+  </div>
+  <p><strong>What it is:</strong> A simple list of allow/deny rules attached to a subnet or a VM's network card. It is the most common, everyday security control in Azure.</p>
+  <p><strong>What it checks:</strong> Only the "envelope" of the traffic — the source IP, destination IP, and port number. It does <em>not</em> read what's inside the message.</p>
+  <p><strong>Main functionality / what you achieve:</strong> Open only the doors you need (e.g. 443 for web), lock the rest, and restrict sensitive doors (like RDP 3389) to your own IP. This dramatically shrinks what attackers can even reach.</p>
+  <div class="when">
+    <div class="box use">
+      <h4>✔ Use it when…</h4>
+      <ul>
+        <li>You want to control which ports are open on a VM or subnet (your port question!).</li>
+        <li>You want only your office IP to reach admin ports.</li>
+        <li>You need basic, free network segmentation between subnets.</li>
+      </ul>
+    </div>
+    <div class="box skip">
+      <h4>✘ It can't…</h4>
+      <ul>
+        <li>Tell a normal web request from a hacking attempt — it doesn't read content.</li>
+        <li>Filter by website name (like "block facebook.com").</li>
+        <li>Replace a real firewall for a big, central network.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SECTION 4: AZURE FIREWALL ============ -->
+<h2><span class="num">4</span> Azure Firewall — the central network gate</h2>
+<div class="card">
+  <div class="tagrow">
+    <span class="tag layer">Works on: whole network traffic</span>
+    <span class="tag paid">Paid managed service</span>
+  </div>
+  <p><strong>What it is:</strong> A fully managed, central firewall service. Instead of putting small guards on every VM, you route all your traffic through one big, intelligent gate at the edge of your network.</p>
+  <p><strong>What it checks:</strong> Much more than ports. It can allow/deny by destination <em>website name</em> (e.g. allow only <em>*.microsoft.com</em>), block known malicious IPs using Microsoft threat intelligence, control traffic between networks, and log everything centrally.</p>
+  <p><strong>Main functionality / what you achieve:</strong> One place to control and watch all traffic in and out of your whole Azure environment — especially traffic between many subnets, VNets, or to the internet.</p>
+  <div class="analogy">
+    <b>Analogy.</b> The NSG is a guard at each building's door. <b>Azure Firewall is the single staffed checkpoint at the entrance to the entire business park</b> — everyone passes through it, it keeps a logbook, and it can turn away known troublemakers before they get near any building.
+  </div>
+  <div class="when">
+    <div class="box use">
+      <h4>✔ Use it when…</h4>
+      <ul>
+        <li>You have many VMs/subnets/VNets and want central control + logging.</li>
+        <li>You need to allow/block traffic by destination website or service name.</li>
+        <li>You want built-in threat intelligence to block bad IPs.</li>
+      </ul>
+    </div>
+    <div class="box skip">
+      <h4>✘ Maybe overkill when…</h4>
+      <ul>
+        <li>You only have one small VM — an NSG is usually enough.</li>
+        <li>Your only need is deep <em>web-attack</em> protection — that's the WAF's job.</li>
+        <li>Budget is tight — it's a paid service that runs continuously.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SECTION 5: WAF ============ -->
+<h2><span class="num">5</span> WAF Policy — the web-attack detector</h2>
+<div class="card">
+  <div class="tagrow">
+    <span class="tag layer">Works on: web request content (HTTP/HTTPS)</span>
+    <span class="tag paid">Attached to App Gateway / Front Door</span>
+  </div>
+  <p><strong>What it is:</strong> A <em>Web</em> Application Firewall. A "WAF Policy" is the set of rules you create, which you then attach to a web entry point — <strong>Application Gateway</strong> (for one region) or <strong>Azure Front Door</strong> (global). It specifically protects websites and web APIs.</p>
+  <p><strong>What it checks:</strong> The actual content of each web request, looking for common attack patterns — SQL injection, cross-site scripting (XSS), bad bots, and the OWASP Top 10 list of web threats. It can also block by country or rate-limit floods of requests.</p>
+  <p><strong>Main functionality / what you achieve:</strong> Stop hackers from exploiting your <em>web application</em> through cleverly crafted requests, before those requests ever reach your App Service or web server.</p>
+  <div class="analogy">
+    <b>Analogy.</b> The NSG and Firewall check <i>who</i> is at the door and <i>which</i> door. The <b>WAF opens the letter and reads it</b> — if the message contains a hidden attack ("inject this database command"), it shreds it on the spot, even though the sender's address and port looked perfectly normal.
+  </div>
+  <div class="when">
+    <div class="box use">
+      <h4>✔ Use it when…</h4>
+      <ul>
+        <li>You run a public website or web API and want protection from web hacks.</li>
+        <li>You want to block bad bots, common exploits, or specific countries.</li>
+        <li>You need to satisfy security/compliance for a web app.</li>
+      </ul>
+    </div>
+    <div class="box skip">
+      <h4>✘ It's not for…</h4>
+      <ul>
+        <li>Non-web traffic (databases, SSH, custom protocols) — it only understands web.</li>
+        <li>Opening/closing ports — that's the NSG.</li>
+        <li>General network-wide traffic control — that's Azure Firewall.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="diagram-title">Diagram C — WAF reading a request (good vs attack)</div>
+<p class="figcap">Two requests hit the same web entry point. The WAF lets the clean one through and blocks the attack.</p>
+<div class="diagram">
+<svg viewBox="0 0 900 320" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+  <!-- good request -->
+  <rect x="20" y="40" width="200" height="46" rx="8" fill="#e7f4e7" stroke="#bfe3bf"/>
+  <text x="34" y="62" font-size="12" fill="#107c10" font-weight="600">GET /products</text>
+  <text x="34" y="78" font-size="11" fill="#107c10">normal visitor</text>
+
+  <!-- bad request -->
+  <rect x="20" y="220" width="240" height="46" rx="8" fill="#fdeee6" stroke="#f6cdb8"/>
+  <text x="34" y="242" font-size="12" fill="#d83b01" font-weight="600">GET /login?user=' OR 1=1 --</text>
+  <text x="34" y="258" font-size="11" fill="#d83b01">SQL injection attempt</text>
+
+  <!-- arrows in -->
+  <line x1="220" y1="63" x2="320" y2="120" stroke="#107c10" stroke-width="2.5"/>
+  <polygon points="316,112 326,124 312,123" fill="#107c10"/>
+  <line x1="260" y1="243" x2="320" y2="190" stroke="#d83b01" stroke-width="2.5"/>
+  <polygon points="316,198 326,186 312,187" fill="#d83b01"/>
+
+  <!-- WAF box -->
+  <rect x="330" y="100" width="150" height="110" rx="12" fill="var(--pink-soft)" stroke="var(--pink)"/>
+  <rect x="375" y="118" width="60" height="42" rx="6" fill="var(--pink)"/>
+  <text x="405" y="146" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">WAF</text>
+  <text x="405" y="180" text-anchor="middle" font-size="11" fill="#a01f5e" font-weight="600">reads the request</text>
+  <text x="405" y="196" text-anchor="middle" font-size="10" fill="#a01f5e">matches attack rules?</text>
+
+  <!-- good out -->
+  <line x1="480" y1="135" x2="640" y2="135" stroke="#107c10" stroke-width="3"/>
+  <polygon points="640,129 653,135 640,141" fill="#107c10"/>
+  <text x="560" y="125" text-anchor="middle" font-size="11" fill="#107c10">allowed ✓</text>
+
+  <!-- bad out blocked -->
+  <line x1="480" y1="178" x2="600" y2="178" stroke="#d83b01" stroke-width="3" stroke-dasharray="6 5"/>
+  <line x1="598" y1="170" x2="614" y2="186" stroke="#d83b01" stroke-width="3"/>
+  <line x1="614" y1="170" x2="598" y2="186" stroke="#d83b01" stroke-width="3"/>
+  <text x="556" y="202" text-anchor="middle" font-size="11" fill="#d83b01">blocked ✗</text>
+
+  <!-- app -->
+  <rect x="665" y="98" width="120" height="80" rx="8" fill="#eaf3fb" stroke="#0078d4"/>
+  <rect x="690" y="114" width="70" height="40" rx="4" fill="#0078d4"/>
+  <rect x="697" y="120" width="56" height="28" rx="2" fill="#fff"/>
+  <text x="725" y="170" text-anchor="middle" font-size="11" fill="#5b6b7b" font-weight="600">Web App</text>
+</svg>
+</div>
+
+<!-- ============ SECTION 6: HOW THEY WORK TOGETHER ============ -->
+<h2><span class="num">6</span> How they connect (they're a team, not rivals)</h2>
+<p>In a real, secure web setup you often layer them — each catches what the others can't. This is called <em>defense in depth</em>:</p>
+<ul>
+  <li><strong>WAF</strong> at the very front reads incoming web requests and throws out attacks.</li>
+  <li><strong>Azure Firewall</strong> governs broader traffic across your network and to the internet, with central logging.</li>
+  <li><strong>NSG</strong> sits closest to the VM/subnet and makes sure only the right IPs and ports get the final step.</li>
+</ul>
+<p>A request that survives all three checkpoints is one that came on an allowed port, from acceptable network traffic, and didn't contain a web attack. Only then does your VM or App Service actually respond.</p>
+
+<!-- ============ SECTION 7: SKU ============ -->
+<h2><span class="num">7</span> Bonus: what does "SKU" mean?</h2>
+<div class="card">
+  <p><strong>SKU</strong> (say it "skew") stands for <em>Stock Keeping Unit</em>. It's a retail term that simply means <strong>"which version / tier / size of a product you're buying."</strong> Azure borrowed the word: nearly every Azure service comes in multiple SKUs, and the SKU you pick decides the features, performance, limits, and price.</p>
+  <div class="analogy">
+    <b>Analogy.</b> Ordering coffee, "SKU" is just <b>Small / Medium / Large</b>, or "with extra shot." Same product, different size and capability, different price. When the course says <i>"choose the Standard SKU,"</i> it's saying <i>"choose this particular size/tier of the service."</i>
+  </div>
+  <p>Examples you'll hear in your course:</p>
+  <table>
+    <thead><tr><th>Service</th><th>Common SKUs</th><th>What changes between them</th></tr></thead>
+    <tbody>
+      <tr><td class="feature">Public IP / Load Balancer</td><td>Basic, Standard</td><td>Features, availability guarantees, security. Standard is the modern default.</td></tr>
+      <tr><td class="feature">Azure Firewall</td><td>Basic, Standard, Premium</td><td>Premium adds advanced threat features; Basic is for small setups.</td></tr>
+      <tr><td class="feature">Virtual Machine</td><td>e.g. B2s, D4s_v5…</td><td>Number of CPUs, amount of RAM, and price (this is the VM "size").</td></tr>
+      <tr><td class="feature">App Service Plan</td><td>Free, Basic, Standard, Premium</td><td>Compute power, custom domains, scaling, and cost.</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-bottom:0;"><strong>In one line:</strong> whenever you see "SKU," mentally replace it with <em>"tier/size of this product"</em> — that's all it means.</p>
+</div>
+
+<!-- ============ QUICK RECAP ============ -->
+<h2><span class="num">8</span> 30-second recap</h2>
+<div class="card">
+  <ul style="margin:0;">
+    <li><strong>NSG</strong> → opens/closes <em>ports</em> by IP. (Your "enable a port" question = this.) Basic &amp; free.</li>
+    <li><strong>Azure Firewall</strong> → central, smart gate for your <em>whole network</em>; filters by site/threats, logs everything. Paid.</li>
+    <li><strong>WAF Policy</strong> → reads <em>web requests</em> and blocks hacks (SQLi, XSS); attached to App Gateway / Front Door.</li>
+    <li><strong>SKU</strong> → just the <em>tier/size</em> of any Azure product you choose (Basic / Standard / Premium, etc.).</li>
+  </ul>
+</div>
+
+<footer>
+  Beginner's guide to Azure network security · Diagrams styled to match your reference image.
+</footer>
+
+</div>
+</body>
+</html>

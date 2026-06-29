@@ -1,0 +1,550 @@
+Azure
+
+On Premise structure
+
+Resource Group:
+its a logical container, it manages all azure resources together as a single unit
+
+ssh-keygen --> based on the ssh-file location it will generate public & private keys , this is the command we need to use for getting the ssh-private key
+
+
+
+Resource Group name convention:
+rg-<hostname>-<environment>
+ex: rg-gamestore-dev
+
+Virtual Network
+SubNet
+Network
+Private Network
+
+from cli how can we create resource group
+command
+
+az group create -l northeurope -n test-resource-group
+
+az -- azure
+group -- resource group
+creat/delete/list
+-n -- name of resource group
+
+azure group list
+azure group delete -n <name of that resource group>
+
+
+Storages 
+
+LRS(low redundant storage)
+- replicates your storage account three times within a single data center in the primary region
+- LRS is the lowest-cost redundancy option and offers the least durability compared to other option
+
+ZRS (Zero redundant storage)
+- replicate the data across availability zones in the primary region with ZRS
+
+GRS (Geo redundant storage)
+- it will replicate the data in two different regions and within single region it will replicates your storage account three times within a single data center(each region it will LRS storage method) 
+
+RA-GRS (Read access Geo Redundant Storage)
+
+RBAC -- Role based access control
+
+region --> zone --> data center --> servers
+
+azure storage account --> container  (blob, file, queue,table storage)
+
+retrieval of data 
+hot   -- very frequently retrieve the data
+cool -- infrequent ( example: 2 days once)
+cold  -- infrequent ( example: Weekly once)
+Archive -- infrequent ( example: very rare cases like whenever require)
+
+azure compute services:
+
+virtual machine
+azure services
+azure kubernatives services
+azure functions
+
+
+virtual machine
+
+Architecture
+1. Host OS (physical server) --> this host os contains Virtual CPU, RAM, MEMORY(HDD OR SSD), This will maintained by azure it self
+
+2.Hypervisor --> this is bridge between host Os and OS(guest Os), this also maintained by azure it self
+
+3. Guest OS(windows/Linux) --> inside the VM we need operating system, so based on our requirement we will install/configure that os inside the VM. This is maintained by our self
+
+4. Application Binary --> application binary is nothing but a installing the application inside the VM, that data will store in binary format. without os we cant install/download any application. this application binary also maintained by our self only
+
+
+
+ARM Template =>  Azure Resource Manager Template
+
+using ARM template we can deploy the azure VM
+
+
+apt ==> advanced package tool
+sudo apt update
+sudo apt install nginx/apache2
+
+sudo systemctl start apache2
+
+curl localhost:80 -->inside VM we are accessing apache using cli tool
+
+
+NSG ==> allowing user request to specific port. without providing access to specific port user request will not reach to that particulat service inside the VM
+
+we have two packages
+1. apache
+2. nginx
+
+1.in linux virtual machine we installed the pkges and both are in run state
+
+2. here both are pointing to http that means
+ http -->80
+https -->443
+
+3. so in NSG(Network security group) if we give inbound port 80 for one pkg then other pkg we cant use same port , so we need to give custom port for other pkg. 
+4. we can check pkg running state using below command
+
+sudo systemctl status apache/nginx
+
+5. we can access the apache and nginx in the browser using below url
+
+ http://<VM IP>:<port>
+ http:// <VMIP>:80
+
+
+user data ==> user data is a set of scripts  or other metadata that's inserted to an azure virtual machine at provision time.
+ Any application on the virtual machine can access the user data from the azure instance metadata service(IMDS) after provison
+
+provision time ==> starting of the application/ initial state of application
+
+
+UserData & Customdata
+both we will use forproviding  the script and metadata to virtual machine and that script we will run during the VM initialization.
+
+but user data is a new version of customdata,and it will offer few more benefits.
+=> this userdata and customdata option we will get while creating the  virtual machine under advanced section.
+
+
+Load Balancer
+
+backend pool : its nothing but a logical grouping of virtual machines
+
+Load Balancer - Load balancer rule
+ 
+Network Security Group - firewall rule
+
+linux ==> Port - 22
+Windows ==> Port - 3389
+
+
+Load balancer
+inside the load balancer it self we need to configure below things
+1. Frontend IP Configuration --> this is the public IP and this IP we are using for accessing the load balancer. whenever you initiate the request from front end that request will hit this public frontend IP
+
+2. backend pools --> we have created the virtual machines, that virtual machine details it will contain. backend pool is nothing but a collection/group of VM's, that the request forwards to these two VM's  from load balancer
+
+3. Health prob --> health prob is nothing but checking the health of each VM inside the backend pool, based on given interval it will check VM's health and based on VM's health only load balancer wil forward the request to particular VM
+
+4. load balance rule -->load balancer rule we are using for combining all these [ backend pool, Health Prob, frontend IP]
+
+[ Once you create the load balancer with frontend IP alone, later it will show backend pools, health prob, load balance rule for that particular load balancer]
+
+
+if domain name contains
+<name>.azurewebsites.net ==> then azure will provide  free TLS certificate
+
+if the domain is custom domain then it will not provide free TLS certificate
+
+what is this TLS certificate?
+
+for logging the logs we have one section
+under monitoring -->logstreams,App Servicelog,extensions
+
+--------------------------------------------------------------------------
+
+Route table will have multiple subnets
+
+subnet will have only one route table
+
+Azure creates default system routes for each subnet, we cant create system routes but we can override the system routes with custom routes
+
+-------------------------------------------------------------------------
+Azure virtual machine scale set(AVMSS)
+Scale Set:
+based on the traffic, it will scale the VM's and make the VM's more available 
+High Traffic ==> Increase VM's (Scale In)
+Low Traffic ==> Decrease VM's ( Scale Out)
+
+
+
+Route Table ==> will manage the outgoing traffic
+
+---------------------------------------------------------------------------
+
+Azure Resource Lock
+Read only 
+can not delete
+
+Navigation for azure resource lock post creating VM
+
+VM creation --> settings inside that Particular VM --> Locks
+
+----------------------------------------------------------------------------
+
+Azure Functions:
+
+Server less computing
+
+Main Types of triggers:
+Http Trigger
+ Timer Trigger
+Azure Queue Storage Trigger
+Azure Service Bus Queue Trigger
+Azure Blob Storage Trigger
+
+
+Azure Function App --> Azure funtion
+
+first we need to create azure function app
+     1. For Creating function App first we need to create Resource group
+     2. next we need to create storage account
+     3. above two we need to create before creating azure function app         and  while creating azure function app we need to mention below points  i)Resource Group
+            ii) consumption-plan-location
+            iii) runtime ( python,dotnet,java)
+            iv) runtime version
+            v) os-type
+            vi) storage account
+            vii) function name
+once created the azure function app, inside azure function app we need to create azure function, based on mentioned runtime we can able to write the code inside the function and we can execute using that particular runtime.
+      
+
+
+
+azure app service:
+
+Azure app service --> fully managed web application hosting platform
+
+This is platform as a service (PAAS)
+
+means azure app service is platform 
+here we can directly host our application
+ here os patches or software upgradation everything take care by microsoft it self. 
+PAAS have less control, compared to IAAS , 
+
+Infrastructure As A Service(IAAS):
+here it will provide infra structure only, that means RAM, CPU,Storage,OS etc
+VM is comes under IAAS
+because inside the VM we dont installed anything, so everything we need to configure manually
+software update and security patches we need to handle our end
+azure will take care resources alone
+IAAS have better control compared to PAAS
+
+Important concepts in azure app service
+1. Deployment slots
+2. Environment Variables
+3. Configuration
+4. Scale Up
+5. Scale Out
+
+- deployment slot :
+
+1. we can run multiple versiond of our app in same infrastructure ( in same app service)
+2. multiple version means different url's.  that means same code only we will deploy to azure service but directly we will not deploy the code into production, first we will deploycode to staging, post testing we will move that code to production.
+example : webapp.azurewindows.net - prod
+ webapp.stage.azurewindows.net - staging
+
+3. deploy slot we used when we want to test new feature before we deploy it to prod [i.e; we can deploy new feature in deployment slot for testing. and once tested - we will switch this slot with prod]
+
+Why we have deployment slot?
+we cant test new feature locally  and deloy deirectly in production
+its because it may work locally, but not in production since infrastructure is different.
+
+Blue - Green deployment 
+ - zero downtime
+ - quick rollback
+
+blue - production environment - prod slot
+green - staging environment - stage slot
+
+first we will deploy code to staging slot, if everything fine then  just we will swap production slot --> staging slot and staging slot --> production slot. 
+if any issue facing in production environment then we will swap staging slot --> production slot
+
+[claude-activty: create one diagram representation to explain the slots and swaping between two slots ]
+
+infrastructure -> network,vnet,subnet,os etc
+
+Virtual Machine :
+- VM is present in vnet & Subnet 
+- we apply NSG to secure it
+
+App Service:
+- Appservice  is not present in such vnet & subnet
+- NSG not applicable to App service.
+- by default anybody from public internet can access AppService. so, we can use ServiceEndpoints/Private EndPoints + Access Restriction
+- NSG for subnet(VM) = access restriction(App Service)
+
+irrespective of platform9VM/App Service), we will use Application Gateway for both these web-apps to protect from common security attacks
+
+
+Service Endpoints & Private Endpoint:
+- These end ponts are Paad Services such as Azure app service, Azure Sql, Azure cosmos etc
+- because in above services do not reside in vnet-subnet, hence we cannot apply NSG
+
+
+
+
+
+
+
+---------------------------------------------------------------------------------------------------------------------------
+
+forward proxy 
+forward proxy works on behalf of the client , it will sit infront of client and make the request,(it will mask the client IP and provide security), so the server will not know who is exact client
+ examples : vpn,IP Masking services, privacy tools
+reverse proxy 
+ reverse proxy works on behalf of the server, it sits infront of backend infra structure and client will never talks to servers
+
+SSL termination 
+
+TLS handshakes are expensive 
+encryption
+key exchange 
+certificate validation
+these all costs cpu
+
+instead of handling these all at backend we will handle all these using reverse proxy and will send plain html request to backend in trusted private network
+
+reverse proxy will provide caching
+if thousands of users requesting same details, reverse proxy will fetch those details at one time and will save that data in cache. it will use same data for next thousands of user request
+before sending the response from reverse proxy ,it will compress the response using gzip other tools.  smaller payloads,lower bandwidth usage, faster response
+
+
+limitation for reverse proxy --> scalling ( we cant scale our application using reverse proxy servers)
+
+1. if we reverse proxy forwarded many requests to server then server will over loaded and server will crash
+2. for avoiding this we can create multiple servers but using reverse proxy we cant distribute the load equally and we cant know the health of each server.
+3. so after crashing the one server , still reverse proxy will send the request to that crashed server
+4. for avoiding this problem or overcome this problem we have load balancer
+
+
+
+Layer 4 & Layer 7:
+
+Layer4 (Load balancer) :
+this load balancer operates at transport level and it understand things like TCP connections, IP addresses, Port numbers
+but it doesnt actually understand http it self. it cant inspect url's, read headers or look cookies
+it simply based on ipaddress and port number it will forwards the request to backend
+this is fast and efficient
+
+Layer7 :
+here it will inspect the url and read headers and cookies
+based on the request it will forward the request to the backend
+
+
+
+
+Reverse Proxy(Apache/Nginx)
+1. terminating SSL
+2. caching responses
+3. forwarding request to backend
+4. compressing the responses to zip file
+
+On top of Reverse Proxy Load balancer implemented
+1. terminating SSL
+2. caching responses
+3. forwarding request to backend
+4. compressing the responses to zip file
+5. helth checks
+6. Traffic districution
+
+on top of load balancer, API Gateway implemented
+1. terminating SSL
+2. caching responses
+3. forwarding request to backend
+4. compressing the responses to zip file
+5. helth checks
+6. Traffic districution
+7.authentication
+8. rate limiting
+9. request transformation
+10. API level routing (Version routing eg: api/v1/users, api/v2/users)
+
+
+7- Layer OSI Model
+
+Application Layer - Application layer is nothing but from client end, that means we are sending 'Hi,Hello' msg from whats app
+Presentation Layer - it will convert 'Hi,Hello' msg to binary formt(1,0)
+Session Layer - session layer establishes the connection and check the authentication and autherization
+Transport Layer - in transport layer it will split msg to multiple segments(parts) - [seqno, portno,segmented data]
+Network Layer -  in net worklayer it will add destination ipaddress to reach correct destination - [receiver Address, sender Address,[tranport layer data]] - this is called 'Packet'
+Data Link Layer - here it will add sender and receiver mac addressm
+ [sender:Mac address , receiver: Mac address,[packet]]  - this is called as Frame
+packet -[ receiver: IPaddress, sender: IPaddress[TCP PortNumber[Segmenteddata]]]
+Physical Layer - In physical layer, will convert data from binary data to signals 
+ 1. optical fiber - send signals in form of light
+ 2. Radio waves - send signals through air
+3. coxial cable - send signals bit by bit mode
+
+
+TCP ( Transmission Control Protocol)
+1. Connection oriented transmision
+2. It take a feed back that data reach correctly at destination
+3. Reliable : guaranty to received all data
+4. data sequencing take place
+5. Error checking & recovering
+6. Example: internet searching(www), Email delivery, File transfer etc
+
+UDP ( User datagram Protocol)
+1. connection less transmision
+2. Faster then TCP because it does not provide any feedback
+3. Not reliable : No guaranty to received all data
+4. no data sequencing
+5. Basic error checking. no recovery
+6. Example : online streaming movies, songs , gamesm voice over notes etc.
+
+
+
+
+IP Address - software address
+Mac address - Phisical hardware address ( each system will contain unique number(that number is NIC(network interface card) number))
+
+
+---------------------------------------------------------------------
+
+Azure Functions
+
+-- server less service  --> API
+-- azure function is used to  build api end point
+-- it will provide required hardware - RAM, CPU,Storage to run business logic - required hardware taken care by azure( patch,upgrades etc)
+
+Advantages of azure functions:
+- serverless --> we need to focus on business logic alone, hardware related azure will take care
+- Highly scalable  - Container ( increase the container instances)
+  container is nothing but it will contain required hardware infra structure( RAM,CPU,Storage). that means RAM,CPU,Storage are combined as container, so whenever traffic/load  increases then automatically it will increase the container instances(multiple business logic instances)
+- cost effective
+- integration with other services such as 
+1. service bus - when a new message arrives to service bus queue
+2. Blob storage - when new blob uploaded to storage account
+3. Event Hub etc
+
+
+Azure function - How to test in portal
+
+- we can test azure function in 2 ways
+ 1. Functional URL  ( Along with url , that key will pass as queryparam and for each one it will vary)
+      i) function keys  - using functional key we can call this particular function
+     ii) Master keys - using this key we can call all the functions with in this function app and it will provide addition feature like administration privilage
+    iii) Host keys - using this key we can call all the functions with in this function app
+2. Test/Run feature ( we need to enale CORS)
+
+
+Http trigger --> its nothing but a API
+
+
+-------------------------------------------------------------------------------------------------------------
+----------------------------Asp.net core -------------------------------------------------------------------
+appsettings → appsettings.{env} → user secrets → environment variables → command line
+
+launch.settings.json file we are using for our local setup only, once we build & publish the project this file not available and user secrets as well
+
+
+Environment variables :
+debug --> debug properties
+ or 
+launchsetting.json --> under environment variables we can add
+
+User secrets :
+right click on project --> Manage user secrets
+
+------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------
+
+- inside azure function code we have file like "local.setting.json", this file will not deployed into the cloud
+- in this file under value object we can add key,value pair and we can invoke that key,value pair in the code dynamically using Iconfiguration
+- this file will not deployed into cloud , So in azure we have environment variables, we can store same key,value data in environment variables and we can access using Iconfig
+
+
+you can assume like 
+
+local.setting.json ==> appsetting.json 
+
+
+Private end point VS Virtual Infra structure
+
+Azure functions -Hosting Plan
+
+- Hosting Plan --> It provides required hardware and infrastructure to run our function (ie; CPU & Memory to run our code)
+
+different hosting plans and prefferable usage
+
+1. Consumption & flex consumption     - local/dev
+2.  Premium                                           - staging/prod env
+3. App service ( dedicated)                    - Staging / Prod env
+
+
+	                             consumption	Flex Consumption	 Premium	             App service
+prefferable for	                    local/dev	              local/dev/test	           staging/prod	             staging/prod
+usage	                              infrequent	                infrequent	          consistent workload	consistent workload
+cost	                                 less	                  less	                              high               	depends on plan
+Cold start(initial loading time)	cold start	no cold start	             no cold start	              no cold start
+		                                                 pre owned instances	pre owned instances	dedicated instances
+vnet & private end point	no	                 yes	                                yes	                              yes(premiun plans)
+Time out	                      5/60	                5/60	                           unlimited	                 unlimited
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

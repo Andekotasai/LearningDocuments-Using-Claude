@@ -1,0 +1,30 @@
+﻿@eCommerce.API_HostAddress = http://localhost:5128
+
+POST {{eCommerce.API_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "Email":"kotasai",
+  "Password":"Bmech@9848"
+}
+
+###
+
+POST {{eCommerce.API_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  //LoginRequestDTO
+}
+
+###
+
+POST {{eCommerce.API_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+   "Email":"kotasai",
+  "Password":"Bmech@9848"
+}
+
+###

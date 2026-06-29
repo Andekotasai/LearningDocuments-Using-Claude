@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>.NET: Assemblies, Compilation &amp; Build — Study Guide</title>
+<style>
+  /* ============ Design tokens ============
+     Subject: .NET internals study notes. Direction: a "technical field
+     notebook" — engineering blueprint feel. Blueprint ink-blue ground,
+     warm paper panels, a single signal-amber accent for the "gotcha"
+     corrections that mattered most in the conversation. Monospace for
+     anything the compiler touches; humanist sans for explanation. */
+  :root{
+    --ink:#0d2436;          /* deep blueprint navy */
+    --ink-soft:#1b3a52;
+    --paper:#f6f2e9;        /* warm paper for panels */
+    --paper-line:#e7dfcd;
+    --body:#22303c;         /* body text on paper */
+    --muted:#5d6b76;
+    --amber:#d4811f;        /* signal accent — corrections */
+    --amber-soft:#fbe9cf;
+    --teal:#0f7b6c;         /* "correct / confirmed" */
+    --teal-soft:#d9eee9;
+    --rule:#cfc6b2;
+    --code-bg:#0d2436;
+    --code-fg:#e8eef3;
+    --code-key:#8fd0c4;
+    --code-amber:#f0b66a;
+    --shadow:0 1px 0 rgba(0,0,0,.04), 0 8px 28px -18px rgba(13,36,54,.55);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      linear-gradient(180deg,#0b1f30 0%, #0d2436 100%);
+    color:var(--body);
+    font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 22px 120px;}
+
+  /* ---- Masthead ---- */
+  header.mast{
+    color:#eaf1f6;
+    padding:64px 0 38px;
+    border-bottom:1px solid rgba(255,255,255,.12);
+    margin-bottom:46px;
+  }
+  .kicker{
+    font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+    font-size:.74rem;letter-spacing:.32em;text-transform:uppercase;
+    color:#7fa6bf;margin:0 0 18px;
+  }
+  .mast h1{
+    font-size:clamp(2.1rem,5.4vw,3.3rem);
+    line-height:1.04;margin:0;font-weight:600;letter-spacing:-.01em;
+    color:#fff;
+  }
+  .mast h1 em{font-style:normal;color:var(--code-amber);}
+  .mast p.lede{
+    margin:22px 0 0;max-width:60ch;color:#b9c9d4;font-size:1.06rem;
+  }
+  .mast .meta{
+    margin-top:26px;font-family:"SF Mono",ui-monospace,Consolas,monospace;
+    font-size:.72rem;letter-spacing:.06em;color:#6f93ab;
+  }
+
+  /* ---- Table of contents ---- */
+  nav.toc{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:10px;padding:22px 26px;margin-bottom:54px;
+  }
+  nav.toc h2{
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;
+    font-size:.7rem;letter-spacing:.28em;text-transform:uppercase;
+    color:#7fa6bf;margin:0 0 14px;font-weight:600;
+  }
+  nav.toc ol{margin:0;padding:0;list-style:none;counter-reset:toc;}
+  nav.toc li{counter-increment:toc;margin:0;}
+  nav.toc a{
+    display:flex;gap:14px;align-items:baseline;
+    text-decoration:none;color:#cdd9e2;padding:7px 0;
+    border-bottom:1px solid rgba(255,255,255,.06);
+    font-size:.98rem;transition:color .15s;
+  }
+  nav.toc li:last-child a{border-bottom:none;}
+  nav.toc a:hover{color:var(--code-amber);}
+  nav.toc a::before{
+    content:counter(toc,decimal-leading-zero);
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;
+    font-size:.72rem;color:#5a7d96;min-width:2.2em;
+  }
+
+  /* ---- Section cards ---- */
+  section{
+    background:var(--paper);
+    border-radius:12px;
+    padding:42px 44px;
+    margin-bottom:30px;
+    box-shadow:var(--shadow);
+    border:1px solid var(--paper-line);
+  }
+  section > .sec-no{
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;
+    font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--amber);font-weight:700;margin:0 0 6px;
+  }
+  section > h2{
+    font-size:1.62rem;line-height:1.18;margin:0 0 8px;
+    color:var(--ink);font-weight:600;letter-spacing:-.01em;
+  }
+  section > h2 + .sub{color:var(--muted);margin:0 0 24px;font-size:1.01rem;}
+  h3{
+    font-size:1.16rem;margin:30px 0 8px;color:var(--ink-soft);
+    font-weight:600;
+  }
+  p{margin:0 0 15px;}
+  strong{color:var(--ink);font-weight:600;}
+  a.inline{color:var(--teal);}
+
+  ul,ol{margin:0 0 16px;padding-left:1.3em;}
+  li{margin:0 0 7px;}
+
+  /* ---- Code blocks ---- */
+  code{
+    font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+    font-size:.86em;background:#ece5d6;color:#1b3a52;
+    padding:.12em .42em;border-radius:4px;
+  }
+  pre{
+    background:var(--code-bg);color:var(--code-fg);
+    border-radius:10px;padding:20px 22px;overflow-x:auto;
+    font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+    font-size:.84rem;line-height:1.6;margin:6px 0 20px;
+    border:1px solid #173249;
+  }
+  pre code{background:none;color:inherit;padding:0;font-size:1em;}
+  pre .k{color:var(--code-key);}
+  pre .a{color:var(--code-amber);}
+  pre .c{color:#6f93ab;font-style:italic;}
+
+  /* ---- Callout boxes ---- */
+  .box{border-radius:10px;padding:18px 22px 6px;margin:6px 0 22px;
+    border:1px solid;font-size:.99rem;}
+  .box .tag{
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;
+    font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;
+    font-weight:700;display:inline-block;margin-bottom:8px;
+  }
+  .box.fix{background:var(--amber-soft);border-color:#e6c08a;}
+  .box.fix .tag{color:#a8631a;}
+  .box.ok{background:var(--teal-soft);border-color:#a9d4cb;}
+  .box.ok .tag{color:#0b5e52;}
+  .box.note{background:#e9eef2;border-color:#c4d2dc;}
+  .box.note .tag{color:#3a5a72;}
+  .box p:last-child{margin-bottom:12px;}
+
+  /* ---- Tables ---- */
+  .tbl-wrap{overflow-x:auto;margin:8px 0 24px;}
+  table{border-collapse:collapse;width:100%;font-size:.92rem;
+    background:#fffdf8;border:1px solid var(--rule);border-radius:8px;
+    overflow:hidden;}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--paper-line);
+    vertical-align:top;}
+  th{background:var(--ink);color:#eaf1f6;font-weight:600;font-size:.82rem;
+    letter-spacing:.02em;
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;}
+  tr:last-child td{border-bottom:none;}
+  td code{font-size:.82em;}
+  .y{color:var(--teal);font-weight:700;}
+  .n{color:#b3461f;font-weight:700;}
+
+  /* ---- Flow diagram ---- */
+  .flow{
+    background:#fffdf8;border:1px solid var(--rule);border-radius:10px;
+    padding:24px;margin:6px 0 22px;
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:.82rem;
+    color:var(--ink-soft);line-height:1.85;white-space:pre;overflow-x:auto;
+  }
+  .flow .stage{color:var(--amber);font-weight:700;}
+  .flow .arr{color:var(--muted);}
+
+  /* ---- Definition pair ---- */
+  .vs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 22px;}
+  .vs > div{background:#fffdf8;border:1px solid var(--rule);border-radius:9px;
+    padding:16px 18px;}
+  .vs h4{margin:0 0 8px;font-size:.95rem;color:var(--ink);
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;}
+  .vs.fix > div:first-child{border-color:#e0a86a;background:#fdf4e7;}
+  .vs ul{margin:0;padding-left:1.1em;font-size:.9rem;}
+
+  /* ---- Key takeaway strip ---- */
+  .takeaway{
+    border-left:4px solid var(--amber);
+    background:#fffdf8;padding:14px 20px;margin:22px 0 6px;
+    border-radius:0 8px 8px 0;font-size:1.01rem;
+  }
+  .takeaway b{color:var(--ink);}
+
+  footer{color:#7fa6bf;text-align:center;padding:36px 0 0;
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:.74rem;
+    letter-spacing:.08em;}
+
+  @media (max-width:620px){
+    section{padding:30px 22px;}
+    .vs{grid-template-columns:1fr;}
+    .mast{padding:46px 0 30px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="mast">
+    <p class="kicker">.NET Internals · Study Notes</p>
+    <h1>Assemblies, Compilation<br>&amp; the <em>Build</em> Pipeline</h1>
+    <p class="lede">A revision guide that takes every question from the conversation — DLL vs assembly, JIT, how the <code>.exe</code> launches the runtime, what the compiler emits, what metadata &amp; the manifest hold, Debug vs Release, how dependencies really load, and what you deploy &amp; scale — and writes each one out fully, with the corrections that mattered marked clearly.</p>
+    <p class="meta">TARGET: .NET 8 (SDK-style projects) · READ TOP-TO-BOTTOM OR JUMP VIA INDEX</p>
+  </header>
+
+  <nav class="toc">
+    <h2>Index</h2>
+    <ol>
+      <li><a href="#s1">DLL vs Assembly — are they the same?</a></li>
+      <li><a href="#s2">The two-step compilation model + where JIT fits</a></li>
+      <li><a href="#s9">How the <code>.exe</code> starts the runtime (the launch flow)</a></li>
+      <li><a href="#s3">What <code>dotnet build</code> emits — every file explained</a></li>
+      <li><a href="#s10">Inside the DLL — metadata &amp; manifest in detail</a></li>
+      <li><a href="#s4">Debug vs Release — what <code>-c</code> really means</a></li>
+      <li><a href="#s5">Debug vs Release output — side by side</a></li>
+      <li><a href="#s6">Dependencies, NuGet, deps.json &amp; version mismatch</a></li>
+      <li><a href="#s7">The full timeline — who does what, when</a></li>
+      <li><a href="#s11">What you deploy &amp; scale — DLLs, not machine code</a></li>
+      <li><a href="#s8">Quick-recall cheat sheet</a></li>
+    </ol>
+  </nav>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section id="s1">
+    <p class="sec-no">Concept 01</p>
+    <h2>DLL vs Assembly — are they the same thing?</h2>
+    <p class="sub">The single most-confused pair in .NET. Short version: in a normal project, yes — but you should know <em>why</em>, and the one footnote.</p>
+
+    <h3>The correct mental model</h3>
+    <p>An <strong>assembly</strong> is the <em>concept</em>: the logical unit of deployment, versioning, and security in .NET. A <strong>DLL</strong> is the <em>physical file</em> that the assembly lives in. In an ordinary project the <code>.dll</code> file <strong>is</strong> the assembly — one DLL = one assembly.</p>
+
+    <p>Inside that single <code>.dll</code> file are three things packed together:</p>
+    <ul>
+      <li><strong>IL (Intermediate Language)</strong> — your C# compiled into CPU-independent instructions. The CPU cannot run IL directly.</li>
+      <li><strong>Metadata</strong> — structured description of every type, method, property, and field in the assembly.</li>
+      <li><strong>Manifest</strong> — the assembly's identity card: its name, <strong>version</strong>, culture, and the list of other assemblies it depends on.</li>
+    </ul>
+
+    <div class="flow">MyApp.dll        <span class="arr">←── this ONE file IS one assembly</span>
+  <span class="stage">│</span>
+  <span class="stage">├─</span> IL code      <span class="arr">(your compiled C#)</span>
+  <span class="stage">├─</span> metadata     <span class="arr">(describes the types)</span>
+  <span class="stage">└─</span> manifest     <span class="arr">(name + version + dependencies)</span></div>
+
+    <div class="box fix">
+      <span class="tag">Correction worth pinning</span>
+      <p>An assembly does <strong>not</strong> "contain DLLs." That phrasing caused confusion earlier. The assembly <em>is</em> the DLL. So if your <code>bin</code> folder has five DLLs, you have <strong>five separate assemblies</strong>, each with its own IL + metadata + manifest inside it. The <code>bin</code> folder itself is just a folder — it is not "an assembly."</p>
+    </div>
+
+    <h3>The one footnote: DLL vs EXE</h3>
+    <p>An assembly can be packaged as a <code>.dll</code> <em>or</em> an <code>.exe</code>:</p>
+    <ul>
+      <li><code>.dll</code> = a <strong>library</strong> assembly — reusable, can't start on its own, other code references it.</li>
+      <li><code>.exe</code> = an <strong>executable</strong> assembly — has an entry point, can be launched.</li>
+    </ul>
+    <div class="takeaway"><b>One line:</b> Every .NET DLL is an assembly, but not every assembly is a DLL — some are EXEs. For day-to-day work: <b>DLL = assembly = { IL + metadata + manifest }</b>.</div>
+
+    <h3>The trap to avoid: native DLLs</h3>
+    <p>Outside .NET, "DLL" also means a <strong>native Windows DLL</strong> (C/C++ machine code, no IL, no manifest). Those share the <code>.dll</code> extension but are <strong>not</strong> .NET assemblies.</p>
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>File</th><th>Is it a .NET assembly?</th></tr>
+      <tr><td><code>MyLibrary.dll</code> (from your C# project)</td><td><span class="y">Yes ✓</span> — has IL + manifest</td></tr>
+      <tr><td><code>kernel32.dll</code> (Windows system file)</td><td><span class="n">No ✗</span> — native machine code</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section id="s2">
+    <p class="sec-no">Concept 02</p>
+    <h2>The two-step compilation model + where JIT fits</h2>
+    <p class="sub">.NET compiles your code <em>twice</em>, by two different compilers, at two different times. Confusing these is the root of most "what does JIT do" questions.</p>
+
+    <h3>Step 1 — Compile time (the C# compiler, "Roslyn")</h3>
+    <p>Your <code>.cs</code> source files are compiled into <strong>IL</strong>, which is packed into a <code>.dll</code>. This happens on your machine when you run <code>dotnet build</code>. IL is portable but <strong>not executable</strong> by the CPU.</p>
+
+    <h3>Step 2 — Run time (the JIT, inside the CLR)</h3>
+    <p>When the app runs, the <strong>JIT (Just-In-Time) compiler</strong> takes the IL and converts it into <strong>native machine code</strong> for your specific CPU — method by method, just before each method first executes. This native code lives in <strong>memory only</strong>; no file is written.</p>
+
+    <div class="box ok">
+      <span class="tag">Yes — JIT is part of the runtime</span>
+      <p>The JIT is a component of the <strong>CLR (Common Language Runtime)</strong>, which is the core of the .NET runtime. Its one and only job is <strong>IL → machine code</strong>. It does <em>not</em> download, install, or fetch anything (more on that in Concept 06).</p>
+    </div>
+
+    <div class="flow">your .cs files
+   <span class="arr">│  C# / Roslyn compiler  —  BUILD TIME</span>
+   <span class="arr">▼</span>
+MyApp.dll  <span class="arr">{ IL + metadata + manifest }</span>
+   <span class="arr">│  JIT, inside the CLR  —  RUN TIME</span>
+   <span class="arr">▼</span>
+native machine code  <span class="arr">(in memory, no file)</span>
+   <span class="arr">│</span>
+   <span class="arr">▼</span>
+CPU executes it</div>
+
+    <div class="takeaway"><b>Remember the split:</b> C# compiler makes IL at <b>build time</b>. JIT makes machine code at <b>run time</b>. Two compilers, two stages — never the same step.</div>
+  </section>
+
+  <!-- ============ SECTION 9 (logical: after JIT) ============ -->
+  <section id="s9">
+    <p class="sec-no">Concept 02 · b</p>
+    <h2>How the <code>.exe</code> starts the runtime — the launch flow</h2>
+    <p class="sub">A common assumption is that the <code>.exe</code> converts IL to machine code. It doesn't. The <code>.exe</code> is only an ignition key — here's what actually happens when you run it.</p>
+
+    <h3>The correction</h3>
+    <p>The <code>.exe</code> produced by your build is a tiny <strong>native launcher called the <em>apphost</em></strong>. It does <strong>not</strong> contain your code and it does <strong>not</strong> compile IL. Its only job is to <strong>locate and start the .NET runtime (the CLR)</strong>, which then loads your DLL. The <strong>JIT — a component inside the CLR — is what converts IL to machine code</strong>.</p>
+
+    <h3>Step by step, when you double-click <code>MyApi.exe</code></h3>
+    <ol>
+      <li><strong>The apphost runs.</strong> It's a small native bootstrapper — the only thing the OS can execute directly.</li>
+      <li><strong>It finds &amp; starts the CLR</strong>, reading <code>runtimeconfig.json</code> to know <em>which</em> .NET version to launch.</li>
+      <li><strong>It loads <code>MyApi.dll</code></strong> — your real code (IL + metadata + manifest).</li>
+      <li><strong>The JIT (inside the CLR) compiles the IL → native machine code</strong>, method by method, just before each runs.</li>
+      <li><strong>The CPU executes</strong> that machine code.</li>
+    </ol>
+
+    <div class="flow">MyApi.exe <span class="arr">(apphost — the launcher)</span>
+   <span class="arr">→</span> starts the <span class="stage">CLR</span> <span class="arr">(reads runtimeconfig.json — which runtime?)</span>
+       <span class="arr">→</span> loads MyApi.dll <span class="arr">(your IL + metadata + manifest)</span>
+           <span class="arr">→</span> <span class="stage">JIT</span> converts IL → machine code
+               <span class="arr">→</span> CPU runs it</div>
+
+    <div class="box fix">
+      <span class="tag">The one-line correction</span>
+      <p>The <code>.exe</code> <strong>starts</strong> the runtime; the <strong>JIT inside the runtime</strong> does the IL→machine-code conversion. The exe is the ignition key, not the engine.</p>
+    </div>
+
+    <div class="box note">
+      <span class="tag">Linux / Mac note</span>
+      <p>On Linux/Mac there's often <strong>no <code>.exe</code> at all</strong>. You run <code>dotnet MyApi.dll</code>, and the <code>dotnet</code> command itself plays the launcher role. The <code>.exe</code> is mainly a Windows convenience — the real code always lives in the DLL.</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section id="s3">
+    <p class="sec-no">Concept 03</p>
+    <h2>What <code>dotnet build</code> emits — every file explained</h2>
+    <p class="sub">Everything in your <code>bin</code> folder is produced at build time. Here's each file and exactly what it holds.</p>
+
+    <p>For a project named <code>MyApi</code>, after building, look in <code>bin/Debug/net8.0/</code>:</p>
+
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>File</th><th>What it is &amp; what's inside</th></tr>
+      <tr>
+        <td><code>MyApi.dll</code></td>
+        <td><strong>The actual assembly.</strong> Holds your compiled IL + metadata + manifest. This is the real output — your code lives here.</td>
+      </tr>
+      <tr>
+        <td><code>MyApi.exe</code><br>(or no extension on Linux/Mac)</td>
+        <td>A small <strong>launcher (apphost)</strong> that boots the runtime and loads <code>MyApi.dll</code>. On modern .NET your real code is in the DLL, not the EXE.</td>
+      </tr>
+      <tr>
+        <td><code>MyApi.pdb</code></td>
+        <td><strong>Program Database — debug symbols.</strong> Maps compiled IL back to your source lines so debuggers show breakpoints, line numbers, and readable stack traces. Not needed to run; needed to debug.</td>
+      </tr>
+      <tr>
+        <td><code>MyApi.deps.json</code></td>
+        <td><strong>Dependency manifest / map.</strong> Lists every assembly and NuGet package the app depends on and where to find them. The runtime reads this to locate dependencies. (This is the "dependency details" file you noticed.)</td>
+      </tr>
+      <tr>
+        <td><code>MyApi.runtimeconfig.json</code></td>
+        <td>Tells the runtime <strong>which .NET version</strong> to use plus runtime settings (GC mode, thread settings, etc.).</td>
+      </tr>
+      <tr>
+        <td><code>SomeLibrary.dll</code><br>(one per dependency)</td>
+        <td>Each referenced library / NuGet package, copied here as its own separate assembly.</td>
+      </tr>
+      <tr>
+        <td><code>appsettings.json</code> etc.</td>
+        <td>Your config/content files, copied so the app can read them at runtime.</td>
+      </tr>
+      <tr>
+        <td><code>MyApi.xml</code> <em>(optional)</em></td>
+        <td>XML documentation generated from your <code>///</code> comments — only if enabled.</td>
+      </tr>
+    </table>
+    </div>
+
+    <div class="box note">
+      <span class="tag">Manifest vs deps.json — don't mix them</span>
+      <p>The <strong>manifest</strong> lives <em>inside each individual DLL</em> and describes that one assembly. The <strong>deps.json</strong> is a separate, app-level file that maps out the <em>whole app's</em> set of dependencies. Internal identity card vs external packing list.</p>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 10 (logical: inside the DLL) ============ -->
+  <section id="s10">
+    <p class="sec-no">Concept 03 · b</p>
+    <h2>Inside the DLL — metadata &amp; manifest in detail</h2>
+    <p class="sub">You know the DLL holds IL + metadata + manifest. The IL is "the instructions." Here's exactly what the other two hold — and the clean line between them.</p>
+
+    <div class="box note">
+      <span class="tag">First, a precision</span>
+      <p>Metadata and manifest are <strong>not separate files</strong>. They are <em>sections inside the DLL</em>, sitting alongside the IL. Picture the DLL as one container with separate compartments.</p>
+    </div>
+
+    <h3>What METADATA contains</h3>
+    <p>Metadata is a complete, structured <strong>description of everything defined in the assembly</strong> — the "self-description" that lets .NET do reflection, lets IntelliSense work, and lets other assemblies use your code <em>without your source files</em>. It holds:</p>
+    <ul>
+      <li><strong>Type definitions</strong> — every <code>class</code>, <code>struct</code>, <code>interface</code>, <code>enum</code>, <code>delegate</code>: their names, namespaces, and accessibility (<code>public</code>/<code>private</code>/…).</li>
+      <li><strong>Member definitions</strong> — for each type:
+        <ul>
+          <li><strong>Methods</strong> — name, parameters (types, names, order), return type, access level, <code>static</code>/<code>virtual</code>/<code>abstract</code> flags.</li>
+          <li><strong>Properties</strong> — name, type, getter/setter info.</li>
+          <li><strong>Fields</strong> — name, type, access level.</li>
+          <li><strong>Events</strong> — name and type.</li>
+        </ul>
+      </li>
+      <li><strong>Inheritance &amp; relationships</strong> — each class's base class and the interfaces it implements.</li>
+      <li><strong>Attributes</strong> — any <code>[Attribute]</code> you applied (e.g. <code>[Obsolete]</code>, <code>[HttpGet]</code>), stored so they're readable at runtime via reflection.</li>
+      <li><strong>References to other types</strong> — external types this assembly <em>uses</em> (<code>string</code>, <code>List&lt;T&gt;</code>, types from other DLLs) so the runtime can resolve them.</li>
+      <li><strong>Generic information</strong> — type parameters for generic types/methods (<code>&lt;T&gt;</code>).</li>
+    </ul>
+    <p>In short: <strong>metadata describes the shape and structure of your code</strong> — every type, every member, every signature, every attribute.</p>
+
+    <div class="box ok">
+      <span class="tag">Why it matters in practice</span>
+      <p>When you reference a NuGet package and IntelliSense shows its methods and parameters, that's the IDE reading the package's <strong>metadata</strong> — no source code needed. The metadata already describes everything.</p>
+    </div>
+
+    <h3>What the MANIFEST contains</h3>
+    <p>The manifest is also a section inside the DLL (technically part of the metadata, but with a distinct job). Where metadata describes <em>the code inside</em>, the manifest describes <strong>the assembly itself — its identity and its external dependencies</strong>. It holds:</p>
+    <ul>
+      <li><strong>Assembly identity</strong> — the four-part unique name:
+        <ul>
+          <li><strong>Name</strong> (e.g. <code>MyApi</code>)</li>
+          <li><strong>Version</strong> (e.g. <code>1.0.0.0</code> — major.minor.build.revision)</li>
+          <li><strong>Culture</strong> (language/locale, or "neutral")</li>
+          <li><strong>Public key token</strong> (if the assembly is strong-named / signed)</li>
+        </ul>
+      </li>
+      <li><strong>List of files</strong> — all files making up the assembly (almost always just the one DLL today).</li>
+      <li><strong>Referenced assemblies</strong> — the other assemblies this one depends on, <strong>including their versions</strong>. This is how the runtime knows "to run this, I also need package X version Y."</li>
+      <li><strong>Exported types</strong> — which types this assembly exposes to others (its public surface).</li>
+      <li><strong>Assembly-level attributes &amp; security</strong> — <code>[assembly: …]</code> attributes like title, company, copyright, plus any security info.</li>
+    </ul>
+    <p>In short: <strong>the manifest is the assembly's identity card and dependency list</strong> — who am I (name + version + culture + key), what files am I made of, and what other assemblies do I need.</p>
+
+    <h3>The clean distinction</h3>
+    <div class="tbl-wrap">
+    <table>
+      <tr><th></th><th>Metadata</th><th>Manifest</th></tr>
+      <tr><td>Describes</td><td>The <em>code inside</em> the assembly</td><td>The <em>assembly itself</em> + its dependencies</td></tr>
+      <tr><td>Answers</td><td>"What types, methods, fields exist here?"</td><td>"Who am I, what version, what do I depend on?"</td></tr>
+      <tr><td>Analogy</td><td>The book's table of contents + index</td><td>The book's title page + ISBN + bibliography</td></tr>
+    </table>
+    </div>
+
+    <h3>The whole DLL, summed up</h3>
+    <div class="flow">MyApi.dll
+  <span class="stage">├─</span> IL        <span class="arr">the actual instructions  → "what to do"</span>
+  <span class="stage">├─</span> metadata  <span class="arr">describes all your types &amp; members  → "what's inside"</span>
+  <span class="stage">└─</span> manifest  <span class="arr">identity + version + dependencies  → "who am I &amp; what I need"</span></div>
+
+    <div class="takeaway"><b>See it for real:</b> open any <code>.dll</code> in <b>ILSpy</b> (free) — browse the metadata as a type tree, view the manifest under the assembly node, and read the IL. Decompiling your own <code>MyApi.dll</code> makes all three click instantly.</div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section id="s4">
+    <p class="sec-no">Concept 04</p>
+    <h2>Debug vs Release — what <code>-c</code> really means</h2>
+    <p class="sub">The big misconception: <code>-c</code> is <em>not</em> a config file, and nothing happens "inside a config." It selects a build <em>mode</em>.</p>
+
+    <h3>Decoding the command</h3>
+    <pre><code>dotnet build <span class="a">-c</span> <span class="k">Release</span></code></pre>
+    <ul>
+      <li><code>-c</code> is short for <code>--configuration</code>.</li>
+      <li>"Configuration" here means a <strong>build mode / build profile</strong> — an instruction telling the compiler <em>how</em> to build. It is not a file you edit.</li>
+      <li><code>Release</code> is the name of one such profile. The other built-in one is <code>Debug</code> (the default).</li>
+    </ul>
+    <p>Think of it like choosing <em>Eco mode</em> vs <em>Sport mode</em> in a car. You're not editing settings each time — you're picking a named mode that already bundles a set of behaviors.</p>
+
+    <h3>What each mode does</h3>
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>Aspect</th><th>Debug (default)</th><th>Release (<code>-c Release</code>)</th></tr>
+      <tr><td>Code optimization</td><td>OFF — code kept as written so debugging lines up</td><td><strong>ON</strong> — inlines methods, removes dead code</td></tr>
+      <tr><td>Debug symbols</td><td>Full, used heavily</td><td>Reduced / optimized</td></tr>
+      <tr><td>Performance</td><td>Slower</td><td><strong>Faster</strong></td></tr>
+      <tr><td><code>#if DEBUG</code> code</td><td>Included</td><td><strong>Excluded</strong></td></tr>
+      <tr><td>Output folder</td><td><code>bin/Debug/</code></td><td><code>bin/Release/</code></td></tr>
+      <tr><td>Use it for</td><td>Development &amp; debugging</td><td><strong>Production / shipping</strong></td></tr>
+    </table>
+    </div>
+
+    <h3>Where do "Debug" and "Release" come from?</h3>
+    <p>They're build configurations the SDK understands. In an <strong>old-style</strong> <code>.csproj</code> they were spelled out explicitly:</p>
+    <pre><code><span class="k">&lt;PropertyGroup</span> Condition=<span class="a">"'$(Configuration)' == 'Release'"</span><span class="k">&gt;</span>
+  <span class="k">&lt;Optimize&gt;</span>true<span class="k">&lt;/Optimize&gt;</span>
+  <span class="k">&lt;DefineConstants&gt;</span>RELEASE<span class="k">&lt;/DefineConstants&gt;</span>
+<span class="k">&lt;/PropertyGroup&gt;</span></code></pre>
+
+    <div class="box note">
+      <span class="tag">Why your Web API .csproj doesn't show this</span>
+      <p>Your project is a <strong>modern SDK-style project</strong>, where these settings are <em>built into the SDK defaults</em> and hidden. You only see <code>TargetFramework</code>, <code>ImplicitUsings</code>, etc. The Debug/Release behavior still works perfectly — you'd only add those <code>&lt;PropertyGroup Condition=...&gt;</code> blocks if you wanted to <strong>override</strong> a default. Nothing is wrong with your project.</p>
+    </div>
+
+    <div class="takeaway"><b>One line:</b> <code>-c</code> = <code>--configuration</code> = which build profile to use. <code>Release</code> = the optimized, production-ready profile. The flag changes <b>how the compiler optimizes</b> and <b>which folder the output lands in</b>.</div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section id="s5">
+    <p class="sec-no">Concept 05</p>
+    <h2>Debug vs Release output — side by side</h2>
+    <p class="sub">Same <em>set</em> of files. Different folder, different DLL content, different .pdb detail.</p>
+
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>File</th><th>Debug (<code>dotnet build</code>)</th><th>Release (<code>-c Release</code>)</th></tr>
+      <tr><td>Folder</td><td><code>bin/Debug/net8.0/</code></td><td><code>bin/Release/net8.0/</code></td></tr>
+      <tr><td><code>MyApi.dll</code></td><td><span class="y">✓</span> unoptimized IL, <code>DEBUG</code> code in</td><td><span class="y">✓</span> optimized IL, <code>DEBUG</code> code stripped</td></tr>
+      <tr><td><code>MyApi.exe</code> (apphost)</td><td><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
+      <tr><td><code>MyApi.pdb</code></td><td><span class="y">✓</span> full symbols</td><td><span class="y">✓</span> optimized, less useful for stepping</td></tr>
+      <tr><td><code>MyApi.deps.json</code></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
+      <tr><td><code>MyApi.runtimeconfig.json</code></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
+      <tr><td>Dependency DLLs</td><td><span class="y">✓</span> copied</td><td><span class="y">✓</span> copied</td></tr>
+      <tr><td><code>appsettings.json</code></td><td><span class="y">✓</span> copied</td><td><span class="y">✓</span> copied</td></tr>
+    </table>
+    </div>
+
+    <div class="takeaway"><b>So:</b> it's <b>not</b> "different files" — it's the <b>same files, different folder, and a differently-built DLL inside</b> (Release = optimized, smaller, debug-only code removed).</div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section id="s6">
+    <p class="sec-no">Concept 06</p>
+    <h2>Dependencies, NuGet, deps.json &amp; version mismatch</h2>
+    <p class="sub">Three assumptions from the conversation needed correcting here. They're the ones most worth re-reading.</p>
+
+    <div class="box fix">
+      <span class="tag">Correction 1 — JIT does NOT install dependencies</span>
+      <p>JIT and dependencies are unrelated. <strong>JIT</strong> only does IL → machine code. <strong>Installing</strong> packages is done by <strong>NuGet</strong>, at <strong>build/restore time</strong> — never by JIT, never at runtime. By the time the app runs, the dependency DLLs are already sitting in <code>bin</code>; the runtime just <em>loads</em> them.</p>
+    </div>
+
+    <div class="box fix">
+      <span class="tag">Correction 2 — deps.json does NOT install anything</span>
+      <p><code>deps.json</code> is a <strong>map / packing list</strong>, not an installer. At runtime the .NET host reads it to learn <em>which</em> assemblies are needed and <em>where</em> they are, then <strong>loads the DLLs that are already present</strong>. It's a lookup table, not a delivery service.</p>
+    </div>
+
+    <h3>Your version-mismatch assumption — partly right</h3>
+    <div class="vs fix">
+      <div>
+        <h4>What needs nuance</h4>
+        <ul>
+          <li>Mismatches happen at <strong>restore/build time</strong>, not runtime.</li>
+          <li>Upgrading a package that needs a newer .NET than you target → build conflict.</li>
+          <li>Two packages wanting different sub-package versions → NuGet must resolve, sometimes warns.</li>
+          <li>A floating range like <code>1.2.*</code> can resolve to a different patch later.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>What you got right ✓</h4>
+        <ul>
+          <li><code>deps.json</code> <em>does</em> record exact resolved versions.</li>
+          <li>The runtime <em>does</em> load exactly those versions present in the folder.</li>
+          <li>So for a single build, runtime loading is deterministic — no ambiguity.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="takeaway"><b>This ties back to migration:</b> the "package version not suitable for current .NET" errors you hit in old projects are <b>build/restore-time</b> problems — never JIT/runtime ones. The fix is deliberate version pinning and upgrading packages <i>in step with</i> the target framework.</div>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section id="s7">
+    <p class="sec-no">Concept 07</p>
+    <h2>The full timeline — who does what, when</h2>
+    <p class="sub">Four different actors, four different jobs. Keeping them separate dissolves most of the confusion above.</p>
+
+    <div class="flow"><span class="stage">BUILD TIME</span>  <span class="arr">(on your machine, before running)</span>
+<span class="arr">────────────────────────────────────────────</span>
+dotnet restore <span class="arr">→</span> <span class="stage">NuGet</span> downloads &amp; installs packages
+                 <span class="arr">(into ~/.nuget cache + copies DLLs to bin)</span>
+dotnet build   <span class="arr">→</span> <span class="stage">Roslyn</span> compiles .cs → IL → MyApi.dll
+                 <span class="arr">+ generates deps.json (the dependency map)</span>
+
+<span class="stage">RUN TIME</span>  <span class="arr">(when the app starts)</span>
+<span class="arr">────────────────────────────────────────────</span>
+.NET host      <span class="arr">→</span> reads runtimeconfig.json <span class="arr">(which .NET version?)</span>
+               <span class="arr">→</span> reads deps.json <span class="arr">(which DLLs, where?)</span>
+               <span class="arr">→</span> LOADS the already-present DLLs into memory
+<span class="stage">JIT</span> (in CLR)   <span class="arr">→</span> converts IL → machine code, per method
+CPU            <span class="arr">→</span> runs the machine code</div>
+
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>Actor</th><th>Job</th><th>When</th></tr>
+      <tr><td>NuGet</td><td>Download &amp; install packages</td><td>Build / restore time</td></tr>
+      <tr><td>Roslyn (C# compiler)</td><td>Compile .cs → IL → DLL; write deps.json</td><td>Build time</td></tr>
+      <tr><td>.NET host + runtime</td><td>Read config, locate &amp; load DLLs</td><td>Run time (startup)</td></tr>
+      <tr><td>JIT (in the CLR)</td><td>IL → native machine code</td><td>Run time (per method)</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 11 (logical: deploy & scale) ============ -->
+  <section id="s11">
+    <p class="sec-no">Concept 08</p>
+    <h2>What you deploy &amp; scale — DLLs, not machine code</h2>
+    <p class="sub">When you run an app, or run many copies of it to scale, what is the unit you actually ship and launch — the build output, or the machine code that appears at runtime? This is widely misunderstood.</p>
+
+    <h3>The short answer</h3>
+    <p>You <strong>always deploy and run the DLLs (the IL)</strong> — never the machine code. The native machine code never exists as a file you can grab; it is produced <strong>fresh, in memory, by the JIT every time the app runs</strong>, on whatever machine runs it. So whether you launch once or launch a hundred copies, the unit you deploy and start is always the <strong>DLL (the build/publish output)</strong>.</p>
+
+    <h3>Why machine code can't be reused or shipped</h3>
+    <p>The native code the JIT produces is:</p>
+    <ul>
+      <li><strong>In memory only</strong> — never written to disk as a distributable file.</li>
+      <li><strong>Specific to that machine's CPU and OS</strong> — code compiled for one architecture won't necessarily run on another.</li>
+      <li><strong>Discarded when the app stops</strong> — the next run JIT-compiles all over again.</li>
+    </ul>
+    <p>So there is no "machine code file" lying around to copy to another server. What you copy is always the <strong>DLL with IL inside it</strong>, and each machine's own runtime JIT-compiles it locally. That is precisely what makes .NET portable: the same DLL runs on different machines because each one compiles the IL for itself.</p>
+
+    <h3>Scenario 1 — running the app</h3>
+    <p>You take the build/publish output (the DLLs), put them on the machine, and launch (<code>MyApi.exe</code> or <code>dotnet MyApi.dll</code>). The runtime loads the DLL → JIT compiles IL → machine code in memory → runs. <strong>The DLL is the unit used.</strong></p>
+
+    <h3>Scenario 2 — scaling (multiple instances / servers)</h3>
+    <p>Scaling simply means running the <strong>same DLLs</strong> in more places — more processes on one machine, or copies across several servers. Each instance independently loads the same DLLs, and <strong>each one JIT-compiles the IL on its own</strong>. There is no shared machine code; every instance builds its own in memory. Still the <strong>DLL</strong> — just in multiple places.</p>
+
+    <div class="flow">              MyApi.dll (IL)   <span class="arr">← the ONE thing you deploy everywhere</span>
+             <span class="arr">/      |       \</span>
+      <span class="stage">Instance 1</span>  <span class="stage">Instance 2</span>  <span class="stage">Instance 3</span>
+         JIT        JIT        JIT      <span class="arr">← each compiles IL→machine code</span>
+       (own RAM)  (own RAM)  (own RAM)     <span class="arr">independently, in its own memory</span></div>
+
+    <div class="box fix">
+      <span class="tag">Correction worth pinning — deploy with publish, not bin</span>
+      <p>For deployment you usually don't copy the raw <code>bin</code> folder. You run <code>dotnet publish -c Release</code>, which gathers the DLLs and everything needed to run into a clean <code>publish</code> folder. That <code>publish</code> output (still DLLs / IL) is what you deploy and scale. <code>bin</code> is the dev build; <code>publish</code> is the deployable package. Either way — <strong>it's IL in DLLs, not machine code.</strong></p>
+    </div>
+
+    <div class="box note">
+      <span class="tag">Name worth knowing — the exception</span>
+      <p>There is one opt-in exception: <strong>AOT (Ahead-of-Time) compilation</strong> / <strong>ReadyToRun</strong>, where you <em>can</em> pre-compile to native code at build time for faster startup. It's an optimization you deliberately turn on. The normal .NET model — and what applies to running and scaling here — is "ship IL, JIT locally."</p>
+    </div>
+
+    <div class="takeaway"><b>One line:</b> You deploy and scale the <b>DLLs (IL)</b> — always. <b>Machine code is never a deliverable</b>; it's regenerated in memory by each running instance's JIT, every time, locally.</div>
+  </section>
+
+  <!-- ============ SECTION 8 ============ -->
+  <section id="s8">
+    <p class="sec-no">Recall</p>
+    <h2>Quick-recall cheat sheet</h2>
+    <p class="sub">Skim these before an interview or when the concepts blur together again.</p>
+
+    <ul>
+      <li><strong>DLL = assembly</strong> in normal projects; inside it = <strong>IL + metadata + manifest</strong>. An assembly is not a folder of DLLs — each DLL <em>is</em> an assembly.</li>
+      <li>An assembly can also be an <strong>EXE</strong>; <code>.dll</code> = library, <code>.exe</code> = executable.</li>
+      <li><strong>Native DLLs</strong> (e.g. <code>kernel32.dll</code>) are not .NET assemblies.</li>
+      <li>Two compilers: <strong>Roslyn</strong> makes IL at build time; <strong>JIT</strong> makes machine code at run time.</li>
+      <li><strong>JIT is part of the CLR</strong> (the runtime). It only does IL → machine code — it installs nothing.</li>
+      <li>The <strong><code>.exe</code> is just a launcher (apphost)</strong> — it starts the CLR, which loads the DLL; the JIT (not the exe) compiles IL. On Linux/Mac there's often no exe — you run <code>dotnet MyApi.dll</code>.</li>
+      <li>Build emits: <code>.dll</code> (the assembly), <code>.exe</code> (launcher), <code>.pdb</code> (debug symbols), <code>.deps.json</code> (dependency map), <code>.runtimeconfig.json</code> (which runtime), plus dependency DLLs.</li>
+      <li>Manifest = inside each DLL. deps.json = app-level external map. Different things.</li>
+      <li><strong>Metadata</strong> = describes the code inside (types, methods, fields, attributes) — powers reflection &amp; IntelliSense. <strong>Manifest</strong> = the assembly's identity card (name + version + culture + key) and its dependency list.</li>
+      <li><code>-c</code> = <code>--configuration</code> = a build <strong>mode</strong>, not a file. <code>Debug</code> = unoptimized/dev; <code>Release</code> = optimized/production.</li>
+      <li>Debug vs Release = same file set, different folder, differently-built DLL.</li>
+      <li><strong>NuGet installs at build/restore time.</strong> deps.json only <em>maps</em>; the runtime <em>loads</em> already-present DLLs.</li>
+      <li><strong>Version mismatches are build-time problems</strong>, not runtime ones. Pin versions; upgrade packages alongside the target framework.</li>
+      <li><strong>You deploy &amp; scale the DLLs (IL), never machine code.</strong> Each running instance's JIT regenerates machine code in its own memory, locally. Deploy with <code>dotnet publish -c Release</code> (the <code>publish</code> folder), not the raw <code>bin</code> folder.</li>
+    </ul>
+  </section>
+
+  <footer>END OF GUIDE · .NET 8 · OPEN ILSPY ON A .DLL TO SEE IL + METADATA + MANIFEST FOR REAL</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,199 @@
+Auto scale set:
+
+Virtual machine scale set (VMSS)
+Networking
+ 1. Virtual Network -->which is used to communicate securely
+ 2. Network Interface --> A network interface enables an azure virtual machine to communicate with internet, other azure virtual machine,azure, and on-primises resources. A VM can have one or more network interfaces
+by default VM cant accessinle over the internet
+ 3. Load balancing
+
+Video:12 - Auto scale azure virtual machine scale set
+Three scalling options 
+1. Manually --> Launching a new product or a business line
+2. Auto Scale - Metric based --> Application demand can not be predicted
+3. Auto Scale - Defined Schedule  --> Application demand spikes during specific times of a day
+
+
+----------------------------------------------------------------
+Extensions ==> we can download the extensions like we need logging means we need to download logging inside the extensions
+
+AppServiceLog ==>inside the app service log we need to configure the logging like log level etc.
+
+LogStream ==> inside log streams all logs will be available 
+
+
+Q) in dev environment we are configuring logging, post deployment to azure how this log will work, like where we can check these logs?
+
+----------------------------------------------------------------
+video 16
+
+just in time VM access (JIT VM)
+just in time vm access reduces the attack surface area by opening the inbound ports  just when you need them and automatically closed after the specified duration has elapsed
+
+- main functionality is, based on our requirement inbound port will open and it will be enable/open  some time. post that automatically it will close
+
+----------------------------------------------------------------
+
+video 17:  public IP address vs private ip address
+
+private IP --> alternatively we are calling as internal IP/ LAN IP( Local area network)
+
+Public IP --> alternatively we are calling as 'External IP/ WAN IP (Wide area network)
+
+phone - holding unique private Ip address assigned by router
+laptop - holding unique private Ip address assigned by router
+TV  - holding unique private Ip address assigned by router
+
+Route - Private IP address & public IP address (dafault gate way)
+
+note: for phone,TV,laptop dont hold public IP ,all those refers router public ip address. but each device have unique mac address
+
+whatismyip.com
+
+-----------------------------------------------------------------
+
+video -18 : what is azure app service
+
+Azure app service - PAAS (Platform as a service)
+
+it used to host the web applications, restful api's , backend services for web applications
+ fully managed environment - os patches updates, infra strcuture related everything will takecare by azure it self. we need to focus on our application design and development alone
+supports multiple programming languages - .net,.net core,java, php, node.js
+scalability - based on requirement we can scale up & down
+complience - payment card industry,ISO,SOC
+security - we can provide security using microsoft entraid or  any external authentication providers like google authentication, twitter, fb etc
+containerization &  docker
+devops optimization - automating deployments using ci & cd pipelines
+access on-premises data - few companies will follow hybrid mode means sensitive data will store in on-premises and normal data will store in cloud
+
+-----------------------------------------------------------------
+
+video - 19 : Azure Service Plan
+
+ACU --> Azure compute units --> it will represents the performance of the CPU -- 100 is baseline of CPU
+
+if azure compute units increasing then performance of CPU will increase
+
+CPU Performance --> Azure compute units
+Core Performance --> clock speed
+
+In single azure service plan tier
+1. Hosting multiple applications
+2. scalling same application
+
+1. Hosting multiple applications :  in this case we will slice of memory and computing units ie; 1.75 GB memory will split over all the apps , 100 total ACU - will split over all the applications
+
+2. scalling same application : in this case each instance will get same memory  and computing units ie; 1.75 GB memory - each instance will same memory, 100 total ACU - each instance will get same units
+
+In azure service plan we have 
+1. Spec picker - spec picker will  contain - dev/test, production, isolated
+2. Price tier - ACU units, memory, tier name, estimated cost for that tier
+
+based on these two we will get features offered by azure
+
+for example : Production - S1 tier
+features: 
+custom domains
+SSL bindings
+auto scale
+staging slots
+daily backups
+traffic manager
+
+hardware features:
+Memory 
+Storage
+Compute (ACU)
+
+here what is diiference between memory & Storage like memory means RAM , storage means ssd(internal storage)
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+video 20: Azure pricing tier
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

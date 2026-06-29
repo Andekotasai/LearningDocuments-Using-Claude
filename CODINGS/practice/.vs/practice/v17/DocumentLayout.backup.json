@@ -1,0 +1,154 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\practice\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{8A9B219E-C554-41C6-8BC2-CF25E06DF050}|practice\\practice.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\practice\\practice\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8A9B219E-C554-41C6-8BC2-CF25E06DF050}|practice\\practice.csproj|solutionrelative:practice\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8A9B219E-C554-41C6-8BC2-CF25E06DF050}|practice\\practice.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\practice\\practice\\operatorconcept.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8A9B219E-C554-41C6-8BC2-CF25E06DF050}|practice\\practice.csproj|solutionrelative:practice\\operatorconcept.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8A9B219E-C554-41C6-8BC2-CF25E06DF050}|practice\\practice.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\practice\\practice\\dictionaryconcept.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8A9B219E-C554-41C6-8BC2-CF25E06DF050}|practice\\practice.csproj|solutionrelative:practice\\dictionaryconcept.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8A9B219E-C554-41C6-8BC2-CF25E06DF050}|practice\\practice.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\practice\\practice\\practice.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{8A9B219E-C554-41C6-8BC2-CF25E06DF050}|practice\\practice.csproj|solutionrelative:practice\\practice.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8A9B219E-C554-41C6-8BC2-CF25E06DF050}|practice\\practice.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\practice\\practice\\passwordhasherconcept.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8A9B219E-C554-41C6-8BC2-CF25E06DF050}|practice\\practice.csproj|solutionrelative:practice\\passwordhasherconcept.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8A9B219E-C554-41C6-8BC2-CF25E06DF050}|practice\\practice.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\practice\\practice\\extensionmethod.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8A9B219E-C554-41C6-8BC2-CF25E06DF050}|practice\\practice.csproj|solutionrelative:practice\\extensionmethod.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8A9B219E-C554-41C6-8BC2-CF25E06DF050}|practice\\practice.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\practice\\practice\\statickeywordconcept.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8A9B219E-C554-41C6-8BC2-CF25E06DF050}|practice\\practice.csproj|solutionrelative:practice\\statickeywordconcept.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8A9B219E-C554-41C6-8BC2-CF25E06DF050}|practice\\practice.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\practice\\practice\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{8A9B219E-C554-41C6-8BC2-CF25E06DF050}|practice\\practice.csproj|solutionrelative:practice\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 2,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "OperatorConcept.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\practice\\practice\\OperatorConcept.cs",
+              "RelativeDocumentMoniker": "practice\\OperatorConcept.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\practice\\practice\\OperatorConcept.cs",
+              "RelativeToolTip": "practice\\OperatorConcept.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAuwAgAAAAjAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-05T09:12:47.44Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\practice\\practice\\Program.cs",
+              "RelativeDocumentMoniker": "practice\\Program.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\practice\\practice\\Program.cs",
+              "RelativeToolTip": "practice\\Program.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-20T15:13:13.314Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "DictionaryConcept.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\practice\\practice\\DictionaryConcept.cs",
+              "RelativeDocumentMoniker": "practice\\DictionaryConcept.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\practice\\practice\\DictionaryConcept.cs",
+              "RelativeToolTip": "practice\\DictionaryConcept.cs",
+              "ViewState": "AgIAAAoAAAAAAAAAAAAQwBYAAAADAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-04T09:39:40.207Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "launchSettings.json",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\practice\\practice\\Properties\\launchSettings.json",
+              "RelativeDocumentMoniker": "practice\\Properties\\launchSettings.json",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\practice\\practice\\Properties\\launchSettings.json",
+              "RelativeToolTip": "practice\\Properties\\launchSettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-04-04T08:44:22.185Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "ExtensionMethod.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\practice\\practice\\ExtensionMethod.cs",
+              "RelativeDocumentMoniker": "practice\\ExtensionMethod.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\practice\\practice\\ExtensionMethod.cs",
+              "RelativeToolTip": "practice\\ExtensionMethod.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAoAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-04T08:39:27.42Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "PasswordHasherConcept.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\practice\\practice\\PasswordHasherConcept.cs",
+              "RelativeDocumentMoniker": "practice\\PasswordHasherConcept.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\practice\\practice\\PasswordHasherConcept.cs",
+              "RelativeToolTip": "practice\\PasswordHasherConcept.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-24T06:15:47.053Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "practice.csproj",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\practice\\practice\\practice.csproj",
+              "RelativeDocumentMoniker": "practice\\practice.csproj",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\practice\\practice\\practice.csproj",
+              "RelativeToolTip": "practice\\practice.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAAKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-04-04T09:50:43.863Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "StaticKeyWordConcept.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\practice\\practice\\StaticKeyWordConcept.cs",
+              "RelativeDocumentMoniker": "practice\\StaticKeyWordConcept.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\practice\\practice\\StaticKeyWordConcept.cs",
+              "RelativeToolTip": "practice\\StaticKeyWordConcept.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAAlAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-24T06:13:10.281Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

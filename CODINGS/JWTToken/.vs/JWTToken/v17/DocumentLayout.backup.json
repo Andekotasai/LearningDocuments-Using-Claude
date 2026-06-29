@@ -1,0 +1,286 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\jwttoken\\jwttoken\\middleware\\tokenheadermiddleware.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|solutionrelative:jwttoken\\middleware\\tokenheadermiddleware.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\jwttoken\\jwttoken\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|solutionrelative:jwttoken\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\jwttoken\\jwttoken\\controllers\\logincontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|solutionrelative:jwttoken\\controllers\\logincontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\jwttoken\\jwttoken\\helper\\genaratetoken.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|solutionrelative:jwttoken\\helper\\genaratetoken.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\jwttoken\\jwttoken\\interface\\igeneratetoken.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|solutionrelative:jwttoken\\interface\\igeneratetoken.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\jwttoken\\jwttoken\\repository\\loginrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|solutionrelative:jwttoken\\repository\\loginrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\jwttoken\\jwttoken\\middleware\\middleware.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|solutionrelative:jwttoken\\middleware\\middleware.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\jwttoken\\jwttoken\\jwttoken.http||{5703B403-55E7-4C63-8C88-A8F52C7A45C5}",
+      "RelativeMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|solutionrelative:jwttoken\\jwttoken.http||{5703B403-55E7-4C63-8C88-A8F52C7A45C5}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\jwttoken\\jwttoken\\jwttoken.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|solutionrelative:jwttoken\\jwttoken.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\jwttoken\\jwttoken\\controllers\\weatherforecastcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|solutionrelative:jwttoken\\controllers\\weatherforecastcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\jwttoken\\jwttoken\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|solutionrelative:jwttoken\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\jwttoken\\jwttoken\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|solutionrelative:jwttoken\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\jwttoken\\jwttoken\\model\\login.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|solutionrelative:jwttoken\\model\\login.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\jwttoken\\jwttoken\\model\\registration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|solutionrelative:jwttoken\\model\\registration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\jwttoken\\jwttoken\\weatherforecast.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|solutionrelative:jwttoken\\weatherforecast.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\jwttoken\\jwttoken\\interface\\iloginrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F3149806-F432-4262-BCC7-2C197328AB71}|JWTToken\\JWTToken.csproj|solutionrelative:jwttoken\\interface\\iloginrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 3,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Program.cs",
+              "RelativeDocumentMoniker": "JWTToken\\Program.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Program.cs*",
+              "RelativeToolTip": "JWTToken\\Program.cs*",
+              "ViewState": "AgIAAAoAAAAAAAAAAAApwBMAAAAzAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-19T16:58:31.424Z",
+              "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "Middleware.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\MiddleWare\\Middleware.cs",
+              "RelativeDocumentMoniker": "JWTToken\\MiddleWare\\Middleware.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\MiddleWare\\Middleware.cs",
+              "RelativeToolTip": "JWTToken\\MiddleWare\\Middleware.cs",
+              "ViewState": "AgIAAAsAAAAAAAAAAAAAwBMAAAAmAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-01T05:00:26.186Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "TokenHeaderMiddleware.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\MiddleWare\\TokenHeaderMiddleware.cs",
+              "RelativeDocumentMoniker": "JWTToken\\MiddleWare\\TokenHeaderMiddleware.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\MiddleWare\\TokenHeaderMiddleware.cs",
+              "RelativeToolTip": "JWTToken\\MiddleWare\\TokenHeaderMiddleware.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAuwBMAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-21T11:10:40.768Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "JWTToken.csproj",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\JWTToken.csproj",
+              "RelativeDocumentMoniker": "JWTToken\\JWTToken.csproj",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\JWTToken.csproj",
+              "RelativeToolTip": "JWTToken\\JWTToken.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAOAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-03-20T14:35:10.852Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "JWTToken.http",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\JWTToken.http",
+              "RelativeDocumentMoniker": "JWTToken\\JWTToken.http",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\JWTToken.http",
+              "RelativeToolTip": "JWTToken\\JWTToken.http",
+              "ViewState": "AgIAABIAAAAAAAAAAAAYwBgAAAAsAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003502|",
+              "WhenOpened": "2026-04-15T15:39:34.483Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "LoginController.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Controllers\\LoginController.cs",
+              "RelativeDocumentMoniker": "JWTToken\\Controllers\\LoginController.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Controllers\\LoginController.cs",
+              "RelativeToolTip": "JWTToken\\Controllers\\LoginController.cs",
+              "ViewState": "AgIAACYAAAAAAAAAAAAAADMAAAAgAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-20T14:30:39.762Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "launchSettings.json",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Properties\\launchSettings.json",
+              "RelativeDocumentMoniker": "JWTToken\\Properties\\launchSettings.json",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Properties\\launchSettings.json",
+              "RelativeToolTip": "JWTToken\\Properties\\launchSettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAcAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-03-21T06:54:38.64Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "WeatherForecastController.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Controllers\\WeatherForecastController.cs",
+              "RelativeDocumentMoniker": "JWTToken\\Controllers\\WeatherForecastController.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Controllers\\WeatherForecastController.cs",
+              "RelativeToolTip": "JWTToken\\Controllers\\WeatherForecastController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAALAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-21T08:57:37.794Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "LoginRepository.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Repository\\LoginRepository.cs",
+              "RelativeDocumentMoniker": "JWTToken\\Repository\\LoginRepository.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Repository\\LoginRepository.cs",
+              "RelativeToolTip": "JWTToken\\Repository\\LoginRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABsAAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-20T14:44:35.913Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\appsettings.json",
+              "RelativeDocumentMoniker": "JWTToken\\appsettings.json",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\appsettings.json",
+              "RelativeToolTip": "JWTToken\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAAcAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-03-21T06:52:31.348Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "Login.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Model\\Login.cs",
+              "RelativeDocumentMoniker": "JWTToken\\Model\\Login.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Model\\Login.cs",
+              "RelativeToolTip": "JWTToken\\Model\\Login.cs",
+              "ViewState": "AgIAAAUAAAAAAAAAAAAxwAkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-20T14:31:27.006Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "Registration.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Model\\Registration.cs",
+              "RelativeDocumentMoniker": "JWTToken\\Model\\Registration.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Model\\Registration.cs",
+              "RelativeToolTip": "JWTToken\\Model\\Registration.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-20T14:31:43.991Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "GenarateToken.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Helper\\GenarateToken.cs",
+              "RelativeDocumentMoniker": "JWTToken\\Helper\\GenarateToken.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Helper\\GenarateToken.cs",
+              "RelativeToolTip": "JWTToken\\Helper\\GenarateToken.cs",
+              "ViewState": "AgIAAA8AAAAAAAAAAAAYwCcAAAAzAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-21T06:50:30.135Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "WeatherForecast.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\WeatherForecast.cs",
+              "RelativeDocumentMoniker": "JWTToken\\WeatherForecast.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\WeatherForecast.cs",
+              "RelativeToolTip": "JWTToken\\WeatherForecast.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-21T08:15:17.039Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "IGenerateToken.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Interface\\IGenerateToken.cs",
+              "RelativeDocumentMoniker": "JWTToken\\Interface\\IGenerateToken.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Interface\\IGenerateToken.cs",
+              "RelativeToolTip": "JWTToken\\Interface\\IGenerateToken.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAAjAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-21T08:14:37.661Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "ILoginRepository.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Interface\\ILoginRepository.cs",
+              "RelativeDocumentMoniker": "JWTToken\\Interface\\ILoginRepository.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\JWTToken\\JWTToken\\Interface\\ILoginRepository.cs",
+              "RelativeToolTip": "JWTToken\\Interface\\ILoginRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-20T14:52:22.319Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

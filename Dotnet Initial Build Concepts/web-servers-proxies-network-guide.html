@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proxies, Load Balancers &amp; the Network Stack — Study Guide</title>
+<style>
+  /* Vol. 3 — same field-notebook language as the other two guides:
+     blueprint navy ground, warm paper panels, amber signal accent,
+     teal for confirmations. Mono for anything the machine touches. */
+  :root{
+    --ink:#0d2436; --ink-soft:#1b3a52; --paper:#f6f2e9; --paper-line:#e7dfcd;
+    --body:#22303c; --muted:#5d6b76; --amber:#d4811f; --amber-soft:#fbe9cf;
+    --teal:#0f7b6c; --teal-soft:#d9eee9; --rule:#cfc6b2;
+    --code-bg:#0d2436; --code-fg:#e8eef3; --code-key:#8fd0c4; --code-amber:#f0b66a;
+    --shadow:0 1px 0 rgba(0,0,0,.04), 0 8px 28px -18px rgba(13,36,54,.55);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:linear-gradient(180deg,#0b1f30 0%, #0d2436 100%);
+    color:var(--body);font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+    line-height:1.62;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:880px;margin:0 auto;padding:0 22px 120px;}
+
+  header.mast{color:#eaf1f6;padding:64px 0 38px;
+    border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:46px;}
+  .kicker{font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+    font-size:.74rem;letter-spacing:.32em;text-transform:uppercase;color:#7fa6bf;margin:0 0 18px;}
+  .mast h1{font-size:clamp(2.1rem,5.4vw,3.3rem);line-height:1.04;margin:0;
+    font-weight:600;letter-spacing:-.01em;color:#fff;}
+  .mast h1 em{font-style:normal;color:var(--code-amber);}
+  .mast p.lede{margin:22px 0 0;max-width:62ch;color:#b9c9d4;font-size:1.06rem;}
+  .mast .meta{margin-top:26px;font-family:"SF Mono",ui-monospace,Consolas,monospace;
+    font-size:.72rem;letter-spacing:.06em;color:#6f93ab;}
+
+  nav.toc{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+    border-radius:10px;padding:22px 26px;margin-bottom:54px;}
+  nav.toc h2{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:.7rem;
+    letter-spacing:.28em;text-transform:uppercase;color:#7fa6bf;margin:0 0 14px;font-weight:600;}
+  nav.toc ol{margin:0;padding:0;list-style:none;counter-reset:toc;}
+  nav.toc li{counter-increment:toc;margin:0;}
+  nav.toc a{display:flex;gap:14px;align-items:baseline;text-decoration:none;color:#cdd9e2;
+    padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.98rem;transition:color .15s;}
+  nav.toc li:last-child a{border-bottom:none;}
+  nav.toc a:hover{color:var(--code-amber);}
+  nav.toc a::before{content:counter(toc,decimal-leading-zero);
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:.72rem;color:#5a7d96;min-width:2.2em;}
+
+  section{background:var(--paper);border-radius:12px;padding:42px 44px;margin-bottom:30px;
+    box-shadow:var(--shadow);border:1px solid var(--paper-line);}
+  section > .sec-no{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:.72rem;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--amber);font-weight:700;margin:0 0 6px;}
+  section > h2{font-size:1.62rem;line-height:1.18;margin:0 0 8px;color:var(--ink);
+    font-weight:600;letter-spacing:-.01em;}
+  section > h2 + .sub{color:var(--muted);margin:0 0 24px;font-size:1.01rem;}
+  h3{font-size:1.16rem;margin:30px 0 8px;color:var(--ink-soft);font-weight:600;}
+  h4{font-size:1rem;margin:18px 0 6px;color:var(--ink);
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;}
+  p{margin:0 0 15px;}
+  strong{color:var(--ink);font-weight:600;}
+  ul,ol{margin:0 0 16px;padding-left:1.3em;}
+  li{margin:0 0 7px;}
+
+  code{font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.86em;
+    background:#ece5d6;color:#1b3a52;padding:.12em .42em;border-radius:4px;}
+  pre{background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:20px 22px;
+    overflow-x:auto;font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+    font-size:.84rem;line-height:1.6;margin:6px 0 20px;border:1px solid #173249;}
+  pre code{background:none;color:inherit;padding:0;font-size:1em;}
+
+  .box{border-radius:10px;padding:18px 22px 6px;margin:6px 0 22px;border:1px solid;font-size:.99rem;}
+  .box .tag{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:.68rem;
+    letter-spacing:.18em;text-transform:uppercase;font-weight:700;display:inline-block;margin-bottom:8px;}
+  .box.ok{background:var(--teal-soft);border-color:#a9d4cb;}
+  .box.ok .tag{color:#0b5e52;}
+  .box.note{background:#e9eef2;border-color:#c4d2dc;}
+  .box.note .tag{color:#3a5a72;}
+  .box.warn{background:var(--amber-soft);border-color:#e6c08a;}
+  .box.warn .tag{color:#a8631a;}
+  .box p:last-child{margin-bottom:12px;}
+
+  .tbl-wrap{overflow-x:auto;margin:8px 0 24px;}
+  table{border-collapse:collapse;width:100%;font-size:.92rem;background:#fffdf8;
+    border:1px solid var(--rule);border-radius:8px;overflow:hidden;}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--paper-line);vertical-align:top;}
+  th{background:var(--ink);color:#eaf1f6;font-weight:600;font-size:.82rem;letter-spacing:.02em;
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;}
+  tr:last-child td{border-bottom:none;}
+  td code{font-size:.82em;}
+
+  .flow{background:#fffdf8;border:1px solid var(--rule);border-radius:10px;padding:24px;
+    margin:6px 0 22px;font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:.82rem;
+    color:var(--ink-soft);line-height:1.85;white-space:pre;overflow-x:auto;}
+  .flow .stage{color:var(--amber);font-weight:700;}
+  .flow .arr{color:var(--muted);}
+  .flow .ok{color:var(--teal);font-weight:700;}
+
+  .takeaway{border-left:4px solid var(--amber);background:#fffdf8;padding:14px 20px;
+    margin:22px 0 6px;border-radius:0 8px 8px 0;font-size:1.01rem;}
+  .takeaway b{color:var(--ink);}
+
+  /* stacked capability boxes for the proxy → LB → gateway progression */
+  .stack{display:flex;flex-direction:column;gap:0;margin:10px 0 24px;}
+  .stack .layer{border:1px solid var(--rule);background:#fffdf8;padding:14px 18px;}
+  .stack .layer:first-child{border-radius:9px 9px 0 0;}
+  .stack .layer:last-child{border-radius:0 0 9px 9px;}
+  .stack .layer + .layer{border-top:none;}
+  .stack .layer h4{margin:0 0 8px;color:var(--amber);}
+  .stack .layer ul{margin:0;columns:2;column-gap:24px;font-size:.9rem;}
+  .stack .layer.added li{color:var(--teal);font-weight:600;}
+  @media (max-width:560px){ .stack .layer ul{columns:1;} }
+
+  /* OSI 7-layer ladder */
+  .osi{display:flex;flex-direction:column;gap:6px;margin:10px 0 24px;}
+  .osi .rung{display:flex;align-items:stretch;border:1px solid var(--rule);
+    border-radius:8px;overflow:hidden;background:#fffdf8;}
+  .osi .num{background:var(--ink);color:#eaf1f6;font-family:"SF Mono",ui-monospace,Consolas,monospace;
+    font-weight:700;font-size:1rem;display:flex;align-items:center;justify-content:center;
+    min-width:52px;padding:0 10px;}
+  .osi .body-cell{padding:11px 16px;}
+  .osi .body-cell .name{font-weight:600;color:var(--ink);}
+  .osi .body-cell .desc{font-size:.9rem;color:var(--body);}
+  .osi .rung.l4 .num{background:var(--amber);}
+  .osi .rung.l7 .num{background:var(--teal);}
+
+  footer{color:#7fa6bf;text-align:center;padding:36px 0 0;
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:.74rem;letter-spacing:.08em;}
+
+  @media (max-width:620px){section{padding:30px 22px;}.mast{padding:46px 0 30px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="mast">
+    <p class="kicker">.NET Internals · Study Notes · Vol. 3</p>
+    <h1>Web Servers, <em>Proxies</em>,<br>Load Balancers<br>&amp; the Network Stack</h1>
+    <p class="lede">How a request actually reaches your code — from Kestrel inside the app, out to the reverse proxy, the load balancer, and the API gateway in front of it. Plus what each layer adds, and the full 7-layer model underneath it all.</p>
+    <p class="meta">TARGET: ASP.NET CORE · BUILDS ON THE RUNTIME &amp; CROSS-PLATFORM GUIDE</p>
+  </header>
+
+  <nav class="toc">
+    <h2>Index</h2>
+    <ol>
+      <li><a href="#s1">What a web server is &amp; why your code needs one</a></li>
+      <li><a href="#s2">Kestrel — the web server built into your app</a></li>
+      <li><a href="#s3">Forward proxy vs reverse proxy</a></li>
+      <li><a href="#s4">What a reverse proxy does — SSL, caching, compression</a></li>
+      <li><a href="#s5">The limit of a reverse proxy → why we need a load balancer</a></li>
+      <li><a href="#s6">Layer 4 vs Layer 7</a></li>
+      <li><a href="#s7">The build-up: Reverse Proxy → Load Balancer → API Gateway</a></li>
+      <li><a href="#s8">The full 7-layer OSI model</a></li>
+      <li><a href="#s9">Quick-recall cheat sheet</a></li>
+    </ol>
+  </nav>
+
+  <!-- ===== 1 ===== -->
+  <section id="s1">
+    <p class="sec-no">Concept 01</p>
+    <h2>What a web server is &amp; why your code needs one</h2>
+    <p class="sub">Your application code is good at logic. It is not built to talk to the internet directly. The web server is the piece that handles the internet part.</p>
+
+    <h3>The simple idea</h3>
+    <p>Imagine your application is a person who is very smart but cannot hear or speak. Someone needs to listen for visitors, take their questions, pass them to the smart person, and then read the answers back out. That "someone" is the <strong>web server</strong>.</p>
+
+    <p>When a user wants something from your app, their request travels across the internet and lands on your server as a stream of network signals — not as neat, ready-to-use information. Your application code cannot pick this up on its own; it simply has no way to connect to the network and grab what arrives.</p>
+
+    <p>This is the web server's job. It sits at the network connection, receives whatever comes in, and converts it into a clear, organised request — something your code can easily read, like "the user is asking for the list of products." It then hands that request to your code. Once your code has worked out the answer, it gives it back to the web server, and the web server sends it out across the internet to the user.</p>
+
+    <h3>What the web server does for your code</h3>
+    <ul>
+      <li><strong>It waits for visitors.</strong> It listens on the network so it notices the moment a request arrives.</li>
+      <li><strong>It tidies up the request.</strong> Raw internet data is messy; the web server turns it into a clean, easy-to-use request and gives it to your code.</li>
+      <li><strong>It delivers the reply.</strong> It takes the answer your code produces and sends it back to the user.</li>
+      <li><strong>It handles the secure (HTTPS) part.</strong> The encryption/decryption of secure connections.</li>
+      <li><strong>It juggles many users at once</strong> without things slowing down or breaking.</li>
+    </ul>
+
+    <div class="takeaway"><b>In one line:</b> your code is the brain; the web server is the ears and mouth. Without a web server, your app would have great logic but no way to hear users or reply to them.</div>
+  </section>
+
+  <!-- ===== 2 ===== -->
+  <section id="s2">
+    <p class="sec-no">Concept 02</p>
+    <h2>Kestrel — the web server built into your app</h2>
+    <p class="sub">Kestrel is the web server that comes with every ASP.NET Core app. The one thing to get right: Kestrel is a <em>part of</em> your app, not a separate program running it.</p>
+
+    <h3>What Kestrel is</h3>
+    <p><strong>Kestrel is the web server from Concept 01, and it ships inside ASP.NET Core.</strong> Every ASP.NET Core app already has it built in. It is fast, lightweight, and works on Windows, Linux, and Mac — which is a big reason ASP.NET Core can run on any of those.</p>
+
+    <h3>Old way vs new way</h3>
+    <p>In the old .NET Framework, the web server was a separate Windows program called <strong>IIS</strong>, and your app ran <em>inside</em> it. ASP.NET Core changed this: now the web server (<strong>Kestrel</strong>) comes <em>inside your app</em>, so your app can run on its own, on any operating system.</p>
+
+    <h3>The one confusion to clear up</h3>
+    <p>It can sound like Kestrel is a separate thing that "runs" your application. It is not. <strong>Kestrel is simply part of your application's code.</strong> When you build your app, you get your own code plus some ready-made code from the framework — and Kestrel is part of that framework code. So Kestrel and your controllers are all <em>one single program</em> running together.</p>
+
+    <p>Because Kestrel is part of your app, it goes through the exact same start-up steps as the rest of your code (the same steps you already learned: the app starts, the runtime loads it, the JIT turns it into machine code). Kestrel is turned into machine code right along with everything else, because it is not separate.</p>
+
+    <h3>Where Kestrel comes from: the DLLs</h3>
+    <p>Let's make this concrete, because the DLLs are where it becomes clear. When you build your program, the build produces <strong>DLL files</strong>. These DLLs come from two places:</p>
+    <ul>
+      <li><strong>Your code</strong> — the controllers and logic you wrote — becomes your own DLL (for example <code>MyApi.dll</code>).</li>
+      <li><strong>ASP.NET Core</strong> automatically provides several ready-made DLLs alongside yours — and <strong>one of those DLLs is the Kestrel web server</strong>. You don't write it; it comes for free as part of ASP.NET Core.</li>
+    </ul>
+
+    <p>So after building, you have <em>your</em> DLL plus the framework DLLs (including Kestrel) sitting together as one app. When the app runs and the JIT converts DLLs into machine code, <strong>it converts the ASP.NET Core DLLs too — including Kestrel's DLL.</strong> The result is two pieces of machine code working together:</p>
+    <ul>
+      <li><strong>Kestrel's machine code</strong> starts up and listens for incoming HTTP requests.</li>
+      <li><strong>Your code's machine code</strong> runs your actual application logic when Kestrel calls it.</li>
+    </ul>
+
+    <p>Neither is "outside" the other — they were built together, converted together, and run together as one program.</p>
+
+    <div class="flow"><span class="stage">BUILD YOUR PROGRAM</span>
+   <span class="arr">│</span>
+   <span class="arr">▼</span>
+DLLs are generated  <span class="arr">(your app = two kinds of DLLs together)</span>
+   <span class="arr">├─</span> <span class="stage">Your DLL</span>            MyApi.dll  <span class="arr">(controllers + your logic)</span>
+   <span class="arr">└─</span> <span class="stage">ASP.NET Core DLLs</span>   provided automatically
+                          <span class="arr">— one of them is the Kestrel web server</span>
+   <span class="arr">│</span>
+   <span class="arr">▼  the app runs → JIT converts ALL these DLLs → machine code</span>
+   <span class="arr">┌──────────────────────────┴──────────────────────────┐</span>
+   <span class="arr">▼</span>                                                     <span class="arr">▼</span>
+<span class="ok">Kestrel machine code</span>                              <span class="ok">Your machine code</span>
+starts &amp; listens for                              runs your application
+HTTP requests                                     logic when called
+   <span class="arr">│</span>                                                     <span class="arr">▲</span>
+   <span class="arr">└─ request arrives → Kestrel hands it to ────────────┘</span>
+                       your code, gets the answer,
+                       and sends the response back</div>
+
+    <h3>How a request flows, step by step</h3>
+    <div class="flow"><span class="stage">1.</span> Your app starts up.
+   <span class="arr">Part of starting up is: Kestrel begins listening for requests.</span>
+
+<span class="stage">2.</span> A user sends a request over the internet.
+   <span class="arr">Kestrel catches it and tidies it up.</span>
+
+<span class="stage">3.</span> Kestrel hands the request to YOUR code (your controller).
+   <span class="arr">Your code does the actual work and produces an answer.</span>
+
+<span class="stage">4.</span> Kestrel takes that answer and sends it back to the user.</div>
+
+    <p>So the request always enters and leaves through Kestrel, and your own code sits in the middle doing the real work. Kestrel is the door; your code is the room behind it — both in the same building.</p>
+
+    <div class="box note">
+      <span class="tag">Simple analogy</span>
+      <p>Think of your running app as a shop. <strong>Kestrel is the person at the front counter</strong> who greets customers and takes their orders. <strong>Your controllers are the staff in the back</strong> who actually prepare what was ordered. The counter person and the back staff work in the same shop — Kestrel doesn't "own" the shop, it's just the part that faces the customers.</p>
+    </div>
+
+    <div class="box ok">
+      <span class="tag">Good to know</span>
+      <p>Kestrel and ASP.NET Core are not tied to one programming language. C# is the most common choice, but the same Kestrel works the same way regardless — because it is all turned into the same kind of compiled code underneath.</p>
+    </div>
+
+    <div class="takeaway"><b>The key takeaway:</b> Kestrel is <b>inside</b> your app, not outside it. It is the part of your own running program that listens for requests and then calls your code.</div>
+  </section>
+
+  <!-- ===== 3 ===== -->
+  <section id="s3">
+    <p class="sec-no">Concept 03</p>
+    <h2>Forward proxy vs reverse proxy</h2>
+    <p class="sub">Two proxies, opposite sides. One stands in front of the client; the other stands in front of the server.</p>
+
+    <h3>Forward proxy</h3>
+    <p>A <strong>forward proxy works on behalf of the client</strong>, it will sit in front of the client and make the request, (it will mask the client IP and provide security), so the server will not know who is the exact client.</p>
+    <p><strong>Examples:</strong> VPN, IP masking services, privacy tools.</p>
+
+    <div class="flow"><span class="stage">Client</span> → <span class="stage">Forward Proxy</span> → <span class="arr">(internet)</span> → Server
+            <span class="arr">hides who the client is — server sees the proxy, not you</span></div>
+
+    <h3>Reverse proxy</h3>
+    <p>A <strong>reverse proxy works on behalf of the server</strong>, it sits in front of backend infrastructure and the client will never talk to the servers directly.</p>
+
+    <div class="flow">Client → <span class="stage">Reverse Proxy</span> → <span class="stage">Backend servers</span>
+            <span class="arr">hides &amp; protects the servers — client only ever sees the proxy</span></div>
+
+    <div class="box note">
+      <span class="tag">The easy way to remember</span>
+      <p><strong>Forward proxy = in front of the client</strong> (protects/hides the client). <strong>Reverse proxy = in front of the server</strong> (protects/hides the servers). Same idea, opposite ends of the connection.</p>
+    </div>
+  </section>
+
+  <!-- ===== 4 ===== -->
+  <section id="s4">
+    <p class="sec-no">Concept 04</p>
+    <h2>What a reverse proxy does — SSL, caching, compression</h2>
+    <p class="sub">These are the heavy jobs we move off the backend and onto the reverse proxy, so the backend can focus on application logic.</p>
+
+    <h3>SSL termination</h3>
+    <p>TLS handshakes are expensive. They involve:</p>
+    <ul>
+      <li>encryption</li>
+      <li>key exchange</li>
+      <li>certificate validation</li>
+    </ul>
+    <p>These all cost CPU. Instead of handling these all at the backend, we will handle all these using the reverse proxy and will send a plain HTML request to the backend in a trusted private network.</p>
+    <div class="box note">
+      <span class="tag">Why "terminate" SSL at the proxy</span>
+      <p>"Termination" means the encrypted (HTTPS) connection <em>ends</em> at the proxy. The proxy does the costly decryption once, then forwards a plain, already-decrypted request to the backend over a trusted private network. The backend is freed from spending CPU on encryption work.</p>
+    </div>
+
+    <h3>Caching</h3>
+    <p>A reverse proxy will provide caching. If thousands of users are requesting the same details, the reverse proxy will fetch those details one time and will save that data in cache. It will use the same data for the next thousands of user requests.</p>
+    <div class="box note">
+      <span class="tag">Why it helps</span>
+      <p>The backend computes the answer once; every later identical request is served straight from the proxy's cache without bothering the backend at all — far less work, much faster responses.</p>
+    </div>
+
+    <h3>Compression</h3>
+    <p>Before sending the response from the reverse proxy, it will compress the response using gzip or other tools. The result: smaller payloads, lower bandwidth usage, faster responses.</p>
+
+    <div class="box ok">
+      <span class="tag">Summary of reverse-proxy jobs</span>
+      <p>Terminating SSL · caching responses · forwarding requests to the backend · compressing responses. All offloaded from the backend so your application servers do less and stay focused on logic.</p>
+    </div>
+  </section>
+
+  <!-- ===== 5 ===== -->
+  <section id="s5">
+    <p class="sec-no">Concept 05</p>
+    <h2>The limit of a reverse proxy → why we need a load balancer</h2>
+    <p class="sub">A reverse proxy alone can't scale your application. Here's exactly where it breaks down.</p>
+
+    <p><strong>Limitation of a reverse proxy → scaling</strong> (we can't scale our application using reverse proxy servers):</p>
+    <ol>
+      <li>If the reverse proxy forwarded many requests to a server, then the server will get overloaded and the server will crash.</li>
+      <li>To avoid this we can create multiple servers, but using a reverse proxy we can't distribute the load equally and we can't know the health of each server.</li>
+      <li>So after one server crashes, the reverse proxy will still send requests to that crashed server.</li>
+      <li>To avoid or overcome this problem, we have the <strong>load balancer</strong>.</li>
+    </ol>
+
+    <div class="flow"><span class="stage">Reverse proxy alone</span>
+   <span class="arr">→ piles requests onto a server → overload → crash</span>
+   <span class="arr">→ even with many servers: no equal spread, no health awareness</span>
+   <span class="arr">→ keeps sending to a dead server</span>
+
+<span class="stage">Add a load balancer</span>
+   <span class="ok">→ spreads load evenly + checks each server's health</span>
+   <span class="ok">→ stops routing to crashed servers</span></div>
+  </section>
+
+  <!-- ===== 6 ===== -->
+  <section id="s6">
+    <p class="sec-no">Concept 06</p>
+    <h2>Layer 4 vs Layer 7</h2>
+    <p class="sub">Two levels at which traffic can be inspected and routed. The numbers come from the OSI model (Concept 08).</p>
+
+    <h3>Layer 4 (Load balancer)</h3>
+    <p>This load balancer operates at the transport level and it understands things like TCP connections, IP addresses, port numbers — but it doesn't actually understand HTTP itself. It can't inspect URLs, read headers, or look at cookies. It simply, based on IP address and port number, forwards the request to the backend. This is fast and efficient.</p>
+
+    <h3>Layer 7</h3>
+    <p>Here it will inspect the URL and read headers and cookies. Based on the request it will forward the request to the backend.</p>
+
+    <div class="tbl-wrap">
+    <table>
+      <tr><th></th><th>Layer 4</th><th>Layer 7</th></tr>
+      <tr><td>Operates at</td><td>Transport level</td><td>Application level</td></tr>
+      <tr><td>Understands</td><td>TCP connections, IP addresses, port numbers</td><td>URLs, headers, cookies (full HTTP)</td></tr>
+      <tr><td>Routing decision based on</td><td>IP + port only</td><td>The actual content of the request</td></tr>
+      <tr><td>Trade-off</td><td>Fast &amp; efficient, but "blind" to HTTP</td><td>Smarter routing, but inspects more so does more work</td></tr>
+    </table>
+    </div>
+
+    <div class="box note">
+      <span class="tag">Where the names come from</span>
+      <p>"Layer 4" and "Layer 7" refer to the OSI model's transport layer and application layer. A Layer-4 device routes using only transport-level info (IP + port); a Layer-7 device can read the application-level content (the HTTP request itself). See Concept 08 for all seven layers.</p>
+    </div>
+  </section>
+
+  <!-- ===== 7 ===== -->
+  <section id="s7">
+    <p class="sec-no">Concept 07</p>
+    <h2>The build-up: Reverse Proxy → Load Balancer → API Gateway</h2>
+    <p class="sub">Each tier keeps everything the previous one does, then adds more. Read it as a growing stack of capabilities.</p>
+
+    <div class="stack">
+      <div class="layer">
+        <h4>Reverse Proxy (Apache / Nginx)</h4>
+        <ul>
+          <li>1. terminating SSL</li>
+          <li>2. caching responses</li>
+          <li>3. forwarding request to backend</li>
+          <li>4. compressing the responses to zip file</li>
+        </ul>
+      </div>
+      <div class="layer added">
+        <h4>On top of Reverse Proxy, Load Balancer implemented</h4>
+        <ul>
+          <li style="color:var(--muted);font-weight:400">1. terminating SSL</li>
+          <li style="color:var(--muted);font-weight:400">2. caching responses</li>
+          <li style="color:var(--muted);font-weight:400">3. forwarding request to backend</li>
+          <li style="color:var(--muted);font-weight:400">4. compressing the responses to zip file</li>
+          <li>5. health checks</li>
+          <li>6. traffic distribution</li>
+        </ul>
+      </div>
+      <div class="layer added">
+        <h4>On top of Load Balancer, API Gateway implemented</h4>
+        <ul>
+          <li style="color:var(--muted);font-weight:400">1. terminating SSL</li>
+          <li style="color:var(--muted);font-weight:400">2. caching responses</li>
+          <li style="color:var(--muted);font-weight:400">3. forwarding request to backend</li>
+          <li style="color:var(--muted);font-weight:400">4. compressing the responses to zip file</li>
+          <li style="color:var(--muted);font-weight:400">5. health checks</li>
+          <li style="color:var(--muted);font-weight:400">6. traffic distribution</li>
+          <li>7. authentication</li>
+          <li>8. rate limiting</li>
+          <li>9. request transformation</li>
+          <li>10. API level routing (version routing, e.g. <code>api/v1/users</code>, <code>api/v2/users</code>)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="box note">
+      <span class="tag">How to read this</span>
+      <p>Each tier is a superset of the one below. A <strong>load balancer</strong> does everything a reverse proxy does, plus health checks and traffic distribution. An <strong>API gateway</strong> does everything a load balancer does, plus auth, rate limiting, request transformation, and API-level/version routing. In practice one product often plays several of these roles at once.</p>
+    </div>
+
+    <div class="takeaway"><b>The shape of it:</b> reverse proxy = offload heavy work; load balancer = spread &amp; monitor traffic across many servers; API gateway = the smart front door that also handles auth, limits, and versioned routing.</div>
+  </section>
+
+  <!-- ===== 8 ===== -->
+  <section id="s8">
+    <p class="sec-no">Concept 08</p>
+    <h2>The full 7-layer OSI model</h2>
+    <p class="sub">The "Layer 4" and "Layer 7" names come from here. The OSI model splits network communication into seven stacked layers — data flows down through them on the sender and back up on the receiver.</p>
+
+    <p>Each layer serves the layer above it and is served by the layer below. Here are all seven, from the top (closest to the user) to the bottom (the physical wire):</p>
+
+    <div class="osi">
+      <div class="rung l7">
+        <div class="num">L7</div>
+        <div class="body-cell"><span class="name">Application</span> — <span class="desc">the layer end-user software talks to; where HTTP, HTTPS, FTP, SMTP, DNS live. URLs, headers, and cookies are visible here. <em>(API gateways &amp; Layer-7 load balancers operate here.)</em></span></div>
+      </div>
+      <div class="rung">
+        <div class="num">L6</div>
+        <div class="body-cell"><span class="name">Presentation</span> — <span class="desc">formatting, translation, encryption/decryption, and compression of data so both sides understand it (e.g. TLS encryption work, character encoding).</span></div>
+      </div>
+      <div class="rung">
+        <div class="num">L5</div>
+        <div class="body-cell"><span class="name">Session</span> — <span class="desc">establishes, manages, and ends the conversations (sessions) between two applications — opening, maintaining, and closing the dialog.</span></div>
+      </div>
+      <div class="rung l4">
+        <div class="num">L4</div>
+        <div class="body-cell"><span class="name">Transport</span> — <span class="desc">end-to-end delivery; TCP/UDP, port numbers, segmentation, reliability. <em>(Layer-4 load balancers route using TCP/IP + port info here.)</em></span></div>
+      </div>
+      <div class="rung">
+        <div class="num">L3</div>
+        <div class="body-cell"><span class="name">Network</span> — <span class="desc">logical addressing and routing across networks; IP addresses, routers — deciding the path a packet takes to reach another network.</span></div>
+      </div>
+      <div class="rung">
+        <div class="num">L2</div>
+        <div class="body-cell"><span class="name">Data Link</span> — <span class="desc">node-to-node delivery on the same local network; MAC addresses, frames, error detection (e.g. Ethernet, Wi-Fi framing).</span></div>
+      </div>
+      <div class="rung">
+        <div class="num">L1</div>
+        <div class="body-cell"><span class="name">Physical</span> — <span class="desc">raw bits as electrical signals, light pulses, or radio waves over the physical medium; cables, connectors, transceivers, wireless.</span></div>
+      </div>
+    </div>
+
+    <div class="box note">
+      <span class="tag">Tying it back</span>
+      <p>A <strong>Layer 4</strong> device sees only down to the transport layer — IP addresses and ports — so it's fast but "blind" to HTTP. A <strong>Layer 7</strong> device reads all the way up to the application layer, so it can inspect URLs, headers, and cookies and route intelligently. That's exactly the Layer 4 vs Layer 7 distinction from Concept 06.</p>
+    </div>
+
+    <div class="box ok">
+      <span class="tag">Memory aid (top → bottom)</span>
+      <p><strong>A</strong>pplication · <strong>P</strong>resentation · <strong>S</strong>ession · <strong>T</strong>ransport · <strong>N</strong>etwork · <strong>D</strong>ata Link · <strong>P</strong>hysical — a common phrase to remember it is <em>"All People Seem To Need Data Processing."</em></p>
+    </div>
+  </section>
+
+  <!-- ===== 9 ===== -->
+  <section id="s9">
+    <p class="sec-no">Recall</p>
+    <h2>Quick-recall cheat sheet</h2>
+    <p class="sub">Skim before an interview or whenever the layers blur together.</p>
+
+    <ul>
+      <li><strong>Web server</strong> = the receptionist that listens on the network, parses HTTP, and hands requests to your code. Your C# logic can't talk to the raw internet alone.</li>
+      <li><strong>Kestrel</strong> = the built-in ASP.NET Core web server, shipped as DLLs <em>inside</em> your app. It gets JIT-compiled with everything else; once running, it listens and calls your controllers. Cross-platform.</li>
+      <li><strong>Forward proxy</strong> = sits in front of the <em>client</em>, hides the client (VPN, IP masking). <strong>Reverse proxy</strong> = sits in front of the <em>server</em>, hides/protects the backend.</li>
+      <li><strong>Reverse proxy jobs:</strong> SSL termination (offload the costly TLS handshake), caching (serve repeated requests from cache), compression (gzip → smaller, faster), forwarding to backend.</li>
+      <li><strong>Reverse proxy can't scale</strong> the app — it overloads one server, can't spread load evenly, can't sense health, keeps hitting crashed servers. <strong>Load balancer</strong> fixes this with health checks + traffic distribution.</li>
+      <li><strong>Layer 4</strong> = transport level; routes on IP + port only; fast, HTTP-blind. <strong>Layer 7</strong> = application level; reads URLs/headers/cookies; smarter routing.</li>
+      <li><strong>Capability build-up:</strong> Reverse Proxy (SSL, cache, forward, compress) → + Load Balancer (health checks, traffic distribution) → + API Gateway (auth, rate limiting, request transformation, API/version routing).</li>
+      <li><strong>OSI 7 layers (top→bottom):</strong> Application, Presentation, Session, Transport, Network, Data Link, Physical. Layer 4 = Transport, Layer 7 = Application.</li>
+    </ul>
+  </section>
+
+  <footer>END OF GUIDE · VOL. 3 · COMPANION TO THE RUNTIME &amp; CROSS-PLATFORM GUIDE</footer>
+
+</div>
+</body>
+</html>
