@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Angular 17+ Syntax Reference</title>
+<style>
+  :root{
+    --ink:#13151a; --paper:#fafaf7; --line:#e3e1d8;
+    --legacy:#b34a3a; --legacy-bg:#fbf0ed;
+    --modern:#2f6f5e; --modern-bg:#eef5f2;
+    --accent:#c75d2c; --muted:#6b6a63; --code:#1a1c22;
+    --kw:#c678dd; --str:#98c379; --fn:#61afef; --cmt:#7c8390;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:"Inter","Segoe UI",system-ui,sans-serif;
+    line-height:1.55; padding:0 0 80px;
+  }
+  header{
+    border-bottom:3px solid var(--ink); padding:48px 7vw 36px;
+    background:var(--ink); color:var(--paper);
+  }
+  header .eyebrow{
+    font-size:.72rem; letter-spacing:.32em; text-transform:uppercase;
+    color:var(--accent); font-weight:700; margin-bottom:14px;
+  }
+  header h1{font-size:clamp(2rem,5vw,3.4rem); font-weight:800; letter-spacing:-.02em; line-height:1.02}
+  header p{margin-top:14px; color:#b9b8b0; max-width:60ch; font-size:.95rem}
+  .legend{display:flex; gap:20px; margin-top:26px; flex-wrap:wrap}
+  .legend span{display:flex; align-items:center; gap:8px; font-size:.8rem; font-weight:600; color:#d7d6cf}
+  .dot{width:11px; height:11px; border-radius:2px; display:inline-block}
+  .dot.l{background:var(--legacy)} .dot.m{background:var(--modern)}
+
+  nav{
+    position:sticky; top:0; z-index:10; background:var(--paper);
+    border-bottom:1px solid var(--line); padding:12px 7vw;
+    display:flex; gap:6px; flex-wrap:wrap; font-size:.78rem;
+  }
+  nav a{
+    color:var(--muted); text-decoration:none; padding:5px 11px;
+    border-radius:20px; border:1px solid transparent; font-weight:600; white-space:nowrap;
+  }
+  nav a:hover{border-color:var(--line); color:var(--ink); background:#fff}
+
+  main{padding:0 7vw}
+  section{padding:44px 0 8px; border-bottom:1px solid var(--line)}
+  .sec-num{font-size:.74rem; letter-spacing:.2em; color:var(--accent); font-weight:700}
+  h2{font-size:1.7rem; font-weight:800; letter-spacing:-.01em; margin:6px 0 4px}
+  .sub{color:var(--muted); font-size:.88rem; margin-bottom:24px}
+
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:22px}
+  @media(max-width:780px){.grid{grid-template-columns:1fr}}
+  .block{border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff}
+  .block .tag{
+    font-size:.7rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase;
+    padding:9px 14px; color:#fff;
+  }
+  .block.legacy .tag{background:var(--legacy)}
+  .block.modern .tag{background:var(--modern)}
+  .block.full{grid-column:1/-1}
+  pre{
+    background:var(--code); color:#dfe3ea; padding:16px 18px; overflow-x:auto;
+    font-family:"JetBrains Mono","SF Mono",Consolas,monospace; font-size:.82rem; line-height:1.6;
+  }
+  .kw{color:var(--kw)} .str{color:var(--str)} .fn{color:var(--fn)} .cmt{color:var(--cmt)} .at{color:#e5c07b}
+  .note{
+    font-size:.82rem; color:var(--muted); margin:0 0 22px;
+    border-left:3px solid var(--accent); padding:4px 0 4px 14px; background:#fff;
+  }
+  .note b{color:var(--ink)}
+  footer{padding:36px 7vw 0; color:var(--muted); font-size:.8rem}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Angular 17+ · Quick Reference</div>
+  <h1>Old way → New way</h1>
+  <p>Control flow, pipes, directives, deferred loading, forms, validation, and the essentials — legacy syntax beside the modern equivalent.</p>
+  <div class="legend">
+    <span><i class="dot l"></i>Legacy / classic syntax</span>
+    <span><i class="dot m"></i>Angular 17+ syntax</span>
+  </div>
+</header>
+
+<nav>
+  <a href="#cf">Control Flow</a>
+  <a href="#switch">@switch</a>
+  <a href="#for">@for</a>
+  <a href="#pipes">Pipes</a>
+  <a href="#dir">Directives</a>
+  <a href="#defer">@defer</a>
+  <a href="#tforms">Template Forms</a>
+  <a href="#rforms">Reactive Forms</a>
+  <a href="#valid">Validators</a>
+  <a href="#io">Input/Output</a>
+  <a href="#comp">Component/DI</a>
+  <a href="#route">Routing</a>
+  <a href="#rxjs">Cleanup</a>
+</nav>
+
+<main>
+
+<!-- ===== 1 IF ===== -->
+<section id="cf">
+  <div class="sec-num">01</div>
+  <h2>Conditional — *ngIf vs @if</h2>
+  <p class="sub">Block control flow replaces structural directives. No import needed.</p>
+  <div class="grid">
+    <div class="block legacy">
+      <div class="tag">*ngIf</div>
+<pre>&lt;<span class="fn">div</span> <span class="at">*ngIf</span>=<span class="str">"isLoggedIn; else guest"</span>&gt;
+  Welcome back
+&lt;/<span class="fn">div</span>&gt;
+
+&lt;<span class="fn">ng-template</span> #guest&gt;
+  Please log in
+&lt;/<span class="fn">ng-template</span>&gt;</pre>
+    </div>
+    <div class="block modern">
+      <div class="tag">@if</div>
+<pre><span class="kw">@if</span> (isLoggedIn) {
+  &lt;<span class="fn">div</span>&gt;Welcome back&lt;/<span class="fn">div</span>&gt;
+} <span class="kw">@else if</span> (isGuest) {
+  &lt;<span class="fn">div</span>&gt;Guest mode&lt;/<span class="fn">div</span>&gt;
+} <span class="kw">@else</span> {
+  &lt;<span class="fn">div</span>&gt;Please log in&lt;/<span class="fn">div</span>&gt;
+}</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 2 SWITCH ===== -->
+<section id="switch">
+  <div class="sec-num">02</div>
+  <h2>Switch — [ngSwitch] vs @switch</h2>
+  <div class="grid">
+    <div class="block legacy">
+      <div class="tag">ngSwitch</div>
+<pre>&lt;<span class="fn">div</span> [<span class="at">ngSwitch</span>]=<span class="str">"name"</span>&gt;
+  &lt;<span class="fn">p</span> <span class="at">*ngSwitchCase</span>=<span class="str">"'Kotasai'"</span>&gt;Kotasai&lt;/<span class="fn">p</span>&gt;
+  &lt;<span class="fn">p</span> <span class="at">*ngSwitchCase</span>=<span class="str">"'Nagendra'"</span>&gt;Nagendra&lt;/<span class="fn">p</span>&gt;
+  &lt;<span class="fn">p</span> <span class="at">*ngSwitchDefault</span>&gt;Default&lt;/<span class="fn">p</span>&gt;
+&lt;/<span class="fn">div</span>&gt;</pre>
+    </div>
+    <div class="block modern">
+      <div class="tag">@switch</div>
+<pre><span class="kw">@switch</span> (name) {
+  <span class="kw">@case</span> (<span class="str">'Kotasai'</span>) { &lt;<span class="fn">div</span>&gt;Kotasai&lt;/<span class="fn">div</span>&gt; }
+  <span class="kw">@case</span> (<span class="str">'Nagendra'</span>) { &lt;<span class="fn">div</span>&gt;Nagendra&lt;/<span class="fn">div</span>&gt; }
+  <span class="kw">@default</span> { &lt;<span class="fn">div</span>&gt;Default&lt;/<span class="fn">div</span>&gt; }
+}</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 3 FOR ===== -->
+<section id="for">
+  <div class="sec-num">03</div>
+  <h2>Loop — *ngFor vs @for</h2>
+  <p class="sub"><b>track</b> is now mandatory in @for. Built-in vars: $index, $first, $last, $even, $odd, $count.</p>
+  <div class="grid">
+    <div class="block legacy">
+      <div class="tag">*ngFor</div>
+<pre>&lt;<span class="fn">div</span> <span class="at">*ngFor</span>=<span class="str">"let val of data;
+     trackBy: trackById; let i = index"</span>&gt;
+  &lt;<span class="fn">p</span>&gt;{{ val }}&lt;/<span class="fn">p</span>&gt;
+&lt;/<span class="fn">div</span>&gt;
+
+<span class="cmt">// in .ts</span>
+<span class="fn">trackById</span>(index, item) { <span class="kw">return</span> item.id; }</pre>
+    </div>
+    <div class="block modern">
+      <div class="tag">@for</div>
+<pre><span class="kw">@for</span> (val <span class="kw">of</span> data; track val.id) {
+  &lt;<span class="fn">p</span>&gt;{{ val }}&lt;/<span class="fn">p</span>&gt;
+} <span class="kw">@empty</span> {
+  &lt;<span class="fn">p</span>&gt;No data&lt;/<span class="fn">p</span>&gt;
+}
+
+<span class="cmt">// $index, $first, $last, $even, $odd available</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 4 PIPES ===== -->
+<section id="pipes">
+  <div class="sec-num">04</div>
+  <h2>Pipes — pure &amp; impure</h2>
+  <p class="sub">Pure pipes (default) re-run only on reference change. Impure pipes run on every change-detection cycle — use sparingly.</p>
+  <div class="grid">
+    <div class="block modern">
+      <div class="tag">Pure pipe (default)</div>
+<pre><span class="at">@Pipe</span>({ name: <span class="str">'capitalize'</span>, standalone: <span class="kw">true</span> })
+<span class="kw">export class</span> CapitalizePipe <span class="kw">implements</span> PipeTransform {
+  <span class="fn">transform</span>(value: <span class="kw">string</span>): <span class="kw">string</span> {
+    <span class="kw">return</span> value.charAt(<span class="str">0</span>).toUpperCase() + value.slice(<span class="str">1</span>);
+  }
+}
+<span class="cmt">// usage:  {{ name | capitalize }}</span>
+<span class="cmt">// args:   {{ price | currency:'INR' }}</span></pre>
+    </div>
+    <div class="block modern">
+      <div class="tag">Impure pipe</div>
+<pre><span class="at">@Pipe</span>({
+  name: <span class="str">'filterList'</span>,
+  standalone: <span class="kw">true</span>,
+  pure: <span class="kw">false</span>   <span class="cmt">// 👈 makes it impure</span>
+})
+<span class="kw">export class</span> FilterListPipe <span class="kw">implements</span> PipeTransform {
+  <span class="fn">transform</span>(items: any[], term: <span class="kw">string</span>) {
+    <span class="kw">return</span> items.filter(i =&gt; i.includes(term));
+  }
+}</pre>
+    </div>
+  </div>
+  <p class="note"><b>Common built-ins:</b> uppercase, lowercase, titlecase, date, currency, percent, json, async, slice, keyvalue, number (e.g. <code>{{ val | number:'1.2-2' }}</code>).</p>
+</section>
+
+<!-- ===== 5 DIRECTIVES ===== -->
+<section id="dir">
+  <div class="sec-num">05</div>
+  <h2>Directives — attribute &amp; structural</h2>
+  <p class="sub">Generate: <code>ng g d highlight</code>. Use @HostListener / @HostBinding for behavior.</p>
+  <div class="grid">
+    <div class="block modern full">
+      <div class="tag">Attribute directive</div>
+<pre><span class="at">@Directive</span>({ selector: <span class="str">'[appHighlight]'</span>, standalone: <span class="kw">true</span> })
+<span class="kw">export class</span> HighlightDirective {
+  <span class="at">@Input</span>() appHighlight = <span class="str">'yellow'</span>;
+  <span class="kw">constructor</span>(<span class="kw">private</span> el: ElementRef) {}
+
+  <span class="at">@HostListener</span>(<span class="str">'mouseenter'</span>) <span class="fn">onEnter</span>() {
+    <span class="kw">this</span>.el.nativeElement.style.background = <span class="kw">this</span>.appHighlight;
+  }
+  <span class="at">@HostListener</span>(<span class="str">'mouseleave'</span>) <span class="fn">onLeave</span>() {
+    <span class="kw">this</span>.el.nativeElement.style.background = <span class="str">''</span>;
+  }
+}
+<span class="cmt">// usage:  &lt;div [appHighlight]="'lime'"&gt;Hover me&lt;/div&gt;</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 6 DEFER ===== -->
+<section id="defer">
+  <div class="sec-num">06</div>
+  <h2>@defer — lazy loading (v17+)</h2>
+  <p class="sub">Lazy-loads a block + its dependencies. @placeholder shows before, @loading during, @error on failure.</p>
+  <div class="grid">
+    <div class="block modern full">
+      <div class="tag">@defer structure</div>
+<pre><span class="kw">@defer</span> (<span class="kw">on</span> viewport) {
+  &lt;<span class="fn">app-heavy-chart</span> /&gt;
+} <span class="kw">@placeholder</span> (minimum <span class="str">500ms</span>) {
+  &lt;<span class="fn">p</span>&gt;Scroll to load chart&lt;/<span class="fn">p</span>&gt;
+} <span class="kw">@loading</span> (minimum <span class="str">1s</span>; after <span class="str">100ms</span>) {
+  &lt;<span class="fn">spinner</span> /&gt;
+} <span class="kw">@error</span> {
+  &lt;<span class="fn">p</span>&gt;Failed to load&lt;/<span class="fn">p</span>&gt;
+}</pre>
+    </div>
+  </div>
+  <p class="note"><b>Triggers:</b>
+  <code>on idle</code> (default) ·
+  <code>on viewport</code> ·
+  <code>on interaction</code> ·
+  <code>on hover</code> ·
+  <code>on immediate</code> ·
+  <code>on timer(2s)</code> ·
+  <code>when condition</code> ·
+  <code>prefetch on hover</code> (combine prefetch with any trigger).</p>
+</section>
+
+<!-- ===== 7 TEMPLATE FORMS ===== -->
+<section id="tforms">
+  <div class="sec-num">07</div>
+  <h2>Template-driven forms</h2>
+  <p class="sub">Import <code>FormsModule</code>. Logic lives in the template; good for simple forms.</p>
+  <div class="grid">
+    <div class="block legacy full">
+      <div class="tag">Template (.html)</div>
+<pre>&lt;<span class="fn">form</span> #f=<span class="str">"ngForm"</span> (<span class="at">ngSubmit</span>)=<span class="str">"submit(f.value)"</span>&gt;
+  &lt;<span class="fn">input</span> name=<span class="str">"email"</span> [(<span class="at">ngModel</span>)]=<span class="str">"email"</span>
+         #email=<span class="str">"ngModel"</span> required email&gt;
+
+  <span class="kw">@if</span> (email.invalid &amp;&amp; email.touched) {
+    &lt;<span class="fn">small</span>&gt;Valid email required&lt;/<span class="fn">small</span>&gt;
+  }
+
+  &lt;<span class="fn">button</span> [<span class="at">disabled</span>]=<span class="str">"f.invalid"</span>&gt;Submit&lt;/<span class="fn">button</span>&gt;
+&lt;/<span class="fn">form</span>&gt;</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 8 REACTIVE FORMS ===== -->
+<section id="rforms">
+  <div class="sec-num">08</div>
+  <h2>Reactive forms</h2>
+  <p class="sub">Import <code>ReactiveFormsModule</code>. Logic in the class; scalable + testable. Modern way uses <code>FormBuilder</code> / <code>inject()</code>.</p>
+  <div class="grid">
+    <div class="block modern">
+      <div class="tag">Component (.ts)</div>
+<pre><span class="kw">private</span> fb = <span class="fn">inject</span>(FormBuilder);
+
+form = <span class="kw">this</span>.fb.group({
+  email: [<span class="str">''</span>, [Validators.required, Validators.email]],
+  age:   [<span class="str">0</span>, [Validators.min(<span class="str">18</span>)]],
+  address: <span class="kw">this</span>.fb.group({
+    city: [<span class="str">''</span>]
+  })
+});
+
+<span class="fn">submit</span>() {
+  <span class="kw">if</span> (<span class="kw">this</span>.form.valid) console.log(<span class="kw">this</span>.form.value);
+}</pre>
+    </div>
+    <div class="block modern">
+      <div class="tag">Template (.html)</div>
+<pre>&lt;<span class="fn">form</span> [<span class="at">formGroup</span>]=<span class="str">"form"</span> (<span class="at">ngSubmit</span>)=<span class="str">"submit()"</span>&gt;
+  &lt;<span class="fn">input</span> formControlName=<span class="str">"email"</span>&gt;
+
+  <span class="kw">@if</span> (form.controls.email.hasError(<span class="str">'email'</span>)) {
+    &lt;<span class="fn">small</span>&gt;Invalid email&lt;/<span class="fn">small</span>&gt;
+  }
+
+  &lt;<span class="fn">div</span> formGroupName=<span class="str">"address"</span>&gt;
+    &lt;<span class="fn">input</span> formControlName=<span class="str">"city"</span>&gt;
+  &lt;/<span class="fn">div</span>&gt;
+
+  &lt;<span class="fn">button</span> [<span class="at">disabled</span>]=<span class="str">"form.invalid"</span>&gt;Submit&lt;/<span class="fn">button</span>&gt;
+&lt;/<span class="fn">form</span>&gt;</pre>
+    </div>
+  </div>
+  <p class="note"><b>FormArray (dynamic fields):</b> <code>this.fb.array([])</code> → <code>(form.get('items') as FormArray).push(ctrl)</code>, render with <code>@for (c of items.controls; track $index)</code>.</p>
+</section>
+
+<!-- ===== 9 VALIDATORS ===== -->
+<section id="valid">
+  <div class="sec-num">09</div>
+  <h2>Custom &amp; async validators</h2>
+  <div class="grid">
+    <div class="block modern">
+      <div class="tag">Custom (sync) validator</div>
+<pre><span class="kw">export function</span> <span class="fn">noSpaces</span>(): ValidatorFn {
+  <span class="kw">return</span> (c: AbstractControl): ValidationErrors | <span class="kw">null</span> =&gt; {
+    <span class="kw">const</span> bad = (c.value || <span class="str">''</span>).includes(<span class="str">' '</span>);
+    <span class="kw">return</span> bad ? { noSpaces: <span class="kw">true</span> } : <span class="kw">null</span>;
+  };
+}
+<span class="cmt">// usage:  ['', [Validators.required, noSpaces()]]</span></pre>
+    </div>
+    <div class="block modern">
+      <div class="tag">Async validator</div>
+<pre><span class="kw">export function</span> <span class="fn">uniqueEmail</span>(api: Api): AsyncValidatorFn {
+  <span class="kw">return</span> (c: AbstractControl): Observable&lt;ValidationErrors | <span class="kw">null</span>&gt; =&gt;
+    api.check(c.value).pipe(
+      <span class="fn">map</span>(taken =&gt; taken ? { taken: <span class="kw">true</span> } : <span class="kw">null</span>),
+      <span class="fn">catchError</span>(() =&gt; of(<span class="kw">null</span>))
+    );
+}
+<span class="cmt">// usage:</span>
+<span class="cmt">// email: ['', [Validators.required], [uniqueEmail(api)]]</span>
+<span class="cmt">//        sync ^                async ^ (3rd arg)</span></pre>
+    </div>
+  </div>
+  <p class="note"><b>Built-in validators:</b> required, requiredTrue, email, min, max, minLength, maxLength, pattern. Cross-field validation goes on the <b>FormGroup</b>, not a single control.</p>
+</section>
+
+<!-- ===== 10 INPUT/OUTPUT ===== -->
+<section id="io">
+  <div class="sec-num">10</div>
+  <h2>Parent ↔ Child — @Input/@Output vs signals</h2>
+  <p class="sub">Angular 17.1+ adds signal-based <code>input()</code> / <code>output()</code> / <code>model()</code>.</p>
+  <div class="grid">
+    <div class="block legacy">
+      <div class="tag">Decorator way</div>
+<pre><span class="cmt">// child.ts</span>
+<span class="at">@Input</span>() parentName = <span class="str">''</span>;
+<span class="at">@Output</span>() picked = <span class="kw">new</span> EventEmitter&lt;<span class="kw">string</span>&gt;();
+<span class="fn">send</span>() { <span class="kw">this</span>.picked.emit(<span class="str">'Kotasai'</span>); }
+
+<span class="cmt">// parent.html</span>
+&lt;<span class="fn">app-child</span> [parentName]=<span class="str">"name"</span>
+  (picked)=<span class="str">"onPick($event)"</span> /&gt;</pre>
+    </div>
+    <div class="block modern">
+      <div class="tag">Signal way (17.1+)</div>
+<pre><span class="cmt">// child.ts</span>
+parentName = <span class="fn">input</span>&lt;<span class="kw">string</span>&gt;(<span class="str">''</span>);          <span class="cmt">// or input.required()</span>
+picked     = <span class="fn">output</span>&lt;<span class="kw">string</span>&gt;();
+value      = <span class="fn">model</span>(<span class="str">0</span>);                <span class="cmt">// two-way</span>
+<span class="fn">send</span>() { <span class="kw">this</span>.picked.emit(<span class="str">'Kotasai'</span>); }
+
+<span class="cmt">// read in template:  {{ parentName() }}</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 11 COMPONENT/DI ===== -->
+<section id="comp">
+  <div class="sec-num">11</div>
+  <h2>Component, Service &amp; DI</h2>
+  <div class="grid">
+    <div class="block modern">
+      <div class="tag">Standalone component</div>
+<pre><span class="at">@Component</span>({
+  selector: <span class="str">'app-employee'</span>,
+  standalone: <span class="kw">true</span>,
+  imports: [CommonModule],
+  templateUrl: <span class="str">'./employee.html'</span>,
+  styleUrls: [<span class="str">'./employee.scss'</span>]
+})
+<span class="kw">export class</span> EmployeeComponent <span class="kw">implements</span> OnInit {
+  <span class="kw">private</span> svc = <span class="fn">inject</span>(EmployeeService); <span class="cmt">// modern DI</span>
+  <span class="fn">ngOnInit</span>() {}
+}</pre>
+    </div>
+    <div class="block modern">
+      <div class="tag">Injectable service + token</div>
+<pre><span class="at">@Injectable</span>({ providedIn: <span class="str">'root'</span> })
+<span class="kw">export class</span> EmployeeService {}
+
+<span class="cmt">// InjectionToken</span>
+<span class="kw">export const</span> API = <span class="kw">new</span> InjectionToken&lt;Cfg&gt;(<span class="str">'api.cfg'</span>);
+
+<span class="cmt">// app.config.ts providers:</span>
+{ provide: API, useValue: { url: <span class="str">'...'</span>, port: <span class="str">5000</span> } }
+{ provide: KEY, useFactory: (s: Svc) =&gt; s.get(),
+  deps: [Svc] }</pre>
+    </div>
+  </div>
+  <p class="note"><b>Provider strategies:</b> <code>useValue</code> · <code>useClass</code> · <code>useFactory</code> · <code>useExisting</code>. Lifecycle order: constructor → ngOnInit → ngOnChanges → ngOnDestroy.</p>
+</section>
+
+<!-- ===== 12 ROUTING ===== -->
+<section id="route">
+  <div class="sec-num">12</div>
+  <h2>Routing (standalone)</h2>
+  <div class="grid">
+    <div class="block modern">
+      <div class="tag">routes.ts</div>
+<pre><span class="kw">export const</span> routes: Routes = [
+  { path: <span class="str">'login'</span>, component: LoginComponent },
+  { path: <span class="str">'data/:id'</span>, component: DetailsComponent,
+    data: { role: <span class="str">'admin'</span> } },
+  { path: <span class="str">'dashboard'</span>,
+    loadComponent: () =&gt;
+      <span class="fn">import</span>(<span class="str">'./dash'</span>).then(m =&gt; m.DashComponent) },
+  { path: <span class="str">'admin'</span>, canActivate: [authGuard],
+    loadChildren: () =&gt; <span class="fn">import</span>(<span class="str">'./admin.routes'</span>) }
+];
+
+<span class="cmt">// app.config.ts → providers: [provideRouter(routes)]</span></pre>
+    </div>
+    <div class="block modern">
+      <div class="tag">Navigate in component</div>
+<pre><span class="kw">private</span> router = <span class="fn">inject</span>(Router);
+<span class="kw">private</span> route  = <span class="fn">inject</span>(ActivatedRoute);
+
+<span class="kw">this</span>.router.navigate([<span class="str">'/login'</span>, <span class="str">5</span>], {
+  queryParams: { returnUrl: state.url }
+});
+
+<span class="cmt">// read params</span>
+id = <span class="kw">this</span>.route.snapshot.paramMap.get(<span class="str">'id'</span>);
+
+<span class="cmt">// functional guard (modern)</span>
+<span class="kw">export const</span> authGuard: CanActivateFn = () =&gt;
+  <span class="fn">inject</span>(Auth).isLoggedIn();</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 13 RXJS CLEANUP ===== -->
+<section id="rxjs">
+  <div class="sec-num">13</div>
+  <h2>Subscription cleanup</h2>
+  <div class="grid">
+    <div class="block legacy">
+      <div class="tag">takeUntil / Subscription</div>
+<pre><span class="kw">private</span> destroy$ = <span class="kw">new</span> Subject&lt;<span class="kw">void</span>&gt;();
+
+stream$.pipe(<span class="fn">takeUntil</span>(<span class="kw">this</span>.destroy$)).subscribe();
+
+<span class="fn">ngOnDestroy</span>() {
+  <span class="kw">this</span>.destroy$.next();
+  <span class="kw">this</span>.destroy$.complete();
+}</pre>
+    </div>
+    <div class="block modern">
+      <div class="tag">takeUntilDestroyed (16+)</div>
+<pre><span class="kw">private</span> destroyRef = <span class="fn">inject</span>(DestroyRef);
+
+stream$
+  .pipe(<span class="fn">takeUntilDestroyed</span>(<span class="kw">this</span>.destroyRef))
+  .subscribe();
+
+<span class="cmt">// no ngOnDestroy needed</span>
+<span class="cmt">// or toSignal(stream$) to auto-manage</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 14 SIGNALS ===== -->
+<section id="signals">
+  <div class="sec-num">14</div>
+  <h2>Signals (bonus — core to 17+)</h2>
+  <div class="grid">
+    <div class="block modern full">
+      <div class="tag">Signal primitives</div>
+<pre>count   = <span class="fn">signal</span>(<span class="str">0</span>);                       <span class="cmt">// writable</span>
+double  = <span class="fn">computed</span>(() =&gt; <span class="kw">this</span>.count() * <span class="str">2</span>);  <span class="cmt">// derived</span>
+
+<span class="fn">effect</span>(() =&gt; console.log(<span class="kw">this</span>.count()));    <span class="cmt">// side-effect on change</span>
+
+<span class="kw">this</span>.count.set(<span class="str">5</span>);                       <span class="cmt">// replace</span>
+<span class="kw">this</span>.count.update(v =&gt; v + <span class="str">1</span>);            <span class="cmt">// transform</span>
+
+<span class="cmt">// template:  {{ count() }}  — call it like a function</span></pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Angular 17+ syntax reference · old vs new way · quick syntax only.
+</footer>
+
+</body>
+</html>
