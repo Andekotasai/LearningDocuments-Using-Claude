@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>.NET Runtime &amp; Cross-Platform — Study Guide</title>
+<style>
+  /* ============ Design tokens ============
+     Companion volume to the assemblies/build guide — same "technical
+     field notebook" language so the two read as a set: blueprint navy
+     ground, warm paper panels, signal-amber for the corrections that
+     mattered, teal for confirmed-correct. Mono for anything the
+     machine touches; humanist serif for the explaining voice. */
+  :root{
+    --ink:#0d2436;
+    --ink-soft:#1b3a52;
+    --paper:#f6f2e9;
+    --paper-line:#e7dfcd;
+    --body:#22303c;
+    --muted:#5d6b76;
+    --amber:#d4811f;
+    --amber-soft:#fbe9cf;
+    --teal:#0f7b6c;
+    --teal-soft:#d9eee9;
+    --rule:#cfc6b2;
+    --code-bg:#0d2436;
+    --code-fg:#e8eef3;
+    --code-key:#8fd0c4;
+    --code-amber:#f0b66a;
+    --shadow:0 1px 0 rgba(0,0,0,.04), 0 8px 28px -18px rgba(13,36,54,.55);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:linear-gradient(180deg,#0b1f30 0%, #0d2436 100%);
+    color:var(--body);
+    font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 22px 120px;}
+
+  header.mast{
+    color:#eaf1f6;padding:64px 0 38px;
+    border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:46px;
+  }
+  .kicker{
+    font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+    font-size:.74rem;letter-spacing:.32em;text-transform:uppercase;
+    color:#7fa6bf;margin:0 0 18px;
+  }
+  .mast h1{
+    font-size:clamp(2.1rem,5.4vw,3.3rem);line-height:1.04;margin:0;
+    font-weight:600;letter-spacing:-.01em;color:#fff;
+  }
+  .mast h1 em{font-style:normal;color:var(--code-amber);}
+  .mast p.lede{margin:22px 0 0;max-width:60ch;color:#b9c9d4;font-size:1.06rem;}
+  .mast .meta{
+    margin-top:26px;font-family:"SF Mono",ui-monospace,Consolas,monospace;
+    font-size:.72rem;letter-spacing:.06em;color:#6f93ab;
+  }
+
+  nav.toc{
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+    border-radius:10px;padding:22px 26px;margin-bottom:54px;
+  }
+  nav.toc h2{
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;
+    font-size:.7rem;letter-spacing:.28em;text-transform:uppercase;
+    color:#7fa6bf;margin:0 0 14px;font-weight:600;
+  }
+  nav.toc ol{margin:0;padding:0;list-style:none;counter-reset:toc;}
+  nav.toc li{counter-increment:toc;margin:0;}
+  nav.toc a{
+    display:flex;gap:14px;align-items:baseline;text-decoration:none;
+    color:#cdd9e2;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);
+    font-size:.98rem;transition:color .15s;
+  }
+  nav.toc li:last-child a{border-bottom:none;}
+  nav.toc a:hover{color:var(--code-amber);}
+  nav.toc a::before{
+    content:counter(toc,decimal-leading-zero);
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;
+    font-size:.72rem;color:#5a7d96;min-width:2.2em;
+  }
+
+  section{
+    background:var(--paper);border-radius:12px;padding:42px 44px;
+    margin-bottom:30px;box-shadow:var(--shadow);
+    border:1px solid var(--paper-line);
+  }
+  section > .sec-no{
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;
+    font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--amber);font-weight:700;margin:0 0 6px;
+  }
+  section > h2{
+    font-size:1.62rem;line-height:1.18;margin:0 0 8px;color:var(--ink);
+    font-weight:600;letter-spacing:-.01em;
+  }
+  section > h2 + .sub{color:var(--muted);margin:0 0 24px;font-size:1.01rem;}
+  h3{font-size:1.16rem;margin:30px 0 8px;color:var(--ink-soft);font-weight:600;}
+  p{margin:0 0 15px;}
+  strong{color:var(--ink);font-weight:600;}
+  ul,ol{margin:0 0 16px;padding-left:1.3em;}
+  li{margin:0 0 7px;}
+
+  code{
+    font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+    font-size:.86em;background:#ece5d6;color:#1b3a52;
+    padding:.12em .42em;border-radius:4px;
+  }
+  pre{
+    background:var(--code-bg);color:var(--code-fg);border-radius:10px;
+    padding:20px 22px;overflow-x:auto;
+    font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+    font-size:.84rem;line-height:1.6;margin:6px 0 20px;border:1px solid #173249;
+  }
+  pre code{background:none;color:inherit;padding:0;font-size:1em;}
+  pre .k{color:var(--code-key);}
+  pre .a{color:var(--code-amber);}
+  pre .c{color:#6f93ab;font-style:italic;}
+
+  .box{border-radius:10px;padding:18px 22px 6px;margin:6px 0 22px;
+    border:1px solid;font-size:.99rem;}
+  .box .tag{
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;
+    font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;
+    font-weight:700;display:inline-block;margin-bottom:8px;
+  }
+  .box.fix{background:var(--amber-soft);border-color:#e6c08a;}
+  .box.fix .tag{color:#a8631a;}
+  .box.ok{background:var(--teal-soft);border-color:#a9d4cb;}
+  .box.ok .tag{color:#0b5e52;}
+  .box.note{background:#e9eef2;border-color:#c4d2dc;}
+  .box.note .tag{color:#3a5a72;}
+  .box p:last-child{margin-bottom:12px;}
+
+  .tbl-wrap{overflow-x:auto;margin:8px 0 24px;}
+  table{border-collapse:collapse;width:100%;font-size:.92rem;
+    background:#fffdf8;border:1px solid var(--rule);border-radius:8px;
+    overflow:hidden;}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--paper-line);
+    vertical-align:top;}
+  th{background:var(--ink);color:#eaf1f6;font-weight:600;font-size:.82rem;
+    letter-spacing:.02em;
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;}
+  tr:last-child td{border-bottom:none;}
+  td code{font-size:.82em;}
+  .y{color:var(--teal);font-weight:700;}
+  .n{color:#b3461f;font-weight:700;}
+
+  .flow{
+    background:#fffdf8;border:1px solid var(--rule);border-radius:10px;
+    padding:24px;margin:6px 0 22px;
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:.82rem;
+    color:var(--ink-soft);line-height:1.85;white-space:pre;overflow-x:auto;
+  }
+  .flow .stage{color:var(--amber);font-weight:700;}
+  .flow .arr{color:var(--muted);}
+  .flow .ok{color:var(--teal);font-weight:700;}
+
+  .takeaway{
+    border-left:4px solid var(--amber);background:#fffdf8;
+    padding:14px 20px;margin:22px 0 6px;border-radius:0 8px 8px 0;
+    font-size:1.01rem;
+  }
+  .takeaway b{color:var(--ink);}
+
+  footer{color:#7fa6bf;text-align:center;padding:36px 0 0;
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:.74rem;
+    letter-spacing:.08em;}
+
+  @media (max-width:620px){
+    section{padding:30px 22px;}
+    .mast{padding:46px 0 30px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="mast">
+    <p class="kicker">.NET Internals · Study Notes · Vol. 2</p>
+    <h1>The .NET Runtime,<br><em>Cross-Platform</em><br>&amp; Machine Code</h1>
+    <p class="lede">A companion guide to the questions behind the scenes: what the runtime actually does, why machine code is OS-specific, why "cross-platform" exists at all, and how a client on any OS reaches your hosted app. Each point written out fully and simply for revision.</p>
+    <p class="meta">TARGET: ASP.NET Core / .NET 8 · BEGINNER-FRIENDLY · READ TOP-TO-BOTTOM</p>
+  </header>
+
+  <nav class="toc">
+    <h2>Index</h2>
+    <ol>
+      <li><a href="#s1">What the .NET Runtime is &amp; everything it does</a></li>
+      <li><a href="#s2">The compiler vs the runtime — two stages, two outputs</a></li>
+      <li><a href="#s3">ASP.NET Core Runtime vs base .NET Runtime</a></li>
+      <li><a href="#s4">What machine code gets generated, and where</a></li>
+      <li><a href="#s5">The runtime is OS-specific — pick by OS</a></li>
+      <li><a href="#s6">Why "cross-platform" exists (the real reason)</a></li>
+      <li><a href="#s7">How a client on any OS reaches your app (HTTP)</a></li>
+      <li><a href="#s8">Desktop apps — which are Windows-only?</a></li>
+      <li><a href="#s9">Quick-recall cheat sheet</a></li>
+    </ol>
+  </nav>
+
+  <!-- ===== 1 ===== -->
+  <section id="s1">
+    <p class="sec-no">Concept 01</p>
+    <h2>What the .NET Runtime is &amp; everything it does</h2>
+    <p class="sub">The JIT is only one of its jobs. The runtime is a manager that looks after your program the whole time it runs.</p>
+
+    <p>The core of the .NET runtime is the <strong>CLR (Common Language Runtime)</strong>. Think of it as a manager standing beside your program while it runs, handling all the hard, dangerous, repetitive work so you don't have to. Its main responsibilities:</p>
+
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>Feature</th><th>What it does (in plain words)</th></tr>
+      <tr><td>JIT compilation</td><td>Converts IL → native machine code, method by method, at run time.</td></tr>
+      <tr><td>Garbage Collection (GC)</td><td>Automatically frees memory you're no longer using, so you never manually delete objects. One of the biggest features.</td></tr>
+      <tr><td>Memory management</td><td>Allocates and organizes memory for your objects safely.</td></tr>
+      <tr><td>Exception handling</td><td>The <code>try/catch</code> machinery — turning errors into structured, catchable exceptions.</td></tr>
+      <tr><td>Type safety &amp; verification</td><td>Stops code doing illegal things with memory/types — keeps the app stable and secure.</td></tr>
+      <tr><td>Thread management</td><td>Handles threads, the thread pool, and the <code>async</code>/<code>await</code> machinery.</td></tr>
+      <tr><td>Security</td><td>Enforces what code is allowed to do.</td></tr>
+      <tr><td>Assembly loading</td><td>Finds &amp; loads the DLLs your app needs (using <code>deps.json</code>).</td></tr>
+      <tr><td>Interop</td><td>Lets .NET code call native (non-.NET) code when needed.</td></tr>
+    </table>
+    </div>
+
+    <div class="takeaway"><b>Simple way to remember:</b> you write the logic; the <b>runtime handles memory, errors, threads, security, and turning IL into machine code.</b></div>
+  </section>
+
+  <!-- ===== 2 ===== -->
+  <section id="s2">
+    <p class="sec-no">Concept 02</p>
+    <h2>The compiler vs the runtime — two stages, two outputs</h2>
+    <p class="sub">A clean recap of who produces what, because the rest of the guide builds on this exact split.</p>
+
+    <h3>Stage 1 — the compiler (build time)</h3>
+    <p>The C# compiler is called <strong>Roslyn</strong>, and it ships <strong>with the .NET SDK</strong>. It is the <strong>same compiler on Windows and Linux</strong>, and it produces <strong>IL</strong> (not native code) packed into a <code>.dll</code>. So the <strong>same DLL is generated on both Windows and Linux</strong> — the build output is OS-neutral.</p>
+
+    <h3>Stage 2 — the runtime (run time)</h3>
+    <p>The runtime's <strong>JIT</strong> takes that IL and produces <strong>OS + CPU specific machine code</strong> — Windows machine code on Windows, Linux machine code on Linux. This happens in memory, freshly, every run.</p>
+
+    <div class="flow">.cs source
+   <span class="arr">│  Roslyn compiler (from the SDK) — SAME on every OS — BUILD TIME</span>
+   <span class="arr">▼</span>
+MyApi.dll  <span class="arr">(IL — OS-neutral, identical on Windows &amp; Linux)</span>
+   <span class="arr">│  JIT, inside the runtime — DIFFERENT per OS — RUN TIME</span>
+   <span class="arr">▼</span>
+machine code  <span class="arr">(OS + CPU specific, in memory)</span></div>
+
+    <div class="box ok">
+      <span class="tag">In short</span>
+      <p>Compiler = same everywhere, ships with the SDK, makes IL. Runtime = OS-specific, makes machine code. The rest of this guide builds on this split.</p>
+    </div>
+  </section>
+
+  <!-- ===== 3 ===== -->
+  <section id="s3">
+    <p class="sec-no">Concept 03</p>
+    <h2>ASP.NET Core Runtime vs base .NET Runtime</h2>
+    <p class="sub">When you run <code>dotnet --list-runtimes</code> you see several entries. They aren't competitors — they're layered, one built on top of the other.</p>
+
+    <p>Two entries you'll commonly see:</p>
+    <ul>
+      <li><code>Microsoft.NETCore.App</code> → the <strong>base .NET runtime</strong>.</li>
+      <li><code>Microsoft.AspNetCore.App</code> → the <strong>ASP.NET Core runtime</strong>, which sits on top and adds web features.</li>
+    </ul>
+
+    <div class="flow"><span class="stage">ASP.NET Core Runtime</span> (Microsoft.AspNetCore.App)
+   <span class="arr">│  adds web stuff: Kestrel web server, MVC,</span>
+   <span class="arr">│  routing, middleware, dependency injection</span>
+   <span class="arr">▼</span>
+<span class="stage">Base .NET Runtime</span> (Microsoft.NETCore.App)
+   <span class="arr">│  the core: CLR, JIT, GC, base class libraries</span></div>
+
+    <h3>What the base .NET Runtime provides</h3>
+    <p>The base runtime is two things bundled together: the <strong>engine (CLR)</strong> and the <strong>standard toolbox (Base Class Libraries)</strong>.</p>
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>Part</th><th>What it includes</th></tr>
+      <tr><td>The CLR (engine)</td><td>JIT compilation, Garbage Collection, memory management, exception handling, type safety, thread management, security, assembly loading, interop. <em>(All the items from Concept 01.)</em></td></tr>
+      <tr><td>Base Class Libraries (BCL)</td><td>The huge set of built-in, ready-made classes every .NET app can use without installing anything extra — for files, collections, text, math, dates, networking, and more.</td></tr>
+    </table>
+    </div>
+
+    <h3>Some Base Class Libraries (so you know what "BCL" means)</h3>
+    <p>These are the standard building blocks that come with the base runtime. A few you'll use constantly:</p>
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>Library / namespace</th><th>What it gives you</th></tr>
+      <tr><td><code>System</code></td><td>The most basic types: <code>int</code>, <code>string</code>, <code>object</code>, <code>DateTime</code>, <code>Math</code>, <code>Console</code>.</td></tr>
+      <tr><td><code>System.Collections.Generic</code></td><td>Data structures: <code>List&lt;T&gt;</code>, <code>Dictionary&lt;K,V&gt;</code>, <code>Queue&lt;T&gt;</code>, <code>HashSet&lt;T&gt;</code>.</td></tr>
+      <tr><td><code>System.IO</code></td><td>Reading/writing files and streams: <code>File</code>, <code>Directory</code>, <code>StreamReader</code>.</td></tr>
+      <tr><td><code>System.Linq</code></td><td>Querying collections: <code>Where</code>, <code>Select</code>, <code>OrderBy</code>, etc.</td></tr>
+      <tr><td><code>System.Text</code></td><td>Working with text: <code>StringBuilder</code>, encodings.</td></tr>
+      <tr><td><code>System.Text.Json</code></td><td>Converting objects to/from JSON.</td></tr>
+      <tr><td><code>System.Threading.Tasks</code></td><td>The <code>async</code>/<code>await</code> world: <code>Task</code>, <code>Task&lt;T&gt;</code>.</td></tr>
+      <tr><td><code>System.Net.Http</code></td><td>Making HTTP calls: <code>HttpClient</code>.</td></tr>
+    </table>
+    </div>
+
+    <h3>What the ASP.NET Core Runtime adds on top</h3>
+    <p>The ASP.NET Core runtime includes the entire base runtime, then layers on everything needed to build web applications and APIs:</p>
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>Feature</th><th>What it does</th></tr>
+      <tr><td>Kestrel web server</td><td>The built-in, fast web server that actually receives HTTP requests.</td></tr>
+      <tr><td>MVC &amp; Web API framework</td><td>Controllers, actions, and model binding for building APIs and web pages.</td></tr>
+      <tr><td>Routing</td><td>Maps incoming URLs (e.g. <code>/api/products</code>) to the right code.</td></tr>
+      <tr><td>Middleware pipeline</td><td>The chain of components every request passes through (logging, auth, etc.).</td></tr>
+      <tr><td>Dependency Injection (DI)</td><td>Built-in system for supplying services to your classes automatically.</td></tr>
+      <tr><td>Authentication &amp; Authorization</td><td>Built-in support for logins, tokens, roles, and access control.</td></tr>
+      <tr><td>Configuration &amp; Options</td><td>Reading <code>appsettings.json</code>, environment variables, and binding them to settings objects.</td></tr>
+      <tr><td>Logging</td><td>A built-in logging framework usable across the whole app.</td></tr>
+      <tr><td>Static files, CORS, sessions</td><td>Serving files, controlling cross-origin requests, managing user sessions.</td></tr>
+      <tr><td>Razor / Blazor (for web UI)</td><td>Building HTML pages and interactive web UI.</td></tr>
+    </table>
+    </div>
+
+    <p>So the ASP.NET Core runtime is <strong>built on top of</strong> the base runtime — it doesn't replace it, it <em>adds</em> web capability. It's a separate installable package, but it <strong>includes and depends on</strong> the base runtime.</p>
+
+    <div class="box ok">
+      <span class="tag">Practical answer</span>
+      <p>For a Web API you install the <strong>ASP.NET Core Runtime</strong>, and it brings the base .NET runtime along with it. You don't install the two separately for a web app — the ASP.NET Core one covers you.</p>
+    </div>
+  </section>
+
+  <!-- ===== 4 ===== -->
+  <section id="s4">
+    <p class="sec-no">Concept 04</p>
+    <h2>What machine code gets generated, and where</h2>
+    <p class="sub">The simplest way to hold this: one thing is OS-neutral, one thing is OS-specific. Get those two straight and everything else follows.</p>
+
+    <h3>The one rule</h3>
+    <p>Your compiled <strong>DLL holds IL</strong>, and IL is <strong>OS-neutral</strong> — the exact same DLL works on Windows or Linux. When the app runs, the runtime's JIT turns that IL into <strong>machine code</strong>, and machine code is <strong>OS + CPU specific</strong> — it's the actual 0s-and-1s instructions for that one machine.</p>
+
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>Thing</th><th>OS-neutral or OS-specific?</th><th>In plain words</th></tr>
+      <tr><td>Your <code>.dll</code> (IL inside)</td><td><span class="y">OS-neutral</span></td><td>One file, runs anywhere a runtime exists. This is what you build and ship.</td></tr>
+      <tr><td>Machine code (JIT output)</td><td><span class="n">OS + CPU specific</span></td><td>The binary the CPU actually runs. Made fresh, in memory, on whatever machine runs the app.</td></tr>
+    </table>
+    </div>
+
+    <p>So the same DLL produces <strong>Windows machine code on a Windows machine</strong>, and <strong>Linux machine code on a Linux machine</strong>. You don't build two DLLs — you build one, and each machine's own runtime makes the right machine code for itself.</p>
+
+    <h3>The full picture, end to end</h3>
+    <p>Here's the whole journey: one source code → one compiled DLL → run it on either OS → each OS's layered runtimes turn it into that OS's machine code.</p>
+
+    <div class="flow"><span class="stage">YOUR CODE</span>   Program.cs, Controllers, etc.
+     <span class="arr">│   compiled by Roslyn (from the SDK) — same on every OS</span>
+     <span class="arr">▼</span>
+<span class="stage">BUILD OUTPUT</span>   MyApi.dll  <span class="ok">(IL — one OS-neutral file)</span>
+     <span class="arr">│</span>
+     <span class="arr">│   the SAME dll is run on whichever OS you choose</span>
+     <span class="arr">┌──────────────────────────┴──────────────────────────┐</span>
+     <span class="arr">▼                                                     ▼</span>
+┌───────────────────────────────┐     ┌───────────────────────────────┐
+│        <span class="stage">ON WINDOWS</span>             │     │         <span class="stage">ON LINUX</span>              │
+│                               │     │                               │
+│  ┌─────────────────────────┐  │     │  ┌─────────────────────────┐  │
+│  │ <span class="stage">ASP.NET Core Runtime</span>    │  │     │  │ <span class="stage">ASP.NET Core Runtime</span>    │  │
+│  │ Kestrel · MVC · routing │  │     │  │ Kestrel · MVC · routing │  │
+│  │ middleware · DI · auth  │  │     │  │ middleware · DI · auth  │  │
+│  │ ┌─────────────────────┐ │  │     │  │ ┌─────────────────────┐ │  │
+│  │ │ <span class="stage">Base .NET Runtime</span>   │ │  │     │  │ │ <span class="stage">Base .NET Runtime</span>   │ │  │
+│  │ │ CLR(JIT,GC) + BCL   │ │  │     │  │ │ CLR(JIT,GC) + BCL   │ │  │
+│  │ └─────────────────────┘ │  │     │  │ └─────────────────────┘ │  │
+│  └─────────────────────────┘  │     │  └─────────────────────────┘  │
+│             │ JIT             │     │             │ JIT             │
+│             ▼                 │     │             ▼                 │
+│   <span class="ok">Windows machine code</span>        │     │    <span class="ok">Linux machine code</span>         │
+│   (binary for this CPU)       │     │   (binary for this CPU)       │
+└───────────────────────────────┘     └───────────────────────────────┘
+     <span class="arr">▼                                                     ▼</span>
+   runs on the Windows CPU                runs on the Linux CPU</div>
+
+    <p>Read it top to bottom: the <strong>compiler</strong> makes one OS-neutral DLL; on each OS the <strong>ASP.NET Core runtime</strong> (outer box) wraps the <strong>base .NET runtime</strong> (inner box); the base runtime's <strong>JIT</strong> turns the shared IL into <strong>that OS's machine code</strong>, which the CPU then runs as binary.</p>
+
+    <div class="takeaway"><b>One line:</b> you build <b>one OS-neutral DLL</b>; each machine's own layered runtime turns it into <b>that machine's OS + CPU specific machine code</b> at run time.</div>
+  </section>
+
+  <!-- ===== 5 ===== -->
+  <section id="s5">
+    <p class="sec-no">Concept 05</p>
+    <h2>The runtime is OS-specific — pick by OS</h2>
+    <p class="sub">Because the runtime itself is a native program, each OS gets its own build of it.</p>
+
+    <ul>
+      <li>On <strong>Windows</strong> → install the <strong>Windows</strong> build of the runtime.</li>
+      <li>On <strong>Linux</strong> → install the <strong>Linux</strong> build.</li>
+      <li>On <strong>Mac</strong> → the <strong>Mac</strong> build.</li>
+    </ul>
+
+    <p>There is <strong>no single universal runtime file</strong> that runs on all operating systems. You download from the same place; the installer just gives you the correct build for your OS.</p>
+
+    <div class="box ok">
+      <span class="tag">Key point</span>
+      <p>Develop on Windows → install the Windows .NET runtime; on Linux → the Linux runtime. This holds both on your dev machine <em>and</em> on whatever server you deploy to.</p>
+    </div>
+  </section>
+
+  <!-- ===== 6 ===== -->
+  <section id="s6">
+    <p class="sec-no">Concept 06</p>
+    <h2>Why "cross-platform" exists (the real reason)</h2>
+    <p class="sub">It is mostly NOT about coding on a Mac. The bigger, more valuable half is about where you deploy the server.</p>
+
+    <h3>The history that explains it</h3>
+    <p>Before modern .NET, the old <strong>.NET Framework could ONLY run on Windows servers.</strong> If you built a web app, you were <em>forced</em> to host it on Windows. Modern .NET removed that lock:</p>
+    <div class="flow">Old .NET Framework  <span class="arr">→ server MUST be Windows  (no choice)</span>
+Modern .NET         <span class="ok">→ server can be Windows OR Linux  (your choice)</span></div>
+
+    <h3>Cross-platform helps in TWO places</h3>
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>Where</th><th>What cross-platform gives you</th></tr>
+      <tr><td><strong>Development</strong> (your machine)</td><td>Code on Windows, Mac, or Linux — your choice. <em>(The smaller, secondary benefit.)</em></td></tr>
+      <tr><td><strong>Deployment</strong> (the server)</td><td>Host the server on Windows <strong>or</strong> Linux — your choice. <em>(The bigger, main reason cross-platform exists.)</em></td></tr>
+    </table>
+    </div>
+
+    <h3>Why deployment freedom is so valuable</h3>
+    <ul>
+      <li><strong>Cost</strong> — Linux servers are usually cheaper (no Windows licensing). On Azure, Linux App Service plans often cost less. Real money saved.</li>
+      <li><strong>Containers / Docker</strong> — Docker is overwhelmingly Linux-based. Cross-platform .NET fits into lightweight Linux containers — the modern standard for Kubernetes, microservices, etc.</li>
+      <li><strong>Cloud flexibility</strong> — many cloud environments run Linux by default; your app can live anywhere.</li>
+    </ul>
+
+    <div class="box ok">
+      <span class="tag">Concrete example</span>
+      <p>You build a Web API on <strong>Windows</strong> and want to host on Azure. With cross-platform you can deploy that <em>same DLL</em> to a <strong>Linux</strong> App Service (cheaper, container-friendly) — or a Windows one. Same code either way. Old .NET Framework would have forced you onto Windows hosting. <strong>That freedom is the use of cross-platform.</strong></p>
+    </div>
+
+    <div class="takeaway"><b>So:</b> "cross-platform is just for development" only tells half the story. The development-OS freedom is real but secondary — the <b>main point is deployment freedom</b>: build once, host the server on whichever OS is cheapest or best, with no rewrite.</div>
+  </section>
+
+  <!-- ===== 7 ===== -->
+  <section id="s7">
+    <p class="sec-no">Concept 07</p>
+    <h2>How a client on any OS reaches your app (HTTP)</h2>
+    <p class="sub">A natural question is: "if the server holds Windows machine code, how does a Linux client access it?" The key is that the client never touches the machine code at all.</p>
+
+    <p>Your application's machine code runs <strong>only on the server</strong>. The client (the user's computer or phone) <strong>never receives it, never runs it, and doesn't need to be compatible with it</strong>. So the question "how does a Linux client run Windows machine code?" doesn't actually apply — the client never gets the machine code in the first place. What travels between them is something completely OS-neutral, as the next part shows.</p>
+
+    <h3>What actually travels between client and server</h3>
+    <div class="flow"><span class="stage">CLIENT</span>  (any OS — Windows / Linux / Mac / Android / iPhone)
+   <span class="arr">│</span>
+   <span class="arr">│  1. Sends an HTTP request   (just text: "GET /api/products")</span>
+   <span class="arr">▼</span>
+<span class="stage">SERVER</span>  (your hosted app — e.g. Windows machine code)
+   <span class="arr">│  2. Your app runs HERE, on the server's CPU → produces a result</span>
+   <span class="arr">│</span>
+   <span class="arr">│  3. Sends back an HTTP response   (just data — usually JSON text)</span>
+   <span class="arr">▼</span>
+<span class="stage">CLIENT</span>  receives JSON and displays it</div>
+
+    <p>Notice what crosses the network: <strong>only HTTP requests and JSON/text.</strong> No machine code, no DLLs, no IL — nothing OS-specific ever leaves the server.</p>
+
+    <h3>The piece that ties it together: HTTP</h3>
+    <p><strong>HTTP is a universal language every OS understands.</strong> It's just text following agreed-upon rules. Windows, Linux, iPhone, Android — all speak HTTP. So the client speaks HTTP, the server speaks HTTP, and they exchange <strong>data, never executable code.</strong> That's why the client's OS is completely irrelevant.</p>
+
+    <div class="box note">
+      <span class="tag">Restaurant analogy</span>
+      <p>The <strong>kitchen</strong> = the server (cooking happens there, with its own equipment = the server's OS/machine code). The <strong>customer</strong> = the client. The <strong>menu, order slip &amp; served food</strong> = HTTP requests and JSON responses. The customer never enters the kitchen or uses its equipment — they just order and receive food. Whether the stove is gas or electric (Windows vs Linux) is invisible and irrelevant to the customer.</p>
+    </div>
+
+    <div class="box note">
+      <span class="tag">Keep these two ideas separate</span>
+      <p><strong>Cross-platform</strong> = freedom to choose the <em>server's</em> OS (about where YOUR code runs). <strong>HTTP</strong> = how <em>clients</em> reach your app regardless of their OS (clients never run your code). Two separate ideas that both happen to be OS-neutral.</p>
+    </div>
+  </section>
+
+  <!-- ===== 8 ===== -->
+  <section id="s8">
+    <p class="sec-no">Concept 08</p>
+    <h2>Desktop apps — which are Windows-only?</h2>
+    <p class="sub">A short but useful aside, since "desktop runtime" appears in the runtime list too.</p>
+
+    <ul>
+      <li><strong>WPF and WinForms</strong> (the classic desktop UI frameworks) → <strong>Windows only.</strong> They rely on Windows-specific graphics, so they can't run on Linux/Mac. Their runtime ships as <code>Microsoft.WindowsDesktop.App</code> — which is why it's Windows-specific.</li>
+      <li><strong>MAUI</strong> and <strong>Avalonia</strong> → <strong>cross-platform desktop</strong> — can run on Windows, Mac, and Linux.</li>
+    </ul>
+
+    <div class="takeaway"><b>So:</b> it's not "all desktop apps are Windows-only." It's that <b>WPF/WinForms specifically are Windows-only</b>, while newer frameworks let you build cross-platform desktop apps.</div>
+  </section>
+
+  <!-- ===== 9 ===== -->
+  <section id="s9">
+    <p class="sec-no">Recall</p>
+    <h2>Quick-recall cheat sheet</h2>
+    <p class="sub">Skim before an interview or whenever these blur together again.</p>
+
+    <ul>
+      <li><strong>Runtime (CLR) does:</strong> JIT, garbage collection, memory management, exception handling, type safety, threads, security, assembly loading, interop. You write logic; it handles the rest.</li>
+      <li><strong>Compiler (Roslyn)</strong> ships with the SDK, is the same on every OS, and makes <strong>IL</strong>. The <strong>runtime's JIT</strong> makes <strong>machine code</strong>.</li>
+      <li><strong>ASP.NET Core Runtime is layered on top of the base .NET Runtime</strong> — installing it brings the base one along. For a Web API, install ASP.NET Core Runtime.</li>
+      <li><strong>IL/DLL = OS-neutral.</strong> <strong>Machine code = OS + CPU specific</strong> (it's binary for one machine). The runtime itself is also OS-specific — install the build that matches the OS.</li>
+      <li><strong>Cross-platform's main use = deployment freedom:</strong> build once, host the server on Windows or Linux (cheaper, container-friendly). Dev-OS freedom is the smaller, secondary benefit.</li>
+      <li><strong>Clients never run your code.</strong> They exchange <strong>HTTP + JSON</strong> with the server. HTTP is the universal, OS-neutral language — so the client's OS is irrelevant. Only the <strong>server's</strong> OS decides which runtime you install there.</li>
+      <li><strong>WPF/WinForms = Windows only</strong> (Windows Desktop Runtime). <strong>MAUI/Avalonia = cross-platform desktop.</strong></li>
+    </ul>
+  </section>
+
+  <footer>END OF GUIDE · VOL. 2 · COMPANION TO THE ASSEMBLIES &amp; BUILD GUIDE</footer>
+
+</div>
+</body>
+</html>

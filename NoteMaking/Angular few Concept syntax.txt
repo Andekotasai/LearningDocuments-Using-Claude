@@ -1,0 +1,320 @@
+ngIf -->Old way
+
+component.ts
+name: bool =true;
+
+component.html
+<div *ngIf="name; else part2">
+Data from IF condition
+ </div>
+
+<ng-template #part2>
+ data from else condition
+</ng-template>
+
+
+
+@if(score>100 && score<120){
+<div> score between 100 and 120</div>
+}
+@else If(score<100 and score >80){
+<div> score between 80 and 100</div>
+
+@else{
+<div> score below 80</div>
+}
+
+
+--------------------------------------------------
+
+ ng switch
+
+<div [ngSwitch]="name">
+  <p *ngSwitchCase="'Kotasai'"> 
+      kotasai
+ </p>
+ <p *ngSwitchCase="'Nagendra'">
+   Nagendra
+</p>
+ <p *ngSwitchDefault >
+  Dafault case
+</p>
+
+
+Latest way
+
+@switch(name) {
+@case("'kotasai'"){
+<div> Kotasai</div>
+}
+@case("Nagendra"){
+<div> Nagendra </div>
+}
+@default {
+<div> Default case</div>
+}
+}
+
+
+---------------------------------------------------------------------
+@ngFor
+
+
+<div *ngFor="var val of data; trackby : trackbyid">
+ <p>{{val}}</p>
+</div>
+
+function trackbyid(index,value){
+return index;
+}
+
+
+
+@for(var val of data; track  val.id){
+<p> {{val}} </p>
+} @empty{
+<p> no value</p>
+}
+
+--------------------------------------------------------------------
+
+pipe ==> |
+
+@pipe({
+name: uppercase
+})
+
+export class uppercase implements pipetransform{
+
+transform(value){
+return value.upperCase();
+}
+}
+
+
+usage:
+{{name | uppercase}}
+
+--------------------------------------------------------------------------
+component
+
+@component({
+selector : "app-employee",
+templateUrl : "app-employee.html",
+styleUrl's : ["app-employee.scss"],
+imports:[],
+standalone : true
+})
+
+export class employeecomponent {
+
+ngOnint(){
+
+}
+constructor(private service:EmployeService){
+}
+
+or public service = Inject(EmployeService);
+}
+
+-----------------------------------------------------------------------------
+services
+
+Injectable,component,directive,elementref --> @angular/core
+@Injectable({
+providedIn: 'root'
+})
+
+export class EmployeService{
+
+constructor(){
+}
+}
+
+-----------------------------------------------------------------------------
+directive - ng g d employe
+
+@directive({
+selector : "appEmploye"
+})
+
+export class EmployeDirective {
+
+constructor(private ele:ElementRef){
+ele.nativeElement.style.backgroundColor = "green";
+}
+}
+
+
+usage:
+
+<div appEmploye> kotasai</div>
+
+------------------------------------------------------------------------------------
+
+export interface Employe{
+name: string;
+age : number;
+details():string;
+}
+
+export class Employe implements Employe{
+ name : string;
+age : number;
+function details():string{
+return this.name;
+}
+}
+
+export enum status{
+
+Inprogress = "inprogress",
+YetToStart = " Yet To Start ",
+Completed = " Completed"
+
+}
+
+string[] statusKeys= Object.keys(status);
+string[] statusvalues= Object.values(status);
+
+<div *ngFor="var val of status | KeyValue>
+<p>{{val.key}} - {{val.value}}
+
+
+
+parent component:
+
+name : signal<string>("kotasai");
+
+function getDetails( val: string){
+console.log(val);
+}
+<app-child [parentName]=name (val)=getDetails($event)> </app-child>
+
+
+child component:
+
+@Input() parentName: string;
+
+@Output() val=new EventEmitter();
+
+
+function dataSend(){
+val.emit("kotasai");
+}
+
+
+<button (click)=dataSend()> clickable </button>
+
+
+---------------------------------------------------------------------------------------------
+
+
+const route: Routes = [
+{
+path: "login",
+component : LoginComponent
+},
+
+{
+path : "dashboard",
+loadcomponent : ()=> import("<path>").then(m=>m.dashboardcomponent)
+},
+
+path : "getData/:id"
+component : DetailsComponent
+data : {
+name:"role"
+}
+]
+
+
+app.config.ts
+
+providers:[
+
+provideRouter(route);
+]
+
+
+
+-------------------------------------------------------------------
+
+inside the component navigation
+
+const route = inject(Route);
+
+route.navigate(["/login",5],{
+queryParam:{
+returnUrl : state.url
+}
+})
+
+
+route.createUrlTree(["/Login",5],{
+queryParam:{
+returnUrl: state.url
+}
+}
+)
+
+
+--------------------------------------------------------------------------
+
+
+injection Token - usevalue,useClass,useFactory,useExisting
+
+export interface UrlDetails{
+url:string;
+port : number;
+environment : string;
+}
+public const API = new InjectionToken<UrlDetails>("api.url");
+
+
+app.config.ts
+
+providers :[
+{
+provide : "API" , useValue: { url="localhost:5000/details",port:5000,environment :"Prod"}
+provide : "API-Key", useFactory=(private service: AppService)=> service.getdetails(),deps:[AppService]
+]
+
+
+----------------------------------------------------------------------------------------
+
+var sub$=new Subject();
+takeuntil( sub$)
+
+ngondestroy(){
+this.sub$.next();
+this.sub$.complete();
+}
+
+ref = inject(distroyref)
+takeuntildestroy()
+
+private sub=new subscription();
+
+sub.add(interval(1000).subscribe(dt=>console.log(dt)))
+
+
+----------------------------------------------------------------------------------
+
+formsmodule  @angular/forms
+
+name:string =''
+age : number = ''
+
+
+<form #name='ngForm' (ngsubmit)=submitDetails()>
+ <input [(ngModel)]='name' #name>
+<input [(ngModel)]='age' #age>
+<button type='submit'> submit </button>
+
+</form>
+
+
+
+
+

@@ -1,0 +1,223 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\codingproblems\\codingproblems\\reversewords.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|solutionrelative:codingproblems\\reversewords.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\codingproblems\\codingproblems\\reversestring.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|solutionrelative:codingproblems\\reversestring.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\codingproblems\\codingproblems\\removeduplicates.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|solutionrelative:codingproblems\\removeduplicates.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\codingproblems\\codingproblems\\longestsubstring.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|solutionrelative:codingproblems\\longestsubstring.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\codingproblems\\codingproblems\\findingtargetelement.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|solutionrelative:codingproblems\\findingtargetelement.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\codingproblems\\codingproblems\\firstnonrepeatingchar.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|solutionrelative:codingproblems\\firstnonrepeatingchar.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\codingproblems\\codingproblems\\characteroccurance.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|solutionrelative:codingproblems\\characteroccurance.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\codingproblems\\codingproblems\\anagram.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|solutionrelative:codingproblems\\anagram.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\codingproblems\\codingproblems\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|solutionrelative:codingproblems\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\codingproblems\\codingproblems\\zerostoend.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|solutionrelative:codingproblems\\zerostoend.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|c:\\users\\2148419\\onedrive - cognizant\\desktop\\softwarelist\\codingproblems\\codingproblems\\stringpalindrome.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{97938DE4-D249-444F-BE80-4C3391B91730}|CodingProblems\\CodingProblems.csproj|solutionrelative:codingproblems\\stringpalindrome.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin\\amd64\\Microsoft.Common.CurrentVersion.targets||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 10,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "LongestSubstring.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\LongestSubstring.cs",
+              "RelativeDocumentMoniker": "CodingProblems\\LongestSubstring.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\LongestSubstring.cs",
+              "RelativeToolTip": "CodingProblems\\LongestSubstring.cs",
+              "ViewState": "AgIAAAkAAAAAAAAAAAAAABwAAAAeAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-26T10:51:33.187Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "RemoveDuplicates.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\RemoveDuplicates.cs",
+              "RelativeDocumentMoniker": "CodingProblems\\RemoveDuplicates.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\RemoveDuplicates.cs",
+              "RelativeToolTip": "CodingProblems\\RemoveDuplicates.cs",
+              "ViewState": "AgIAAAoAAAAAAAAAAAAzwBcAAAAMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-26T10:26:47.309Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "FirstNonRepeatingChar.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\FirstNonRepeatingChar.cs",
+              "RelativeDocumentMoniker": "CodingProblems\\FirstNonRepeatingChar.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\FirstNonRepeatingChar.cs",
+              "RelativeToolTip": "CodingProblems\\FirstNonRepeatingChar.cs",
+              "ViewState": "AgIAAAoAAAAAAAAAAAAzwCIAAAAcAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-26T09:27:47.99Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "ZerosToEnd.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\ZerosToEnd.cs",
+              "RelativeDocumentMoniker": "CodingProblems\\ZerosToEnd.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\ZerosToEnd.cs",
+              "RelativeToolTip": "CodingProblems\\ZerosToEnd.cs",
+              "ViewState": "AgIAABMAAAAAAAAAAAAUwB8AAAAZAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-26T09:09:16.057Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "Anagram.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\Anagram.cs",
+              "RelativeDocumentMoniker": "CodingProblems\\Anagram.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\Anagram.cs",
+              "RelativeToolTip": "CodingProblems\\Anagram.cs",
+              "ViewState": "AgIAABIAAAAAAAAAAAAAwA4AAAAmAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-26T08:52:48.395Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "Microsoft.Common.CurrentVersion.targets",
+              "DocumentMoniker": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin\\amd64\\Microsoft.Common.CurrentVersion.targets",
+              "RelativeDocumentMoniker": "..\\..\\..\\..\\..\\..\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin\\amd64\\Microsoft.Common.CurrentVersion.targets",
+              "ToolTip": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin\\amd64\\Microsoft.Common.CurrentVersion.targets",
+              "RelativeToolTip": "..\\..\\..\\..\\..\\..\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin\\amd64\\Microsoft.Common.CurrentVersion.targets",
+              "ViewState": "AgIAAOYUAAAAAAAAAAAgwPMUAAAEAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003801|",
+              "WhenOpened": "2026-05-26T07:43:00.896Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "StringPalindrome.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\StringPalindrome.cs",
+              "RelativeDocumentMoniker": "CodingProblems\\StringPalindrome.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\StringPalindrome.cs",
+              "RelativeToolTip": "CodingProblems\\StringPalindrome.cs",
+              "ViewState": "AgIAAAsAAAAAAAAAAADwvxQAAAAcAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-26T07:36:04.268Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "FindingTargetElement.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\FindingTargetElement.cs",
+              "RelativeDocumentMoniker": "CodingProblems\\FindingTargetElement.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\FindingTargetElement.cs",
+              "RelativeToolTip": "CodingProblems\\FindingTargetElement.cs",
+              "ViewState": "AgIAABIAAAAAAAAAAAAiwC0AAAASAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-26T05:36:39.557Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "CharacterOccurance.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\CharacterOccurance.cs",
+              "RelativeDocumentMoniker": "CodingProblems\\CharacterOccurance.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\CharacterOccurance.cs",
+              "RelativeToolTip": "CodingProblems\\CharacterOccurance.cs",
+              "ViewState": "AgIAAA4AAAAAAAAAAAAAwAkAAAAcAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-25T16:20:21.63Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "ReverseWords.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\ReverseWords.cs",
+              "RelativeDocumentMoniker": "CodingProblems\\ReverseWords.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\ReverseWords.cs",
+              "RelativeToolTip": "CodingProblems\\ReverseWords.cs",
+              "ViewState": "AgIAAAsAAAAAAAAAAAAAABYAAAAwAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-25T13:48:43.93Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "ReverseString.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\ReverseString.cs",
+              "RelativeDocumentMoniker": "CodingProblems\\ReverseString.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\ReverseString.cs",
+              "RelativeToolTip": "CodingProblems\\ReverseString.cs",
+              "ViewState": "AgIAABMAAAAAAAAAAAAQwCUAAAANAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-25T13:22:57.693Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\Program.cs",
+              "RelativeDocumentMoniker": "CodingProblems\\Program.cs",
+              "ToolTip": "C:\\Users\\2148419\\OneDrive - Cognizant\\Desktop\\softwareList\\CodingProblems\\CodingProblems\\Program.cs",
+              "RelativeToolTip": "CodingProblems\\Program.cs",
+              "ViewState": "AgIAAFIAAAAAAAAAAAAUwGMAAAA3AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-25T13:15:51.852Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure Concepts — Revision Guide</title>
+<style>
+  :root{
+    --bg:#0f1219;
+    --panel:#161b26;
+    --panel-2:#1c2230;
+    --ink:#e8ecf4;
+    --ink-soft:#aeb7c7;
+    --ink-faint:#7c869a;
+    --line:#2a3242;
+    --azure:#37a3f0;
+    --azure-deep:#0a6dc2;
+    --teal:#34d0b4;
+    --amber:#f5b342;
+    --rose:#f0698a;
+    --green:#52c97a;
+    --violet:#9b87f5;
+    --code-bg:#0b0e14;
+    --radius:14px;
+    --maxw:1080px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(55,163,240,.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 20%, rgba(52,208,180,.07), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.65;
+    font-size:16px;
+  }
+
+  /* ---------- Layout ---------- */
+  .wrap{display:flex;max-width:1400px;margin:0 auto;gap:0;}
+  nav.toc{
+    position:sticky;top:0;align-self:flex-start;
+    width:290px;height:100vh;overflow-y:auto;
+    padding:26px 18px 60px;
+    border-right:1px solid var(--line);
+    background:rgba(13,16,23,.6);
+    backdrop-filter:blur(6px);
+    flex:0 0 auto;
+  }
+  nav.toc h2{
+    font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--ink-faint);margin:18px 8px 8px;font-weight:700;
+  }
+  nav.toc h2:first-child{margin-top:0;}
+  nav.toc a{
+    display:block;color:var(--ink-soft);text-decoration:none;
+    font-size:.86rem;padding:5px 10px;border-radius:8px;
+    border-left:2px solid transparent;
+  }
+  nav.toc a:hover{background:var(--panel-2);color:var(--ink);}
+  nav.toc a.active{color:var(--azure);border-left-color:var(--azure);background:rgba(55,163,240,.08);}
+
+  main{flex:1 1 auto;min-width:0;padding:42px clamp(20px,5vw,64px) 120px;max-width:var(--maxw);margin:0 auto;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:34px 32px;margin-bottom:40px;
+    background:linear-gradient(135deg, rgba(55,163,240,.12), rgba(52,208,180,.05));
+  }
+  .hero .kicker{
+    font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--azure);font-weight:700;margin-bottom:10px;
+  }
+  .hero h1{margin:0 0 12px;font-size:2.1rem;line-height:1.15;letter-spacing:-.02em;}
+  .hero p{margin:0;color:var(--ink-soft);max-width:62ch;}
+  .hero .how{
+    margin-top:20px;padding-top:18px;border-top:1px solid var(--line);
+    font-size:.9rem;color:var(--ink-faint);
+  }
+
+  /* ---------- Sections ---------- */
+  section{margin-bottom:18px;scroll-margin-top:20px;}
+  .group-label{
+    font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--teal);font-weight:700;margin:46px 0 6px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .group-label::after{content:"";flex:1;height:1px;background:var(--line);}
+
+  h2.concept{
+    font-size:1.5rem;margin:30px 0 4px;letter-spacing:-.01em;
+    display:flex;align-items:baseline;gap:12px;
+  }
+  h2.concept .num{
+    font-size:.85rem;color:var(--azure);font-weight:700;
+    font-variant-numeric:tabular-nums;
+  }
+  h3{font-size:1.08rem;margin:26px 0 8px;color:var(--ink);}
+  h4{font-size:.96rem;margin:18px 0 6px;color:var(--teal);}
+  p{margin:10px 0;color:var(--ink-soft);}
+  strong{color:var(--ink);font-weight:600;}
+  em{color:var(--amber);font-style:normal;}
+
+  /* ---------- Callouts ---------- */
+  .card{
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:20px 22px;margin:16px 0;
+  }
+  .basics{border-left:3px solid var(--azure);}
+  .why{border-left:3px solid var(--teal);}
+  .real{border-left:3px solid var(--green);}
+  .confusion{border-left:3px solid var(--amber);background:rgba(245,179,66,.05);}
+  .pitfall{border-left:3px solid var(--rose);background:rgba(240,105,138,.05);}
+  .card .tag{
+    display:inline-block;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;
+    font-weight:700;padding:3px 9px;border-radius:20px;margin-bottom:8px;
+  }
+  .basics .tag{color:var(--azure);background:rgba(55,163,240,.12);}
+  .why .tag{color:var(--teal);background:rgba(52,208,180,.12);}
+  .real .tag{color:var(--green);background:rgba(82,201,122,.12);}
+  .confusion .tag{color:var(--amber);background:rgba(245,179,66,.14);}
+  .pitfall .tag{color:var(--rose);background:rgba(240,105,138,.14);}
+
+  ul,ol{margin:10px 0;padding-left:22px;color:var(--ink-soft);}
+  li{margin:6px 0;}
+  li::marker{color:var(--azure);}
+
+  code{
+    font-family:"Cascadia Code","Fira Code",Consolas,monospace;
+    background:var(--code-bg);color:#9fd5ff;
+    padding:2px 6px;border-radius:5px;font-size:.86em;
+    border:1px solid var(--line);
+  }
+  pre{
+    background:var(--code-bg);border:1px solid var(--line);
+    border-radius:10px;padding:16px 18px;overflow-x:auto;margin:14px 0;
+  }
+  pre code{background:none;border:none;padding:0;color:#cdd9e8;display:block;line-height:1.6;}
+  .cmt{color:#5f6b7e;}
+  .kw{color:#f0698a;}
+  .fl{color:#f5b342;}
+
+  /* ---------- Tables ---------- */
+  .tablewrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:10px;}
+  table{border-collapse:collapse;width:100%;font-size:.88rem;}
+  th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:var(--panel-2);color:var(--ink);font-weight:600;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;}
+  tr:last-child td{border-bottom:none;}
+  td{color:var(--ink-soft);}
+  .yes{color:var(--green);font-weight:600;}
+  .no{color:var(--rose);font-weight:600;}
+
+  /* ---------- Diagrams ---------- */
+  .diagram{
+    background:var(--code-bg);border:1px solid var(--line);
+    border-radius:12px;padding:20px;margin:18px 0;overflow-x:auto;
+  }
+  .diagram svg{display:block;margin:0 auto;max-width:100%;height:auto;}
+  .dcap{font-size:.82rem;color:var(--ink-faint);text-align:center;margin-top:10px;font-style:italic;}
+
+  .analogy{
+    background:rgba(155,135,245,.07);border:1px dashed var(--violet);
+    border-radius:12px;padding:14px 18px;margin:14px 0;font-size:.92rem;
+  }
+  .analogy b{color:var(--violet);}
+
+  .backtop{font-size:.78rem;color:var(--ink-faint);text-decoration:none;float:right;}
+  .backtop:hover{color:var(--azure);}
+
+  hr.soft{border:none;border-top:1px solid var(--line);margin:40px 0;}
+
+  @media(max-width:880px){
+    nav.toc{display:none;}
+    main{padding:28px 18px 80px;}
+    .hero h1{font-size:1.6rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav class="toc" id="toc">
+  <h2>Foundations</h2>
+  <a href="#rg">1 · Resource Group</a>
+  <a href="#network">2 · VNet, Subnet &amp; IP</a>
+  <a href="#ssh">3 · SSH Keys</a>
+  <a href="#cli">4 · Azure CLI basics</a>
+  <a href="#storage">5 · Storage &amp; Redundancy</a>
+  <a href="#access-tiers">6 · Access Tiers</a>
+  <a href="#rbac">7 · RBAC</a>
+
+  <h2>Compute</h2>
+  <a href="#vm">8 · Virtual Machine</a>
+  <a href="#vm-deep">9 · VM hands-on (apt, NSG)</a>
+  <a href="#userdata">10 · User Data &amp; Custom Data</a>
+  <a href="#arm">11 · ARM Templates</a>
+  <a href="#locks">12 · Resource Locks</a>
+  <a href="#jit">13 · Just-in-Time access</a>
+
+  <h2>Scaling &amp; Traffic</h2>
+  <a href="#lb">14 · Load Balancer</a>
+  <a href="#vmss">15 · Scale Sets (VMSS)</a>
+  <a href="#proxy">16 · Forward vs Reverse Proxy</a>
+  <a href="#layers">17 · Layer 4 vs Layer 7</a>
+  <a href="#stack">18 · Proxy → LB → API Gateway</a>
+  <a href="#routetable">19 · Route Tables</a>
+
+  <h2>PaaS &amp; Serverless</h2>
+  <a href="#appservice">20 · App Service (PaaS)</a>
+  <a href="#serviceplan">21 · App Service Plan &amp; ACU</a>
+  <a href="#slots">22 · Deployment Slots</a>
+  <a href="#functions">23 · Azure Functions</a>
+  <a href="#fn-plans">24 · Function Hosting Plans</a>
+  <a href="#endpoints">25 · Service vs Private Endpoints</a>
+  <a href="#tls">26 · TLS Certificates</a>
+  <a href="#logging">27 · Logging &amp; Monitoring</a>
+
+  <h2>Networking theory</h2>
+  <a href="#osi">28 · 7-Layer OSI Model</a>
+  <a href="#tcpudp">29 · TCP vs UDP</a>
+  <a href="#ipmac">30 · IP vs MAC address</a>
+
+  <h2>Config (ASP.NET)</h2>
+  <a href="#config">31 · App config &amp; secrets</a>
+
+  <h2>Big picture</h2>
+  <a href="#architecture">32 · Secure corporate architecture</a>
+</nav>
+
+<main>
+
+<div class="hero">
+  <div class="kicker">Personal revision guide</div>
+  <h1>Azure Concepts, Explained from the Ground Up</h1>
+  <p>This guide takes the key points from your notes and rebuilds each one from basics — what it is, why it exists, how it connects to your code, the real-world scenarios, and the exact spots where people get confused while setting things up. Use the left menu to jump to any concept.</p>
+  <div class="how">Each concept follows the same rhythm: <b style="color:var(--azure)">What it is</b> → <b style="color:var(--teal)">Why &amp; how it relates to your code</b> → <b style="color:var(--green)">Real-time usage</b> → <b style="color:var(--amber)">Where people get confused</b> → <b style="color:var(--rose)">Common pitfalls</b>, with diagrams where they help.</div>
+</div>
+
+<!-- ============ FOUNDATIONS ============ -->
+<div class="group-label">Foundations</div>
+
+<!-- 1. RESOURCE GROUP -->
+<section id="rg">
+<h2 class="concept"><span class="num">01</span> Resource Group <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p>A <strong>Resource Group (RG)</strong> is a logical container — a folder — that holds related Azure resources (VMs, databases, storage, networks) so you can manage them together as a single unit. It does not run anything itself; it just groups things.</p>
+</div>
+
+<div class="analogy"><b>Analogy:</b> Think of a resource group like a project folder on your laptop. The folder has no "power" of its own, but everything for one project lives inside it, so you can copy it, delete it, or share it all at once.</div>
+
+<div class="card why"><span class="tag">Why it exists / how it relates to your work</span>
+<ul>
+<li><strong>Lifecycle together:</strong> Resources in one RG usually share the same life. When a project ends, you delete the whole RG and everything inside is cleaned up — no orphaned, money-leaking resources left behind.</li>
+<li><strong>Access &amp; billing:</strong> You can assign permissions (RBAC) and read cost reports at the RG level, so a whole team gets access to a whole environment in one step.</li>
+<li><strong>Naming = clarity:</strong> Your convention <code>rg-&lt;hostname&gt;-&lt;environment&gt;</code> (e.g. <code>rg-gamestore-dev</code>) tells you instantly what the group is for and which environment (dev / test / prod) it belongs to.</li>
+</ul>
+</div>
+
+<div class="card real"><span class="tag">Real-time usage</span>
+<p>A typical company keeps <strong>one RG per environment per application</strong>: <code>rg-gamestore-dev</code>, <code>rg-gamestore-test</code>, <code>rg-gamestore-prod</code>. The dev team gets full rights on the dev RG but only read access on prod. When you want to tear down a test environment, you delete one RG.</p>
+</div>
+
+<div class="card confusion"><span class="tag">Where people get confused</span>
+<ul>
+<li><strong>"Region of the RG vs region of resources":</strong> An RG has a location, but that only stores the RG's <em>metadata</em>. You can put a VM from a <em>different</em> region inside it. Beginners think everything in an RG must be in the RG's region — not true.</li>
+<li><strong>Mixing environments:</strong> Putting dev and prod resources in the same RG makes access control and cleanup dangerous. Keep them separate.</li>
+<li><strong>Deleting an RG is permanent and cascades:</strong> it deletes <em>everything</em> inside. People accidentally wipe out resources others depend on.</li>
+</ul>
+</div>
+</section>
+
+<!-- 2. NETWORK -->
+<section id="network">
+<h2 class="concept"><span class="num">02</span> Virtual Network, Subnet &amp; Private Network <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<ul>
+<li><strong>Virtual Network (VNet):</strong> your own private, isolated network inside Azure — like a fenced-off plot of land with its own range of IP addresses where your resources live and talk to each other securely.</li>
+<li><strong>Subnet:</strong> a smaller slice <em>inside</em> the VNet. You break a big network into subnets to organise and secure groups of resources (e.g. a "web" subnet and a "database" subnet).</li>
+<li><strong>Private network:</strong> traffic between resources in the same VNet stays internal and never touches the public internet unless you allow it.</li>
+</ul>
+</div>
+
+<div class="analogy"><b>Analogy:</b> The VNet is an office building. Subnets are the floors. Resources are the rooms. People on the same floor reach each other easily; reaching another floor or the outside street needs rules and doors (which is where NSGs and gateways come in).</div>
+
+<div class="card why"><span class="tag">Why it matters for your code</span>
+<p>Your application's components (web server, API, database) often need to talk to each other but should <em>not</em> all be exposed to the internet. The VNet/subnet design decides who can reach what. Your code doesn't change, but where it can connect — and who can connect to it — is defined here.</p>
+</div>
+
+<div class="diagram">
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+  <rect x="10" y="10" width="620" height="280" rx="12" fill="none" stroke="#37a3f0" stroke-width="2"/>
+  <text x="28" y="35" fill="#37a3f0" font-size="14" font-weight="700">Virtual Network (VNet) — 10.0.0.0/16</text>
+
+  <rect x="40" y="55" width="260" height="200" rx="10" fill="#161b26" stroke="#34d0b4" stroke-width="1.5"/>
+  <text x="56" y="78" fill="#34d0b4" font-size="12" font-weight="700">Subnet: web — 10.0.1.0/24</text>
+  <rect x="60" y="95" width="100" height="46" rx="6" fill="#1c2230" stroke="#2a3242"/>
+  <text x="110" y="123" fill="#e8ecf4" font-size="11" text-anchor="middle">Web VM 1</text>
+  <rect x="180" y="95" width="100" height="46" rx="6" fill="#1c2230" stroke="#2a3242"/>
+  <text x="230" y="123" fill="#e8ecf4" font-size="11" text-anchor="middle">Web VM 2</text>
+  <text x="56" y="170" fill="#7c869a" font-size="10">Reachable from internet (with rules)</text>
+
+  <rect x="340" y="55" width="260" height="200" rx="10" fill="#161b26" stroke="#f5b342" stroke-width="1.5"/>
+  <text x="356" y="78" fill="#f5b342" font-size="12" font-weight="700">Subnet: data — 10.0.2.0/24</text>
+  <rect x="380" y="95" width="180" height="46" rx="6" fill="#1c2230" stroke="#2a3242"/>
+  <text x="470" y="123" fill="#e8ecf4" font-size="11" text-anchor="middle">Database VM (private only)</text>
+  <text x="356" y="170" fill="#7c869a" font-size="10">No public access — internal traffic only</text>
+
+  <line x1="280" y1="118" x2="380" y2="118" stroke="#52c97a" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="300" y="110" fill="#52c97a" font-size="10">internal call</text>
+
+  <defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+    <path d="M0,0 L8,3 L0,6 Z" fill="#52c97a"/></marker></defs>
+</svg>
+<div class="dcap">One VNet split into a public-facing web subnet and a private database subnet.</div>
+</div>
+
+<div class="card confusion"><span class="tag">Where people get confused</span>
+<ul>
+<li><strong>Overlapping address ranges:</strong> if you ever connect two VNets (peering / VPN), their IP ranges must not overlap. Beginners pick <code>10.0.0.0/16</code> everywhere and then can't connect them.</li>
+<li><strong>Subnet sizing:</strong> Azure reserves 5 IPs in every subnet, so a "/29" gives fewer usable addresses than expected.</li>
+<li><strong>"Why can't my VM reach the internet?":</strong> being in a VNet doesn't automatically grant outbound or inbound internet — that depends on public IPs, NSG rules, and routes.</li>
+</ul>
+</div>
+</section>
+
+<!-- 3. SSH -->
+<section id="ssh">
+<h2 class="concept"><span class="num">03</span> SSH Keys (<code>ssh-keygen</code>) <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p><strong>SSH (Secure Shell)</strong> is how you securely log into a Linux VM over the network from your terminal. Instead of a password, you use a <strong>key pair</strong>:</p>
+<ul>
+<li><strong>Public key</strong> → placed on the VM (it's safe to share).</li>
+<li><strong>Private key</strong> → stays only on your machine (never share it).</li>
+</ul>
+<p>The command <code>ssh-keygen</code> generates both. Where it saves them depends on the file location you give it.</p>
+</div>
+
+<pre><code><span class="cmt"># generate a key pair</span>
+ssh-keygen -t rsa -b 4096 -f ./mykey
+
+<span class="cmt"># this creates two files:</span>
+<span class="cmt">#   mykey       -> PRIVATE key (keep secret)</span>
+<span class="cmt">#   mykey.pub   -> PUBLIC key  (give to the VM)</span>
+
+<span class="cmt"># log in using the private key</span>
+ssh -i ./mykey azureuser@&lt;VM-public-IP&gt;</code></pre>
+
+<div class="analogy"><b>Analogy:</b> The public key is a padlock you hand out freely; the private key is the only key that opens it. Anyone can lock a box for you, but only you can open it.</div>
+
+<div class="card why"><span class="tag">How it relates to your work</span>
+<p>When you create a Linux VM, Azure asks for the <em>public</em> key. You then connect with the matching private key. Key-based login is far safer than passwords and is the standard for servers and automation (CI/CD pipelines that deploy code).</p>
+</div>
+
+<div class="card pitfall"><span class="tag">Common pitfalls</span>
+<ul>
+<li><strong>Losing the private key</strong> = you're locked out of the VM permanently (unless you reset access).</li>
+<li><strong>Wrong permissions:</strong> on Linux/Mac the private key file must be <code>chmod 600</code>, or SSH refuses to use it.</li>
+<li><strong>Pasting the private key instead of the public key</strong> into Azure — a frequent beginner mistake. Azure only ever needs the <code>.pub</code> file.</li>
+</ul>
+</div>
+</section>
+
+<!-- 4. CLI -->
+<section id="cli">
+<h2 class="concept"><span class="num">04</span> Azure CLI Basics <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p>The <strong>Azure CLI</strong> (<code>az</code>) is a command-line tool to create and manage Azure resources by typing commands instead of clicking in the portal. It's how you script and automate things.</p>
+</div>
+
+<pre><code><span class="cmt"># create a resource group</span>
+az group create -l northeurope -n test-resource-group
+<span class="cmt">#  az    -> the Azure CLI</span>
+<span class="cmt">#  group -> we are working with a resource group</span>
+<span class="cmt">#  create-> the action (also: delete / list / show)</span>
+<span class="cmt">#  -l    -> location (region)</span>
+<span class="cmt">#  -n    -> name</span>
+
+<span class="cmt"># list all resource groups</span>
+az group list -o table
+
+<span class="cmt"># delete a resource group</span>
+az group delete -n test-resource-group</code></pre>
+
+<div class="card why"><span class="tag">Why it matters</span>
+<p>The portal is great for learning, but real teams need <strong>repeatable, automated</strong> setups. CLI commands can be saved in scripts and run in CI/CD pipelines, so an entire environment can be rebuilt identically every time. This is the bridge between "clicking around" and "infrastructure as code".</p>
+</div>
+
+<div class="card confusion"><span class="tag">Where people get confused</span>
+<ul>
+<li><strong>Pattern:</strong> almost every command follows <code>az &lt;service&gt; &lt;action&gt; &lt;options&gt;</code>. Once you see the pattern, the hundreds of commands feel manageable.</li>
+<li><strong>Forgetting <code>az login</code></strong> first, or being in the wrong <em>subscription</em> — commands then create resources in an unexpected place.</li>
+<li><strong>Note:</strong> your notes wrote <code>azure group list</code>; the modern tool is <code>az</code>, not <code>azure</code> (that was the old, retired CLI).</li>
+</ul>
+</div>
+</section>
+
+<!-- 5. STORAGE -->
+<section id="storage">
+<h2 class="concept"><span class="num">05</span> Storage &amp; Redundancy (LRS / ZRS / GRS / RA-GRS) <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p>An <strong>Azure Storage Account</strong> holds your data. Inside it you have containers for different data types: <strong>Blob</strong> (files/objects like images, backups), <strong>File</strong> (shared file drives), <strong>Queue</strong> (messages between apps), and <strong>Table</strong> (simple NoSQL records).</p>
+<p><strong>Redundancy</strong> is how many copies Azure keeps, and where, so your data survives hardware failures or disasters.</p>
+</div>
+
+<div class="analogy"><b>Analogy:</b> Redundancy is like backing up a photo. LRS = three copies in one building. ZRS = copies in different buildings in the same city. GRS = copies in two different cities. The further apart the copies, the more disasters you survive — and the more it costs.</div>
+
+<h4>The geography of storage</h4>
+<p>The hierarchy goes: <strong>Region → Availability Zone → Data Center → Servers</strong>. Redundancy options differ by how widely they spread copies across this hierarchy.</p>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>Option</th><th>Where copies live</th><th>Survives</th><th>Cost / durability</th></tr></thead>
+<tbody>
+<tr><td><strong>LRS</strong><br>Locally Redundant</td><td>3 copies in <em>one</em> data center, in the primary region</td><td>Disk / server failure</td><td>Cheapest, lowest durability. Loses data if that whole data center is destroyed.</td></tr>
+<tr><td><strong>ZRS</strong><br>Zone Redundant</td><td>Copies spread across <em>availability zones</em> in the primary region</td><td>A whole data center / zone going down</td><td>Higher cost, higher durability within one region.</td></tr>
+<tr><td><strong>GRS</strong><br>Geo Redundant</td><td>LRS in the primary region <em>plus</em> a copy in a second region (which is also LRS there)</td><td>An entire region disaster</td><td>Protects against regional outages.</td></tr>
+<tr><td><strong>RA-GRS</strong><br>Read-Access GRS</td><td>Same as GRS, but you can also <em>read</em> from the secondary region</td><td>Region disaster + lets you read during one</td><td>Most flexible; you get a readable backup copy.</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="card confusion"><span class="tag">Where people get confused</span>
+<ul>
+<li><strong>"LRS = Locally, not Low":</strong> your notes expand it as "Low redundant" — the real meaning is <em>Locally</em> Redundant Storage. Same idea (least spread), but worth remembering the correct word. Likewise ZRS = <em>Zone</em> redundant (not "Zero").</li>
+<li><strong>GRS secondary is not readable by default</strong> — that's the whole point of <em>RA</em>-GRS. People assume they can always read the backup region; they can't unless it's RA-GRS.</li>
+<li><strong>Choosing too much redundancy</strong> for non-critical data wastes money; choosing too little for critical data risks loss. Match the option to how painful losing the data would be.</li>
+</ul>
+</div>
+</section>
+
+<!-- 6. ACCESS TIERS -->
+<section id="access-tiers">
+<h2 class="concept"><span class="num">06</span> Blob Access Tiers (Hot / Cool / Cold / Archive) <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p>Access tiers let you pay less for data you rarely touch. The trade-off: cheaper storage means more expensive (and slower) retrieval. You pick a tier based on <em>how often</em> you read the data.</p>
+</div>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>Tier</th><th>How often accessed</th><th>Best for</th></tr></thead>
+<tbody>
+<tr><td><strong>Hot</strong></td><td>Very frequently</td><td>Live app data, active website images</td></tr>
+<tr><td><strong>Cool</strong></td><td>Infrequently (e.g. every couple of days)</td><td>Recent backups, short-term logs</td></tr>
+<tr><td><strong>Cold</strong></td><td>Rarely (e.g. weekly)</td><td>Older backups you might still need</td></tr>
+<tr><td><strong>Archive</strong></td><td>Almost never (only in rare cases)</td><td>Long-term compliance/legal data; retrieval takes hours</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="card pitfall"><span class="tag">Common pitfall</span>
+<p><strong>Archive data is not instantly available.</strong> Reading it requires a "rehydration" step that can take hours. People store something in Archive to save money, then panic when they can't read it immediately. Use Archive only for data you can wait on.</p>
+</div>
+</section>
+
+<!-- 7. RBAC -->
+<section id="rbac">
+<h2 class="concept"><span class="num">07</span> RBAC — Role Based Access Control <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p><strong>RBAC</strong> controls <em>who</em> can do <em>what</em> on <em>which</em> resources. You assign a <strong>role</strong> (a bundle of permissions) to a <strong>person or app</strong> at a <strong>scope</strong> (subscription, resource group, or single resource).</p>
+</div>
+
+<div class="analogy"><b>Analogy:</b> RBAC is like building security passes. A "Reader" pass lets you walk in and look but touch nothing. A "Contributor" pass lets you change things but not hand out passes. An "Owner" pass lets you do everything, including issuing passes to others.</div>
+
+<div class="card why"><span class="tag">Why it matters</span>
+<p>It enforces <strong>least privilege</strong>: people get exactly the access they need and no more. A developer might be Contributor on the dev RG but only Reader on prod, so they can't accidentally break production.</p>
+</div>
+
+<div class="card confusion"><span class="tag">Where people get confused</span>
+<ul>
+<li><strong>Scope inheritance:</strong> a role given at the subscription level flows down to <em>every</em> RG and resource inside it. People grant Owner too high up and accidentally give someone access to everything.</li>
+<li><strong>RBAC vs NSG:</strong> RBAC controls <em>management</em> actions (who can create/delete a VM). NSG controls <em>network traffic</em> (which ports are open). They are different layers — beginners mix them up.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============ COMPUTE ============ -->
+<div class="group-label">Compute</div>
+
+<!-- 8. VM -->
+<section id="vm">
+<h2 class="concept"><span class="num">08</span> Virtual Machine — Architecture &amp; IaaS <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p>A <strong>Virtual Machine (VM)</strong> is a complete computer that runs inside Azure's physical servers. You get your own OS, CPU, RAM and disk, but it's all software-defined on shared hardware. A VM is the classic example of <strong>IaaS (Infrastructure as a Service)</strong>: Azure gives you the raw machine; <em>you</em> install and manage everything on top.</p>
+</div>
+
+<h4>The four layers of a VM (bottom → top)</h4>
+<div class="diagram">
+<svg viewBox="0 0 560 320" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+  <rect x="60" y="20" width="440" height="58" rx="8" fill="#1c2230" stroke="#52c97a" stroke-width="1.5"/>
+  <text x="280" y="44" fill="#52c97a" font-size="13" font-weight="700" text-anchor="middle">4 · Application Binary  (your app)</text>
+  <text x="280" y="64" fill="#7c869a" font-size="10" text-anchor="middle">You install &amp; manage — e.g. nginx, your .NET app</text>
+
+  <rect x="60" y="90" width="440" height="58" rx="8" fill="#1c2230" stroke="#f5b342" stroke-width="1.5"/>
+  <text x="280" y="114" fill="#f5b342" font-size="13" font-weight="700" text-anchor="middle">3 · Guest OS  (Windows / Linux)</text>
+  <text x="280" y="134" fill="#7c869a" font-size="10" text-anchor="middle">You choose, install &amp; patch this</text>
+
+  <rect x="60" y="160" width="440" height="58" rx="8" fill="#161b26" stroke="#37a3f0" stroke-width="1.5"/>
+  <text x="280" y="184" fill="#37a3f0" font-size="13" font-weight="700" text-anchor="middle">2 · Hypervisor</text>
+  <text x="280" y="204" fill="#7c869a" font-size="10" text-anchor="middle">Bridge between hardware &amp; guest OS — managed by Azure</text>
+
+  <rect x="60" y="230" width="440" height="58" rx="8" fill="#161b26" stroke="#9b87f5" stroke-width="1.5"/>
+  <text x="280" y="254" fill="#9b87f5" font-size="13" font-weight="700" text-anchor="middle">1 · Host OS  (physical server: vCPU, RAM, disk)</text>
+  <text x="280" y="274" fill="#7c869a" font-size="10" text-anchor="middle">Physical hardware — fully managed by Azure</text>
+
+  <text x="20" y="60" fill="#52c97a" font-size="10" transform="rotate(-90 20 160)">YOU manage</text>
+  <text x="540" y="200" fill="#37a3f0" font-size="10" transform="rotate(90 540 200)">AZURE manages</text>
+</svg>
+<div class="dcap">The lower two layers are Azure's responsibility; the upper two are yours.</div>
+</div>
+
+<div class="card why"><span class="tag">How it relates to your code</span>
+<p>Because a VM is just a bare machine with an OS, <strong>you</strong> install the runtime (e.g. .NET, Node), copy your application binary onto it, configure it, and keep it patched. Your code runs exactly as it would on a physical server you own. Maximum control, maximum responsibility. (Without an OS you cannot install any application — that's why the Guest OS layer must come before the application binary.)</p>
+</div>
+
+<div class="card real"><span class="tag">IaaS vs PaaS in one line</span>
+<ul>
+<li><strong>IaaS (VM):</strong> Azure gives you RAM/CPU/storage/OS hardware; you handle OS updates, security patches, software. <em>More control.</em></li>
+<li><strong>PaaS (App Service):</strong> Azure also handles the OS and patching; you just deploy code. <em>Less control, less hassle.</em> (Covered in concept 20.)</li>
+</ul>
+</div>
+
+<div class="card confusion"><span class="tag">Where people get confused while creating a VM</span>
+<ul>
+<li><strong>Picking a size:</strong> too small and the app is slow; too big and you overpay. Beginners guess randomly. Start small, scale based on real metrics.</li>
+<li><strong>"It's running but I can't reach it":</strong> almost always a missing NSG inbound rule or no public IP (see next concept).</li>
+<li><strong>Forgetting patching is on them:</strong> people assume Azure patches the OS like PaaS. With a VM, <em>you</em> must keep it updated.</li>
+<li><strong>Leaving VMs running:</strong> you pay while it's on. Stop/deallocate dev VMs when not in use.</li>
+</ul>
+</div>
+</section>
+
+<!-- 9. VM DEEP -->
+<section id="vm-deep">
+<h2 class="concept"><span class="num">09</span> VM Hands-On — Packages, Ports &amp; NSG <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">The toolkit</span>
+<p>On a Linux VM you use <code>apt</code> (Advanced Package Tool) to install software, and <code>systemctl</code> to start/stop/check it.</p>
+</div>
+
+<pre><code><span class="cmt"># refresh the package list, then install a web server</span>
+sudo apt update
+sudo apt install nginx        <span class="cmt"># or: apache2</span>
+
+<span class="cmt"># start it and check its status</span>
+sudo systemctl start apache2
+sudo systemctl status apache2
+
+<span class="cmt"># test it from INSIDE the VM (no firewall in the way yet)</span>
+curl localhost:80</code></pre>
+
+<h4>NSG — Network Security Group</h4>
+<div class="card why"><span class="tag">What NSG does</span>
+<p>An <strong>NSG</strong> is a firewall for your VM/subnet. It decides which ports incoming requests are allowed to reach. <strong>Without an inbound rule for a port, outside requests never reach that service</strong> — even if the service is running perfectly inside the VM.</p>
+</div>
+
+<div class="analogy"><b>Analogy:</b> Your web server running inside the VM is like a shop that's open. The NSG is the building's front gate. If the gate (port) is locked, customers can't get in no matter how open the shop is. <code>curl localhost</code> works because you're already <em>inside</em> the building.</div>
+
+<h4>The two-package port scenario from your notes</h4>
+<ol>
+<li>You install <strong>both Apache and nginx</strong>, and both are running.</li>
+<li>Both default to HTTP, and HTTP uses <strong>port 80</strong> (HTTPS uses <strong>443</strong>).</li>
+<li>Two services <em>cannot share the same port</em>. So if Apache takes port 80, nginx must be given a different (custom) port, e.g. 8080.</li>
+<li>You must then open that custom port in the NSG too, or nobody can reach the second service.</li>
+</ol>
+
+<pre><code><span class="cmt"># access from a browser, outside the VM:</span>
+http://&lt;VM-public-IP&gt;:80     <span class="cmt"># Apache</span>
+http://&lt;VM-public-IP&gt;:8080   <span class="cmt"># nginx (needs NSG rule for 8080)</span></code></pre>
+
+<div class="card confusion"><span class="tag">Where people get confused</span>
+<ul>
+<li><strong>"curl localhost works but the browser doesn't":</strong> classic sign the service is fine but the NSG port is closed. Internal test ≠ external access.</li>
+<li><strong>Port clash:</strong> starting a second service on a port already in use makes it fail silently or refuse to start. Always give the second package its own port.</li>
+<li><strong>Remembering the management ports:</strong> Linux SSH = <strong>port 22</strong>, Windows RDP = <strong>port 3389</strong>. You need these open (ideally only to your IP) to log in at all.</li>
+</ul>
+</div>
+</section>
+
+<!-- 10. USER DATA -->
+<section id="userdata">
+<h2 class="concept"><span class="num">10</span> User Data &amp; Custom Data <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p><strong>User Data</strong> (and the older <strong>Custom Data</strong>) is a script or piece of metadata you hand to a VM <em>at creation time</em>. It runs during the VM's first start-up (provisioning), so the machine can configure itself automatically — install packages, set config, register with services — without you logging in manually.</p>
+<p><em>Provision time</em> = the very start / initial state of the VM, when it's first being created and booted.</p>
+</div>
+
+<div class="analogy"><b>Analogy:</b> User Data is like a welcome note left inside a new apartment that says "turn on the heating, stock the fridge, set the wifi." The moment the tenant (VM) moves in, those tasks happen automatically.</div>
+
+<div class="card why"><span class="tag">User Data vs Custom Data</span>
+<ul>
+<li>Both pass a startup script + metadata to the VM, run during initialization.</li>
+<li><strong>User Data is the newer version</strong> of Custom Data with extra benefits — most importantly, any app on the VM can read User Data <em>at any time</em> via the <strong>Azure Instance Metadata Service (IMDS)</strong>, not just once at boot.</li>
+<li>You'll find both options under the <strong>Advanced</strong> section when creating the VM.</li>
+</ul>
+</div>
+
+<div class="card real"><span class="tag">Real-time usage</span>
+<p>Instead of hand-configuring 20 identical web servers, you put the setup script in User Data once. Every new VM bootstraps itself the same way. This is the foundation of repeatable, automated infrastructure (and is essential for scale sets — concept 15).</p>
+</div>
+
+<div class="card pitfall"><span class="tag">Common pitfalls</span>
+<ul>
+<li><strong>Script errors run silently:</strong> if the startup script fails, the VM still boots but unconfigured. You must check the provisioning logs to debug.</li>
+<li><strong>Putting secrets in plain text</strong> in User Data — it's readable; use Key Vault for secrets instead.</li>
+<li><strong>Custom Data only runs at boot</strong>; if you need on-demand access to the metadata later, use User Data.</li>
+</ul>
+</div>
+</section>
+
+<!-- 11. ARM -->
+<section id="arm">
+<h2 class="concept"><span class="num">11</span> ARM Templates (Azure Resource Manager) <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p><strong>ARM = Azure Resource Manager</strong>, the engine that actually creates every Azure resource. An <strong>ARM Template</strong> is a JSON file that <em>describes</em> the resources you want (a VM, its network, its disk, etc.). You deploy the template and Azure builds exactly what's written — this is <strong>Infrastructure as Code</strong>.</p>
+</div>
+
+<div class="analogy"><b>Analogy:</b> An ARM template is a blueprint for a house. Hand the same blueprint to the builder ten times and you get ten identical houses. No more "I think I clicked the right settings last time."</div>
+
+<div class="card why"><span class="tag">Why it matters</span>
+<ul>
+<li><strong>Repeatable:</strong> deploy the identical environment to dev, test and prod with no manual clicking.</li>
+<li><strong>Version controlled:</strong> the template lives in Git alongside your code, so infrastructure changes are reviewed and tracked.</li>
+<li><strong>Used to deploy VMs</strong> (and almost everything else) consistently.</li>
+</ul>
+</div>
+
+<div class="card confusion"><span class="tag">Where people get confused</span>
+<ul>
+<li><strong>JSON is verbose and error-prone.</strong> Many teams now use <strong>Bicep</strong> (a friendlier language that compiles to ARM) — same engine, cleaner syntax.</li>
+<li><strong>Idempotency:</strong> re-deploying a template doesn't duplicate resources; it updates them to match the template. Beginners fear running it twice — it's safe.</li>
+</ul>
+</div>
+</section>
+
+<!-- 12. LOCKS -->
+<section id="locks">
+<h2 class="concept"><span class="num">12</span> Azure Resource Locks <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p>A <strong>Resource Lock</strong> protects a resource from accidental changes or deletion, regardless of RBAC permissions. Two types:</p>
+<ul>
+<li><strong>Read-only:</strong> the resource can be viewed but not modified.</li>
+<li><strong>CanNotDelete (Delete lock):</strong> the resource can be used and changed but not deleted.</li>
+</ul>
+<p><strong>Where to find it:</strong> open the VM (or any resource) → <strong>Settings → Locks</strong>.</p>
+</div>
+
+<div class="card why"><span class="tag">Why it matters</span>
+<p>Even an Owner can fat-finger a "delete" on production. A delete lock is the safety net that says "no, not this one." It's a layer <em>above</em> RBAC: RBAC says who <em>can</em> act, the lock says this resource is off-limits for that action.</p>
+</div>
+
+<div class="card pitfall"><span class="tag">Common pitfall</span>
+<p>A lock on an RG cascades to everything inside it. People apply a read-only lock and then can't understand why their deployments fail — the lock is silently blocking changes. Remove or scope locks carefully.</p>
+</div>
+</section>
+
+<!-- 13. JIT -->
+<section id="jit">
+<h2 class="concept"><span class="num">13</span> Just-in-Time (JIT) VM Access <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p><strong>JIT VM Access</strong> keeps the dangerous management ports (SSH 22, RDP 3389) <em>closed</em> by default and only opens them <em>when you ask</em>, for a limited time, after which they automatically close again.</p>
+</div>
+
+<div class="analogy"><b>Analogy:</b> Instead of leaving your front door unlocked all day "just in case," JIT keeps it locked and only unlocks it for 3 hours when you actually request entry — then re-locks itself.</div>
+
+<div class="card why"><span class="tag">Why it matters</span>
+<p>Open SSH/RDP ports are the #1 target for automated attacks. JIT shrinks the <strong>attack surface</strong>: the ports are open for minutes, not 24/7, and only to your IP. Huge security win for very little effort.</p>
+</div>
+
+<div class="card confusion"><span class="tag">Where people get confused</span>
+<ul>
+<li><strong>"I can't SSH in anymore!":</strong> that's JIT working — you must <em>request access</em> first each time.</li>
+<li>JIT is part of Microsoft Defender for Cloud, so it may need that enabled.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============ SCALING & TRAFFIC ============ -->
+<div class="group-label">Scaling &amp; Traffic</div>
+
+<!-- 14. LOAD BALANCER -->
+<section id="lb">
+<h2 class="concept"><span class="num">14</span> Load Balancer <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p>A <strong>Load Balancer</strong> sits in front of multiple VMs and spreads incoming requests evenly across them, so no single VM is overwhelmed. If one VM dies, it stops sending traffic there. This gives your app both <strong>scale</strong> (handle more users) and <strong>availability</strong> (survive a server failure).</p>
+</div>
+
+<div class="analogy"><b>Analogy:</b> A load balancer is the host at a busy restaurant directing guests to whichever table (VM) is free, and refusing to seat anyone at a table that's "closed" (unhealthy).</div>
+
+<h4>The four parts you configure inside a Load Balancer</h4>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Part</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><strong>Frontend IP</strong></td><td>The public IP users hit. Every incoming request lands here first.</td></tr>
+<tr><td><strong>Backend Pool</strong></td><td>The group/collection of VMs that requests are forwarded to. Just a logical grouping of your VMs.</td></tr>
+<tr><td><strong>Health Probe</strong></td><td>Periodically checks each VM's health at a set interval. Only healthy VMs receive traffic.</td></tr>
+<tr><td><strong>Load Balancing Rule</strong></td><td>Ties the other three together — "send traffic from this frontend IP, to this backend pool, but only to VMs the health probe says are healthy."</td></tr>
+</tbody>
+</table>
+</div>
+<p style="font-size:.88rem;color:var(--ink-faint)">In the portal you first create the LB with a frontend IP; afterwards it lets you add the backend pool, health probe, and rule for that LB.</p>
+
+<div class="diagram">
+<svg viewBox="0 0 620 280" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+  <rect x="20" y="110" width="90" height="46" rx="8" fill="#1c2230" stroke="#9b87f5"/>
+  <text x="65" y="138" fill="#e8ecf4" font-size="11" text-anchor="middle">Users</text>
+
+  <rect x="180" y="100" width="130" height="66" rx="10" fill="#161b26" stroke="#37a3f0" stroke-width="2"/>
+  <text x="245" y="128" fill="#37a3f0" font-size="12" font-weight="700" text-anchor="middle">Load Balancer</text>
+  <text x="245" y="148" fill="#7c869a" font-size="9" text-anchor="middle">Frontend IP + Rule</text>
+
+  <rect x="430" y="30" width="160" height="44" rx="8" fill="#1c2230" stroke="#52c97a"/>
+  <text x="510" y="57" fill="#52c97a" font-size="11" text-anchor="middle">VM 1 ✓ healthy</text>
+  <rect x="430" y="110" width="160" height="44" rx="8" fill="#1c2230" stroke="#52c97a"/>
+  <text x="510" y="137" fill="#52c97a" font-size="11" text-anchor="middle">VM 2 ✓ healthy</text>
+  <rect x="430" y="190" width="160" height="44" rx="8" fill="#1c2230" stroke="#f0698a"/>
+  <text x="510" y="217" fill="#f0698a" font-size="11" text-anchor="middle">VM 3 ✗ down (skipped)</text>
+
+  <line x1="110" y1="133" x2="180" y2="133" stroke="#9b87f5" stroke-width="2" marker-end="url(#a2)"/>
+  <line x1="310" y1="120" x2="430" y2="52" stroke="#52c97a" stroke-width="2" marker-end="url(#a2)"/>
+  <line x1="310" y1="133" x2="430" y2="132" stroke="#52c97a" stroke-width="2" marker-end="url(#a2)"/>
+  <line x1="310" y1="146" x2="430" y2="212" stroke="#f0698a" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a3)"/>
+
+  <text x="320" y="265" fill="#7c869a" font-size="9" text-anchor="middle">Backend Pool (health probe decides who gets traffic)</text>
+  <rect x="420" y="20" width="180" height="224" rx="12" fill="none" stroke="#2a3242" stroke-dasharray="4 4"/>
+
+  <defs>
+    <marker id="a2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#52c97a"/></marker>
+    <marker id="a3" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#f0698a"/></marker>
+  </defs>
+</svg>
+<div class="dcap">Requests fan out to healthy VMs only; the unhealthy VM is automatically skipped.</div>
+</div>
+
+<div class="card confusion"><span class="tag">Where people get confused</span>
+<ul>
+<li><strong>Health probe misconfigured</strong> (wrong port/path) marks healthy VMs as down — so traffic goes nowhere and the site looks broken.</li>
+<li><strong>Azure Load Balancer is Layer 4</strong> (IP/port only). If you need URL-based routing, you want <strong>Application Gateway</strong> (Layer 7) — see concept 17.</li>
+<li>Remember the management ports here too: Linux = 22, Windows = 3389.</li>
+</ul>
+</div>
+</section>
+
+<!-- 15. VMSS -->
+<section id="vmss">
+<h2 class="concept"><span class="num">15</span> Virtual Machine Scale Sets (VMSS) <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p>A <strong>Scale Set</strong> automatically adds or removes identical VMs based on demand, keeping your app available and cost-efficient. It pairs naturally with a load balancer that distributes traffic across the changing number of VMs.</p>
+</div>
+
+<div class="card pitfall"><span class="tag">Quick terminology fix</span>
+<p>Your notes swapped the terms. The correct meaning:</p>
+<ul>
+<li><strong>Scale OUT</strong> = <em>add</em> more VMs when traffic is high (horizontal — more machines).</li>
+<li><strong>Scale IN</strong> = <em>remove</em> VMs when traffic is low.</li>
+<li>(Scale <strong>UP</strong>/<strong>DOWN</strong> is different — that's making a single VM bigger/smaller.)</li>
+</ul>
+</div>
+
+<h4>Three scaling strategies</h4>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Mode</th><th>How it scales</th><th>Use when…</th></tr></thead>
+<tbody>
+<tr><td><strong>Manual</strong></td><td>You set the count yourself</td><td>Launching a new product/business line — predictable, you control it.</td></tr>
+<tr><td><strong>Auto-scale (metric based)</strong></td><td>Reacts to live metrics (CPU, memory)</td><td>Demand is unpredictable — scales up when CPU spikes.</td></tr>
+<tr><td><strong>Auto-scale (scheduled)</strong></td><td>Scales on a time schedule</td><td>Demand spikes at known times of day (e.g. 9am office login rush).</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="card why"><span class="tag">Networking pieces a scale set needs</span>
+<ul>
+<li><strong>Virtual Network</strong> — for secure communication between the VMs.</li>
+<li><strong>Network Interface (NIC)</strong> — lets each VM talk to the internet, other VMs, and on-premises resources. A VM can have one or more NICs. By default a VM is <em>not</em> reachable from the internet without one.</li>
+<li><strong>Load balancing</strong> — to spread traffic across the set.</li>
+</ul>
+</div>
+
+<div class="card confusion"><span class="tag">Where people get confused</span>
+<ul>
+<li><strong>Scale-out only helps stateless apps.</strong> If your app stores session/state on one VM, new VMs won't have it. Keep state external (database, cache).</li>
+<li><strong>New VMs must self-configure</strong> via User Data / a custom image — otherwise a freshly added VM has no app on it.</li>
+<li><strong>Scale thresholds too aggressive</strong> cause "flapping" (constantly adding/removing VMs). Set sensible cooldowns.</li>
+</ul>
+</div>
+</section>
+
+<!-- 16. PROXY -->
+<section id="proxy">
+<h2 class="concept"><span class="num">16</span> Forward Proxy vs Reverse Proxy <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">The core difference</span>
+<ul>
+<li><strong>Forward proxy</strong> works on behalf of the <em>client</em>. It sits in front of <em>you</em> and makes requests for you, hiding your identity/IP from the server. The server never knows the real client. <em>Examples: VPNs, IP-masking tools, privacy tools.</em></li>
+<li><strong>Reverse proxy</strong> works on behalf of the <em>server</em>. It sits in front of your backend servers; the client only ever talks to the proxy, never directly to the servers behind it.</li>
+</ul>
+</div>
+
+<div class="diagram">
+<svg viewBox="0 0 620 220" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+  <text x="155" y="20" fill="#37a3f0" font-size="12" font-weight="700" text-anchor="middle">Forward Proxy (protects client)</text>
+  <rect x="20" y="40" width="70" height="40" rx="6" fill="#1c2230" stroke="#9b87f5"/><text x="55" y="65" fill="#e8ecf4" font-size="10" text-anchor="middle">Client</text>
+  <rect x="120" y="40" width="80" height="40" rx="6" fill="#161b26" stroke="#37a3f0"/><text x="160" y="65" fill="#37a3f0" font-size="10" text-anchor="middle">Proxy</text>
+  <rect x="230" y="40" width="70" height="40" rx="6" fill="#1c2230" stroke="#52c97a"/><text x="265" y="65" fill="#e8ecf4" font-size="10" text-anchor="middle">Server</text>
+  <line x1="90" y1="60" x2="120" y2="60" stroke="#aeb7c7" stroke-width="2" marker-end="url(#p1)"/>
+  <line x1="200" y1="60" x2="230" y2="60" stroke="#aeb7c7" stroke-width="2" marker-end="url(#p1)"/>
+  <text x="160" y="100" fill="#7c869a" font-size="9" text-anchor="middle">server can't see real client</text>
+
+  <text x="465" y="20" fill="#34d0b4" font-size="12" font-weight="700" text-anchor="middle">Reverse Proxy (protects servers)</text>
+  <rect x="330" y="40" width="70" height="40" rx="6" fill="#1c2230" stroke="#9b87f5"/><text x="365" y="65" fill="#e8ecf4" font-size="10" text-anchor="middle">Client</text>
+  <rect x="430" y="40" width="80" height="40" rx="6" fill="#161b26" stroke="#34d0b4"/><text x="470" y="65" fill="#34d0b4" font-size="10" text-anchor="middle">Proxy</text>
+  <rect x="540" y="25" width="60" height="30" rx="5" fill="#1c2230" stroke="#52c97a"/><text x="570" y="45" fill="#e8ecf4" font-size="9" text-anchor="middle">Srv 1</text>
+  <rect x="540" y="65" width="60" height="30" rx="5" fill="#1c2230" stroke="#52c97a"/><text x="570" y="85" fill="#e8ecf4" font-size="9" text-anchor="middle">Srv 2</text>
+  <line x1="400" y1="60" x2="430" y2="60" stroke="#aeb7c7" stroke-width="2" marker-end="url(#p1)"/>
+  <line x1="510" y1="55" x2="540" y2="42" stroke="#aeb7c7" stroke-width="2" marker-end="url(#p1)"/>
+  <line x1="510" y1="65" x2="540" y2="78" stroke="#aeb7c7" stroke-width="2" marker-end="url(#p1)"/>
+  <text x="470" y="120" fill="#7c869a" font-size="9" text-anchor="middle">client never talks to servers directly</text>
+
+  <defs><marker id="p1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#aeb7c7"/></marker></defs>
+</svg>
+</div>
+
+<h4>What a reverse proxy does for you (Nginx / Apache)</h4>
+<ul>
+<li><strong>SSL/TLS termination:</strong> TLS handshakes (encryption, key exchange, certificate validation) are CPU-expensive. The proxy handles all of that once, then forwards plain requests to your backend over a trusted private network — saving your app servers the work.</li>
+<li><strong>Caching:</strong> if thousands of users request the same data, the proxy fetches it once and serves the cached copy to everyone else.</li>
+<li><strong>Compression:</strong> it gzips responses before sending — smaller payloads, less bandwidth, faster for the user.</li>
+<li><strong>Forwarding requests</strong> to the right backend.</li>
+</ul>
+
+<div class="card pitfall"><span class="tag">The limitation that leads to load balancers</span>
+<p>A reverse proxy <strong>cannot scale your app well on its own:</strong></p>
+<ol>
+<li>If it forwards too many requests to one server, that server overloads and crashes.</li>
+<li>You could add more servers — but a plain reverse proxy can't distribute load evenly and doesn't know each server's health.</li>
+<li>So after a server crashes, the proxy keeps sending requests to the dead server.</li>
+<li>The fix for this is a <strong>load balancer</strong> (health checks + even distribution) — which is why the next concepts build on top of this.</li>
+</ol>
+</div>
+</section>
+
+<!-- 17. LAYERS -->
+<section id="layers">
+<h2 class="concept"><span class="num">17</span> Layer 4 vs Layer 7 <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th></th><th>Layer 4 (Transport)</th><th>Layer 7 (Application)</th></tr></thead>
+<tbody>
+<tr><td><strong>Understands</strong></td><td>TCP connections, IP addresses, port numbers</td><td>The actual HTTP request — URLs, headers, cookies</td></tr>
+<tr><td><strong>Routing decision</strong></td><td>Based only on IP + port</td><td>Based on URL path, host, headers, cookies</td></tr>
+<tr><td><strong>Can it read a URL?</strong></td><td class="no">No</td><td class="yes">Yes</td></tr>
+<tr><td><strong>Speed</strong></td><td>Very fast &amp; efficient</td><td>Slightly slower (it inspects content) but far smarter</td></tr>
+<tr><td><strong>Azure example</strong></td><td>Azure Load Balancer</td><td>Application Gateway / API Gateway</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="analogy"><b>Analogy:</b> A Layer-4 balancer is a postal sorter who only reads the <em>address on the envelope</em> (IP + port) and routes fast. A Layer-7 balancer <em>opens the letter</em>, reads the content (URL, headers), and can send <code>/images</code> to one server and <code>/api</code> to another.</div>
+
+<div class="card real"><span class="tag">When to use which</span>
+<p>Use <strong>Layer 4</strong> when you just need raw, fast traffic spreading and don't care about content. Use <strong>Layer 7</strong> when you need URL-based routing, version routing, SSL termination, or web-application-firewall features — typical for real web apps and APIs.</p>
+</div>
+</section>
+
+<!-- 18. STACK -->
+<section id="stack">
+<h2 class="concept"><span class="num">18</span> The Stack: Reverse Proxy → Load Balancer → API Gateway <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p>Each layer builds on the previous one, adding capabilities. Think of it as the same base features plus more responsibility as you go up.</p>
+</div>
+
+<div class="diagram">
+<svg viewBox="0 0 540 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+  <rect x="40" y="210" width="460" height="70" rx="10" fill="#161b26" stroke="#37a3f0" stroke-width="1.5"/>
+  <text x="60" y="234" fill="#37a3f0" font-size="13" font-weight="700">Reverse Proxy (Nginx / Apache)</text>
+  <text x="60" y="256" fill="#aeb7c7" font-size="10">SSL termination · caching · forwarding · compression</text>
+
+  <rect x="70" y="120" width="430" height="80" rx="10" fill="#161b26" stroke="#34d0b4" stroke-width="1.5"/>
+  <text x="90" y="144" fill="#34d0b4" font-size="13" font-weight="700">Load Balancer  (everything above +)</text>
+  <text x="90" y="166" fill="#aeb7c7" font-size="10">+ health checks</text>
+  <text x="90" y="184" fill="#aeb7c7" font-size="10">+ traffic distribution across servers</text>
+
+  <rect x="100" y="20" width="400" height="90" rx="10" fill="#161b26" stroke="#f5b342" stroke-width="1.5"/>
+  <text x="120" y="44" fill="#f5b342" font-size="13" font-weight="700">API Gateway  (everything above +)</text>
+  <text x="120" y="64" fill="#aeb7c7" font-size="10">+ authentication  + rate limiting</text>
+  <text x="120" y="82" fill="#aeb7c7" font-size="10">+ request transformation</text>
+  <text x="120" y="100" fill="#aeb7c7" font-size="10">+ API-level / version routing (api/v1/users, api/v2/users)</text>
+</svg>
+<div class="dcap">Each layer inherits the one below it and adds new powers.</div>
+</div>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th>Capability</th><th>Reverse Proxy</th><th>Load Balancer</th><th>API Gateway</th></tr></thead>
+<tbody>
+<tr><td>SSL termination</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+<tr><td>Caching</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+<tr><td>Forwarding requests</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+<tr><td>Compression (gzip)</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+<tr><td>Health checks</td><td class="no">— </td><td class="yes">✓</td><td class="yes">✓</td></tr>
+<tr><td>Traffic distribution</td><td class="no">— </td><td class="yes">✓</td><td class="yes">✓</td></tr>
+<tr><td>Authentication</td><td class="no">— </td><td class="no">✗</td><td class="yes">✓</td></tr>
+<tr><td>Rate limiting</td><td class="no">— </td><td class="no">— </td><td class="yes">✓</td></tr>
+<tr><td>Request transformation</td><td class="no">— </td><td class="no">— </td><td class="yes">✓</td></tr>
+<tr><td>API version routing</td><td class="no">— </td><td class="no">— </td><td class="yes">✓</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="card real"><span class="tag">Real-time picture</span>
+<p>In a modern app, a request might flow: <strong>API Gateway</strong> (checks your token, enforces rate limits, routes <code>/api/v2</code>) → <strong>Load Balancer</strong> (picks a healthy server) → one of many app servers. The Azure equivalents are <em>API Management</em>, <em>Application Gateway / Load Balancer</em>, and your VMs or App Service.</p>
+</div>
+</section>
+
+<!-- 19. ROUTE TABLE -->
+<section id="routetable">
+<h2 class="concept"><span class="num">19</span> Route Tables <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p>A <strong>Route Table</strong> controls where network traffic goes — specifically the <strong>outgoing</strong> traffic from a subnet. It's a set of rules saying "to reach destination X, send traffic via path Y."</p>
+</div>
+
+<div class="card why"><span class="tag">Key rules to remember</span>
+<ul>
+<li>A <strong>route table can be linked to multiple subnets</strong>, but a <strong>subnet can have only one route table</strong>.</li>
+<li>Azure automatically creates default <strong>system routes</strong> for every subnet. You can't create system routes, but you <em>can</em> <strong>override</strong> them with your own <strong>custom routes</strong> (also called user-defined routes).</li>
+<li>Route tables manage <strong>outgoing</strong> traffic.</li>
+</ul>
+</div>
+
+<div class="card real"><span class="tag">Real-time usage</span>
+<p>A common pattern: force all outbound internet traffic from your subnets through a central firewall (network virtual appliance) for inspection. You do that with a custom route that says "send <code>0.0.0.0/0</code> (everything) to the firewall first." This is how corporate networks inspect and log all egress.</p>
+</div>
+
+<div class="card confusion"><span class="tag">Where people get confused</span>
+<ul>
+<li><strong>Routing ≠ firewall.</strong> A route decides the <em>path</em>; an NSG decides <em>allow/deny</em>. You often need both.</li>
+<li><strong>Breaking connectivity:</strong> a wrong custom route (e.g. sending everything to an appliance that isn't set up) silently black-holes traffic. People then can't figure out why the VM lost internet.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============ PAAS & SERVERLESS ============ -->
+<div class="group-label">PaaS &amp; Serverless</div>
+
+<!-- 20. APP SERVICE -->
+<section id="appservice">
+<h2 class="concept"><span class="num">20</span> Azure App Service (PaaS) <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p><strong>Azure App Service</strong> is a fully-managed platform for hosting web apps, REST APIs and backend services. It's <strong>PaaS (Platform as a Service)</strong>: you bring your code, Azure handles the rest — OS, patching, infrastructure, scaling plumbing. You focus on building, not on servers.</p>
+</div>
+
+<div class="analogy"><b>Analogy:</b> A VM (IaaS) is renting an empty apartment — you buy furniture, fix the plumbing, paint the walls. App Service (PaaS) is a serviced hotel room — you just move in and live; housekeeping and maintenance are handled.</div>
+
+<div class="card why"><span class="tag">What it gives you</span>
+<ul>
+<li><strong>Fully managed:</strong> OS patches, updates, infrastructure all handled by Azure.</li>
+<li><strong>Many languages:</strong> .NET, .NET Core, Java, PHP, Node.js.</li>
+<li><strong>Scalability:</strong> scale up/down on demand.</li>
+<li><strong>Compliance:</strong> PCI, ISO, SOC etc.</li>
+<li><strong>Security:</strong> via Microsoft Entra ID or external providers (Google, Twitter, Facebook).</li>
+<li><strong>Containers &amp; Docker</strong> support, DevOps/CI-CD friendly, and can access on-premises data (hybrid mode — sensitive data stays on-prem, normal data in cloud).</li>
+</ul>
+</div>
+
+<h4>IaaS vs PaaS — control trade-off</h4>
+<div class="tablewrap">
+<table>
+<thead><tr><th></th><th>VM (IaaS)</th><th>App Service (PaaS)</th></tr></thead>
+<tbody>
+<tr><td>OS &amp; patching</td><td>You</td><td>Azure</td></tr>
+<tr><td>You configure</td><td>Everything manually</td><td>Just your app</td></tr>
+<tr><td>Control</td><td class="yes">More</td><td>Less</td></tr>
+<tr><td>Operational effort</td><td>High</td><td class="yes">Low</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="card confusion"><span class="tag">Important networking difference (this trips everyone up)</span>
+<ul>
+<li>A <strong>VM lives inside a VNet &amp; subnet</strong>, so you secure it with an <strong>NSG</strong>.</li>
+<li>An <strong>App Service does NOT live in your VNet/subnet by default</strong>, so <strong>NSG does not apply to it</strong>. By default anyone on the public internet can reach it.</li>
+<li>To lock it down you use <strong>Service Endpoints / Private Endpoints + Access Restrictions</strong>. In other words: <em>NSG for a subnet (VM) ≈ Access Restrictions for an App Service.</em></li>
+<li>Regardless of platform (VM or App Service), you typically put an <strong>Application Gateway</strong> in front of both to protect against common web attacks.</li>
+</ul>
+</div>
+</section>
+
+<!-- 21. SERVICE PLAN -->
+<section id="serviceplan">
+<h2 class="concept"><span class="num">21</span> App Service Plan &amp; ACU <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p>An <strong>App Service Plan</strong> is the set of compute resources (CPU, memory, features) that your App Service runs on. It defines the "size and tier" of the machine behind your app, and therefore the cost and capabilities.</p>
+</div>
+
+<div class="card why"><span class="tag">ACU — Azure Compute Units</span>
+<ul>
+<li><strong>ACU</strong> represents CPU performance. <strong>100 is the baseline.</strong> Higher ACU = more CPU performance.</li>
+<li>Rough relationship: <em>CPU performance ↔ Azure Compute Units</em>; <em>core performance ↔ clock speed</em>.</li>
+</ul>
+</div>
+
+<h4>Two things one plan can do</h4>
+<ol>
+<li><strong>Host multiple apps in one plan:</strong> the memory and ACU are <em>shared/split</em> across all the apps. (e.g. 1.75 GB and 100 ACU divided among them.)</li>
+<li><strong>Scale one app across instances:</strong> each instance gets the <em>full</em> memory and ACU of the tier. (e.g. each instance gets its own 1.75 GB and 100 ACU.)</li>
+</ol>
+
+<div class="card real"><span class="tag">Picking a plan</span>
+<p>In the plan you choose via a <strong>Spec Picker</strong> (Dev/Test, Production, Isolated) and a <strong>Pricing Tier</strong> (e.g. Production → <strong>S1</strong>), which together determine your features and hardware. An S1-style production tier typically unlocks: custom domains, SSL bindings, auto-scale, staging slots, daily backups, and traffic manager, with set Memory / Storage / Compute (ACU).</p>
+</div>
+
+<div class="card confusion"><span class="tag">Memory vs Storage — a common mix-up</span>
+<ul>
+<li><strong>Memory = RAM</strong> (temporary working space while the app runs).</li>
+<li><strong>Storage = disk</strong> (SSD; where files are saved permanently).</li>
+<li>People see both numbers on a tier and assume they're the same thing — they aren't.</li>
+<li>Also: <strong>hosting many apps in one plan saves money but they fight over shared resources</strong>; one noisy app can starve the others.</li>
+</ul>
+</div>
+</section>
+
+<!-- 22. SLOTS -->
+<section id="slots">
+<h2 class="concept"><span class="num">22</span> Deployment Slots &amp; Blue-Green Deployment <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p>A <strong>Deployment Slot</strong> lets you run multiple versions of your app on the <em>same</em> App Service, each on its own URL. The classic use is a <strong>staging</strong> slot and a <strong>production</strong> slot.</p>
+<pre><code>webapp.azurewebsites.net          <span class="cmt"># production</span>
+webapp-stage.azurewebsites.net    <span class="cmt"># staging</span></code></pre>
+</div>
+
+<div class="card why"><span class="tag">Why slots exist</span>
+<p>You can't fully trust a feature that only worked <em>locally</em> — production has different infrastructure, so something may work on your laptop but fail live. Slots let you deploy to <strong>staging first, test on production-like infrastructure, then promote it to production</strong> by a "swap" — instantly switching which version is live.</p>
+</div>
+
+<h4>Blue-Green Deployment</h4>
+<ul>
+<li><strong>Blue = production</strong> slot (currently live). <strong>Green = staging</strong> slot (new version).</li>
+<li>Deploy the new version to <strong>green/staging</strong> and test it.</li>
+<li>If all is well, <strong>swap</strong> — staging becomes production and vice-versa. This gives <strong>zero downtime</strong>.</li>
+<li>If something breaks in production after the swap, you <strong>swap back</strong> for a <strong>quick rollback</strong>.</li>
+</ul>
+
+<div class="diagram">
+<svg viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+  <!-- before -->
+  <text x="140" y="22" fill="#aeb7c7" font-size="11" font-weight="700" text-anchor="middle">Before swap</text>
+  <rect x="40" y="40" width="100" height="46" rx="8" fill="#0a6dc2" stroke="#37a3f0"/><text x="90" y="62" fill="#fff" font-size="11" text-anchor="middle">Blue</text><text x="90" y="78" fill="#cde6ff" font-size="9" text-anchor="middle">v1 · PROD</text>
+  <rect x="160" y="40" width="100" height="46" rx="8" fill="#1c5c3a" stroke="#52c97a"/><text x="210" y="62" fill="#fff" font-size="11" text-anchor="middle">Green</text><text x="210" y="78" fill="#c7f0d4" font-size="9" text-anchor="middle">v2 · STAGING</text>
+  <text x="150" y="110" fill="#7c869a" font-size="9" text-anchor="middle">users → Blue (v1)</text>
+
+  <!-- arrow -->
+  <line x1="280" y1="63" x2="330" y2="63" stroke="#f5b342" stroke-width="2" marker-end="url(#sw)"/>
+  <text x="305" y="55" fill="#f5b342" font-size="10" text-anchor="middle">SWAP</text>
+
+  <!-- after -->
+  <text x="430" y="22" fill="#aeb7c7" font-size="11" font-weight="700" text-anchor="middle">After swap (zero downtime)</text>
+  <rect x="350" y="40" width="100" height="46" rx="8" fill="#1c5c3a" stroke="#52c97a"/><text x="400" y="62" fill="#fff" font-size="11" text-anchor="middle">Green</text><text x="400" y="78" fill="#c7f0d4" font-size="9" text-anchor="middle">v2 · PROD</text>
+  <rect x="460" y="40" width="90" height="46" rx="8" fill="#0a6dc2" stroke="#37a3f0"/><text x="505" y="62" fill="#fff" font-size="11" text-anchor="middle">Blue</text><text x="505" y="78" fill="#cde6ff" font-size="9" text-anchor="middle">v1 · STAGING</text>
+  <text x="450" y="110" fill="#7c869a" font-size="9" text-anchor="middle">users → Green (v2) · roll back = swap again</text>
+
+  <defs><marker id="sw" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#f5b342"/></marker></defs>
+</svg>
+<div class="dcap">Swapping promotes the tested version to production instantly; if it fails, swap back to roll back.</div>
+</div>
+
+<div class="card confusion"><span class="tag">Where people get confused</span>
+<ul>
+<li><strong>Slots share the same App Service Plan</strong> — they consume the same underlying resources. Heavy testing in staging can affect production performance.</li>
+<li><strong>App settings can be "sticky" to a slot</strong> (slot-specific) or swap with the code. Forgetting this means staging config accidentally goes live.</li>
+<li><strong>Slots are a paid-tier feature</strong> (Standard and above) — not available on free/basic plans.</li>
+</ul>
+</div>
+</section>
+
+<!-- 23. FUNCTIONS -->
+<section id="functions">
+<h2 class="concept"><span class="num">23</span> Azure Functions (Serverless) <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p><strong>Azure Functions</strong> is <strong>serverless</strong> compute: you write a small piece of business logic, and Azure runs it on demand, providing all the hardware (CPU, RAM, storage) and managing it for you. "Serverless" doesn't mean no servers — it means <em>you never think about the servers</em>. It's commonly used to build API endpoints.</p>
+</div>
+
+<div class="analogy"><b>Analogy:</b> A VM is owning a car (always parked outside, costing you whether you drive or not). A Function is calling a taxi — it shows up only when you need it, you pay only for the ride, and you never maintain the engine.</div>
+
+<h4>Triggers — what makes a function run</h4>
+<ul>
+<li><strong>HTTP trigger</strong> — runs on a web request. This is essentially an API endpoint.</li>
+<li><strong>Timer trigger</strong> — runs on a schedule (like a cron job).</li>
+<li><strong>Queue Storage trigger</strong> — runs when a message lands in a queue.</li>
+<li><strong>Service Bus Queue trigger</strong> — runs on a Service Bus message.</li>
+<li><strong>Blob Storage trigger</strong> — runs when a new file is uploaded to storage.</li>
+</ul>
+
+<div class="card why"><span class="tag">Advantages</span>
+<ul>
+<li><strong>Serverless:</strong> focus only on business logic; Azure handles hardware, patching, upgrades.</li>
+<li><strong>Highly scalable via containers:</strong> a container bundles the needed CPU/RAM/storage; when load rises Azure spins up more container instances automatically.</li>
+<li><strong>Cost-effective:</strong> pay per execution, not for idle servers.</li>
+<li><strong>Integrates</strong> with Service Bus, Blob Storage, Event Hub, and more.</li>
+</ul>
+</div>
+
+<h4>How to create &amp; the keys</h4>
+<p>You first create a <strong>Function App</strong> (the container for your functions). To create it you need, in order: (1) a <strong>Resource Group</strong>, (2) a <strong>Storage Account</strong>, then while creating the Function App you specify: resource group, consumption-plan location, runtime (Python/.NET/Java), runtime version, OS type, storage account, and function name. Inside the Function App you then write individual functions in your chosen runtime.</p>
+
+<p>Testing in the portal works two ways:</p>
+<ol>
+<li><strong>Function URL</strong> — call it with a key passed as a query parameter:
+  <ul>
+    <li><strong>Function key</strong> — calls that one specific function.</li>
+    <li><strong>Host key</strong> — calls any function within the function app.</li>
+    <li><strong>Master key</strong> — calls any function <em>plus</em> admin privileges. (Most powerful — guard it.)</li>
+  </ul>
+</li>
+<li><strong>Test/Run</strong> feature in the portal — you need to enable <strong>CORS</strong> for this.</li>
+</ol>
+
+<div class="card pitfall"><span class="tag">Common pitfalls</span>
+<ul>
+<li><strong>Cold start:</strong> on the consumption plan, an idle function takes time to "wake up" on the first request. Bad for latency-sensitive APIs (see next concept for plans that avoid it).</li>
+<li><strong>Leaking the master key</strong> gives full admin access — never put it in client-side code.</li>
+<li><strong>Functions should be small and stateless;</strong> long-running or stateful logic fights the model.</li>
+</ul>
+</div>
+</section>
+
+<!-- 24. FUNCTION PLANS -->
+<section id="fn-plans">
+<h2 class="concept"><span class="num">24</span> Function Hosting Plans <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p>A <strong>Hosting Plan</strong> provides the CPU &amp; memory your function runs on. The plan you pick decides cost, cold-start behaviour, networking support, and timeout limits.</p>
+</div>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th></th><th>Consumption</th><th>Flex Consumption</th><th>Premium</th><th>App Service (Dedicated)</th></tr></thead>
+<tbody>
+<tr><td><strong>Best for</strong></td><td>local / dev</td><td>local / dev / test</td><td>staging / prod</td><td>staging / prod</td></tr>
+<tr><td><strong>Usage pattern</strong></td><td>Infrequent</td><td>Infrequent</td><td>Consistent workload</td><td>Consistent workload</td></tr>
+<tr><td><strong>Cost</strong></td><td>Low</td><td>Low</td><td>High</td><td>Depends on plan</td></tr>
+<tr><td><strong>Cold start</strong></td><td class="no">Yes (cold start)</td><td class="yes">No</td><td class="yes">No</td><td class="yes">No</td></tr>
+<tr><td><strong>Instances</strong></td><td>On-demand</td><td>Pre-warmed</td><td>Pre-warmed</td><td>Dedicated</td></tr>
+<tr><td><strong>VNet &amp; Private Endpoint</strong></td><td class="no">No</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes (premium tiers)</td></tr>
+<tr><td><strong>Timeout</strong></td><td>5 / 60 min</td><td>5 / 60 min</td><td>Unlimited</td><td>Unlimited</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="card real"><span class="tag">How to choose</span>
+<p>If your function runs rarely and cost matters most → <strong>Consumption</strong>. If you need no cold start, VNet integration, or long-running work for production → <strong>Premium</strong> or <strong>App Service</strong> plan. The big decision drivers are <em>cold start tolerance</em>, <em>private networking need</em>, and <em>timeout length</em>.</p>
+</div>
+</section>
+
+<!-- 25. ENDPOINTS -->
+<section id="endpoints">
+<h2 class="concept"><span class="num">25</span> Service Endpoints vs Private Endpoints <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">Why they exist</span>
+<p>PaaS services (App Service, Azure SQL, Cosmos DB) <strong>do not live inside your VNet/subnet</strong>, so you <em>cannot</em> protect them with an NSG. Service Endpoints and Private Endpoints are the tools that let you secure access to these services anyway.</p>
+</div>
+
+<div class="card why"><span class="tag">The difference (in plain terms)</span>
+<ul>
+<li><strong>Service Endpoint:</strong> extends your VNet's identity to the PaaS service so the service will only accept traffic coming <em>from</em> your VNet — but the service still has a public IP. It's like adding your VNet to the service's guest list.</li>
+<li><strong>Private Endpoint:</strong> gives the PaaS service a <em>private IP inside your VNet</em>, so traffic never touches the public internet at all. It's like the service moving into your building and getting an internal phone extension. More secure, the modern preferred approach.</li>
+</ul>
+</div>
+
+<div class="card real"><span class="tag">When to use which</span>
+<p>For strict corporate security (no public exposure of your database), use <strong>Private Endpoints</strong>. Service Endpoints are simpler/cheaper but the service still keeps a public face. Most security-conscious enterprises now standardise on Private Endpoints.</p>
+</div>
+</section>
+
+<!-- 26. TLS -->
+<section id="tls">
+<h2 class="concept"><span class="num">26</span> TLS Certificates <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p>A <strong>TLS certificate</strong> (the modern name for SSL) is what enables <strong>HTTPS</strong> — it encrypts traffic between the browser and your app and proves your site is really who it claims to be (the padlock in the browser).</p>
+</div>
+
+<div class="card why"><span class="tag">Free vs custom domains</span>
+<ul>
+<li>If your domain is the default <code>&lt;name&gt;.azurewebsites.net</code>, Azure provides a <strong>free TLS certificate</strong> automatically.</li>
+<li>If you use your own <strong>custom domain</strong> (e.g. <code>www.mycompany.com</code>), Azure does <em>not</em> give a free cert — you must supply/manage one (e.g. an App Service Managed Certificate or one from a certificate authority).</li>
+</ul>
+</div>
+
+<div class="card confusion"><span class="tag">Where people get confused</span>
+<ul>
+<li><strong>"Why does my custom domain show 'not secure'?":</strong> because you bound the domain but never added a TLS cert for it.</li>
+<li><strong>Certificate expiry:</strong> certs expire (often yearly); an expired cert breaks HTTPS for everyone. Auto-renewal or managed certs avoid this.</li>
+</ul>
+</div>
+</section>
+
+<!-- 27. LOGGING -->
+<section id="logging">
+<h2 class="concept"><span class="num">27</span> Logging &amp; Monitoring <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p>Once your app runs in the cloud you can't just look at the console on your laptop — you need cloud logging. App Service provides this under the <strong>Monitoring</strong> section.</p>
+</div>
+
+<div class="card why"><span class="tag">The pieces</span>
+<ul>
+<li><strong>App Service Logs</strong> — where you turn logging on and set the log level (info, warning, error, etc.).</li>
+<li><strong>Log Stream</strong> — a live, real-time view of your logs as requests come in.</li>
+<li><strong>Extensions</strong> — add-ons you can install for extra capabilities (e.g. advanced logging).</li>
+</ul>
+</div>
+
+<div class="card real"><span class="tag">Answering your own note's question</span>
+<p>Your note asked: <em>"In dev I configured logging — after deploying to Azure, where do I see the logs?"</em> Answer: enable <strong>App Service Logs</strong>, then watch them live in <strong>Log Stream</strong>, or send them to <strong>Application Insights / Log Analytics</strong> for searchable history, dashboards and alerts. Your in-code logging (e.g. <code>ILogger</code> in .NET) flows into these once enabled.</p>
+</div>
+
+<div class="card pitfall"><span class="tag">Common pitfall</span>
+<p>Logging to the local filesystem of an App Service is temporary — it gets wiped on restart/scale. For anything you need to keep, route logs to <strong>Application Insights</strong> or a storage account, not the local disk.</p>
+</div>
+</section>
+
+<!-- ============ NETWORKING THEORY ============ -->
+<div class="group-label">Networking Theory</div>
+
+<!-- 28. OSI -->
+<section id="osi">
+<h2 class="concept"><span class="num">28</span> The 7-Layer OSI Model <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">What it is</span>
+<p>The <strong>OSI model</strong> describes the 7 steps data goes through to travel from one application to another across a network. Each layer adds its own piece of information (a "header") on the way out, and removes it on the way in. Understanding it explains <em>why</em> things like ports, IP addresses, and MAC addresses exist.</p>
+</div>
+
+<div class="card why"><span class="tag">The 7 layers (top → bottom), using a WhatsApp message as the example</span>
+<ol>
+<li><strong>Application layer</strong> — the client end. You type "Hi, Hello" and hit send in WhatsApp.</li>
+<li><strong>Presentation layer</strong> — converts your "Hi, Hello" into binary (1s and 0s); handles encryption/formatting.</li>
+<li><strong>Session layer</strong> — establishes the connection and handles authentication &amp; authorization.</li>
+<li><strong>Transport layer</strong> — splits the message into smaller <em>segments</em>, each tagged with [sequence number, port number, data]. (This is where TCP/UDP and ports live.)</li>
+<li><strong>Network layer</strong> — adds the destination &amp; sender <strong>IP address</strong> so it reaches the right machine. The result is called a <strong>Packet</strong>.</li>
+<li><strong>Data Link layer</strong> — adds sender &amp; receiver <strong>MAC addresses</strong>. The result is called a <strong>Frame</strong>.</li>
+<li><strong>Physical layer</strong> — converts the binary into actual signals on the wire/air: optical fiber (light), radio waves (air), coaxial cable (bit by bit).</li>
+</ol>
+</div>
+
+<div class="diagram">
+<svg viewBox="0 0 560 320" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+  <text x="280" y="18" fill="#aeb7c7" font-size="11" text-anchor="middle">Data gains a header at each layer going down ↓</text>
+  <g font-size="11">
+    <rect x="120" y="28" width="320" height="34" rx="6" fill="#1c2230" stroke="#9b87f5"/><text x="130" y="50" fill="#9b87f5">7 Application — "Hi, Hello"</text>
+    <rect x="120" y="66" width="320" height="34" rx="6" fill="#1c2230" stroke="#37a3f0"/><text x="130" y="88" fill="#37a3f0">6 Presentation — binary 1/0, encryption</text>
+    <rect x="120" y="104" width="320" height="34" rx="6" fill="#1c2230" stroke="#34d0b4"/><text x="130" y="126" fill="#34d0b4">5 Session — connection, auth</text>
+    <rect x="120" y="142" width="320" height="34" rx="6" fill="#1c2230" stroke="#52c97a"/><text x="130" y="164" fill="#52c97a">4 Transport — segments [seq, port]</text>
+    <rect x="120" y="180" width="320" height="34" rx="6" fill="#1c2230" stroke="#f5b342"/><text x="130" y="202" fill="#f5b342">3 Network — + IP address = Packet</text>
+    <rect x="120" y="218" width="320" height="34" rx="6" fill="#1c2230" stroke="#f0698a"/><text x="130" y="240" fill="#f0698a">2 Data Link — + MAC address = Frame</text>
+    <rect x="120" y="256" width="320" height="34" rx="6" fill="#161b26" stroke="#aeb7c7"/><text x="130" y="278" fill="#aeb7c7">1 Physical — signals (fiber/radio/cable)</text>
+  </g>
+</svg>
+<div class="dcap">Packet = data + IP addresses. Frame = packet + MAC addresses.</div>
+</div>
+
+<div class="card real"><span class="tag">Why this matters in practice</span>
+<p>When you debug "my request isn't getting through," you're really asking which layer failed: DNS/app (7), TLS (6), session/auth (5), wrong port (4), wrong IP/route (3), or physical/link. Load balancers operate at Layer 4 or 7 — now that label makes sense.</p>
+</div>
+</section>
+
+<!-- 29. TCP/UDP -->
+<section id="tcpudp">
+<h2 class="concept"><span class="num">29</span> TCP vs UDP <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="tablewrap">
+<table>
+<thead><tr><th></th><th>TCP (Transmission Control Protocol)</th><th>UDP (User Datagram Protocol)</th></tr></thead>
+<tbody>
+<tr><td><strong>Connection</strong></td><td>Connection-oriented (handshake first)</td><td>Connectionless (just sends)</td></tr>
+<tr><td><strong>Feedback</strong></td><td>Confirms data arrived correctly</td><td>No feedback — faster</td></tr>
+<tr><td><strong>Reliability</strong></td><td class="yes">Reliable — guarantees delivery</td><td class="no">Not reliable — no guarantee</td></tr>
+<tr><td><strong>Ordering</strong></td><td>Data sequencing (arrives in order)</td><td>No sequencing</td></tr>
+<tr><td><strong>Errors</strong></td><td>Error checking &amp; recovery</td><td>Basic error checking, no recovery</td></tr>
+<tr><td><strong>Used for</strong></td><td>Web (www), email, file transfer</td><td>Live streaming, gaming, voice/video calls</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="analogy"><b>Analogy:</b> TCP is a registered parcel — signed for, tracked, re-sent if lost. UDP is shouting across a room — fast, but if a word is missed, it's gone. For a movie stream, a missed frame doesn't matter (UDP); for a bank transfer, every byte matters (TCP).</div>
+
+<div class="card confusion"><span class="tag">Where people get confused</span>
+<p><strong>"Faster = better" is wrong.</strong> UDP is faster <em>because</em> it skips reliability. Choose based on whether losing some data is acceptable. Most web/business apps use TCP precisely because they can't lose data.</p>
+</div>
+</section>
+
+<!-- 30. IP/MAC -->
+<section id="ipmac">
+<h2 class="concept"><span class="num">30</span> IP Address vs MAC Address (+ Public vs Private IP) <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">IP vs MAC</span>
+<ul>
+<li><strong>IP address = software address.</strong> It can change (e.g. when you move networks). Used at the network layer to route data.</li>
+<li><strong>MAC address = physical hardware address.</strong> Burned into the device's network card (NIC) and unique per device. Used at the data-link layer.</li>
+</ul>
+</div>
+
+<h4>Public vs Private IP</h4>
+<ul>
+<li><strong>Private IP</strong> (a.k.a. internal IP / LAN IP) — assigned by your router to each device inside your home/office network. Your phone, laptop, TV each get a unique private IP from the router.</li>
+<li><strong>Public IP</strong> (a.k.a. external IP / WAN IP) — the single address the outside internet sees. Your devices don't each have one; they all share the router's public IP via the default gateway.</li>
+<li>So: each device has a unique <em>MAC</em> and a unique <em>private IP</em>, but they all appear to the internet as the <em>router's public IP</em>. (You can see yours at whatismyip.com.)</li>
+</ul>
+
+<div class="diagram">
+<svg viewBox="0 0 560 220" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+  <rect x="40" y="30" width="90" height="40" rx="6" fill="#1c2230" stroke="#34d0b4"/><text x="85" y="48" fill="#e8ecf4" font-size="10" text-anchor="middle">Phone</text><text x="85" y="63" fill="#7c869a" font-size="8" text-anchor="middle">10.0.0.2</text>
+  <rect x="40" y="90" width="90" height="40" rx="6" fill="#1c2230" stroke="#34d0b4"/><text x="85" y="108" fill="#e8ecf4" font-size="10" text-anchor="middle">Laptop</text><text x="85" y="123" fill="#7c869a" font-size="8" text-anchor="middle">10.0.0.3</text>
+  <rect x="40" y="150" width="90" height="40" rx="6" fill="#1c2230" stroke="#34d0b4"/><text x="85" y="168" fill="#e8ecf4" font-size="10" text-anchor="middle">TV</text><text x="85" y="183" fill="#7c869a" font-size="8" text-anchor="middle">10.0.0.4</text>
+
+  <rect x="230" y="80" width="110" height="60" rx="8" fill="#161b26" stroke="#37a3f0" stroke-width="2"/><text x="285" y="105" fill="#37a3f0" font-size="11" text-anchor="middle">Router</text><text x="285" y="122" fill="#7c869a" font-size="8" text-anchor="middle">default gateway</text>
+
+  <rect x="440" y="85" width="100" height="50" rx="8" fill="#1c2230" stroke="#f5b342"/><text x="490" y="106" fill="#f5b342" font-size="10" text-anchor="middle">Internet</text><text x="490" y="122" fill="#7c869a" font-size="8" text-anchor="middle">sees 1 public IP</text>
+
+  <line x1="130" y1="50" x2="230" y2="95" stroke="#aeb7c7" stroke-width="1.5"/>
+  <line x1="130" y1="110" x2="230" y2="110" stroke="#aeb7c7" stroke-width="1.5"/>
+  <line x1="130" y1="170" x2="230" y2="125" stroke="#aeb7c7" stroke-width="1.5"/>
+  <line x1="340" y1="110" x2="440" y2="110" stroke="#f5b342" stroke-width="2" marker-end="url(#ip1)"/>
+  <text x="160" y="200" fill="#7c869a" font-size="9">private IPs (inside)</text>
+  <text x="370" y="100" fill="#f5b342" font-size="9">public IP</text>
+  <defs><marker id="ip1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#f5b342"/></marker></defs>
+</svg>
+</div>
+</section>
+
+<!-- ============ CONFIG ============ -->
+<div class="group-label">App Configuration (ASP.NET / Functions)</div>
+
+<!-- 31. CONFIG -->
+<section id="config">
+<h2 class="concept"><span class="num">31</span> App Config &amp; Secrets <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">The configuration order (ASP.NET Core)</span>
+<p>Settings are read in this order, where <strong>each later source overrides the earlier one</strong>:</p>
+<pre><code>appsettings.json  →  appsettings.{env}.json  →  user secrets  →  environment variables  →  command line</code></pre>
+<p>So an environment variable beats a value in <code>appsettings.json</code>. This is how the same code uses different settings in dev vs prod without changing the code.</p>
+</div>
+
+<div class="card why"><span class="tag">Where each lives</span>
+<ul>
+<li><strong>launchSettings.json</strong> — for your <em>local</em> setup only. Once you build &amp; publish, this file is <em>not</em> deployed (and neither are user secrets). You set local environment variables here under "environmentVariables", or via Debug → debug properties.</li>
+<li><strong>User secrets</strong> — local secret storage so you don't commit passwords to source control. Right-click the project → <em>Manage User Secrets</em>.</li>
+<li><strong>Environment variables</strong> — the production equivalent; in Azure these are the App Service / Function App "Application settings".</li>
+</ul>
+</div>
+
+<div class="card real"><span class="tag">Azure Functions equivalent</span>
+<ul>
+<li><strong><code>local.settings.json</code></strong> holds your key/value pairs locally and is <em>not</em> deployed to the cloud. You read these values in code via <code>IConfiguration</code>.</li>
+<li>In Azure, you put the same keys in the Function App's <strong>environment variables / application settings</strong>, and read them with the same <code>IConfiguration</code> — your code doesn't change.</li>
+<li>Mental model: <em><code>local.settings.json</code> (Functions) ≈ <code>appsettings.json</code> (ASP.NET)</em>, and both are replaced by environment variables in the cloud.</li>
+</ul>
+</div>
+
+<div class="card pitfall"><span class="tag">Common pitfalls</span>
+<ul>
+<li><strong>"It works locally but not in Azure":</strong> almost always because <code>local.settings.json</code> / user secrets aren't deployed, and you forgot to add the same keys to the Azure app settings.</li>
+<li><strong>Committing secrets to Git:</strong> never store passwords/connection strings in <code>appsettings.json</code> in source control. Use user secrets locally and Key Vault / app settings in the cloud.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============ BIG PICTURE ============ -->
+<div class="group-label">Big Picture</div>
+
+<!-- 32. ARCHITECTURE -->
+<section id="architecture">
+<h2 class="concept"><span class="num">32</span> How It All Connects — Secure Corporate Architecture <a href="#toc" class="backtop">↑ top</a></h2>
+
+<div class="card basics"><span class="tag">The question</span>
+<p>You asked how a VM is protected end-to-end with VNet, subnet, NSG, route table, and a gateway/load balancer — how the request flows, what security is checked, and whether a real corporate app does the same or more. Here's the whole picture.</p>
+</div>
+
+<h4>Request flow through the layers of defense</h4>
+<div class="diagram">
+<svg viewBox="0 0 640 470" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+  <!-- user -->
+  <rect x="250" y="10" width="140" height="40" rx="8" fill="#1c2230" stroke="#9b87f5"/><text x="320" y="35" fill="#e8ecf4" font-size="12" text-anchor="middle">User (Internet)</text>
+  <line x1="320" y1="50" x2="320" y2="70" stroke="#aeb7c7" stroke-width="2" marker-end="url(#fd)"/>
+
+  <!-- WAF / App Gateway -->
+  <rect x="190" y="70" width="260" height="48" rx="8" fill="#161b26" stroke="#f0698a" stroke-width="1.5"/>
+  <text x="320" y="90" fill="#f0698a" font-size="12" font-weight="700" text-anchor="middle">Application Gateway + WAF (Layer 7)</text>
+  <text x="320" y="108" fill="#7c869a" font-size="9" text-anchor="middle">blocks SQLi/XSS · TLS termination · URL routing</text>
+  <line x1="320" y1="118" x2="320" y2="138" stroke="#aeb7c7" stroke-width="2" marker-end="url(#fd)"/>
+
+  <!-- LB -->
+  <rect x="210" y="138" width="220" height="44" rx="8" fill="#161b26" stroke="#34d0b4" stroke-width="1.5"/>
+  <text x="320" y="158" fill="#34d0b4" font-size="12" font-weight="700" text-anchor="middle">Load Balancer</text>
+  <text x="320" y="174" fill="#7c869a" font-size="9" text-anchor="middle">health checks · spread traffic</text>
+  <line x1="320" y1="182" x2="320" y2="202" stroke="#aeb7c7" stroke-width="2" marker-end="url(#fd)"/>
+
+  <!-- VNet box -->
+  <rect x="40" y="205" width="560" height="250" rx="12" fill="none" stroke="#37a3f0" stroke-width="2"/>
+  <text x="58" y="227" fill="#37a3f0" font-size="12" font-weight="700">Virtual Network (VNet)</text>
+
+  <!-- web subnet -->
+  <rect x="60" y="240" width="250" height="120" rx="10" fill="#161b26" stroke="#52c97a"/>
+  <text x="75" y="262" fill="#52c97a" font-size="11" font-weight="700">Web Subnet</text>
+  <rect x="75" y="275" width="220" height="26" rx="5" fill="#1c2230" stroke="#f5b342"/>
+  <text x="185" y="293" fill="#f5b342" font-size="10" text-anchor="middle">NSG: allow 443, deny rest</text>
+  <rect x="90" y="312" width="80" height="34" rx="5" fill="#1c2230" stroke="#2a3242"/><text x="130" y="334" fill="#e8ecf4" font-size="10" text-anchor="middle">Web VM</text>
+  <rect x="200" y="312" width="80" height="34" rx="5" fill="#1c2230" stroke="#2a3242"/><text x="240" y="334" fill="#e8ecf4" font-size="10" text-anchor="middle">Web VM</text>
+
+  <!-- data subnet -->
+  <rect x="330" y="240" width="250" height="120" rx="10" fill="#161b26" stroke="#f5b342"/>
+  <text x="345" y="262" fill="#f5b342" font-size="11" font-weight="700">Data Subnet (private)</text>
+  <rect x="345" y="275" width="220" height="26" rx="5" fill="#1c2230" stroke="#f5b342"/>
+  <text x="455" y="293" fill="#f5b342" font-size="10" text-anchor="middle">NSG: allow only from Web Subnet</text>
+  <rect x="395" y="312" width="120" height="34" rx="5" fill="#1c2230" stroke="#2a3242"/><text x="455" y="334" fill="#e8ecf4" font-size="10" text-anchor="middle">Database (private EP)</text>
+
+  <line x1="280" y1="329" x2="395" y2="329" stroke="#52c97a" stroke-width="2" marker-end="url(#fd)"/>
+
+  <!-- route table -->
+  <rect x="60" y="375" width="520" height="60" rx="10" fill="#1c2230" stroke="#9b87f5"/>
+  <text x="75" y="397" fill="#9b87f5" font-size="11" font-weight="700">Route Table</text>
+  <text x="75" y="416" fill="#aeb7c7" font-size="9">controls outbound paths — e.g. force all egress (0.0.0.0/0) through Azure Firewall for inspection</text>
+
+  <line x1="200" y1="202" x2="185" y2="240" stroke="#aeb7c7" stroke-width="2" marker-end="url(#fd)"/>
+
+  <defs><marker id="fd" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#aeb7c7"/></marker></defs>
+</svg>
+<div class="dcap">A request passes a Web Application Firewall, then a load balancer, then NSG-guarded subnets; the database sits private, reachable only from the web tier; route tables govern outbound traffic.</div>
+</div>
+
+<h4>What gets checked at each hop</h4>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Hop</th><th>Security checked</th></tr></thead>
+<tbody>
+<tr><td><strong>Application Gateway + WAF</strong></td><td>Inspects HTTP content; blocks common attacks (SQL injection, cross-site scripting); terminates TLS; routes by URL.</td></tr>
+<tr><td><strong>Load Balancer</strong></td><td>Only forwards to healthy servers; spreads load so no VM is overwhelmed.</td></tr>
+<tr><td><strong>NSG (web subnet)</strong></td><td>Allows only the needed inbound port (e.g. 443); denies everything else.</td></tr>
+<tr><td><strong>NSG (data subnet)</strong></td><td>Allows traffic only <em>from the web subnet</em>, never from the internet.</td></tr>
+<tr><td><strong>Private Endpoint (database)</strong></td><td>The database has no public IP at all — only reachable inside the VNet.</td></tr>
+<tr><td><strong>Route Table</strong></td><td>Forces outbound traffic through a firewall for inspection/logging.</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="card real"><span class="tag">Do real corporate apps do the same — or more?</span>
+<p>The pattern above <em>is</em> the corporate baseline, and real enterprises usually add several more layers on top:</p>
+<ul>
+<li><strong>Azure Firewall</strong> — central control and logging of all in/out traffic across many VNets.</li>
+<li><strong>DDoS Protection</strong> — absorbs large-scale flooding attacks.</li>
+<li><strong>Private Endpoints everywhere</strong> — databases, storage and key vaults all moved off the public internet.</li>
+<li><strong>Azure Key Vault</strong> — secrets, keys and certificates stored centrally, never in code or config files.</li>
+<li><strong>Microsoft Entra ID + Managed Identities</strong> — services authenticate to each other with no passwords at all.</li>
+<li><strong>Microsoft Defender for Cloud</strong> — continuous security scoring, JIT VM access, threat alerts.</li>
+<li><strong>Hub-and-spoke topology</strong> — a central "hub" VNet for shared security services, with application "spoke" VNets peered to it.</li>
+<li><strong>Bastion</strong> — secure admin access to VMs without exposing SSH/RDP to the internet at all.</li>
+</ul>
+</div>
+
+<div class="card confusion"><span class="tag">The single biggest point of confusion to internalise</span>
+<p><strong>VM security and App Service security use different tools for the same goals.</strong> For a VM (which lives in a subnet) you reach for <em>NSG + route table</em>. For an App Service / PaaS (which doesn't) you reach for <em>Access Restrictions + Private/Service Endpoints</em>. Both sit behind an <em>Application Gateway</em>. Keep that mapping straight and most of the confusion in this whole topic disappears:</p>
+<p style="text-align:center;font-size:1rem;color:var(--ink)"><strong>NSG (for a VM subnet)  ≈  Access Restrictions (for an App Service)</strong></p>
+</div>
+</section>
+
+<hr class="soft">
+<p style="text-align:center;color:var(--ink-faint);font-size:.85rem">End of guide — jump back to any concept from the menu on the left. Revise concept by concept; each one stands on its own.</p>
+
+</main>
+</div>
+
+<script>
+  // highlight active section in the TOC as you scroll
+  const links = [...document.querySelectorAll('nav.toc a')];
+  const map = {};
+  links.forEach(a => { const id = a.getAttribute('href').slice(1); const el = document.getElementById(id); if(el) map[id] = a; });
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        links.forEach(l => l.classList.remove('active'));
+        const a = map[e.target.id];
+        if(a){ a.classList.add('active'); }
+      }
+    });
+  }, { rootMargin: '-10% 0px -80% 0px', threshold: 0 });
+  Object.keys(map).forEach(id => { const el = document.getElementById(id); if(el) obs.observe(el); });
+</script>
+
+</body>
+</html>

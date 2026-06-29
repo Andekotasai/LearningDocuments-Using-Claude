@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REST vs RESTful — Interview Guide</title>
+<style>
+  :root{
+    --ink:#1a2421;
+    --paper:#f6f3ec;
+    --line:#d8d2c4;
+    --accent:#0f6e5c;      /* deep teal */
+    --accent-soft:#dcefe6;
+    --get:#0f6e5c;
+    --post:#b5651d;        /* burnt amber */
+    --put:#5a4fcf;         /* indigo */
+    --del:#b03a3a;         /* brick */
+    --muted:#6a6458;
+    --code-bg:#11201c;
+    --code-ink:#cfe8df;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+    line-height:1.65;
+    font-size:18px;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:56px 28px 96px;}
+
+  /* ---- header ---- */
+  header{border-bottom:3px solid var(--ink);padding-bottom:26px;margin-bottom:48px;}
+  .eyebrow{
+    font-family:"Courier New",monospace;
+    text-transform:uppercase;
+    letter-spacing:.22em;
+    font-size:13px;
+    color:var(--accent);
+    margin:0 0 14px;
+  }
+  h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 12px;font-weight:700;}
+  .sub{color:var(--muted);font-size:18px;margin:0;max-width:60ch;}
+
+  /* ---- sections ---- */
+  section{margin:0 0 52px;}
+  h2{
+    font-size:28px;
+    margin:0 0 10px;
+    padding-top:8px;
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+  }
+  h2 .num{
+    font-family:"Courier New",monospace;
+    font-size:15px;
+    color:var(--accent);
+    border:1.5px solid var(--accent);
+    border-radius:50%;
+    width:34px;height:34px;
+    display:inline-flex;align-items:center;justify-content:center;
+    flex:0 0 auto;
+  }
+  h3{font-size:20px;margin:26px 0 8px;}
+  p{margin:0 0 14px;}
+
+  /* ---- the analogy card ---- */
+  .analogy{
+    background:var(--accent-soft);
+    border-left:5px solid var(--accent);
+    padding:20px 24px;
+    border-radius:0 8px 8px 0;
+    margin:18px 0;
+  }
+  .analogy strong{color:var(--accent);}
+
+  /* ---- rest vs restful split ---- */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0;}
+  .split .box{
+    background:#fff;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    padding:20px 22px;
+  }
+  .split .box h3{margin-top:0;color:var(--accent);}
+  @media(max-width:640px){.split{grid-template-columns:1fr;}}
+
+  /* ---- principle list ---- */
+  ul.clean{list-style:none;padding:0;margin:14px 0;}
+  ul.clean li{
+    padding:10px 0 10px 30px;
+    border-bottom:1px dashed var(--line);
+    position:relative;
+  }
+  ul.clean li::before{
+    content:"→";
+    position:absolute;left:0;top:10px;
+    color:var(--accent);font-weight:700;
+  }
+  ul.clean li:last-child{border-bottom:none;}
+
+  /* ---- verbs table ---- */
+  table{width:100%;border-collapse:collapse;margin:18px 0;font-size:16px;}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);}
+  th{
+    font-family:"Courier New",monospace;
+    text-transform:uppercase;letter-spacing:.08em;font-size:12px;
+    color:var(--muted);border-bottom:2px solid var(--ink);
+  }
+  .verb{
+    font-family:"Courier New",monospace;font-weight:700;font-size:13px;
+    padding:3px 9px;border-radius:5px;color:#fff;display:inline-block;
+  }
+  .v-get{background:var(--get);}
+  .v-post{background:var(--post);}
+  .v-put{background:var(--put);}
+  .v-del{background:var(--del);}
+
+  /* ---- request/response anatomy ---- */
+  .anatomy{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0;}
+  .anatomy .col{
+    background:#fff;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;
+  }
+  .anatomy .col header{
+    background:var(--ink);color:var(--paper);
+    padding:10px 18px;border:none;margin:0;
+    font-family:"Courier New",monospace;letter-spacing:.1em;font-size:13px;
+    text-transform:uppercase;
+  }
+  .anatomy .col .body{padding:14px 18px;}
+  .anatomy .col .body p{margin:0 0 8px;font-size:15px;}
+  .anatomy .col .body .tag{
+    font-family:"Courier New",monospace;font-size:12px;color:var(--accent);font-weight:700;
+  }
+  @media(max-width:640px){.anatomy{grid-template-columns:1fr;}}
+
+  /* ---- code blocks ---- */
+  pre{
+    background:var(--code-bg);color:var(--code-ink);
+    padding:18px 20px;border-radius:10px;overflow-x:auto;
+    font-family:"Courier New",monospace;font-size:14px;line-height:1.6;margin:14px 0;
+  }
+  code.inline{
+    background:#e8e3d6;padding:2px 6px;border-radius:4px;
+    font-family:"Courier New",monospace;font-size:.88em;
+  }
+  .k{color:#7fd1b9;}   /* keys */
+  .s{color:#e6c07b;}   /* strings */
+  .c{color:#7a8a82;}   /* comments */
+
+  /* ---- key takeaway ---- */
+  .takeaway{
+    border:2px solid var(--ink);border-radius:10px;padding:22px 26px;margin:20px 0;
+    background:#fff;
+  }
+  .takeaway p{margin:0;}
+  .takeaway .label{
+    font-family:"Courier New",monospace;text-transform:uppercase;letter-spacing:.15em;
+    font-size:12px;color:var(--accent);display:block;margin-bottom:8px;
+  }
+
+  footer{
+    border-top:1px solid var(--line);padding-top:20px;margin-top:60px;
+    font-size:14px;color:var(--muted);text-align:center;
+    font-family:"Courier New",monospace;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Interview Prep · Web APIs</p>
+    <h1>REST vs RESTful, and what a payload really is</h1>
+    <p class="sub">Plain-English answers to the three questions you faced, written the way you'd want to explain them back in the room.</p>
+  </header>
+
+  <!-- SECTION 1 -->
+  <section>
+    <h2><span class="num">1</span> REST vs RESTful</h2>
+
+    <p>This trips people up because the two words sound like they must be very different. They aren't. The difference is simply <em>idea</em> versus <em>thing built using the idea</em>.</p>
+
+    <div class="split">
+      <div class="box">
+        <h3>REST</h3>
+        <p>An <strong>architectural style</strong> — a set of rules and principles for designing how systems talk to each other over the web. It's a concept on paper. REST stands for <em>Representational State Transfer</em>.</p>
+      </div>
+      <div class="box">
+        <h3>RESTful</h3>
+        <p>A description of an actual <strong>API that follows</strong> those REST rules. When your API obeys the principles, you call it "RESTful." It's the adjective for "built the REST way."</p>
+      </div>
+    </div>
+
+    <div class="analogy">
+      <p><strong>Simple analogy:</strong> REST is like the <em>rules of grammar</em>. A sentence that follows those rules is called <em>grammatical</em>. In the same way, REST is the set of rules, and an API that follows them is called <em>RESTful</em>. You don't "use RESTful" — you build a RESTful API by following REST.</p>
+    </div>
+
+    <h3>The principles an API follows to be "RESTful"</h3>
+    <p>You already named most of these — here they are tidied up:</p>
+    <ul class="clean">
+      <li><strong>Clean, resource-based URLs</strong> — the URL points to a "thing" (a resource), e.g. <code class="inline">/users/101</code>, not <code class="inline">/getUser?id=101</code>.</li>
+      <li><strong>Proper HTTP verbs</strong> — use GET, POST, PUT, DELETE to say what action you're doing, instead of putting the action in the URL.</li>
+      <li><strong>Stateless</strong> — every request carries everything the server needs. The server doesn't "remember" your previous request.</li>
+      <li><strong>Use of headers</strong> — for things like content type, authentication tokens, etc.</li>
+      <li><strong>Correct status codes</strong> — 200 OK, 201 Created, 404 Not Found, 500 Server Error, and so on.</li>
+      <li><strong>A standard data format</strong> — usually JSON in the request/response body.</li>
+    </ul>
+
+    <div class="takeaway">
+      <span class="label">One-line answer for the room</span>
+      <p>"REST is the set of design principles; a RESTful API is one that actually follows those principles. REST is the standard, RESTful is the implementation."</p>
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section>
+    <h2><span class="num">2</span> The HTTP verbs (quick reference)</h2>
+    <p>This is the heart of "using proper verbs." Each verb maps to an action on a resource:</p>
+    <table>
+      <thead>
+        <tr><th>Verb</th><th>What it does</th><th>Example</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="verb v-get">GET</span></td><td>Read / fetch data</td><td><code class="inline">GET /users/101</code></td></tr>
+        <tr><td><span class="verb v-post">POST</span></td><td>Create a new item</td><td><code class="inline">POST /users</code></td></tr>
+        <tr><td><span class="verb v-put">PUT</span></td><td>Update an existing item</td><td><code class="inline">PUT /users/101</code></td></tr>
+        <tr><td><span class="verb v-del">DELETE</span></td><td>Remove an item</td><td><code class="inline">DELETE /users/101</code></td></tr>
+      </tbody>
+    </table>
+    <p>Notice the URL stays the same — <code class="inline">/users/101</code> — and the <em>verb</em> decides the action. That's the RESTful way.</p>
+
+    <h3>Request vs Response anatomy</h3>
+    <div class="anatomy">
+      <div class="col">
+        <header>HTTP Request</header>
+        <div class="body">
+          <p><span class="tag">URL</span> — which resource you're hitting</p>
+          <p><span class="tag">Method</span> — GET / POST / PUT / DELETE</p>
+          <p><span class="tag">Headers</span> — content type, auth token</p>
+          <p><span class="tag">Body (payload)</span> — the data you send</p>
+        </div>
+      </div>
+      <div class="col">
+        <header>HTTP Response</header>
+        <div class="body">
+          <p><span class="tag">Status code</span> — 200, 201, 404, 500…</p>
+          <p><span class="tag">Headers</span> — content type, etc.</p>
+          <p><span class="tag">Body</span> — the data sent back to you</p>
+        </div>
+      </div>
+    </div>
+    <p>One useful detail: <strong>GET and DELETE</strong> usually carry <em>no</em> body — the info they need sits in the URL. <strong>POST and PUT</strong> are the ones that carry a payload, because they send new or updated data.</p>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section>
+    <h2><span class="num">3</span> What is a payload?</h2>
+
+    <p>The <strong>payload</strong> is simply <em>the actual data you send in the body of a request</em> (or get back in a response). The word "payload" just means "the useful cargo" — everything that isn't the addressing/wrapping (URL, headers) is the payload.</p>
+
+    <div class="analogy">
+      <p><strong>Analogy:</strong> Think of sending a parcel. The <strong>address label</strong> on the box is the URL + headers. The <strong>stuff inside the box</strong> is the payload. The delivery company only needs the label to route it, but the contents are what the receiver actually cares about.</p>
+    </div>
+
+    <h3>What does a payload contain?</h3>
+    <p>Whatever data the action needs. For creating a user, the payload contains that user's details. It's almost always written in <strong>JSON</strong> (key–value pairs):</p>
+
+<pre><span class="c">// POST /users   — payload (request body)</span>
+{
+  <span class="k">"name"</span>: <span class="s">"Ravi Kumar"</span>,
+  <span class="k">"email"</span>: <span class="s">"ravi@example.com"</span>,
+  <span class="k">"age"</span>: <span class="s">28</span>,
+  <span class="k">"city"</span>: <span class="s">"Hyderabad"</span>
+}</pre>
+
+    <p>The server reads this payload, creates the user, and typically sends back a response payload confirming it — often with a new ID and a <code class="inline">201 Created</code> status:</p>
+
+<pre><span class="c">// Response body</span>
+{
+  <span class="k">"id"</span>: <span class="s">101</span>,
+  <span class="k">"name"</span>: <span class="s">"Ravi Kumar"</span>,
+  <span class="k">"email"</span>: <span class="s">"ravi@example.com"</span>,
+  <span class="k">"status"</span>: <span class="s">"created"</span>
+}</pre>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section>
+    <h2><span class="num">4</span> How do you pass a payload for testing?</h2>
+    <p>This is the practical follow-up. There are a few common ways, and you'd typically mention Postman first in an interview.</p>
+
+    <h3>Option A — Postman (the usual answer)</h3>
+    <ul class="clean">
+      <li>Pick the <strong>method</strong> (e.g. POST) and enter the <strong>URL</strong>.</li>
+      <li>Go to the <strong>Body</strong> tab → choose <strong>raw</strong> → select <strong>JSON</strong>.</li>
+      <li>Type your JSON payload in the box.</li>
+      <li>Set the header <code class="inline">Content-Type: application/json</code> (Postman often adds this for you).</li>
+      <li>Click <strong>Send</strong>, then check the response body and status code.</li>
+    </ul>
+
+    <h3>Option B — cURL (command line)</h3>
+<pre>curl -X POST https://api.example.com/users \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{"name":"Ravi Kumar","email":"ravi@example.com"}'</span></pre>
+    <p><code class="inline">-X</code> sets the verb, <code class="inline">-H</code> sets a header, and <code class="inline">-d</code> carries the payload (data).</p>
+
+    <h3>Option C — From code (e.g. JavaScript fetch)</h3>
+<pre>fetch(<span class="s">"https://api.example.com/users"</span>, {
+  method: <span class="s">"POST"</span>,
+  headers: { <span class="k">"Content-Type"</span>: <span class="s">"application/json"</span> },
+  body: JSON.stringify({
+    name: <span class="s">"Ravi Kumar"</span>,
+    email: <span class="s">"ravi@example.com"</span>
+  })
+});</pre>
+
+    <div class="takeaway">
+      <span class="label">Key thing to say</span>
+      <p>"The payload goes in the request body, formatted as JSON, with a <code class="inline">Content-Type: application/json</code> header so the server knows how to read it. For testing I'd use Postman — set the method and URL, drop the JSON in the Body tab, and hit Send."</p>
+    </div>
+  </section>
+
+  <footer>
+    REST = the rules · RESTful = the API that follows them · Payload = the data in the body
+  </footer>
+
+</div>
+</body>
+</html>
